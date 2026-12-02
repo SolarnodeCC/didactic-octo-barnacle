@@ -210,7 +210,7 @@ describe("REQ-NFR-010: deduplication lookups use an index", () => {
 });
 
 describe("REQ-DATA-008: the retraction sweep reads pending retractions through an index", () => {
-  it("REQ-DATA-008: finding unhandled retractions does not scan publication (ADR 0126)", () => {
+  it("REQ-DATA-008: finding unhandled retractions does not scan publication (ADR 0127)", () => {
     const db = new Database(":memory:");
     applyMigrations((sql) => {
       db.exec(sql);

@@ -1,12 +1,12 @@
 ---
-title: "0126: Admission cron step isolation and the retraction sweep index"
+title: "0127: Admission cron step isolation and the retraction sweep index"
 owner: "@SolarnodeCC"
 status: approved
 last_reviewed: 2026-11-28
 related: [REQ-DATA-008, REQ-PROC-005, REQ-PROC-010, REQ-NFR-019, REQ-NFR-020]
 ---
 
-# 0126: Admission cron step isolation and the retraction sweep index
+# 0127: Admission cron step isolation and the retraction sweep index
 
 - Decision status: Accepted
 - Date: 2026-11-28
@@ -34,3 +34,4 @@ Option 2.
 - One failing step no longer holds back the day's admission (REQ-PROC-005), and the owner learns of the failure the same day (REQ-NFR-019).
 - A failed sweep leaves its publications unstamped, so the next day's sweep handles them (REQ-DATA-008). Until then, a retracted publication awaiting admission can be admitted for one day; the sweep hides its output on the next run.
 - The index is additive, so the previous Worker keeps working (REQ-NFR-020).
+- This ADR was first numbered 0126, which ADR 0126 (Tavily) also used; it was renumbered on 2026-12-02. The comment in migration 0017 still names 0126, because applied migrations are not edited.

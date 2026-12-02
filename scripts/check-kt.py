@@ -5,8 +5,8 @@ Run from the repository root: python3 scripts/check-kt.py
 Checks frontmatter, file size limits, the directory indexes, relative links,
 the format and uniqueness of requirement IDs, that no requirement depends on a
 requirement in a later phase, and that the roadmap's list of requirements per
-phase matches each requirement's Phase field (ADR 0125). Warnings do not fail
-the run.
+phase matches each requirement's Phase field (ADR 0125), and that no two decision
+records share a number. Warnings do not fail the run.
 """
 
 import datetime
@@ -164,6 +164,16 @@ def check_phases():
             )
 
 
+def check_decision_numbers():
+    """No two decision records share a number (ADR 0127)."""
+    seen = {}
+    for path in sorted(DECISIONS.glob("[0-9][0-9][0-9][0-9]-*.md")):
+        number = path.name[:4]
+        if number in seen:
+            errors.append(f"{path}: ADR number {number} is already used by {seen[number].name}")
+        seen.setdefault(number, path)
+
+
 def main():
     if not (KT / "README.md").is_file():
         sys.exit(f"{KT}/README.md is missing")
@@ -190,6 +200,7 @@ def main():
                 defined.setdefault(req, path)
 
     check_phases()
+    check_decision_numbers()
 
     for path, req in referenced:
         if req not in defined:

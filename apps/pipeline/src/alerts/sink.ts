@@ -31,7 +31,8 @@ type StateRow = { issue_number: number | null; first_alerted_at: string; occurre
  * Alert delivery (REQ-NFR-019): a GitHub issue labelled `alert` and an email to the ops
  * address. A repeat of the same key (type, environment, source) within 24 hours adds a
  * comment to the open issue and sends nothing else (AC3). Each channel can fail alone;
- * a failure is logged without secrets and never reaches the caller (AC2).
+ * a failure is logged without secrets and never reaches the caller (AC2). When the dedupe
+ * state cannot be read, the alert is sent as a first alert and nothing is stored (ADR 0128).
  */
 export function createAlertSink(options: AlertSinkOptions): AlertSink {
   const deps = { Fetch: options.Fetch, Backoff: options.Backoff };
@@ -48,11 +49,20 @@ export function createAlertSink(options: AlertSinkOptions): AlertSink {
     try {
       const now = options.Now();
       const { Title, Body } = formatAlert(options.Environment, event);
-      const state = await options.Db.prepare(
-        "SELECT issue_number, first_alerted_at, occurrences FROM alert_state WHERE alert_key = ?",
-      )
-        .bind(key)
-        .first<StateRow>();
+      // Without the dedupe state (D1 failing) the alert is still sent, and nothing is stored:
+      // a rare duplicate issue is better than an outage nobody hears of (ADR 0128).
+      let state: StateRow | null = null;
+      let stateReadable = true;
+      try {
+        state = await options.Db.prepare(
+          "SELECT issue_number, first_alerted_at, occurrences FROM alert_state WHERE alert_key = ?",
+        )
+          .bind(key)
+          .first<StateRow>();
+      } catch (error) {
+        stateReadable = false;
+        failure("state", key, error);
+      }
       const repeat =
         state && Date.parse(now) - Date.parse(state.first_alerted_at) < ALERT_DEDUPE_WINDOW_MS;
 
@@ -105,7 +115,9 @@ export function createAlertSink(options: AlertSinkOptions): AlertSink {
       if (!options.Github && !options.Email) {
         log("alert.not_configured", { key });
       }
-      if (delivered) {
+      if (delivered && !stateReadable) {
+        log("alert.sent_without_state", { key, runId: event.RunId, issue: issueNumber });
+      } else if (delivered) {
         // Stored only after delivery: an alert nobody received is tried again next time.
         await options.Db.prepare(
           "INSERT INTO alert_state (alert_key, issue_number, first_alerted_at, last_alerted_at, occurrences) VALUES (?, ?, ?, ?, 1) ON CONFLICT (alert_key) DO UPDATE SET issue_number = excluded.issue_number, first_alerted_at = excluded.first_alerted_at, last_alerted_at = excluded.last_alerted_at, occurrences = 1",

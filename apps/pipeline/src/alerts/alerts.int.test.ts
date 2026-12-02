@@ -312,3 +312,45 @@ describe("REQ-NFR-008: a failed scheduled run raises an alert", () => {
     expect(network.issuesCreated()).toHaveLength(1);
   });
 });
+
+describe("REQ-NFR-019: an alert still goes out while D1 fails (ADR 0128)", () => {
+  it("REQ-NFR-019: a sink whose dedupe read throws still opens the issue and sends the email, and stores nothing", async () => {
+    const h = createHarness();
+    const network = createAlertNetwork();
+    const logs: string[] = [];
+    const db = h.Database.Db;
+    const failing = new Proxy(db, {
+      get(target, property) {
+        if (property === "prepare") {
+          return (sql: string) => {
+            if (sql.includes("alert_state")) {
+              throw new Error("D1_ERROR: internal error");
+            }
+            return target.prepare(sql);
+          };
+        }
+        const value: unknown = Reflect.get(target, property);
+        return typeof value === "function"
+          ? (value as (...args: unknown[]) => unknown).bind(target)
+          : value;
+      },
+    });
+    const sink = createAlertSink({
+      Db: failing,
+      Fetch: network.fetchFn,
+      Backoff: noSleep,
+      Now: () => h.Clock.Now,
+      Environment: "staging",
+      Log: (event) => logs.push(event),
+      Github: { Repo: "SolarnodeCC/didactic-octo-barnacle", Token: GITHUB_TOKEN },
+      Email: { ApiKey: RESEND_KEY, From: "onboarding@resend.dev", To: "ops@example.org" },
+    });
+
+    await sink({ Type: "failed-run", Source: "admission:admission", Summary: "D1 failed" });
+
+    expect(network.issuesCreated()).toHaveLength(1);
+    expect(network.emails()).toHaveLength(1);
+    expect(logs).toContain("alert.sent_without_state");
+    expect(alertRow(h, "failed-run|staging|admission:admission")).toBeUndefined();
+  });
+});

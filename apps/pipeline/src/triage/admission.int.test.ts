@@ -351,7 +351,7 @@ function withFailingSweep(h: Harness): { deps: PipelineDeps; alerts: AlertEvent[
   };
 }
 
-describe("REQ-PROC-010: one failing step does not hold back the day's admission (ADR 0126)", () => {
+describe("REQ-PROC-010: one failing step does not hold back the day's admission (ADR 0127)", () => {
   it("REQ-PROC-010: a retraction sweep that throws still admits, raises one alert, and fails the cron", async () => {
     const { h } = await setup(3, { DailyLimit: 2 });
     const { deps, alerts } = withFailingSweep(h);
@@ -382,5 +382,50 @@ describe("REQ-PROC-010: one failing step does not hold back the day's admission 
 
     expect(admittedIds(h)).toHaveLength(2);
     expect(alerts).toEqual([]);
+  });
+});
+
+describe("REQ-PROC-005: a day whose 11:00 admission did not complete is admitted later the same day (ADR 0128)", () => {
+  const RECOVERY_CRON = "*/30 * * * *";
+
+  function admissionRows(h: Harness): number {
+    return (
+      h.Database.Raw.prepare("SELECT COUNT(*) AS n FROM admission_day WHERE day = ?").get(DAY) as {
+        n: number;
+      }
+    ).n;
+  }
+
+  it("REQ-PROC-005: a recovery trigger after 11:15 with no admission_day row admits the day", async () => {
+    const { h } = await setup(3, { DailyLimit: 2 });
+    h.Clock.Now = `${DAY}T11:30:00.000Z`;
+
+    await runScheduled(h.Deps, RECOVERY_CRON);
+
+    expect(admissionRows(h)).toBe(1);
+    expect(admittedIds(h)).toHaveLength(2);
+  });
+
+  it("REQ-PROC-005: a recovery trigger after the admission ran admits nobody again", async () => {
+    const { h } = await setup(3, { DailyLimit: 2 });
+    await runScheduled(h.Deps, ADMISSION_CRON);
+    const after = decisions(h);
+    h.Clock.Now = `${DAY}T11:30:00.000Z`;
+
+    await runScheduled(h.Deps, RECOVERY_CRON);
+
+    expect(decisions(h)).toEqual(after);
+    expect(admissionRows(h)).toBe(1);
+  });
+
+  it("REQ-PROC-005: a recovery trigger before 11:15 does not admit, so it never races the 11:00 trigger", async () => {
+    const { h } = await setup(3, { DailyLimit: 2 });
+    for (const time of ["10:30", "11:00"]) {
+      h.Clock.Now = `${DAY}T${time}:00.000Z`;
+      await runScheduled(h.Deps, RECOVERY_CRON);
+    }
+
+    expect(admissionRows(h)).toBe(0);
+    expect(admittedIds(h)).toEqual([]);
   });
 });

@@ -19,6 +19,18 @@ class KtTest(ScriptTestCase):
         result = self.assert_passes()
         self.assertIn("kt ok", result.stdout)
 
+    def test_req_nfr_004_fails_on_two_decision_records_with_one_number(self) -> None:
+        self.write(
+            "docs/kt/decisions/0127-a-second-record.md",
+            self.read("docs/kt/decisions/0127-admission-cron-step-isolation.md"),
+        )
+        self.replace(
+            "docs/kt/decisions/README.md",
+            "| [0128]",
+            "| [0127](0127-a-second-record.md) | A second record | Accepted |\n| [0128]",
+        )
+        self.assert_fails_with("ADR number 0127 is already used by")
+
     def test_req_nfr_004_fails_on_missing_frontmatter(self) -> None:
         text = self.read(GLOSSARY)
         self.write(GLOSSARY, text[text.index("# Glossary") :])
