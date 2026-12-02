@@ -34,6 +34,8 @@ export async function runScheduled(
     await probeStep(deps, "triage");
     await probeStep(deps, "extraction");
     await probeStep(deps, "embedding");
+    // A day whose 11:00 admission did not complete is admitted on a later trigger (ADR 0128).
+    await retryMissedAdmission(deps, deps.Now());
     return null;
   }
   const source = CRON_SOURCES[cron];
@@ -59,7 +61,7 @@ export async function runScheduled(
 }
 
 /**
- * The daily admission cron (ADR 0055, ADR 0063, ADR 0126). Yesterday's daily run is reported
+ * The daily admission cron (ADR 0055, ADR 0063, ADR 0127). Yesterday's daily run is reported
  * first (REQ-NFR-005 AC3), retracted publications are swept (REQ-DATA-008), failed steps are
  * re-driven, then the day's admission runs and extraction is queued for the admitted.
  *
@@ -109,6 +111,53 @@ export async function runAdmissionCron(deps: PipelineDeps, day: string): Promise
 
   if (errors.length > 0) {
     throw errors[0];
+  }
+}
+
+/** The recovery cron retries a missed admission only from this UTC time of day (ADR 0128). */
+export const ADMISSION_RETRY_FROM = "11:15";
+
+/**
+ * Admits the day on a recovery trigger when the 11:00 admission did not complete, for example
+ * because D1 failed during the cron (ADR 0128, REQ-PROC-005). It runs from 11:15 UTC, so it never
+ * races the 11:00 trigger, and only while the day has no `admission_day` row; that row is written
+ * by the admission, so the retry stops once one succeeds. Only the admission and the queueing of
+ * its extractions run again: the report, the retraction sweep, and the re-drives catch up on the
+ * next day. A failure is logged and alerted like a failed admission step, and never thrown, so
+ * the other recovery work is not reported as failed.
+ */
+export async function retryMissedAdmission(deps: PipelineDeps, now: string): Promise<boolean> {
+  if (!deps.Triage || now.slice(11, 16) < ADMISSION_RETRY_FROM) {
+    return false;
+  }
+  const day = now.slice(0, 10);
+  try {
+    const ran = await deps.Db.prepare("SELECT 1 AS found FROM admission_day WHERE day = ?")
+      .bind(day)
+      .first<{ found: number }>();
+    if (ran) {
+      return false;
+    }
+    deps.Log?.("admission.retry", { day });
+    const outcome = await admitDay(deps, day);
+    if (outcome.Outcome === "admitted") {
+      await queueAdmittedExtractions(deps, day);
+    }
+    return true;
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "unknown error";
+    deps.Log?.("cron.step_failed", {
+      cron: RECOVERY_CRON,
+      step: "admission-retry",
+      day,
+      error: message,
+    });
+    await notify(deps, {
+      Type: "failed-run",
+      Source: "admission:retry",
+      Summary: `The admission retry failed on ${day}: ${message}`,
+    });
+    return true;
   }
 }
 

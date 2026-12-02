@@ -96,7 +96,7 @@ Migration 0016 is `infrastructure/cloudflare/migrations/0016_review_queue.sql` (
 
 ## Migration 0017: retraction sweep index
 
-Migration 0017 is `infrastructure/cloudflare/migrations/0017_retraction_pending_index.sql` (ADR 0126; REQ-DATA-008). It adds the partial index `publication_retraction_pending_idx` on `publication (id)` where `retracted = 1 AND retraction_handled_at IS NULL`, so the retraction sweep of the admission cron no longer scans every publication. It is expand-only.
+Migration 0017 is `infrastructure/cloudflare/migrations/0017_retraction_pending_index.sql` (ADR 0127; REQ-DATA-008). It adds the partial index `publication_retraction_pending_idx` on `publication (id)` where `retracted = 1 AND retraction_handled_at IS NULL`, so the retraction sweep of the admission cron no longer scans every publication. It is expand-only.
 
 ## Configuration keys
 

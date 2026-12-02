@@ -135,7 +135,8 @@ One decision per file, numbered in order: `NNNN-short-title.md`. A decision is n
 | [0124](0124-review-queue-tags-and-corrections.md) | A daily review queue, error tags, and structured corrections | Accepted |
 | [0125](0125-plan-validation-of-2026-11-28.md) | Plan and requirements validation of 2026-11-28 | Accepted |
 | [0126](0126-tavily-is-the-search-provider.md) | Tavily is the search provider | Accepted |
-| [0126](0126-admission-cron-step-isolation.md) | Admission cron step isolation and the retraction sweep index | Accepted |
+| [0127](0127-admission-cron-step-isolation.md) | Admission cron step isolation and the retraction sweep index | Accepted |
+| [0128](0128-admission-retry-and-alerts-without-d1.md) | Same-day admission retry and alerts without D1 | Accepted |
 
 ## When an ADR is needed
 
