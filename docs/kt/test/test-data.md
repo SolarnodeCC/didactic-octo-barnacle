@@ -2,7 +2,7 @@
 title: Test data
 owner: "@SolarnodeCC"
 status: draft
-last_reviewed: 2026-11-06
+last_reviewed: 2026-12-03
 related: [REQ-TEST-003, REQ-TEST-005, REQ-DATA-010, REQ-AGENT-013]
 ---
 
@@ -34,6 +34,8 @@ related: [REQ-TEST-003, REQ-TEST-005, REQ-DATA-010, REQ-AGENT-013]
 ## Search results
 
 Recordings of the search tool (REQ-AGENT-013) are not fixtures in git. They sit in a private object store, and the repository holds only a manifest per recording: query, date, provider, parameters, result count, and a SHA-256 hash of the stored response, without result text. Tests and golden-set entries name a recording by its manifest ID. Recordings are used only to test our own agents and are neither published nor used for training. The reason and the open provider questions are in ADR 0039. Scrub keys and headers before storing, as for any fixture.
+
+The first 132 recordings (2026-12-03, ADR 0129) are in the private R2 bucket `roi-search-fixtures-staging`, and their manifests in `agents/market/evals/recordings/`. `agents/market/evals/README.md` describes how to record and replay them.
 
 ## Stubbed model responses
 

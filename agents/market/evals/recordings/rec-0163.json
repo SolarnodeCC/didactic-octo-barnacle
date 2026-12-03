@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0163",
+  "Query": "AI transaction monitoring fraud AML platform banks",
+  "RecordedAt": "2026-12-03T17:44:41.752Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "d2a2b17525cb7bd32dd29c48c67ca1cb2b6a8e9209900c3342f54749e5835112",
+  "ObjectKey": "tavily/rec-0163.json"
+}

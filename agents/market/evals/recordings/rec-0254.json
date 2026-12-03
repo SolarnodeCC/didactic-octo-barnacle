@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0254",
+  "Query": "AI pricing optimization vendors e-commerce fashion",
+  "RecordedAt": "2026-12-03T17:46:06.639Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "62768cd21f79374ba0462a59c579f32db23c2c3111833f347762967e7395a432",
+  "ObjectKey": "tavily/rec-0254.json"
+}

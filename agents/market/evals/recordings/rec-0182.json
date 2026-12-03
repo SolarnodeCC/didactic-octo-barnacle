@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0182",
+  "Query": "application modernization market growth CAGR",
+  "RecordedAt": "2026-12-03T17:44:56.625Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "9bf7f75ea97e6afe6b6eabeebec004757563cdc69a3f5d34e629505e67fabdb8",
+  "ObjectKey": "tavily/rec-0182.json"
+}

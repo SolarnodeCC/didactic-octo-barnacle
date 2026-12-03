@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0133",
+  "Query": "AI psychiatric intake assessment software",
+  "RecordedAt": "2026-12-03T17:44:08.881Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "4eb109e3fae4fb992833843468fc2ff93aef453e308f1ed9dd13abe5db8ecff0",
+  "ObjectKey": "tavily/rec-0133.json"
+}

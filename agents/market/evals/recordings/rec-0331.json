@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0331",
+  "Query": "actuarial software market size",
+  "RecordedAt": "2026-12-03T17:47:12.523Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "58ce32a508805261d80d07c0c030f1349a74c529d54495a62799615f9c5bd909",
+  "ObjectKey": "tavily/rec-0331.json"
+}

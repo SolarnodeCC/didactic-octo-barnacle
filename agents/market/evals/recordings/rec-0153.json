@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0153",
+  "Query": "payer underpayment detection software hospitals",
+  "RecordedAt": "2026-12-03T17:44:31.269Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "74cdf848d135945f68a07f8d7ade5a9e39b4df62c73ae957632a404fc9aa4da6",
+  "ObjectKey": "tavily/rec-0153.json"
+}

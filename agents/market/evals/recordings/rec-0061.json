@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0061",
+  "Query": "fraud detection and prevention market size banking",
+  "RecordedAt": "2026-12-03T17:43:02.592Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "6ccc2a3e937c781cd04ed2934b87c79edc08119c8c97395c61a6d8867c566597",
+  "ObjectKey": "tavily/rec-0061.json"
+}

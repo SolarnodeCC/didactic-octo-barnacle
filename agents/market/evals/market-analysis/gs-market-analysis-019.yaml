@@ -1,0 +1,27 @@
+id: gs-market-analysis-019
+publicationFixture: ../../extraction/evals/fixtures/arxiv/2605.15165.json
+candidateRef: ../../extraction/evals/extraction/gs-extraction-023.yaml#0
+researchAnalystRef: ../../analysis/evals/research-analyst/gs-research-analyst-019.yaml
+problemDiscoveryRef: ../../analysis/evals/problem-discovery/gs-problem-discovery-019.yaml
+searches:
+  - rec-0191
+  - rec-0192
+expected:
+  samRangeEur:
+    - 10000000
+    - 1000000000
+  cagrRange:
+    - 7
+    - 15
+  geographies:
+    - EU
+    - EU27
+    - EU-27
+    - European Union
+    - Europe
+    - EEA
+    - United States
+    - US
+    - USA
+    - U.S.
+notes: Staffing guidance for public-benefit call centers; contact center workforce management is USD 3-7 billion globally. The customer is in the US. Drafted by Claude on 2026-12-03 from the recorded search results; pending review by Remco Oostelaar (ADR 0129).

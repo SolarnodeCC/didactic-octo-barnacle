@@ -1,0 +1,18 @@
+id: gs-competition-028
+publicationFixture: ../../extraction/evals/fixtures/arxiv/2604.26150.json
+candidateRef: ../../extraction/evals/extraction/gs-extraction-031.yaml#0
+researchAnalystRef: ../../analysis/evals/research-analyst/gs-research-analyst-028.yaml
+problemDiscoveryRef: ../../analysis/evals/problem-discovery/gs-problem-discovery-028.yaml
+searches:
+  - rec-0283
+  - rec-0284
+expected:
+  competitorsInclude:
+    - name: Technosylva
+      domain: technosylva.com
+    - name: Pyrologix
+      domain: pyrologix.com
+  saturationRange:
+    - 2
+    - 3
+notes: Required competitors appear in the recorded results. Drafted by Claude on 2026-12-03 from the recorded search results; pending review by Remco Oostelaar (ADR 0129).

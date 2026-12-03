@@ -1,0 +1,23 @@
+id: gs-market-analysis-017
+publicationFixture: ../../extraction/evals/fixtures/arxiv/2608.22389.json
+candidateRef: ../../extraction/evals/extraction/gs-extraction-019.yaml#0
+researchAnalystRef: ../../analysis/evals/research-analyst/gs-research-analyst-017.yaml
+problemDiscoveryRef: ../../analysis/evals/problem-discovery/gs-problem-discovery-017.yaml
+searches:
+  - rec-0171
+  - rec-0172
+expected:
+  samRangeEur:
+    - 30000000
+    - 3000000000
+  cagrRange:
+    - 10
+    - 20
+  geographies:
+    - EU
+    - EU27
+    - EU-27
+    - European Union
+    - Europe
+    - EEA
+notes: Real-time AML for European payment service providers; Europe AML software is USD 0.5-2.5 billion. Drafted by Claude on 2026-12-03 from the recorded search results; pending review by Remco Oostelaar (ADR 0129).

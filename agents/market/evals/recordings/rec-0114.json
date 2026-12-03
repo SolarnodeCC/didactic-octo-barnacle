@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0114",
+  "Query": "predictive staffing analytics vendors hospitals",
+  "RecordedAt": "2026-12-03T17:43:53.737Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "b253757efc618d1d07538e2c12b197d2fe33310dca17c4099c43ad68fbd60ae2",
+  "ObjectKey": "tavily/rec-0114.json"
+}

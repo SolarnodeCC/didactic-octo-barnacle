@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0322",
+  "Query": "AI in insurance market growth CAGR",
+  "RecordedAt": "2026-12-03T17:47:05.532Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "100a146f10f65e63442b465a68a40fd1f88c305b0ce3ec9933a0ba1d18cdb526",
+  "ObjectKey": "tavily/rec-0322.json"
+}

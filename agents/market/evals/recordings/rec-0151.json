@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0151",
+  "Query": "healthcare revenue cycle management market size",
+  "RecordedAt": "2026-12-03T17:44:25.182Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "9e8bfbce6cc3b205651707b1f4ec43c365e2fd5e2b6581f60ce15185316532e7",
+  "ObjectKey": "tavily/rec-0151.json"
+}

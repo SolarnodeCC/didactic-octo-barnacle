@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0124",
+  "Query": "AI chart review clinical quality improvement vendors",
+  "RecordedAt": "2026-12-03T17:44:02.518Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "f923d7080e3b7274badfed41f1d5b3f1e593df1a9f2cddc0fde5abc1f20f17a2",
+  "ObjectKey": "tavily/rec-0124.json"
+}

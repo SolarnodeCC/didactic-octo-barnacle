@@ -1,0 +1,27 @@
+id: gs-market-analysis-015
+publicationFixture: ../../extraction/evals/fixtures/arxiv/2610.27684.json
+candidateRef: ../../extraction/evals/extraction/gs-extraction-017.yaml#0
+researchAnalystRef: ../../analysis/evals/research-analyst/gs-research-analyst-015.yaml
+problemDiscoveryRef: ../../analysis/evals/problem-discovery/gs-problem-discovery-015.yaml
+searches:
+  - rec-0151
+  - rec-0152
+expected:
+  samRangeEur:
+    - 10000000
+    - 1000000000
+  cagrRange:
+    - 10
+    - 18
+  geographies:
+    - EU
+    - EU27
+    - EU-27
+    - European Union
+    - Europe
+    - EEA
+    - United States
+    - US
+    - USA
+    - U.S.
+notes: Underpayment and denial pattern detection; denial management software is USD 1.3-4.6 billion, mostly US. Drafted by Claude on 2026-12-03 from the recorded search results; pending review by Remco Oostelaar (ADR 0129).

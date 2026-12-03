@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0263",
+  "Query": "wind farm maintenance scheduling optimization software",
+  "RecordedAt": "2026-12-03T17:46:12.731Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "7029219a2bf8858011858ae65047770f9dbc1b41c5ab426d3d70675386425a0c",
+  "ObjectKey": "tavily/rec-0263.json"
+}

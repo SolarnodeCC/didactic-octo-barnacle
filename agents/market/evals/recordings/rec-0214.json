@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0214",
+  "Query": "compliance documentation management software automotive OEM",
+  "RecordedAt": "2026-12-03T17:45:24.682Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "0a37882fb68bba80fded80556efd723d7d6ca031f4d0275e0f13a456fd301c0b",
+  "ObjectKey": "tavily/rec-0214.json"
+}

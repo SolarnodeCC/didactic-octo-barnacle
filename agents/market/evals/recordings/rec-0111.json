@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0111",
+  "Query": "nurse scheduling software market size",
+  "RecordedAt": "2026-12-03T17:43:47.564Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "e0a5a9201f69455a4b82d9f48649c5bc3e4624caebd836827a38d6eb5c33957b",
+  "ObjectKey": "tavily/rec-0111.json"
+}

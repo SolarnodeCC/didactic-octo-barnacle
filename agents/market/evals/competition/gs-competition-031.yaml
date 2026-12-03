@@ -1,0 +1,18 @@
+id: gs-competition-031
+publicationFixture: ../../extraction/evals/fixtures/arxiv/2609.20080.json
+candidateRef: ../../extraction/evals/extraction/gs-extraction-034.yaml#0
+researchAnalystRef: ../../analysis/evals/research-analyst/gs-research-analyst-031.yaml
+problemDiscoveryRef: ../../analysis/evals/problem-discovery/gs-problem-discovery-031.yaml
+searches:
+  - rec-0313
+  - rec-0314
+expected:
+  competitorsInclude:
+    - name: Systematic
+      aliases:
+        - SitaWare
+      domain: systematic.com
+  saturationRange:
+    - 2
+    - 3
+notes: Required competitors appear in the recorded results. Drafted by Claude on 2026-12-03 from the recorded search results; pending review by Remco Oostelaar (ADR 0129).

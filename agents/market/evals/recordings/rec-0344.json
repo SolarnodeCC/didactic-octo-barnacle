@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0344",
+  "Query": "regulatory intelligence software medical devices vendors",
+  "RecordedAt": "2026-12-03T17:47:28.249Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "18174b669170b36c2631511c6ce63882ad5d2e63de251dc62c32b84759fc86e7",
+  "ObjectKey": "tavily/rec-0344.json"
+}

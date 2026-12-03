@@ -49,6 +49,9 @@ importers:
       '@anthropic-ai/sdk':
         specifier: ^1.8.0
         version: 1.8.0(zod@4.6.7)
+      '@roi/agent-market':
+        specifier: workspace:*
+        version: link:../market
       '@roi/models':
         specifier: workspace:*
         version: link:../../packages/models

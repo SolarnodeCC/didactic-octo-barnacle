@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0142",
+  "Query": "telehealth triage market growth CAGR",
+  "RecordedAt": "2026-12-03T17:44:17.821Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "564bb2c182bc600e621d63a27d4bd746163d8b2f1e3c853eb74d7fb2021a1eca",
+  "ObjectKey": "tavily/rec-0142.json"
+}

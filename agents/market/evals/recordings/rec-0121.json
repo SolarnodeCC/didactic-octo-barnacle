@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0121",
+  "Query": "healthcare quality management software market size",
+  "RecordedAt": "2026-12-03T17:43:55.582Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "2efa5f5d02098741eddde3858dd2897dd150134012da05293e343d75ed949299",
+  "ObjectKey": "tavily/rec-0121.json"
+}

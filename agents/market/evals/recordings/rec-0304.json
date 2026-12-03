@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0304",
+  "Query": "integrated maintenance and fleet scheduling software airlines",
+  "RecordedAt": "2026-12-03T17:46:51.889Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "19ec8e4c2443cd2837fdaaef32a7887a822b25048a8d608c420310a31da2bfdb",
+  "ObjectKey": "tavily/rec-0304.json"
+}

@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0243",
+  "Query": "fresh food demand forecasting software grocery",
+  "RecordedAt": "2026-12-03T17:45:55.145Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "cebfe8cc67149cdf2fb97fb92c6d1b9176e13211440fcfd56db9d67a1e2fceff",
+  "ObjectKey": "tavily/rec-0243.json"
+}

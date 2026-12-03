@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0073",
+  "Query": "InnerSource platform reusable software asset management",
+  "RecordedAt": "2026-12-03T17:43:15.450Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "8844f3927f9b59ecc86729bc8f6223e5b1b32caaf1306139ce1a0963d58d3d3f",
+  "ObjectKey": "tavily/rec-0073.json"
+}

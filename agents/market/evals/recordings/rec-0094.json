@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0094",
+  "Query": "symptom checker and digital triage vendors",
+  "RecordedAt": "2026-12-03T17:43:38.065Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "792501365e401109b03b3807dfc2fad931992d40154dd3fea4f3577b1811207a",
+  "ObjectKey": "tavily/rec-0094.json"
+}

@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0274",
+  "Query": "utility asset failure risk prediction software vendors",
+  "RecordedAt": "2026-12-03T17:46:25.906Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "1f643bb23ff687b9da213f3b1d550079932d173301f9be871162672a8dde32c1",
+  "ObjectKey": "tavily/rec-0274.json"
+}

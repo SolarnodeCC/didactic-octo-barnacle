@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0031",
+  "Query": "software supply chain security market size",
+  "RecordedAt": "2026-12-03T17:42:45.151Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "ef82e2a70eaaeeb1bfbcb2af527546f865de7cbf1305baa953fc71f544063cf3",
+  "ObjectKey": "tavily/rec-0031.json"
+}

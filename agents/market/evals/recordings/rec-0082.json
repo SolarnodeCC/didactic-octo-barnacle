@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0082",
+  "Query": "AI compliance and risk management software market growth EU AI Act",
+  "RecordedAt": "2026-12-03T17:43:23.191Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "b560ae2df7d976568d38e9b8ea1cf7ba7aae254cc96bb70089ae557e344a7fb1",
+  "ObjectKey": "tavily/rec-0082.json"
+}

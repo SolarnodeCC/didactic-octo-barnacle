@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0194",
+  "Query": "contact center workforce management staffing software vendors",
+  "RecordedAt": "2026-12-03T17:45:11.699Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "a7f51e0391e279e2cbf122ba688fbaaa3a9071adf76af20757ab0eb195b1dd85",
+  "ObjectKey": "tavily/rec-0194.json"
+}

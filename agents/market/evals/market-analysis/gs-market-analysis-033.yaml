@@ -1,0 +1,23 @@
+id: gs-market-analysis-033
+publicationFixture: ../../extraction/evals/fixtures/arxiv/2606.06089.json
+candidateRef: ../../extraction/evals/extraction/gs-extraction-036.yaml#0
+researchAnalystRef: ../../analysis/evals/research-analyst/gs-research-analyst-033.yaml
+problemDiscoveryRef: ../../analysis/evals/problem-discovery/gs-problem-discovery-033.yaml
+searches:
+  - rec-0331
+  - rec-0332
+expected:
+  samRangeEur:
+    - 20000000
+    - 2000000000
+  cagrRange:
+    - 8
+    - 15
+  geographies:
+    - EU
+    - EU27
+    - EU-27
+    - European Union
+    - Europe
+    - EEA
+notes: Unstructured-data extraction for actuaries, between actuarial software (USD 2 billion) and insurance analytics. Drafted by Claude on 2026-12-03 from the recorded search results; pending review by Remco Oostelaar (ADR 0129).

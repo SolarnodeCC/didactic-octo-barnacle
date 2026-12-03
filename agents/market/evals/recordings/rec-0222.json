@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0222",
+  "Query": "automotive aftermarket diagnostics market growth CAGR",
+  "RecordedAt": "2026-12-03T17:45:29.993Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "84cb37fb5d00dbb6071915787b1880aec4fc348fe62e4c34c7ecb2d4a41672a2",
+  "ObjectKey": "tavily/rec-0222.json"
+}

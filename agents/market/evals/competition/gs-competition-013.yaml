@@ -1,0 +1,16 @@
+id: gs-competition-013
+publicationFixture: ../../extraction/evals/fixtures/arxiv/2609.21149.json
+candidateRef: ../../extraction/evals/extraction/gs-extraction-014.yaml#0
+researchAnalystRef: ../../analysis/evals/research-analyst/gs-research-analyst-013.yaml
+problemDiscoveryRef: ../../analysis/evals/problem-discovery/gs-problem-discovery-013.yaml
+searches:
+  - rec-0133
+  - rec-0134
+expected:
+  competitorsInclude:
+    - name: Bluejay
+      domain: getbluejay.ai
+  saturationRange:
+    - 2
+    - 3
+notes: Required competitors appear in the recorded results. Drafted by Claude on 2026-12-03 from the recorded search results; pending review by Remco Oostelaar (ADR 0129).

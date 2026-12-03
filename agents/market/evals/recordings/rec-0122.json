@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0122",
+  "Query": "clinical analytics software market growth CAGR",
+  "RecordedAt": "2026-12-03T17:43:58.395Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "02443d5b18f1707bd498be29514b1b5bed01298a9af99ac2570af8866ea11160",
+  "ObjectKey": "tavily/rec-0122.json"
+}

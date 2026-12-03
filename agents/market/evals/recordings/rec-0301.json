@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0301",
+  "Query": "airline operations optimization software market size",
+  "RecordedAt": "2026-12-03T17:46:45.988Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "02e2bc972a35bc3b045d6dbd60dbd3c6f96cb7ec8d9e639a58e123f2b56d4a91",
+  "ObjectKey": "tavily/rec-0301.json"
+}

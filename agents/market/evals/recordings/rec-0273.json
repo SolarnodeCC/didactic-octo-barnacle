@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0273",
+  "Query": "power line vegetation risk satellite analytics",
+  "RecordedAt": "2026-12-03T17:46:23.971Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "cb4e1d4c1fefb796f61fe9e0baabe5b6d2118e7aaf4eab1b246860096595ab64",
+  "ObjectKey": "tavily/rec-0273.json"
+}

@@ -66,3 +66,34 @@ export {
   buildRelevancePrompt,
   type RelevanceInput,
 } from "./relevance.js";
+
+export { marketContextLines, type MarketContext } from "./market-context.js";
+
+export {
+  MAX_PROPOSED_QUERIES,
+  SEARCH_QUERIES_CONTRACT,
+  SEARCH_QUERIES_PROMPT_VERSION,
+  SEARCH_QUERIES_SAMPLING,
+  buildSearchQueriesPrompt,
+  searchQueriesSystem,
+  type SearchPurpose,
+  type SearchQueriesOutput,
+} from "./search-queries.js";
+
+export {
+  MARKET_ANALYSIS_CONTRACT,
+  MARKET_ANALYSIS_PROMPT_VERSION,
+  MARKET_ANALYSIS_SAMPLING,
+  MARKET_ANALYSIS_SYSTEM,
+  buildMarketAnalysisPrompt,
+  type MarketAnalysisInput,
+} from "./market-analysis.js";
+
+export {
+  COMPETITION_CONTRACT,
+  COMPETITION_PROMPT_VERSION,
+  COMPETITION_SAMPLING,
+  COMPETITION_SYSTEM,
+  buildCompetitionPrompt,
+  type CompetitionInput,
+} from "./competition.js";

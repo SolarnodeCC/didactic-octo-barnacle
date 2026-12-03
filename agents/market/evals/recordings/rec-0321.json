@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0321",
+  "Query": "insurance underwriting software market size",
+  "RecordedAt": "2026-12-03T17:47:03.443Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "9caad80e08890870c5323d72079576079373e2a241f1e1765519f4061e4f9923",
+  "ObjectKey": "tavily/rec-0321.json"
+}

@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0083",
+  "Query": "fundamental rights impact assessment tool EU AI Act",
+  "RecordedAt": "2026-12-03T17:43:25.322Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "398dc7593aa6aeddc41a78fb34068843e4f91633ffa3f7a8c322464267d7bbee",
+  "ObjectKey": "tavily/rec-0083.json"
+}

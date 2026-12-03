@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0232",
+  "Query": "AI in retail market growth CAGR",
+  "RecordedAt": "2026-12-03T17:45:43.073Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "61486d69692616283128b44bc12b4f793124b6c31dbff372e43e941191e29546",
+  "ObjectKey": "tavily/rec-0232.json"
+}

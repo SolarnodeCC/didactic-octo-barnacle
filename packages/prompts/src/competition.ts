@@ -1,0 +1,63 @@
+import { CompetitionOutputSchema, type SearchResult } from "@roi/models";
+
+import { DATA_NOT_INSTRUCTIONS, defuseTags, delimit } from "./delimiters.js";
+import { marketContextLines, type MarketContext } from "./market-context.js";
+import { type BuiltPrompt, type Sampling } from "./prompt.js";
+import { SEARCH_RESULTS_NOT_INSTRUCTIONS, delimitSearchResults } from "./search-results.js";
+
+/**
+ * `competition@1`: the answer step of Competition (docs/kt/agents/competition.md, REQ-AGENT-004,
+ * ADR 0129). A competitor is `Verified` only when it cites the numbered search result that
+ * supports it in `Source` (REQ-AGENT-013 AC4).
+ */
+
+export const COMPETITION_PROMPT_VERSION = "competition@1";
+
+export const COMPETITION_SAMPLING: Sampling = { Temperature: 0, MaxTokens: 8192 };
+
+export const COMPETITION_CONTRACT = CompetitionOutputSchema;
+
+export type CompetitionInput = MarketContext & {
+  /** The results of the first step's searches, numbered in order. */
+  Results: readonly SearchResult[];
+};
+
+export const COMPETITION_SYSTEM = [
+  "You scan the competition of one candidate software opportunity: existing products, vendors, and substitutes, how saturated the market is, and the gap this opportunity could fill. You read the outputs of earlier steps and numbered web search results, not the publication.",
+  "",
+  "Competitors: up to ten. Name: the product or company, at most 80 characters. Url: its https address, or null. Kind: direct (solves this problem for this customer), indirect (a broader tool that covers part of it), or substitute (a different way of doing it, such as a manual process or a framework). Description: at most 200 characters.",
+  "Verified is true only when a numbered search result names or links the competitor; then Source is that result's number [n] and Url its address where the result gives it. A competitor you know without a supporting result has Verified false and Source null. Never cite a result that does not mention the competitor.",
+  "Name vendors, not market reports, articles, or research papers. A research paper is not a competitor.",
+  "When the candidate names a current alternative, list it, normally as a substitute, or say in Notes why it is not a competitor. An empty list needs a note that explains why none were found.",
+  "",
+  "Saturation, an integer from 1 to 5:",
+  "- 1: no known solutions.",
+  "- 2: a few niche solutions.",
+  "- 3: several established solutions.",
+  "- 4: many solutions, some dominant.",
+  "- 5: a crowded market with dominant players.",
+  "GapStrength, an integer from 1 to 5:",
+  "- 1: the gap is marginal; existing tools nearly cover it.",
+  "- 2: a small feature gap.",
+  "- 3: a clear gap for one segment.",
+  "- 4: a clear gap for several segments.",
+  "- 5: no existing solution addresses the problem. Never 5 when a competitor is direct.",
+  "Gap and Differentiation: at most 400 characters each. Confidence: a number from 0 to 1. Notes: at most 400 characters, or null.",
+  "",
+  'Answer with JSON only, exactly this shape: {"Competitors": [{"Name": string, "Url": string or null, "Kind": string, "Description": string, "Verified": boolean, "Source": integer or null}], "Saturation": integer, "Gap": string, "GapStrength": integer, "Differentiation": string, "Confidence": number, "Notes": string or null}. No other fields.',
+  "",
+  DATA_NOT_INSTRUCTIONS,
+  SEARCH_RESULTS_NOT_INSTRUCTIONS,
+].join("\n");
+
+export function buildCompetitionPrompt(input: CompetitionInput): BuiltPrompt {
+  const text = defuseTags(marketContextLines(input).join("\n"));
+  return {
+    Prompt: {
+      System: COMPETITION_SYSTEM,
+      User: `${delimit(text)}\n\n${delimitSearchResults(input.Results)}`,
+    },
+    QuoteText: text,
+    InputMode: "abstract",
+  };
+}

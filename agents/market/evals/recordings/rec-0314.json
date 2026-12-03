@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0314",
+  "Query": "agentic AI defense C2 software vendors",
+  "RecordedAt": "2026-12-03T17:47:01.398Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "6fbec241d33295874ae9cfced82e035794ee9bb70b14e78f3b0349e0d1615256",
+  "ObjectKey": "tavily/rec-0314.json"
+}

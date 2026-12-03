@@ -33,7 +33,7 @@ export const ANALYSIS_EVALS_DIR = join(
 
 const Range = z.tuple([z.number().int(), z.number().int()]);
 
-const ResearchAnalystEntrySchema = z.object({
+export const ResearchAnalystEntrySchema = z.object({
   id: z.string(),
   publicationFixture: z.string(),
   candidateRef: z.string(),
@@ -51,7 +51,7 @@ const ResearchAnalystEntrySchema = z.object({
   }),
 });
 
-const ProblemDiscoveryEntrySchema = z.object({
+export const ProblemDiscoveryEntrySchema = z.object({
   id: z.string(),
   publicationFixture: z.string(),
   candidateRef: z.string(),
@@ -119,7 +119,7 @@ export function resolveCandidate(dir: string, ref: string): Candidate {
   return candidate;
 }
 
-function readYaml<T>(dir: string, file: string, schema: z.ZodType<T>): T {
+export function readYaml<T>(dir: string, file: string, schema: z.ZodType<T>): T {
   return schema.parse(parse(readFileSync(join(dir, file), "utf8")));
 }
 

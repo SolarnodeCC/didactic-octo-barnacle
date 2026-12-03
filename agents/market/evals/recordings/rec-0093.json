@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0093",
+  "Query": "WhatsApp health helpline triage chatbot nurses",
+  "RecordedAt": "2026-12-03T17:43:34.855Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "025846d65ad584c708497c9079a1b54d2550c7f8820cf4821105d58b674a8a63",
+  "ObjectKey": "tavily/rec-0093.json"
+}

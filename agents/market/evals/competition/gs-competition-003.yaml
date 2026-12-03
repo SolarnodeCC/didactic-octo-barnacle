@@ -1,0 +1,19 @@
+id: gs-competition-003
+publicationFixture: ../../extraction/evals/fixtures/arxiv/2610.40071.json
+candidateRef: ../../extraction/evals/extraction/gs-extraction-003.yaml#0
+researchAnalystRef: ../../analysis/evals/research-analyst/gs-research-analyst-003.yaml
+problemDiscoveryRef: ../../analysis/evals/problem-discovery/gs-problem-discovery-003.yaml
+searches:
+  - rec-0033
+  - rec-0034
+expected:
+  competitorsInclude:
+    - name: MintMCP
+      domain: mintmcp.com
+    - name: in-toto
+      aliases:
+        - intoto
+  saturationRange:
+    - 2
+    - 3
+notes: Required competitors appear in the recorded results. Drafted by Claude on 2026-12-03 from the recorded search results; pending review by Remco Oostelaar (ADR 0129).

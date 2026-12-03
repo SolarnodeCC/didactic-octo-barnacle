@@ -1,0 +1,23 @@
+id: gs-market-analysis-002
+publicationFixture: ../../extraction/evals/fixtures/arxiv/2610.40164.json
+candidateRef: ../../extraction/evals/extraction/gs-extraction-002.yaml#0
+researchAnalystRef: ../../analysis/evals/research-analyst/gs-research-analyst-002.yaml
+problemDiscoveryRef: ../../analysis/evals/problem-discovery/gs-problem-discovery-002.yaml
+searches:
+  - rec-0021
+  - rec-0022
+expected:
+  samRangeEur:
+    - 1000000
+    - 100000000
+  cagrRange:
+    - 5
+    - 20
+  geographies:
+    - EU
+    - EU27
+    - EU-27
+    - European Union
+    - Europe
+    - EEA
+notes: Ownership data and indices for national media regulators is a narrow public-sector niche of media monitoring. Drafted by Claude on 2026-12-03 from the recorded search results; pending review by Remco Oostelaar (ADR 0129).

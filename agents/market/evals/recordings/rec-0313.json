@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0313",
+  "Query": "AI decision support command and control military",
+  "RecordedAt": "2026-12-03T17:46:59.118Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "9769145cb18467127c4ec8720e9e426015da862788370dfbaad52df646eacafb",
+  "ObjectKey": "tavily/rec-0313.json"
+}

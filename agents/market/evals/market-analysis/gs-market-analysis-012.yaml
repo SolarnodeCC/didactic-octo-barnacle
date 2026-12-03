@@ -1,0 +1,23 @@
+id: gs-market-analysis-012
+publicationFixture: ../../extraction/evals/fixtures/arxiv/2609.10421.json
+candidateRef: ../../extraction/evals/extraction/gs-extraction-013.yaml#0
+researchAnalystRef: ../../analysis/evals/research-analyst/gs-research-analyst-012.yaml
+problemDiscoveryRef: ../../analysis/evals/problem-discovery/gs-problem-discovery-012.yaml
+searches:
+  - rec-0121
+  - rec-0122
+expected:
+  samRangeEur:
+    - 5000000
+    - 500000000
+  cagrRange:
+    - 8
+    - 22
+  geographies:
+    - EU
+    - EU27
+    - EU-27
+    - European Union
+    - Europe
+    - EEA
+notes: Screening ED revisits for quality review is a niche of healthcare quality management software (USD 1-4 billion). Drafted by Claude on 2026-12-03 from the recorded search results; pending review by Remco Oostelaar (ADR 0129).

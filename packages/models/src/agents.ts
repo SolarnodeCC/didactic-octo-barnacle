@@ -15,6 +15,15 @@ const Confidence = z.number().min(0).max(1);
 const Notes = z.string().max(400).nullable();
 const Basis = z.enum(["sourced", "estimated"]);
 
+/**
+ * The number `[n]` of the search result a value rests on, as `delimitSearchResults` numbered it
+ * (ADR 0129). The pipeline turns it into `external-url` evidence with the result's URL and
+ * retrieval time (REQ-AGENT-013 AC4). Null or absent when nothing was cited.
+ */
+export const SourceSchema = z.number().int().min(1).max(50).nullable().optional();
+
+const SOURCED_NEEDS_SOURCE = "Basis sourced cites a search result in Source (REQ-AGENT-013 AC4)";
+
 /** A market figure is a range in one currency, never a single number (market-analysis.md). */
 export const MarketFigureSchema = z
   .object({
@@ -23,8 +32,13 @@ export const MarketFigureSchema = z
     Year: z.number().int().min(2000).max(2100),
     Geography: z.string().min(1).max(60),
     Basis,
+    Source: SourceSchema,
   })
   .strict()
+  .refine((figure) => figure.Basis !== "sourced" || typeof figure.Source === "number", {
+    path: ["Source"],
+    message: SOURCED_NEEDS_SOURCE,
+  })
   .refine((figure) => figure.Low.Currency === figure.High.Currency, {
     path: ["High"],
     message: "Low and High use the same currency",
@@ -45,8 +59,13 @@ export const MarketAnalysisOutputSchema = z
         CagrPercent: z.number().min(-50).max(100),
         Period: z.string().min(1).max(20),
         Basis,
+        Source: SourceSchema,
       })
-      .strict(),
+      .strict()
+      .refine((growth) => growth.Basis !== "sourced" || typeof growth.Source === "number", {
+        path: ["Source"],
+        message: SOURCED_NEEDS_SOURCE,
+      }),
     Method: z.enum(["top-down", "bottom-up"]),
     Assumptions: z.array(z.string().min(1).max(200)).min(1).max(5),
     Confidence,
@@ -58,6 +77,12 @@ export const MarketAnalysisOutputSchema = z
       output.SAM.High.Currency !== output.TAM.High.Currency ||
       output.SAM.High.Amount <= output.TAM.High.Amount,
     { path: ["SAM"], message: "SAM is not larger than TAM" },
+  )
+  .refine(
+    (output) =>
+      output.Confidence <= 0.5 ||
+      [output.TAM.Basis, output.SAM.Basis, output.GrowthRate.Basis].includes("sourced"),
+    { path: ["Confidence"], message: "Confidence is at most 0.5 when no figure is sourced" },
   );
 export type MarketAnalysisOutput = z.infer<typeof MarketAnalysisOutputSchema>;
 
@@ -69,8 +94,14 @@ export const CompetitorSchema = z
     Description: z.string().min(1).max(200),
     /** True only when the search tool found it (REQ-AGENT-013). */
     Verified: z.boolean(),
+    /** The search result that supports it; required when `Verified` (ADR 0129). */
+    Source: SourceSchema,
   })
-  .strict();
+  .strict()
+  .refine((competitor) => !competitor.Verified || typeof competitor.Source === "number", {
+    path: ["Source"],
+    message: "Verified: true cites the supporting search result in Source (REQ-AGENT-013 AC4)",
+  });
 export type Competitor = z.infer<typeof CompetitorSchema>;
 
 /** Competition (REQ-AGENT-004). */
@@ -84,7 +115,11 @@ export const CompetitionOutputSchema = z
     Confidence,
     Notes,
   })
-  .strict();
+  .strict()
+  .refine(
+    (output) => output.GapStrength < 5 || !output.Competitors.some((c) => c.Kind === "direct"),
+    { path: ["GapStrength"], message: "GapStrength 5 is invalid with a direct competitor" },
+  );
 export type CompetitionOutput = z.infer<typeof CompetitionOutputSchema>;
 
 const BriefEntrySchema = z

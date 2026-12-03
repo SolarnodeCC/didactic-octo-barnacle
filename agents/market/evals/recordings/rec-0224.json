@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0224",
+  "Query": "aftermarket remote vehicle diagnostics vendors",
+  "RecordedAt": "2026-12-03T17:45:37.922Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "fd4a24d3d60a514eb52f216ab4f2aaed58f89c513e2b811ef0bfd23f1bcf0d19",
+  "ObjectKey": "tavily/rec-0224.json"
+}

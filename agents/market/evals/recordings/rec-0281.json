@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0281",
+  "Query": "wildfire risk management utilities market size",
+  "RecordedAt": "2026-12-03T17:46:28.188Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "0c6def68757bdbbb7d51aa5b2d40f20b3a0820c3b2163adf542c6b504b47e1fc",
+  "ObjectKey": "tavily/rec-0281.json"
+}

@@ -137,6 +137,7 @@ One decision per file, numbered in order: `NNNN-short-title.md`. A decision is n
 | [0126](0126-tavily-is-the-search-provider.md) | Tavily is the search provider | Accepted |
 | [0127](0127-admission-cron-step-isolation.md) | Admission cron step isolation and the retraction sweep index | Accepted |
 | [0128](0128-admission-retry-and-alerts-without-d1.md) | Same-day admission retry and alerts without D1 | Accepted |
+| [0129](0129-market-and-competition-search-in-two-steps.md) | Market Analysis and Competition search in two steps | Accepted |
 
 ## When an ADR is needed
 

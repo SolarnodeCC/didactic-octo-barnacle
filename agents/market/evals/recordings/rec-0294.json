@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0294",
+  "Query": "aircraft technical documentation AI assistant vendors",
+  "RecordedAt": "2026-12-03T17:46:43.854Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "a885881761c8b0a431e4bea826f1dadf09d520e22b2b188748d867fdb9a33653",
+  "ObjectKey": "tavily/rec-0294.json"
+}

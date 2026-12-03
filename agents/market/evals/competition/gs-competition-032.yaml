@@ -1,0 +1,19 @@
+id: gs-competition-032
+publicationFixture: ../../extraction/evals/fixtures/arxiv/2609.37454.json
+candidateRef: ../../extraction/evals/extraction/gs-extraction-035.yaml#0
+researchAnalystRef: ../../analysis/evals/research-analyst/gs-research-analyst-032.yaml
+problemDiscoveryRef: ../../analysis/evals/problem-discovery/gs-problem-discovery-032.yaml
+searches:
+  - rec-0323
+  - rec-0324
+expected:
+  competitorsInclude:
+    - name: hyperexponential
+      aliases:
+        - hx
+    - name: CogniSure
+      domain: cognisure.ai
+  saturationRange:
+    - 3
+    - 4
+notes: Required competitors appear in the recorded results. Drafted by Claude on 2026-12-03 from the recorded search results; pending review by Remco Oostelaar (ADR 0129).

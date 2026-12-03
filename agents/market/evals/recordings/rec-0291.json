@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0291",
+  "Query": "aircraft maintenance software market size",
+  "RecordedAt": "2026-12-03T17:46:37.128Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "c23a8a6a586cb14dd66cd69d6a58953badbcc2737b461449e3c17489abc718e6",
+  "ObjectKey": "tavily/rec-0291.json"
+}

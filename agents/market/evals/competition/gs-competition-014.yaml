@@ -1,0 +1,18 @@
+id: gs-competition-014
+publicationFixture: ../../extraction/evals/fixtures/arxiv/2610.32469.json
+candidateRef: ../../extraction/evals/extraction/gs-extraction-016.yaml#0
+researchAnalystRef: ../../analysis/evals/research-analyst/gs-research-analyst-014.yaml
+problemDiscoveryRef: ../../analysis/evals/problem-discovery/gs-problem-discovery-014.yaml
+searches:
+  - rec-0143
+  - rec-0144
+expected:
+  competitorsInclude:
+    - name: ClearTriage
+      domain: cleartriage.com
+    - name: Infermedica
+      domain: infermedica.com
+  saturationRange:
+    - 3
+    - 4
+notes: Required competitors appear in the recorded results. Drafted by Claude on 2026-12-03 from the recorded search results; pending review by Remco Oostelaar (ADR 0129).

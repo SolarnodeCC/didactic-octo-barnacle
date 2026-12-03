@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0213",
+  "Query": "automotive homologation type approval document management software",
+  "RecordedAt": "2026-12-03T17:45:20.441Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "1b102ab26e457d3e79eda908360a1ecafe82032bbda00cf30c8b902efcb6e4f1",
+  "ObjectKey": "tavily/rec-0213.json"
+}

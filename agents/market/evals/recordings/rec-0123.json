@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0123",
+  "Query": "emergency department return visit quality review software",
+  "RecordedAt": "2026-12-03T17:44:00.438Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "282b023a1a08220f38978520f92cab3c649c32165c81308d9a4f5f49df9442aa",
+  "ObjectKey": "tavily/rec-0123.json"
+}

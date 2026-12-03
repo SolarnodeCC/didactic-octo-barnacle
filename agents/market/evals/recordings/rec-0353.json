@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0353",
+  "Query": "AI case processing and causality assessment pharmacovigilance",
+  "RecordedAt": "2026-12-03T17:47:36.205Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "4cee9db6c02ba5e2a2527647493734c21d20b0449c6f83336f1b0c37293fa940",
+  "ObjectKey": "tavily/rec-0353.json"
+}

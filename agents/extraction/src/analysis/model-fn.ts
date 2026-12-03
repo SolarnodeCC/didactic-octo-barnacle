@@ -1,5 +1,11 @@
 import { callModel, type ModelConfig } from "@roi/models";
 import {
+  COMPETITION_CONTRACT,
+  COMPETITION_PROMPT_VERSION,
+  COMPETITION_SAMPLING,
+  MARKET_ANALYSIS_CONTRACT,
+  MARKET_ANALYSIS_PROMPT_VERSION,
+  MARKET_ANALYSIS_SAMPLING,
   PROBLEM_DISCOVERY_CONTRACT,
   PROBLEM_DISCOVERY_PROMPT_VERSION,
   PROBLEM_DISCOVERY_SAMPLING,
@@ -9,6 +15,8 @@ import {
   RESEARCH_ANALYST_CONTRACT,
   RESEARCH_ANALYST_PROMPT_VERSION,
   RESEARCH_ANALYST_SAMPLING,
+  buildCompetitionPrompt,
+  buildMarketAnalysisPrompt,
   buildProblemDiscoveryPrompt,
   buildRelevancePrompt,
   buildResearchAnalystPrompt,
@@ -26,6 +34,7 @@ import {
   type RelevanceEntry,
   type ResearchAnalystEntry,
 } from "./golden-set.js";
+import { type CompetitionEntry, type MarketAnalysisEntry } from "./market-set.js";
 
 /**
  * `EntryModelFn`s that run the analysis prompts through `callModel` for the benchmark
@@ -146,5 +155,32 @@ export function relevanceModelFn(options: CallModelFnOptions): EntryModelFn<Rele
         },
       });
     },
+  );
+}
+
+export function marketAnalysisModelFn(
+  options: CallModelFnOptions,
+): EntryModelFn<MarketAnalysisEntry> {
+  return stepFn(
+    options,
+    "market_analysis",
+    MARKET_ANALYSIS_PROMPT_VERSION,
+    MARKET_ANALYSIS_SAMPLING,
+    MARKET_ANALYSIS_CONTRACT,
+    // The answer step on the frozen results; the query step is not graded (ADR 0129).
+    (entry: MarketAnalysisEntry) =>
+      buildMarketAnalysisPrompt({ ...entry.Context, Results: entry.Results }),
+  );
+}
+
+export function competitionModelFn(options: CallModelFnOptions): EntryModelFn<CompetitionEntry> {
+  return stepFn(
+    options,
+    "competition",
+    COMPETITION_PROMPT_VERSION,
+    COMPETITION_SAMPLING,
+    COMPETITION_CONTRACT,
+    (entry: CompetitionEntry) =>
+      buildCompetitionPrompt({ ...entry.Context, Results: entry.Results }),
   );
 }

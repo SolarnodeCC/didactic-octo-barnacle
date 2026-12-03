@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0261",
+  "Query": "wind turbine operations and maintenance market size",
+  "RecordedAt": "2026-12-03T17:46:08.222Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "41c3bd29eec669aae1381081ffa6dd89742a2bc8c67f4ad7221b0bf04cbae396",
+  "ObjectKey": "tavily/rec-0261.json"
+}

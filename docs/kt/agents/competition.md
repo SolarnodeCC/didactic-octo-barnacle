@@ -2,8 +2,8 @@
 title: Competition Agent
 owner: "@SolarnodeCC"
 status: draft
-last_reviewed: 2026-10-28
-related: [REQ-AGENT-004]
+last_reviewed: 2026-12-03
+related: [REQ-AGENT-004, REQ-AGENT-013]
 ---
 
 # Competition Agent
@@ -21,7 +21,11 @@ Requirement: REQ-AGENT-004. Feeds the Competitive Gap category (see [scoring](..
 - Problem Discovery output.
 - Research Analyst output: technologies and maturity (ADR 0070).
 - The candidate from extraction: `Finding`, `Customer`, and, when set, `WhyNow` and `CurrentAlternative`, each with its quote (ADR 0070).
-- Results of the search tool (ADR 0013, REQ-AGENT-013).
+- Results of the search tool (ADR 0013, REQ-AGENT-013), numbered from 1.
+
+## Steps
+
+The agent runs in two steps ([ADR 0129](../decisions/0129-market-and-competition-search-in-two-steps.md)). The query step `search-queries@1` proposes one to three searches for vendors and products; the Worker runs them through the search tool. The answer step `competition@1` reads the inputs and the numbered results and answers in the contract below.
 
 ## Output contract
 
@@ -43,6 +47,7 @@ Url: string?
 Kind: enum [direct, indirect, substitute]
 Description: string(max 200)
 Verified: boolean                           # true only when found by the search tool
+Source: integer 1..50?                      # the number of the search result; required when Verified is true
 ```
 
 ## Rules
@@ -55,11 +60,11 @@ Verified: boolean                           # true only when found by the search
 | 4 | Many solutions, some dominant. | A clear gap for several segments. |
 | 5 | Crowded market with dominant players. | No existing solution addresses the problem. |
 
-- `GapStrength` 5 is only valid when `Competitors` has no `Kind: direct` entry. A listed direct competitor means at least one existing solution addresses the problem, so `GapStrength` is at most 4.
-- A competitor is `Verified: true` only when a search result supports it. A competitor from model knowledge has `Verified: false`.
+- `GapStrength` 5 is only valid when `Competitors` has no `Kind: direct` entry. A listed direct competitor means at least one existing solution addresses the problem, so `GapStrength` is at most 4. The contract refuses the combination.
+- A competitor is `Verified: true` only when a search result supports it, and `Source` then names that result. The pipeline turns the number into `external-url` evidence with the result's URL and retrieval time. A competitor from model knowledge has `Verified: false`.
 - An empty competitor list needs a note that explains why none were found.
 - When the candidate has a `CurrentAlternative`, it appears in `Competitors`, normally with `Kind: substitute`, or `Notes` says why it is not a competitor. It is `Verified: true` only when a search result supports it (ADR 0070).
 
 ## Evals
 
-Golden set entries hold competitors that must be found, an acceptable Saturation range, and the required facts of the gap.
+The golden set is in `agents/market/evals/competition` (33 entries). Each entry freezes the inputs and the recorded results of two searches, and holds one to three competitors that must be listed (by name, alias, or site, all present in the recorded results) and a Saturation range at most 2 wide. An entry also fails when a `Source` names a result that was not given, or a verified competitor's result neither is on its site nor names it. Gap and Differentiation are not graded: code checks only, no judge (ADR 0129).

@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0334",
+  "Query": "AI claims document intelligence vendors insurance",
+  "RecordedAt": "2026-12-03T17:47:18.483Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "6293ed699dbd77e1a4f929bad62423067585ba310a7be4c537a0a03f10e071c4",
+  "ObjectKey": "tavily/rec-0334.json"
+}

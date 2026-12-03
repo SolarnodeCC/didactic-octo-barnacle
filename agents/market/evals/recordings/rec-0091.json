@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0091",
+  "Query": "digital health triage software market size",
+  "RecordedAt": "2026-12-03T17:43:30.555Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "e17ecb30462c76f71483d854c3e102aeba911af926d2b3abe71599cfc72be9b1",
+  "ObjectKey": "tavily/rec-0091.json"
+}

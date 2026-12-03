@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0252",
+  "Query": "price optimization software market growth CAGR",
+  "RecordedAt": "2026-12-03T17:46:02.462Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "30f6a3af4de732d25558ccaf5d985310f5262c857a1ccc109965d6191be7ae92",
+  "ObjectKey": "tavily/rec-0252.json"
+}

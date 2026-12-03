@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0262",
+  "Query": "offshore wind O&M market growth CAGR",
+  "RecordedAt": "2026-12-03T17:46:10.040Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "ee36d8c61a4d1dbf166d9954efdfe99ba7ce115ff47085e55917525c59f5b032",
+  "ObjectKey": "tavily/rec-0262.json"
+}

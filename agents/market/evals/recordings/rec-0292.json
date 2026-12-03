@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0292",
+  "Query": "aviation MRO software market growth CAGR",
+  "RecordedAt": "2026-12-03T17:46:39.859Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "3e6b9256a46f56f8fc634a2966ed9d357c185a56a8718cdc3f5e955ebdceab63",
+  "ObjectKey": "tavily/rec-0292.json"
+}

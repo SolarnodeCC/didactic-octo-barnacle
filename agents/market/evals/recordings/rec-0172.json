@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0172",
+  "Query": "instant payments market growth Europe SEPA Instant",
+  "RecordedAt": "2026-12-03T17:44:47.926Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "cde97972df1552676057a924e8fa50637d6d2afebccc9ed8f3c96ed58cab4dc7",
+  "ObjectKey": "tavily/rec-0172.json"
+}

@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0241",
+  "Query": "retail demand forecasting software market size",
+  "RecordedAt": "2026-12-03T17:45:50.555Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "1fc477fe68ae99a4fdb8c68fa7b34c21344d6554abc83649d5883128f4bcf6d2",
+  "ObjectKey": "tavily/rec-0241.json"
+}

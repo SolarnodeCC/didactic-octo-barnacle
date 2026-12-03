@@ -2,8 +2,8 @@
 title: Golden sets and reviewers
 owner: "@SolarnodeCC"
 status: approved
-last_reviewed: 2026-11-13
-related: [REQ-TEST-004, REQ-TEST-005, REQ-SCORE-006, REQ-AGENT-001]
+last_reviewed: 2026-12-03
+related: [REQ-TEST-004, REQ-TEST-005, REQ-SCORE-006, REQ-AGENT-001, REQ-AGENT-003, REQ-AGENT-004]
 ---
 
 # Golden sets and reviewers
@@ -159,6 +159,34 @@ expected:
   strategicRelevanceRange: [75, 100]   # the band: outside, indirect, or within
   technicalFeasibilityRange: [50, 75]  # at most 30 wide
   implementationEffort: L              # S, M, L, or XL; one level either way passes
+```
+
+## Market Analysis and Competition items
+
+These items live in `agents/market/evals`, so their paths are relative to that directory. They read the same frozen outputs as a Relevance item and name the recorded searches whose results the answer step reads, in order (`agents/market/evals/recordings`, ADR 0129):
+
+```yaml
+id: gs-market-analysis-001
+publicationFixture: ../../extraction/evals/fixtures/arxiv/2610.40641.json
+candidateRef: ../../extraction/evals/extraction/gs-extraction-001.yaml#0
+researchAnalystRef: ../../analysis/evals/research-analyst/gs-research-analyst-001.yaml
+problemDiscoveryRef: ../../analysis/evals/problem-discovery/gs-problem-discovery-001.yaml
+searches: [rec-0011, rec-0012]
+expected:
+  samRangeEur: [10000000, 1000000000]   # SAM midpoint in EUR; high / low at most 100
+  cagrRange: [5, 20]                    # at most 20 points wide, within -50..100
+  geographies: [EU, EU27, European Union, Europe]   # compared without case
+```
+
+```yaml
+id: gs-competition-001
+# the same five references, with searches: [rec-0013, rec-0014]
+expected:
+  competitorsInclude:                   # 1 to 3, each named in the recorded results
+    - name: Everstream Analytics
+      aliases: [Everstream]
+      domain: everstream.ai
+  saturationRange: [2, 3]               # at most 2 wide
 ```
 
 Evidence envelopes are required on agent expected outputs (unlike the short product examples). Injection fixtures live under `fixtures/injection/` (REQ-NFR-006).

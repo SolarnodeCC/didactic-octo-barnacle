@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0132",
+  "Query": "behavioral health software market growth CAGR",
+  "RecordedAt": "2026-12-03T17:44:06.640Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "cce07d2eb6097c899374201b2458cd416697d99f64684d9cc51f9bee57d580b5",
+  "ObjectKey": "tavily/rec-0132.json"
+}

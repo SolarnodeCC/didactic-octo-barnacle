@@ -1,0 +1,20 @@
+id: gs-competition-035
+publicationFixture: ../../extraction/evals/fixtures/arxiv/2610.33279.json
+candidateRef: ../../extraction/evals/extraction/gs-extraction-038.yaml#0
+researchAnalystRef: ../../analysis/evals/research-analyst/gs-research-analyst-035.yaml
+problemDiscoveryRef: ../../analysis/evals/problem-discovery/gs-problem-discovery-035.yaml
+searches:
+  - rec-0353
+  - rec-0354
+expected:
+  competitorsInclude:
+    - name: Argus Safety
+      aliases:
+        - Oracle Argus
+        - Argus
+    - name: Datacreds
+      domain: datacreds.com
+  saturationRange:
+    - 3
+    - 4
+notes: Required competitors appear in the recorded results. Drafted by Claude on 2026-12-03 from the recorded search results; pending review by Remco Oostelaar (ADR 0129).

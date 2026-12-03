@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0052",
+  "Query": "AI governance software market growth CAGR financial services",
+  "RecordedAt": "2026-12-03T17:42:55.784Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "e34e35fa0b4abd5c206da60484c70251ebef54aad7f2191d4238b25a25957ea7",
+  "ObjectKey": "tavily/rec-0052.json"
+}

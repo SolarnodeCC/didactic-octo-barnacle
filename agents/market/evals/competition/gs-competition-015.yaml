@@ -1,0 +1,22 @@
+id: gs-competition-015
+publicationFixture: ../../extraction/evals/fixtures/arxiv/2610.27684.json
+candidateRef: ../../extraction/evals/extraction/gs-extraction-017.yaml#0
+researchAnalystRef: ../../analysis/evals/research-analyst/gs-research-analyst-015.yaml
+problemDiscoveryRef: ../../analysis/evals/problem-discovery/gs-problem-discovery-015.yaml
+searches:
+  - rec-0153
+  - rec-0154
+expected:
+  competitorsInclude:
+    - name: MD Clarity
+      aliases:
+        - MDClarity
+      domain: mdclarity.com
+    - name: OutcomeCatalyst
+      aliases:
+        - Outcome Catalyst
+      domain: outcomecatalyst.com
+  saturationRange:
+    - 3
+    - 4
+notes: Required competitors appear in the recorded results. Drafted by Claude on 2026-12-03 from the recorded search results; pending review by Remco Oostelaar (ADR 0129).

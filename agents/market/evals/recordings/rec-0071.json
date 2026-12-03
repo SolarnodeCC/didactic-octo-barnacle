@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0071",
+  "Query": "InnerSource consulting and tooling market size",
+  "RecordedAt": "2026-12-03T17:43:11.233Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "fbf728c1013e621bcad9ff5dce31fbf6d821bdc50696f3988276b64021df7c6c",
+  "ObjectKey": "tavily/rec-0071.json"
+}

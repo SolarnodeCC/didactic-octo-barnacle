@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0103",
+  "Query": "structured radiology reporting speech recognition software",
+  "RecordedAt": "2026-12-03T17:43:44.151Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "e274acf6cb171dabe6245f5acdee8bc173446628935778ccd03e1355f6c48fa9",
+  "ObjectKey": "tavily/rec-0103.json"
+}

@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0092",
+  "Query": "conversational AI in healthcare market growth CAGR",
+  "RecordedAt": "2026-12-03T17:43:32.851Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "eb104649598ce2fbf68be38c3adfeb2dba080196d2835bcfe55cb71f358839c1",
+  "ObjectKey": "tavily/rec-0092.json"
+}

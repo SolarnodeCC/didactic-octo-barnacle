@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0253",
+  "Query": "fashion retail markdown and promotion pricing software",
+  "RecordedAt": "2026-12-03T17:46:04.833Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "b1104acdbe6d87cf42627acbc40cd77eb4725eab4c96ab89550a0d7fbc740926",
+  "ObjectKey": "tavily/rec-0253.json"
+}

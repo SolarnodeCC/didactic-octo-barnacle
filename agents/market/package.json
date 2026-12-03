@@ -7,6 +7,10 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
+    },
+    "./recordings": {
+      "types": "./dist/recordings/node-stores.d.ts",
+      "import": "./dist/recordings/node-stores.js"
     }
   },
   "files": [
@@ -17,7 +21,8 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
     "test:unit": "vitest run",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "record": "node ./dist/recordings/record-cli.js"
   },
   "dependencies": {
     "@roi/models": "workspace:*",

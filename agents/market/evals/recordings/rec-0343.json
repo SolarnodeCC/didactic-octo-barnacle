@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0343",
+  "Query": "FDA medical device classification AI tool",
+  "RecordedAt": "2026-12-03T17:47:26.412Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "bd84d187dd519f827cefb7893d5730c54c3a3217dc9552e8e1da3b415d17c35b",
+  "ObjectKey": "tavily/rec-0343.json"
+}

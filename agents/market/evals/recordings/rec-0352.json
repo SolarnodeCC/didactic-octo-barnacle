@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0352",
+  "Query": "pharmacovigilance market growth CAGR",
+  "RecordedAt": "2026-12-03T17:47:33.969Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "919716037b0212c96c306286b06ca445bfe902347f6a42a5e2580760df94eabc",
+  "ObjectKey": "tavily/rec-0352.json"
+}

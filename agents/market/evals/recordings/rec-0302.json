@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0302",
+  "Query": "aircraft predictive maintenance market growth CAGR",
+  "RecordedAt": "2026-12-03T17:46:47.783Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "06f99b447247ba185f0643d18acbbab859dca876375fd5c1ea2c7534242da61a",
+  "ObjectKey": "tavily/rec-0302.json"
+}

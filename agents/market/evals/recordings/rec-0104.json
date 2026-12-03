@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0104",
+  "Query": "radiology report structuring AI on-premise vendors",
+  "RecordedAt": "2026-12-03T17:43:45.780Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "59bae1ea4247a5b5b8658521bbeedc852f7771b5b39fc6610e92952a7f6ee053",
+  "ObjectKey": "tavily/rec-0104.json"
+}

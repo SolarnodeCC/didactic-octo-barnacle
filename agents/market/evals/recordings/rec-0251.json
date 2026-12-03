@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0251",
+  "Query": "retail price optimization software market size",
+  "RecordedAt": "2026-12-03T17:45:59.925Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "10914c84222308f0fc3d067e67f4e820737c6e2e6542455e4c6f2585e80a3972",
+  "ObjectKey": "tavily/rec-0251.json"
+}

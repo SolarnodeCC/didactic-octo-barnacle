@@ -2,7 +2,7 @@
 title: Agent requirements
 owner: "@SolarnodeCC"
 status: approved
-last_reviewed: 2026-11-28
+last_reviewed: 2026-12-03
 ---
 
 # Agent requirements
@@ -45,8 +45,8 @@ Estimates market size and growth for an opportunity.
 
 - Phase: 3
 - Priority: must
-- Status: planned
-- Source: README Multi-Agent Framework and roadmap phase 3 (Market Analyzer)
+- Status: in-progress
+- Source: README Multi-Agent Framework and roadmap phase 3 (Market Analyzer), ADR 0129
 - Depends on: REQ-AGENT-002
 - Acceptance criteria:
   1. The output matches the contract, including TAM, SAM, and GrowthRate as ranges with currency, year, geography, and basis.
@@ -60,8 +60,8 @@ Finds competitors and assesses the gap, saturation, and differentiation of an op
 
 - Phase: 3
 - Priority: must
-- Status: planned
-- Source: README Multi-Agent Framework and roadmap phase 3 (Competitor Scanner)
+- Status: in-progress
+- Source: README Multi-Agent Framework and roadmap phase 3 (Competitor Scanner), ADR 0129
 - Depends on: REQ-AGENT-002
 - Acceptance criteria:
   1. The output matches the contract, including Competitors, Saturation, Gap, GapStrength, and Differentiation.
@@ -197,7 +197,7 @@ Market Analysis and Competition can search the web for sources, under bounds and
 - Phase: 3
 - Priority: must
 - Status: in-progress
-- Source: ADR 0013, ADR 0126
+- Source: ADR 0013, ADR 0126, ADR 0129
 - Depends on: REQ-AGENT-003, REQ-AGENT-004, REQ-NFR-006, REQ-NFR-005
 - Acceptance criteria:
   1. Only these two agents have the tool. It returns titles, URLs, and snippets through a Worker; the model never calls the search provider directly.

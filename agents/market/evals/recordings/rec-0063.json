@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0063",
+  "Query": "federated learning fraud detection consortium banks vendor",
+  "RecordedAt": "2026-12-03T17:43:06.740Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "da39f6a008906e25aa1294aa1603d90296456d2d261c5f20e6e6a3dd8417403d",
+  "ObjectKey": "tavily/rec-0063.json"
+}
