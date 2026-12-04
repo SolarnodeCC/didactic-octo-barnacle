@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 
 import Anthropic from "@anthropic-ai/sdk";
 import { FakeWorkersAi, PriceTableSchema, TARGET_INDUSTRY_KEYS, type FakeReply } from "@roi/models";
+import { type z } from "zod";
 
 import { type FactJudge } from "../analysis/eval.js";
 import {
@@ -32,13 +33,13 @@ import {
   formatBenchmarkMarkdown,
   parseCandidate,
   runBenchmark,
-  type BenchmarkPlan,
   type BenchmarkInputs,
   type BenchmarkResult,
   type BenchmarkStep,
   type JudgeContext,
   type RunCheckpoint,
 } from "./run.js";
+import { RunCheckpointSchema, StoredRunSchema, type StoredRun } from "./stored-run.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = resolve(here, "../../../..");
@@ -137,14 +138,45 @@ export type BenchmarkArgs = {
   Resume: string | null;
 };
 
-/** The plan of a round as stored next to its checkpoints, so `--resume` can continue it. */
-export type StoredRun = {
-  Plan: BenchmarkPlan;
-  Limit: number | null;
-  PriceTableVersion: string;
-  /** Absent in rounds stored before ADR 0122, which ran on the plain sets. */
-  Injection?: boolean;
-};
+function schemaIssues(error: z.ZodError): string {
+  return error.issues
+    .slice(0, 3)
+    .map((issue) => `${issue.path.length > 0 ? issue.path.join(".") : "(root)"}: ${issue.code}`)
+    .join("; ");
+}
+
+/** The stored plan of a round; a file of another shape is refused, never cast (REQ-NFR-021). */
+export function readStoredRun(path: string): StoredRun {
+  const parsed = StoredRunSchema.safeParse(JSON.parse(readFileSync(path, "utf8")));
+  if (!parsed.success) {
+    throw new Error(`${path} is not a stored round (${schemaIssues(parsed.error)})`);
+  }
+  return parsed.data;
+}
+
+/**
+ * The finished runs of `checkpoint.jsonl`. A line cut off by a stop mid-write is not JSON and
+ * is ignored; that run is simply run again. A JSON line of another shape is refused, so a
+ * resumed round never counts runs it cannot read (REQ-TEST-006, REQ-NFR-021).
+ */
+export function readCheckpoints(lines: readonly string[]): RunCheckpoint[] {
+  return lines.flatMap((line, index) => {
+    if (line.trim() === "") return [];
+    let value: unknown;
+    try {
+      value = JSON.parse(line);
+    } catch {
+      return [];
+    }
+    const parsed = RunCheckpointSchema.safeParse(value);
+    if (!parsed.success) {
+      throw new Error(
+        `checkpoint line ${index + 1} is not a finished run (${schemaIssues(parsed.error)})`,
+      );
+    }
+    return [parsed.data];
+  });
+}
 
 const PLAN_FLAGS = new Set([
   "--step",
@@ -448,7 +480,7 @@ export async function runBenchmarkCommand(
     if (!existsSync(join(dir, "run.json"))) {
       throw new Error(`no round ${args.Resume} to resume in ${args.Out}`);
     }
-    stored = JSON.parse(readFileSync(join(dir, "run.json"), "utf8")) as StoredRun;
+    stored = readStoredRun(join(dir, "run.json"));
     if (stored.PriceTableVersion !== prices.Version) {
       throw new Error(
         `round ${args.Resume} uses price table ${stored.PriceTableVersion}, not ${prices.Version}`,
@@ -457,15 +489,7 @@ export async function runBenchmarkCommand(
     const lines = existsSync(join(dir, "checkpoint.jsonl"))
       ? readFileSync(join(dir, "checkpoint.jsonl"), "utf8").split("\n")
       : [];
-    // A line cut off by a stop mid-write is ignored; that run is simply run again.
-    resume = lines.flatMap((line) => {
-      if (line.trim() === "") return [];
-      try {
-        return [JSON.parse(line) as RunCheckpoint];
-      } catch {
-        return [];
-      }
-    });
+    resume = readCheckpoints(lines);
   } else {
     const models: Partial<Record<BenchmarkStep, string[]>> = Object.fromEntries(
       args.Steps.map((step) => [step, args.Models ?? DEFAULT_CANDIDATES[step] ?? []]),
