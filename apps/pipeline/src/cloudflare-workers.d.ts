@@ -11,7 +11,13 @@ declare module "cloudflare:workers" {
     constructor(ctx: unknown, env: Env);
     abstract run(
       event: { payload: Readonly<Params>; timestamp: Date; instanceId: string },
-      step: { do<T>(name: string, callback: () => Promise<T>): Promise<T> },
+      step: {
+        do<T>(
+          name: string,
+          config: { retries: { limit: number; delay: number } },
+          callback: () => Promise<T>,
+        ): Promise<T>;
+      },
     ): Promise<unknown>;
   }
 }

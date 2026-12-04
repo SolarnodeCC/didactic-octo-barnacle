@@ -23,4 +23,8 @@ describe("REQ-NFR-011: the Worker's price table", () => {
   it("REQ-NFR-011: AC2 prices the configured triage model", () => {
     expect(PRICE_TABLE.Models[DEFAULT_PROCESSING_CONFIG.TriageModel.Model]).toBeDefined();
   });
+
+  it("REQ-NFR-011: AC2 prices the search calls of Market Analysis and Competition", () => {
+    expect(PRICE_TABLE.Search?.["tavily/search-basic"]).toBeDefined();
+  });
 });

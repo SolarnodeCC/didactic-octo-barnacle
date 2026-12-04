@@ -186,18 +186,22 @@ describe("REQ-PROC-007: the candidate Workflow in the Worker", () => {
        VALUES ('opp_w', 'cand_w', 'incomplete', '2026-11-23T10:00:00.000Z', '2026-11-23T10:00:00.000Z')`,
     ).run();
     const steps: string[] = [];
+    const retries = new Set<number>();
     const workflow = new CandidateWorkflow({}, makeEnv());
     const outcome = await workflow.run(
       { payload: { PipelineRunId: "pr_cand_w" } },
       {
-        do(name, callback) {
+        do(name, config, callback) {
           steps.push(name);
+          retries.add(config.retries.limit);
           return callback();
         },
       },
     );
     expect(outcome).toMatchObject({ PipelineRunId: "pr_cand_w", Status: "complete" });
     expect(steps).toHaveLength(7);
+    // No Workflow retry: the daily re-drive repeats a failed step (ADR 0131).
+    expect([...retries]).toEqual([0]);
     expect(count("score")).toBe(1);
   });
 });

@@ -2,7 +2,7 @@
 title: Agent requirements
 owner: "@SolarnodeCC"
 status: approved
-last_reviewed: 2026-12-03
+last_reviewed: 2026-12-04
 ---
 
 # Agent requirements
@@ -104,7 +104,7 @@ The agents run as one durable pipeline per candidate opportunity, in the order d
 
 - Phase: 3
 - Priority: must
-- Status: planned
+- Status: in-progress
 - Source: Core Workflow
 - Depends on: REQ-AGENT-001, REQ-AGENT-002, REQ-AGENT-003, REQ-AGENT-004, REQ-AGENT-005, REQ-AGENT-006
 - Acceptance criteria:
@@ -213,7 +213,7 @@ Every agent uses an exact model version, and a version change goes through the e
 
 - Phase: 3
 - Priority: must
-- Status: planned
+- Status: in-progress
 - Source: Readiness assessment
 - Depends on: REQ-AGENT-010, REQ-TEST-004
 - Acceptance criteria:

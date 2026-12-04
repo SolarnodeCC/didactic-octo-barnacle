@@ -5,6 +5,7 @@ import {
 } from "@roi/models";
 
 import { type BudgetEstimate } from "./budget/daily-budget.js";
+import { MODEL_BACKED_STEPS, type AgentModels } from "./candidate/agents/common.js";
 
 /**
  * Runtime configuration of phase 2 processing (docs/kt/phase-2/schema.md, defaults in
@@ -112,7 +113,16 @@ export type ProcessingConfig = {
    * prompt version (`EXTRACTION_SAMPLING`).
    */
   ExtractionModel: ModelConfig;
+  /**
+   * `model.<agent>` of the candidate steps (REQ-AGENT-014, ADR 0131). Temperature and output
+   * budget come with each prompt version. Research Analyst, Market Analysis, and Competition are
+   * provisional until a benchmark round settles them.
+   */
+  AgentModels: AgentModels;
 };
+
+const DEEPSEEK = "@cf/deepseek-ai/deepseek-v4.1-flash-1017";
+const GEMMA = "@cf/google/gemma-4-26b-a4b-it";
 
 export const DEFAULT_PROCESSING_CONFIG: ProcessingConfig = {
   Enabled: false,
@@ -122,7 +132,7 @@ export const DEFAULT_PROCESSING_CONFIG: ProcessingConfig = {
   GenericCustomerTerms: DEFAULT_GENERIC_CUSTOMER_TERMS,
   EmbeddingBatchSize: 50,
   RetractionLookbackDays: 30,
-  PriceTableVersion: "2026-11-11",
+  PriceTableVersion: "2026-11-28",
   TextMaxPdfBytes: 20 * 1024 * 1024,
   TextMaxPages: 100,
   TextMinChars: 200,
@@ -154,17 +164,69 @@ export const DEFAULT_PROCESSING_CONFIG: ProcessingConfig = {
   ExtractionRequestsPerMinute: 20,
   ModelMaxAttempts: 3,
   TriageModel: {
-    Model: "@cf/google/gemma-4-26b-a4b-it",
+    Model: GEMMA,
     PromptVersion: "triage@2",
     OutputMode: "json-schema",
     Reasoning: { Thinking: false },
   },
   ExtractionModel: {
-    Model: "@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+    Model: DEEPSEEK,
     PromptVersion: "extraction@4",
     OutputMode: "json-schema",
   },
+  AgentModels: {
+    research_analyst: {
+      Model: DEEPSEEK,
+      PromptVersion: "research-analyst@2",
+      OutputMode: "json-schema",
+    },
+    problem_discovery: {
+      Model: GEMMA,
+      PromptVersion: "problem-discovery@1",
+      OutputMode: "json-schema",
+      Reasoning: { Thinking: false },
+    },
+    market_analysis: {
+      Model: DEEPSEEK,
+      PromptVersion: "market-analysis@1",
+      OutputMode: "json-schema",
+    },
+    competition: { Model: DEEPSEEK, PromptVersion: "competition@1", OutputMode: "json-schema" },
+    relevance: { Model: DEEPSEEK, PromptVersion: "relevance@5", OutputMode: "json-schema" },
+  },
 };
+
+/** A Workers AI model ID with its provider, name, and no floating suffix (REQ-AGENT-014 AC1). */
+const PINNED_MODEL = /^@cf\/[a-z0-9-]+\/[a-z0-9][a-z0-9.-]*$/u;
+const FLOATING = /(^|[-.])(latest|stable|preview|default)$/u;
+
+/**
+ * The configuration check of REQ-AGENT-014 AC1: every model of a model-backed step is an exact
+ * Workers AI model ID, not a floating alias, and has a price in the configured price table, so
+ * a version change is a reviewed price-table and configuration change. Returns the problems.
+ */
+export function checkPinnedModels(
+  config: Pick<ProcessingConfig, "TriageModel" | "ExtractionModel" | "AgentModels">,
+  pricedModels: ReadonlySet<string>,
+): string[] {
+  const models: Array<[string, ModelConfig]> = [
+    ["model.triage", config.TriageModel],
+    ["model.extraction", config.ExtractionModel],
+    ...MODEL_BACKED_STEPS.map((step): [string, ModelConfig] => [
+      `model.${step}`,
+      config.AgentModels[step],
+    ]),
+  ];
+  return models.flatMap(([key, model]) => {
+    if (!PINNED_MODEL.test(model.Model) || FLOATING.test(model.Model)) {
+      return [`${key}: ${model.Model} is not an exact model ID`];
+    }
+    if (!pricedModels.has(model.Model)) {
+      return [`${key}: ${model.Model} has no price in the configured price table`];
+    }
+    return [];
+  });
+}
 
 /** The Worker variables the loader reads; every one is optional and falls back to the default. */
 export type ProcessingVars = {

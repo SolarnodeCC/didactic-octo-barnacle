@@ -8,8 +8,9 @@ import {
 } from "@roi/models";
 
 import { deriveCategories, weightedScore } from "./scoring.js";
-import { type AgentStepInput, type CandidateSteps } from "./steps.js";
+import { StepFailure, type AgentStepInput, type CandidateSteps } from "./steps.js";
 import { type PipelineDeps } from "../queue/deps.js";
+import { recordFailureStatement } from "../recovery/redrive-repo.js";
 import { type SqlDatabase, type SqlStatement } from "../store/sql.js";
 
 /**
@@ -18,8 +19,18 @@ import { type SqlDatabase, type SqlStatement } from "../store/sql.js";
  * values: IDs, not payloads (orchestration.md).
  */
 export type StepRunner = {
-  do<T>(name: string, callback: () => Promise<T>): Promise<T>;
+  do<T>(name: string, config: StepConfig, callback: () => Promise<T>): Promise<T>;
 };
+
+/** The slice of Cloudflare's `WorkflowStepConfig` the pipeline sets. */
+export type StepConfig = { retries: { limit: number; delay: number } };
+
+/**
+ * No retry inside the Workflow: `callModel` already makes its attempts (REQ-AGENT-009), and a
+ * failed step is re-driven by the daily cron within its limits (REQ-AGENT-016, ADR 0131). A
+ * Workflow retry would repeat paid calls outside those limits.
+ */
+export const CANDIDATE_STEP_CONFIG: StepConfig = { retries: { limit: 0, delay: 0 } };
 
 /** The parameters of one candidate Workflow instance. */
 export type CandidateRunParams = { PipelineRunId: string };
@@ -125,22 +136,48 @@ function completeStepStatement(
   );
 }
 
+/**
+ * Records a failed step. A `StepFailure` also records the candidate for the daily re-drive, in
+ * the same batch, with its class: a provider error or a spent budget is transient, an invalid
+ * output is a content failure that waits for a model or prompt change (REQ-PROC-010, ADR 0063).
+ */
 async function failStep(
   deps: CandidatePipelineDeps,
-  pipelineRunId: string,
+  run: RunRow,
   step: string,
   error: unknown,
 ): Promise<void> {
   // The message only, shortened: an error names a field or a rule, never publication text.
   const message = (error instanceof Error ? error.message : String(error)).slice(0, 300);
-  await deps.Db.prepare(
-    `INSERT INTO pipeline_step (id, pipeline_run_id, step_name, status, attempt, error_json)
-     VALUES (?, ?, ?, 'failed', 1, ?)
-     ON CONFLICT (pipeline_run_id, step_name) DO UPDATE SET status = 'failed',
-       attempt = pipeline_step.attempt + 1, error_json = excluded.error_json`,
-  )
-    .bind(`ps_${deps.NewId()}`, pipelineRunId, step, JSON.stringify({ Error: message }))
-    .run();
+  const detail =
+    error instanceof StepFailure
+      ? { Error: message, Reason: error.Reason, Errors: error.Errors.slice(0, 10) }
+      : { Error: message };
+  await deps.Db.batch([
+    deps.Db.prepare(
+      `INSERT INTO pipeline_step (id, pipeline_run_id, step_name, status, attempt, error_json)
+       VALUES (?, ?, ?, 'failed', 1, ?)
+       ON CONFLICT (pipeline_run_id, step_name) DO UPDATE SET status = 'failed',
+         attempt = pipeline_step.attempt + 1, error_json = excluded.error_json`,
+    ).bind(`ps_${deps.NewId()}`, run.id, step, JSON.stringify(detail)),
+    ...(error instanceof StepFailure
+      ? [
+          recordFailureStatement(
+            deps.Db,
+            {
+              ItemKind: "candidate",
+              ItemId: run.candidate_id,
+              Step: step,
+              Class: error.Reason === "invalid-output" ? "content" : "transient",
+              Model: error.Model,
+              PromptVersion: error.PromptVersion,
+            },
+            deps.Now(),
+            `rd_${deps.NewId()}`,
+          ),
+        ]
+      : []),
+  ]);
 }
 
 function candidateOf(run: RunRow): ExtractionCandidate {
@@ -185,10 +222,10 @@ async function agentStep(
       CandidateId: run.candidate_id,
       Model: result.Model,
       PromptVersion: result.PromptVersion,
-      InputMode: run.input_mode,
-      OutputMode: "json-schema",
+      InputMode: result.InputMode ?? run.input_mode,
+      OutputMode: result.OutputMode ?? "json-schema",
       Attempts: result.Attempts,
-      Repairs: [],
+      Repairs: result.Repairs ?? [],
       Output: result.Output,
       Evidence: result.Evidence,
     });
@@ -227,7 +264,7 @@ async function agentStep(
     ]);
     return { Step: name, Skipped: false };
   } catch (error) {
-    await failStep(deps, run.id, name, error);
+    await failStep(deps, run, name, error);
     throw error;
   }
 }
@@ -316,8 +353,9 @@ async function scoringStep(
  * The candidate pipeline (REQ-PROC-007, orchestration.md): Research Analyst, then Problem
  * Discovery, then Market Analysis, Competition, and Relevance in parallel, then the Startup
  * Generator, then scoring. Each is a durable step keyed by (`pipeline_run_id`, `step_name`). A
- * step that fails is recorded and rethrown, so the Workflow retries it; the opportunity stays
- * incomplete until scoring completes (REQ-AGENT-007 AC4).
+ * step that fails is recorded and rethrown without a Workflow retry; the daily re-drive starts
+ * the run again from that step, and the opportunity stays incomplete until scoring completes
+ * (REQ-AGENT-007 AC4, REQ-AGENT-016).
  */
 export async function runCandidatePipeline(
   deps: CandidatePipelineDeps,
@@ -325,12 +363,13 @@ export async function runCandidatePipeline(
   params: CandidateRunParams,
 ): Promise<CandidatePipelineOutcome> {
   const run = await loadRun(deps.Db, params.PipelineRunId);
-  const agent = (name: AgentStepName) => step.do(name, () => agentStep(deps, run, name));
+  const agent = (name: AgentStepName) =>
+    step.do(name, CANDIDATE_STEP_CONFIG, () => agentStep(deps, run, name));
   await agent("research_analyst");
   await agent("problem_discovery");
   await Promise.all([agent("market_analysis"), agent("competition"), agent("relevance")]);
   await agent("startup_generator");
-  const scored = await step.do("scoring", () => scoringStep(deps, run));
+  const scored = await step.do("scoring", CANDIDATE_STEP_CONFIG, () => scoringStep(deps, run));
   deps.Log?.("candidate.pipeline_done", {
     pipelineRunId: run.id,
     candidateId: run.candidate_id,

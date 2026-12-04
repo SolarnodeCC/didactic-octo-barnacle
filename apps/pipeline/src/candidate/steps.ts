@@ -6,6 +6,8 @@ import {
   type Evidence,
   type ExtractionCandidate,
   type InputMode,
+  type CallOutputMode,
+  type RepairKind,
 } from "@roi/models";
 
 import { STUB_OUTPUTS } from "./stub-outputs.js";
@@ -28,7 +30,30 @@ export type AgentStepResult = {
   Attempts: number;
   Output: unknown;
   Evidence: Evidence[];
+  /** How the schema was enforced (REQ-AGENT-010); `json-schema` when left out. */
+  OutputMode?: CallOutputMode;
+  /** Repairs applied to the accepted output (REQ-AGENT-011); none when left out. */
+  Repairs?: RepairKind[];
+  /** What the step read; the extraction's input mode when left out. */
+  InputMode?: InputMode;
 };
+
+/**
+ * A step that ended without an output after `callModel` made its attempts, with the reason the
+ * re-drive classifies (REQ-AGENT-009, REQ-PROC-010): a provider error or a spent budget is
+ * transient, an invalid output a content failure.
+ */
+export class StepFailure extends Error {
+  constructor(
+    readonly Reason: "provider-error" | "budget-exhausted" | "invalid-output",
+    readonly Errors: string[],
+    readonly Model: string | null,
+    readonly PromptVersion: string | null,
+  ) {
+    super(`${Reason}${Errors.length > 0 ? `: ${Errors.slice(0, 3).join("; ")}` : ""}`);
+    this.name = "StepFailure";
+  }
+}
 
 /**
  * One agent step of the candidate pipeline. Phase 3 replaces a stub with the real agent by

@@ -118,6 +118,9 @@ importers:
 
   apps/pipeline:
     dependencies:
+      '@roi/agent-market':
+        specifier: workspace:*
+        version: link:../../agents/market
       '@roi/api':
         specifier: workspace:*
         version: link:../api

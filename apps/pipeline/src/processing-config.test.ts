@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { DEFAULT_PROCESSING_CONFIG, loadProcessingConfig } from "./processing-config.js";
+import { PRICE_TABLE } from "./prices.js";
+import {
+  DEFAULT_PROCESSING_CONFIG,
+  checkPinnedModels,
+  loadProcessingConfig,
+} from "./processing-config.js";
 
 describe("REQ-NFR-005: processing configuration", () => {
   it("REQ-NFR-005: processing is off unless an environment turns it on", () => {
@@ -54,7 +59,7 @@ describe("REQ-NFR-005: processing configuration", () => {
       ],
       EmbeddingBatchSize: 50,
       RetractionLookbackDays: 30,
-      PriceTableVersion: "2026-11-11",
+      PriceTableVersion: "2026-11-28",
       TextMaxPdfBytes: 20 * 1024 * 1024,
       TextMaxPages: 100,
       TextMinChars: 200,
@@ -96,6 +101,34 @@ describe("REQ-NFR-005: processing configuration", () => {
         PromptVersion: "extraction@4",
         OutputMode: "json-schema",
       },
+      AgentModels: {
+        research_analyst: {
+          Model: "@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+          PromptVersion: "research-analyst@2",
+          OutputMode: "json-schema",
+        },
+        problem_discovery: {
+          Model: "@cf/google/gemma-4-26b-a4b-it",
+          PromptVersion: "problem-discovery@1",
+          OutputMode: "json-schema",
+          Reasoning: { Thinking: false },
+        },
+        market_analysis: {
+          Model: "@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+          PromptVersion: "market-analysis@1",
+          OutputMode: "json-schema",
+        },
+        competition: {
+          Model: "@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+          PromptVersion: "competition@1",
+          OutputMode: "json-schema",
+        },
+        relevance: {
+          Model: "@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+          PromptVersion: "relevance@5",
+          OutputMode: "json-schema",
+        },
+      },
     });
   });
 
@@ -110,5 +143,33 @@ describe("REQ-NFR-005: processing configuration", () => {
     expect(ExtractionModel.Model).toMatch(/^@cf\/[a-z0-9-]+\/[a-z0-9.-]+$/);
     expect(ExtractionModel.PromptVersion).toBe("extraction@4");
     expect(ExtractionModel.Reasoning).toBeUndefined();
+  });
+
+  it("REQ-AGENT-014: AC1 every configured model is an exact, priced model ID", () => {
+    expect(
+      checkPinnedModels(DEFAULT_PROCESSING_CONFIG, new Set(Object.keys(PRICE_TABLE.Models))),
+    ).toEqual([]);
+  });
+
+  it("REQ-AGENT-014: AC1 the configuration check rejects floating aliases and unpriced models", () => {
+    const priced = new Set(Object.keys(PRICE_TABLE.Models));
+    const withModel = (model: string) => ({
+      ...DEFAULT_PROCESSING_CONFIG,
+      AgentModels: {
+        ...DEFAULT_PROCESSING_CONFIG.AgentModels,
+        competition: { ...DEFAULT_PROCESSING_CONFIG.AgentModels.competition, Model: model },
+      },
+    });
+    expect(checkPinnedModels(withModel("@cf/deepseek-ai/deepseek-latest"), priced)).toEqual([
+      "model.competition: @cf/deepseek-ai/deepseek-latest is not an exact model ID",
+    ]);
+    expect(checkPinnedModels(withModel("deepseek-v4.1-flash"), priced)).toEqual([
+      "model.competition: deepseek-v4.1-flash is not an exact model ID",
+    ]);
+    expect(
+      checkPinnedModels(withModel("@cf/meta/llama-3.3-70b-instruct-fp8-fast"), priced),
+    ).toEqual([
+      "model.competition: @cf/meta/llama-3.3-70b-instruct-fp8-fast has no price in the configured price table",
+    ]);
   });
 });
