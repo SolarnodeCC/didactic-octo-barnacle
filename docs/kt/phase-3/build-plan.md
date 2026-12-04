@@ -2,7 +2,7 @@
 title: Phase 3 build plan
 owner: "@SolarnodeCC"
 status: draft
-last_reviewed: 2026-12-03
+last_reviewed: 2026-12-04
 related: [REQ-AGENT-001, REQ-AGENT-002, REQ-AGENT-003, REQ-AGENT-004, REQ-AGENT-005, REQ-AGENT-006, REQ-AGENT-007, REQ-AGENT-008, REQ-AGENT-009, REQ-AGENT-010, REQ-AGENT-011, REQ-AGENT-012, REQ-AGENT-013, REQ-AGENT-014, REQ-AGENT-015, REQ-AGENT-016, REQ-NFR-006, REQ-NFR-008, REQ-TEST-002, REQ-TEST-004, REQ-TEST-005, REQ-REV-009, REQ-REV-010, REQ-REV-011]
 ---
 
@@ -55,7 +55,8 @@ Ten work packages. Each one is a pull request or a short series, and names its R
 - Golden sets and thresholds first (REQ-TEST-005), then a benchmark round that picks the model of each agent (OQ-036) and the judge where one is needed (OQ-020).
 - Both agents use the search tool of WP1 for sourced figures and verified competitors (ADR 0013).
 - Built on 2026-12-03 ([ADR 0129](../decisions/0129-market-and-competition-search-in-two-steps.md)): the two-step search flow and its prompts, the `Source` field and its contract rules, 132 recorded searches, golden sets of 33 entries each with labels drafted by Claude, and the eval runner on code checks only, which answers OQ-020 for both agents. REQ-AGENT-013 AC4 is checked by both evals.
-- Next: the owner reviews the labels, the `roi-evals` AI Gateway is created, and a benchmark round picks each agent's model (OQ-036).
+- Labels cross-checked blind on 2026-12-04, and the owner decided the SAM, Saturation, and competitor readings ([ADR 0130](../decisions/0130-market-golden-set-blind-cross-check.md)).
+- Next: the owner confirms the entries, the `roi-evals` AI Gateway is created, and a benchmark round picks each agent's model (OQ-036).
 - **Exit:** each agent meets its threshold.
 
 ## WP5: Startup Generator and validation brief

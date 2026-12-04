@@ -10,7 +10,7 @@ recordings/rec-NNNk.json                      one manifest per recorded search, 
 
 Entry numbers follow the analysis sets in `agents/analysis/evals` (001 to 035, without 004 and 020). Each entry reads the candidate, the frozen Research Analyst handoff, and the Problem Discovery facts of the same number, and names two recordings: `rec-NNN1` and `rec-NNN2` hold the market searches, `rec-NNN3` and `rec-NNN4` the competitor searches. The answer step reads their results in that order, numbered from 1.
 
-## State on 2026-12-03
+## State on 2026-12-04
 
 | Set | Entries | Minimum (REQ-TEST-005) |
 |---|---|---|
@@ -19,12 +19,14 @@ Entry numbers follow the analysis sets in `agents/analysis/evals` (001 to 035, w
 
 - Industries come from the Research Analyst handoff, as in the analysis sets: `automotive` 2, `aerospace-defense` 3, `consumer-retail` 3, `energy-utilities` 3, `banking` 4, `insurance` 2, `public-sector` 5, `life-sciences` 2, `other` 9.
 - Market Analysis: 26 entries accept only the EU spellings as the SAM geography. Four also accept the United States (015, 019, 028, 034), and three accept only a national or world market (009 and 021 India, 031 Brazil), because the customer is national. Every SAM range spans two decades and every CAGR range at most 20 points.
-- Competition: 29 entries require two competitors and 4 require one. Saturation ranges: [1, 2] twice, [2, 3] 11 times, [3, 4] 17 times, [4, 5] 3 times.
+- Competition: 29 entries require two competitors and 4 require one. Saturation ranges: [1, 2] twice, [2, 4] 11 times, [3, 4] 11 times, [3, 5] 6 times, [4, 5] 3 times.
 - 132 recordings: 131 with five results, one with four.
 
 ## How the labels were made
 
 Claude drafted every label on 2026-12-03 from the recorded results and the frozen inputs, and each entry's `notes` says the label is pending review by the owner (ADR 0072). A required competitor is a vendor named in the recorded results of its entry, never a market report or a paper. An output built from each entry's own labels passes both evals on the recorded results, so the labels and the checks agree.
+
+On 2026-12-04 `@cf/meta/llama-3.3-70b-instruct-fp8-fast`, another model family and not a benchmark candidate, labeled all 66 entries blind from the same context and results ([ADR 0130](../../../docs/kt/decisions/0130-market-golden-set-blind-cross-check.md)). The owner decided the three systematic splits: SAM keeps the narrow reading of the prompt (the part of the category market this product serves), 17 Saturation ranges were widened up by one, and every required competitor stays.
 
 ## Recording and replay
 

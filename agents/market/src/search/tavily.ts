@@ -53,8 +53,19 @@ const TavilyBodySchema = z.object({
   ),
 });
 
-function cut(text: string, max: number): string {
-  return text.length <= max ? text : text.slice(0, max);
+/**
+ * Cuts to at most `max` UTF-16 units without splitting a surrogate pair, and replaces any lone
+ * surrogate the provider sent. A lone surrogate makes the request body of a Workers AI call
+ * invalid JSON, so the whole step would fail on one character (ADR 0129).
+ */
+export function cut(text: string, max: number): string {
+  let end = Math.min(text.length, max);
+  const last = text.charCodeAt(end - 1);
+  if (end < text.length && last >= 0xd800 && last <= 0xdbff) {
+    end -= 1;
+  }
+  // In a `u` regex a lone surrogate is one code point of category Cs; a pair never is.
+  return text.slice(0, end).replace(/\p{Cs}/gu, "\uFFFD");
 }
 
 async function readCapped(response: Response): Promise<string> {
