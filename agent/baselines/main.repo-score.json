@@ -1,13 +1,13 @@
 {
-  "report_fingerprint": "sha256:49c74ac049ac1255593083e9e1d0aa0da6cb758b0e7132b6259353ee7f71ca3a",
-  "input_fingerprint": "sha256:e2abf98735650bf20bb580a71e546c5c6f03d7e14fb7d5158bc07d24874184fd",
+  "report_fingerprint": "sha256:3051fb80eee7144e0079c0921ce96d80caaa4ffecf03f2476524f55b18ea83b9",
+  "input_fingerprint": "sha256:2d3a8c2620556b2de50362d4975b8588e8342ea0184b882944a57a515e0f3929",
   "policy_fingerprint": "sha256:6af56b3413cb751c5e1eb5a4aa0f081b619d5d9ff91de180061805b97ec3fdb7",
   "manifest_fingerprints": {
-    "owner_map": "sha256:3346566d734446ae31c03c98e5d24a7ec08b2d6b556d2b6d913614f4a06c8f81",
-    "test_map": "sha256:bb239473ed23d089524daeca1f0e76123af87beb8ee520f8cc0df88c363da4b1"
+    "owner_map": "sha256:a1b6c9ef810cb97ee9d443363278961d05d95c1e27c3d77cd9912cb0c8baeb9f",
+    "test_map": "sha256:faf311acc07b3c26d383a33c786c24d686cc5c080562e77894aa551ef2f1b6a9"
   },
   "dirty_worktree": false,
-  "generated_at": "1796392185",
+  "generated_at": "1796393821",
   "schema_url": "schemas/repo-score.schema.json",
   "standard": "jankurai",
   "standard_version": "0.9.0",
@@ -17,10 +17,9 @@
   "target_stack_id": "rust-ts-vite-react-postgres-bounded-python",
   "target_stack": "Rust core + TypeScript/React/Vite + PostgreSQL + generated contracts + exception-only Python AI/data service",
   "claimed_conformance_level": "HL3",
-  "observed_conformance_level": "HL1",
-  "conformance_decision": "review",
+  "observed_conformance_level": "HL2",
+  "conformance_decision": "block",
   "conformance_blockers": [
-    "HLT-000-SCORE-DIMENSION:audit on .github/workflows",
     "HLT-042-CI-LOCAL-PARITY on .github/workflows/jankurai.yml",
     "HLT-042-CI-LOCAL-PARITY on .github/workflows/openalex-scope-lookup.yml",
     "HLT-042-CI-LOCAL-PARITY on .github/workflows/openalex-scope-sync.yml",
@@ -67,7 +66,6 @@
     "HLT-001-DEAD-MARKER on apps/pipeline/src/candidate/steps.ts",
     "HLT-001-DEAD-MARKER on apps/pipeline/src/candidate/steps.ts",
     "HLT-001-DEAD-MARKER on apps/pipeline/src/candidate/steps.ts",
-    "HLT-010-SECRET-SPRAWL on apps/pipeline/src/collectors/openalex/client.test.ts",
     "HLT-031-TYPESCRIPT-BAD-BEHAVIOR on apps/pipeline/src/documents/measure-pdf-text.ts",
     "HLT-031-TYPESCRIPT-BAD-BEHAVIOR on apps/pipeline/src/load/run-load.ts",
     "HLT-031-TYPESCRIPT-BAD-BEHAVIOR on apps/pipeline/src/load/timed-workers-ai.ts",
@@ -114,36 +112,38 @@
     "HLT-005-PYTHON-PRODUCT-TRUTH on python/"
   ],
   "repo": ".",
-  "run_id": "1796392185",
-  "started_at": "1796392185",
-  "elapsed_ms": 2953,
+  "run_id": "1796393821",
+  "started_at": "1796393821",
+  "elapsed_ms": 3282,
   "scope": {
     "mode": "full",
     "paths": []
   },
-  "score": 50,
-  "raw_score": 50,
+  "score": 56,
+  "raw_score": 56,
   "decision": {
-    "status": "advisory",
+    "status": "fail",
     "minimum_score": 85,
     "passed": false,
-    "hard_findings": 92,
+    "hard_findings": 90,
     "soft_findings": 13,
     "ratchet": {
       "baseline_score": 50,
       "allowed_drop": 0,
       "passed": false,
-      "score_delta": 0,
-      "baseline_report_fingerprint": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
-      "baseline_input_fingerprint": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
-      "baseline_policy_fingerprint": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "score_delta": 6,
+      "baseline_report_fingerprint": "sha256:49c74ac049ac1255593083e9e1d0aa0da6cb758b0e7132b6259353ee7f71ca3a",
+      "baseline_input_fingerprint": "sha256:e2abf98735650bf20bb580a71e546c5c6f03d7e14fb7d5158bc07d24874184fd",
+      "baseline_policy_fingerprint": "sha256:6af56b3413cb751c5e1eb5a4aa0f081b619d5d9ff91de180061805b97ec3fdb7",
       "new_caps": [],
-      "new_hard_findings": [],
+      "new_hard_findings": [
+        "sha256:1c1111423cbab7da51408bcc0779a7a7f23197eded2bd69af73e298fb4264036"
+      ],
       "policy_changed": false
     }
   },
   "git": {
-    "head": "e21bff74583645cae2a9f8c2a4e6510aa856f5d2",
+    "head": "c9512914dfdeea061b72643c77700b7e4e0f1131",
     "base": null,
     "changed_files": 0,
     "mode": "full",
@@ -160,7 +160,7 @@
       "low",
       "medium"
     ],
-    "mode": "advisory",
+    "mode": "ratchet",
     "standard_version": "0.9.0",
     "auditor_version": "1.7.1",
     "schema_version": "1.9.0",
@@ -170,14 +170,12 @@
   "caps_applied": [
     "generated-contracts-or-public-api-drift-untested",
     "python-direct-product-truth-or-db-ownership",
-    "no-jankurai-audit-lane-in-ci",
     "non-optimal-product-language-found",
     "vibe-placeholders-in-product-code",
     "future-hostile-dead-language-in-product-code",
     "severe-duplication-in-product-code",
     "missing-web-e2e-lane",
     "missing-rendered-ux-qa-lane",
-    "secret-like-content-detected",
     "input-boundary-gap",
     "release-readiness-gap",
     "no-agent-friendly-exception-pattern",
@@ -398,28 +396,30 @@
     {
       "name": "Contract and boundary integrity",
       "weight": 13,
-      "score": 45,
-      "weighted_points": 5.85,
+      "score": 65,
+      "weighted_points": 8.45,
       "evidence": [
-        "polyglot boundary layout present"
+        "contract surface found",
+        "polyglot boundary layout present",
+        "all contract sources have generated zone entries"
       ],
       "notes": []
     },
     {
       "name": "Proof lanes and test routing",
       "weight": 12,
-      "score": 60,
-      "weighted_points": 7.2,
+      "score": 76,
+      "weighted_points": 9.12,
       "evidence": [
         "one-command setup/validation lane found",
         "deterministic fast lane found",
         "test runner present in automation surface",
         "GitHub workflow files present",
         "test/proof routing map present",
+        "jankurai audit lane found in CI",
         "Rust property/integration tests present or no Rust surface"
       ],
       "notes": [
-        "no jankurai audit lane in CI",
         "web surface lacks Playwright/Cypress e2e lane",
         "web surface lacks layered rendered UX QA"
       ]
@@ -427,21 +427,20 @@
     {
       "name": "Security and supply-chain posture",
       "weight": 12,
-      "score": 46,
-      "weighted_points": 5.52,
+      "score": 58,
+      "weighted_points": 6.96,
       "evidence": [
         "lockfile present",
         "secret or dependency scan tooling found",
         "security lane present",
+        "agent-readiness audit gate found in CI",
         "typescript bad-behavior hard findings: 50",
         "ci bad-behavior hard findings: 7",
         "git bad-behavior advisory signals: 1",
         "gittools bad-behavior advisory signals: 1",
         "web security bad-behavior advisory signals: 2"
       ],
-      "notes": [
-        "CI does not run the jankurai audit"
-      ]
+      "notes": []
     },
     {
       "name": "Code shape and semantic surface",
@@ -515,7 +514,7 @@
       "weighted_points": 0.7,
       "evidence": [
         "control-plane files present",
-        "applicable=14",
+        "applicable=15",
         "configured=0",
         "ci_evidence=0",
         "artifact_verified=0"
@@ -562,12 +561,12 @@
     "has_rendered_ux_lane": false,
     "missing_categories": [
       "Playwright screenshot capture",
-      "visual review or geometry runtime",
-      "accessibility automation",
       "design token discipline"
     ],
     "evidence": {
-      "accessibility": [],
+      "accessibility": [
+        "agent/baselines/main.repo-score.json"
+      ],
       "api_mocks": [
         "apps/pipeline/src/documents/pdf-proven-hosts.json",
         "pnpm-lock.yaml"
@@ -586,16 +585,19 @@
       ],
       "playwright_visual": [],
       "storybook": [
+        "agent/baselines/main.repo-score.json",
         "agents/analysis/evals/fixtures/neighbors/2605.06703.json",
         "agents/extraction/evals/fixtures/arxiv/2605.06703.json",
         "pnpm-lock.yaml"
       ],
-      "visual_review": []
+      "visual_review": [
+        "agent/baselines/main.repo-score.json"
+      ]
     }
   },
   "tool_adoption": {
     "control_plane_present": true,
-    "applicable_count": 14,
+    "applicable_count": 15,
     "configured_count": 0,
     "ci_evidence_count": 0,
     "artifact_verified_count": 0,
@@ -880,16 +882,21 @@
         "id": "contract-drift",
         "category": "contract",
         "mode": "auto",
-        "applicable": false,
-        "status": "not_applicable",
+        "applicable": true,
+        "status": "missing",
         "replaced_tools": [
           "handwritten contract drift checks",
           "openapi diff"
         ],
         "evidence": [
-          "mode=auto"
+          "mode=auto",
+          "execution_observation=UNVERIFIED"
         ],
-        "missing": [],
+        "missing": [
+          "agent/tool-adoption.toml entry",
+          "supported CI route declaration",
+          "admitted execution observation"
+        ],
         "local_command": "jankurai audit . --mode advisory --json .jankurai/repo-score.json --md .jankurai/repo-score.md",
         "ci_command": "jankurai audit . --mode ratchet --baseline target/jankurai/accepted-baseline.json --json target/jankurai/repo-score.json --md target/jankurai/repo-score.md",
         "artifact_paths": [
@@ -1084,7 +1091,7 @@
       }
     ],
     "evidence": {
-      "applicable_count": 14,
+      "applicable_count": 15,
       "applicable_tools": [
         "audit-ci",
         "proof-routing",
@@ -1095,6 +1102,7 @@
         "git-bad-behavior",
         "release-bad-behavior",
         "ux-qa",
+        "contract-drift",
         "authz-matrix",
         "input-boundary",
         "agent-tool-supply",
@@ -1137,6 +1145,7 @@
       "git-bad-behavior",
       "release-bad-behavior",
       "ux-qa",
+      "contract-drift",
       "authz-matrix",
       "input-boundary",
       "agent-tool-supply",
@@ -1151,7 +1160,7 @@
   "copy_code": {
     "schema_version": "1.1.0",
     "generated_by": "jankurai copy-code",
-    "generated_at": "2026-12-04T13:49:42.138106029+00:00",
+    "generated_at": "2026-12-04T14:16:58.706521162+00:00",
     "repo": ".",
     "auditor_version": "1.7.1",
     "status": "review",
@@ -1189,9 +1198,9 @@
       ]
     },
     "summary": {
-      "files_scanned": 1271,
-      "files_considered": 232,
-      "active_files": 232,
+      "files_scanned": 1275,
+      "files_considered": 233,
+      "active_files": 233,
       "exact_file_classes": 1,
       "hard_classes": 1,
       "warning_classes": 6,
@@ -1702,42 +1711,23 @@
       "owner": "tools"
     },
     {
-      "severity": "high",
-      "category": "audit",
-      "path": ".github/workflows",
-      "problem": "CI does not run the jankurai audit lane",
-      "agent_fix": "add a CI job that runs `jankurai . --json .jankurai/repo-score.json --md .jankurai/repo-score.md` and uploads both artifacts",
-      "evidence": [
-        "audit output must stay JSON plus Markdown for agent repair routing"
-      ],
-      "check_id": "HLT-000-SCORE-DIMENSION:audit",
-      "hardness": "hard",
-      "confidence": 0.88,
-      "evidence_kind": "workflow-command",
-      "rerun_command": "just score",
-      "fingerprint": "sha256:dcdd57510181477041c184ca8e3087ad93965fd92fe3357b1be5d73986e805ae",
-      "tlr": "Context/setup",
-      "lane": "audit",
-      "owner": "ops"
-    },
-    {
       "severity": "medium",
       "category": "security",
       "path": ".github/workflows/jankurai.yml",
-      "problem": "`Security and supply-chain posture` scored 46 below the standard floor of 85",
+      "problem": "`Security and supply-chain posture` scored 58 below the standard floor of 85",
       "agent_fix": "wire secret, dependency, provenance, and workflow scans into an operational CI lane",
       "evidence": [
         "lockfile present",
         "secret or dependency scan tooling found",
         "security lane present",
-        "typescript bad-behavior hard findings: 50"
+        "agent-readiness audit gate found in CI"
       ],
       "check_id": "HLT-016-SUPPLY-CHAIN-DRIFT:security",
       "hardness": "soft",
       "confidence": 0.76,
       "evidence_kind": "workflow-command",
       "rerun_command": "just security",
-      "fingerprint": "sha256:12863e56bf11a3b5d5d26f3551ccf116daa5f2e74b26e8e6a44b309ccbc613fc",
+      "fingerprint": "sha256:b2d0b3dc45d84fc973bcd1caf9150977e2b10c325734848ff2493a96d927ef60",
       "rule_id": "HLT-016-SUPPLY-CHAIN-DRIFT",
       "tlr": "Security, secrets, agency",
       "lane": "security",
@@ -1753,7 +1743,7 @@
       "evidence": [
         "detector=ci.local-parity.workflow-not-thin",
         "path=.github/workflows/jankurai.yml",
-        "line=19",
+        "line=20",
         "proof_window=None",
         "snippet=jobs:"
       ],
@@ -1762,13 +1752,13 @@
       "confidence": 0.95,
       "evidence_kind": "repository-scan",
       "rerun_command": "just fast",
-      "fingerprint": "sha256:a9e9a98661ae6500c62c0e962572c2923663b1db3765c01b1134718638073f89",
+      "fingerprint": "sha256:1c1111423cbab7da51408bcc0779a7a7f23197eded2bd69af73e298fb4264036",
       "rule_id": "HLT-042-CI-LOCAL-PARITY",
       "tlr": "Verification",
       "lane": "fast",
       "docs_url": "docs/ci-local.md",
       "owner": "ops",
-      "line": 19,
+      "line": 20,
       "matched_term": "ci.local-parity.workflow-not-thin",
       "reason": "without a single source of truth, local runs drift from CI and breakage is only visible after push"
     },
@@ -2328,17 +2318,19 @@
       "severity": "medium",
       "category": "boundary",
       "path": "agent/boundaries.toml",
-      "problem": "`Contract and boundary integrity` scored 45 below the standard floor of 85",
+      "problem": "`Contract and boundary integrity` scored 65 below the standard floor of 85",
       "agent_fix": "add generated contracts and boundary checks for public APIs, data access, and cross-runtime seams",
       "evidence": [
-        "polyglot boundary layout present"
+        "contract surface found",
+        "polyglot boundary layout present",
+        "all contract sources have generated zone entries"
       ],
       "check_id": "HLT-007-HANDWRITTEN-CONTRACT:boundary",
       "hardness": "soft",
       "confidence": 0.76,
       "evidence_kind": "contract-manifest",
       "rerun_command": "just fast",
-      "fingerprint": "sha256:fccfed128cf519819945eb6d90e39a809260bc24eb740fe76a443800258bb29a",
+      "fingerprint": "sha256:16bb62394c7bc24e0fa008f418c3b90686338748bfde327bc4c8ab9ba5b74967",
       "rule_id": "HLT-007-HANDWRITTEN-CONTRACT",
       "tlr": "Contracts/data",
       "lane": "contract",
@@ -2349,7 +2341,7 @@
       "severity": "medium",
       "category": "proof",
       "path": "agent/test-map.json",
-      "problem": "`Proof lanes and test routing` scored 60 below the standard floor of 85",
+      "problem": "`Proof lanes and test routing` scored 76 below the standard floor of 85",
       "agent_fix": "route each owned path to a deterministic proof command and make the lane executable in CI",
       "evidence": [
         "one-command setup/validation lane found",
@@ -2362,7 +2354,7 @@
       "confidence": 0.76,
       "evidence_kind": "policy-manifest",
       "rerun_command": "just fast",
-      "fingerprint": "sha256:b24dabd9531f5d49197610d67bd1b915d55e015c6128516155b93708a303788e",
+      "fingerprint": "sha256:1fcbb0b913f9876d0332ff045b83537ead9cf5c2acae6e6eab293ff67fc5344b",
       "rule_id": "HLT-004-UNMAPPED-PROOF",
       "tlr": "Verification",
       "lane": "fast",
@@ -3117,28 +3109,6 @@
       "docs_url": "docs/audit-rubric.md#future-hostile-language-rule",
       "owner": "pipeline",
       "line": 46
-    },
-    {
-      "severity": "critical",
-      "category": "security",
-      "path": "apps/pipeline/src/collectors/openalex/client.test.ts",
-      "problem": "secret-like value or credential material appears in repository text",
-      "agent_fix": "remove and rotate the credential, add local and CI secret scanning, and scan transcripts/artifacts/MCP config for related exposure",
-      "evidence": [
-        "{ FromDate: \"2026-09-29\", ApiKey: \"secret-key\" },"
-      ],
-      "check_id": "HLT-010-SECRET-SPRAWL:security",
-      "hardness": "hard",
-      "confidence": 0.95,
-      "evidence_kind": "repository-scan",
-      "rerun_command": "just security",
-      "fingerprint": "sha256:e54eb742ec06eab2d384d55ad199995682e2b7c21a830221ca20625af21a2b5b",
-      "rule_id": "HLT-010-SECRET-SPRAWL",
-      "tlr": "Security, secrets, agency",
-      "lane": "security",
-      "docs_url": "docs/audit-rubric.md#top-level-risk-mapping",
-      "owner": "pipeline",
-      "line": 105
     },
     {
       "severity": "high",
@@ -4704,7 +4674,7 @@
       "lane": "contract",
       "owner": "ops",
       "task": "add generated contracts and boundary checks for public APIs, data access, and cross-runtime seams",
-      "why": "`Contract and boundary integrity` scored 45 below the standard floor of 85"
+      "why": "`Contract and boundary integrity` scored 65 below the standard floor of 85"
     },
     {
       "path": ".github/workflows/jankurai.yml",
@@ -4854,7 +4824,7 @@
       "lane": "fast",
       "owner": "ops",
       "task": "route each owned path to a deterministic proof command and make the lane executable in CI",
-      "why": "`Proof lanes and test routing` scored 60 below the standard floor of 85"
+      "why": "`Proof lanes and test routing` scored 76 below the standard floor of 85"
     },
     {
       "path": "docs/testing.md",
@@ -4895,15 +4865,6 @@
       "owner": "standard",
       "task": "add structured errors, telemetry, and repair receipts that tell the next agent where to rerun proof",
       "why": "`Observability and repair evidence` scored 48 below the standard floor of 85"
-    },
-    {
-      "path": ".github/workflows",
-      "priority": "high",
-      "tlr": "Context/setup",
-      "lane": "audit",
-      "owner": "ops",
-      "task": "add a CI job that runs `jankurai . --json .jankurai/repo-score.json --md .jankurai/repo-score.md` and uploads both artifacts",
-      "why": "CI does not run the jankurai audit lane"
     },
     {
       "path": "eslint.config.js",
@@ -4952,16 +4913,6 @@
       "owner": "ops",
       "task": "add `ops/AGENTS.md` with owns / forbidden / proof lane guidance",
       "why": "reference-profile cell `ops` lacks local AGENTS.md guidance"
-    },
-    {
-      "path": "apps/pipeline/src/collectors/openalex/client.test.ts",
-      "priority": "critical",
-      "rule_id": "HLT-010-SECRET-SPRAWL",
-      "tlr": "Security, secrets, agency",
-      "lane": "security",
-      "owner": "pipeline",
-      "task": "remove and rotate the credential, add local and CI secret scanning, and scan transcripts/artifacts/MCP config for related exposure",
-      "why": "secret-like value or credential material appears in repository text"
     },
     {
       "path": ".github/workflows/openalex-scope-sync.yml",
@@ -5151,7 +5102,7 @@
       "lane": "security",
       "owner": "ops",
       "task": "wire secret, dependency, provenance, and workflow scans into an operational CI lane",
-      "why": "`Security and supply-chain posture` scored 46 below the standard floor of 85"
+      "why": "`Security and supply-chain posture` scored 58 below the standard floor of 85"
     }
   ]
 }

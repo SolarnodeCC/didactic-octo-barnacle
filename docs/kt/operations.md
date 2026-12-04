@@ -27,7 +27,7 @@ The repository holds the KT documents, the phase 1 foundation toolchain (`packag
 | Check-script tests | `pnpm check:scripts` | yes (`CI` / `toolchain`) |
 | Traceability | `pnpm check:traceability` | yes (`CI` / `toolchain`) |
 | All required checks | `pnpm check` or `make check` (`scripts/ci-local.sh`, ADR 0132) | yes, the same lanes (`ops/ci/config.sh`, `ops/ci/toolchain.sh`) |
-| Repository audit | `jankurai audit .` (Linux x86-64 only) | yes, fails only on a regression against `agent/baselines/main.repo-score.json` (`Jankurai` / `jankurai`, ADR 0133) |
+| Repository audit | `jankurai audit . --full --mode ratchet --no-score-history --baseline agent/baselines/main.repo-score.json --json /tmp/jankurai.json --md /tmp/jankurai.md`, then `python3 scripts/check-jankurai-ratchet.py /tmp/jankurai.json` (Linux x86-64 only) | yes, fails only on a regression against `agent/baselines/main.repo-score.json` (`Jankurai` / `jankurai`, ADR 0133) |
 
 Install the Python dependency first, then the Node workspace (Node 24, ADR 0008):
 
