@@ -69,7 +69,7 @@ pnpm check:scripts
 pnpm check:traceability
 ```
 
-`.github/workflows/jankurai.yml` runs the advisory Jankurai audit with `neverhuman/jankurai-action` in `mode: advisory`, pinned to a commit and to auditor release `v1.7.6`. It has no `run:` steps and uses no secrets.
+`.github/workflows/jankurai.yml` runs the advisory Jankurai audit with `neverhuman/jankurai-action` in `mode: advisory`, pinned to a commit and to auditor release `v1.7.1`, the newest release that this Action commit can verify (ADR 0131). The job fails only when the audit produced no report. It uses no secrets, and its one `run:` step reads no event data.
 
 `pnpm typecheck` builds `@roi/models` first so workspace packages can resolve its declaration files, and also typechecks `test-support/`.
 

@@ -27,15 +27,24 @@ jobs:
           fetch-depth: 0
 
       # The installer verifies the release checksum, its Sigstore signature, and
-      # its build attestation before it runs the auditor.
+      # its build attestation before it runs the auditor. This Action commit can
+      # verify releases up to v1.7.1 only: later releases ship key-signed
+      # .cosign.bundle files instead of keyless signatures (ADR 0131).
       - name: Audit the repository
         id: quality
         uses: neverhuman/jankurai-action@6cd9cbfdd503431ea33278a7444ff8f1772f3115
         continue-on-error: true
         with:
-          release-tag: v1.7.6
+          release-tag: v1.7.1
           mode: advisory
           fail-under: "85"
+
+      # A low score must not fail the job, but an audit that never ran must.
+      - name: Fail when the audit did not run
+        if: steps.quality.outputs.report-directory == ''
+        run: |
+          echo "::error::The Jankurai auditor did not run; see the install step above."
+          exit 1
 
       - name: Upload the audit report
         if: always() && steps.quality.outputs.report-directory != ''

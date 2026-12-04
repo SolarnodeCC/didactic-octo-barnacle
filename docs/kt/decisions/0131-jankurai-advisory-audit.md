@@ -29,21 +29,21 @@ We do not know the current score of this repository yet.
 
 ## Decision
 
-Option 2. The workflow `Jankurai` (job `jankurai`) runs the Action in `mode: advisory` with `fail-under: "85"`. The step has `continue-on-error: true`, because the Action still exits non-zero on hard findings in advisory mode. The report is uploaded as the artifact `jankurai-report` for 14 days.
+Option 2. The workflow `Jankurai` (job `jankurai`) runs the Action in `mode: advisory` with `fail-under: "85"`. The step has `continue-on-error: true`, because the Action still exits non-zero on hard findings in advisory mode. A next step fails the job when the audit produced no report, so a broken install is never shown as green. The report is uploaded as the artifact `jankurai-report` for 14 days.
 
 Pinning follows ADR 0033:
 
-- the Action is pinned to commit `6cd9cbfdd503431ea33278a7444ff8f1772f3115`, which the Jankurai README pairs with release `v1.7.6`;
-- the auditor release is pinned by `release-tag: v1.7.6`;
+- the Action is pinned to commit `6cd9cbfdd503431ea33278a7444ff8f1772f3115`, the commit the Jankurai README tells users to pin;
+- the auditor release is pinned by `release-tag: v1.7.1`. The installer of this Action commit verifies keyless Sigstore signatures and build attestations, which releases up to v1.7.1 carry. Releases v1.7.5 and v1.7.6 ship key-signed `.cosign.bundle` files instead, so the installer cannot download them (the first run failed with HTTP 404). We move to a newer release when Jankurai qualifies an Action that verifies the new format;
 - `actions/upload-artifact` is pinned to the SHA of `v7.0.2`.
 
-Dependabot proposes updates to both actions. The workflow has `contents: read` only, keeps no checkout credentials, and has no `run:` steps and no secrets, so `scripts/check-hardening.py` (REQ-NFR-021) applies unchanged.
+Dependabot proposes updates to both actions. The workflow has `contents: read` only, keeps no checkout credentials, and uses no secrets; its one `run:` step reads no event data or inputs, so `scripts/check-hardening.py` (REQ-NFR-021) applies unchanged.
 
 `jankurai` is not a required status check of `main`, and the staging gate (ADR 0046) does not wait for it.
 
 ## Consequences
 
 - Every pull request shows a Jankurai score and its findings in the job summary, and the full report as an artifact.
-- Each run downloads a third-party binary from GitHub releases. The pinned release tag and the installer's signature and attestation checks limit that risk. A failed install shows in the step log but does not fail the job.
+- Each run downloads a third-party binary from GitHub releases. The pinned release tag and the installer's signature and attestation checks limit that risk. A failed install fails the job, so a check that did not run is never shown as green.
 - The audit runs only on Linux x86-64; locally, use `jankurai audit .` on that platform.
 - To make the audit a gate, a later ADR records the accepted score as `agent/baselines/main.repo-score.json`, switches the job to `standard` or `ratchet` mode without `continue-on-error`, and adds `jankurai` to the required checks in [CI gates](../test/ci-gates.md) and the branch protection of `main`.

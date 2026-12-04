@@ -125,5 +125,6 @@ An external static audit (Jankurai) scores the repository on every change and re
   1. The `Jankurai` workflow runs on every pull request and on every push to `main`.
   2. The score and findings appear in the job summary, and the full report is kept as the artifact `jankurai-report`.
   3. The audit never blocks a merge and is not a required status check, until an ADR makes it a gate.
-  4. The workflow uses no secrets, reads the repository with `contents: read` only, and pins its actions to a full SHA and the auditor to a release tag (REQ-NFR-021).
+  4. The job fails when the audit did not run, so a broken install is never shown as green.
+  5. The workflow uses no secrets, reads the repository with `contents: read` only, and pins its actions to a full SHA and the auditor to a release tag (REQ-NFR-021).
 - Verification: `.github/workflows/jankurai.yml` with `scripts/check-hardening.py`, and code review
