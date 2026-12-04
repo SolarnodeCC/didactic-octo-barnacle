@@ -2,7 +2,8 @@
 import { readFileSync, writeFileSync } from "node:fs";
 
 import { OPENALEX_SUBFIELD_IDS } from "../normalize/scope.js";
-import type { LookupReport } from "./lookup.js";
+import { parseJsonWith } from "../parse-json.js";
+import { LookupReportSchema } from "./lookup.js";
 import { applySubfieldChanges, formatSyncPlan, planSubfieldSync } from "./sync.js";
 
 /**
@@ -28,7 +29,7 @@ function main(): void {
   }
   if (!reportPath || !sourcePath) usage();
 
-  const report = JSON.parse(readFileSync(reportPath, "utf8")) as LookupReport;
+  const report = parseJsonWith(LookupReportSchema, readFileSync(reportPath, "utf8"), reportPath);
   const plan = planSubfieldSync(report, OPENALEX_SUBFIELD_IDS);
   if (plan.Changes.length > 0) {
     writeFileSync(sourcePath, applySubfieldChanges(readFileSync(sourcePath, "utf8"), plan.Changes));

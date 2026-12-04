@@ -11,6 +11,7 @@ import { industriesForTopics } from "../normalize/scope.js";
 import { type PipelineDeps } from "../queue/deps.js";
 import { registryIndexes } from "../store/embedding-index-repo.js";
 import { type SqlDatabase } from "../store/sql.js";
+import { NumberListSchema, parseJsonWith, StringListSchema } from "../parse-json.js";
 
 /** A rate of the day before it is compared with its baseline. */
 type Rate = { Metric: string; Value: number; Items: number };
@@ -248,13 +249,17 @@ export async function qualityRates(
   for (const row of extractions) {
     const tenth = Math.min(9, Math.floor(row.confidence * 10));
     confidence[tenth] = (confidence[tenth] ?? 0) + 1;
-    const stored = JSON.parse(row.quote_positions_json) as number[];
+    const stored = parseJsonWith(
+      NumberListSchema,
+      row.quote_positions_json,
+      "extraction_result.quote_positions_json",
+    );
     stored.forEach((count, i) => {
       if (i < 10) {
         positions[i] = (positions[i] ?? 0) + count;
       }
     });
-    const topics = JSON.parse(row.topics_json) as string[];
+    const topics = parseJsonWith(StringListSchema, row.topics_json, "publication.topics_json");
     for (const industry of industriesForTopics({
       OpenAlexNames: topics,
       ArxivCategories: topics,

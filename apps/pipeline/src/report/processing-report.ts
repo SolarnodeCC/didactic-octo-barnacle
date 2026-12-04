@@ -1,9 +1,16 @@
-import { ProcessingReportSchema, type ProcessingReport } from "@roi/models";
+import {
+  ProcessingReportSchema,
+  ProcessingRunCountsSchema,
+  ProcessingRunFailureSchema,
+  type ProcessingReport,
+} from "@roi/models";
+import { z } from "zod";
 
 import { qualitySection } from "./quality.js";
 import { sanitizeReason } from "./sanitize.js";
 import { type PipelineDeps } from "../queue/deps.js";
 import { type SqlDatabase } from "../store/sql.js";
+import { parseJsonWith } from "../parse-json.js";
 
 type RunRow = {
   id: string;
@@ -89,10 +96,11 @@ export async function buildProcessingReport(
   const estimated = steps.results.reduce((sum, row) => sum + row.estimated, 0);
   const publicationCount = publications?.n ?? 0;
   const opportunityCount = opportunities?.n ?? 0;
-  const failures = JSON.parse(run.failures_json) as Array<{
-    PublicationId: string | null;
-    Reason: string;
-  }>;
+  const failures = parseJsonWith(
+    z.array(ProcessingRunFailureSchema),
+    run.failures_json,
+    "processing_run.failures_json",
+  );
 
   return ProcessingReportSchema.parse({
     RunId: run.id,
@@ -101,7 +109,7 @@ export async function buildProcessingReport(
     Status: run.status,
     StartedAt: run.started_at,
     EndedAt: run.ended_at,
-    Counts: JSON.parse(run.counts_json) as Record<string, number>,
+    Counts: parseJsonWith(ProcessingRunCountsSchema, run.counts_json, "processing_run.counts_json"),
     Failures: failures.map((failure) => ({
       PublicationId: failure.PublicationId,
       Reason: sanitizeReason(failure.Reason),

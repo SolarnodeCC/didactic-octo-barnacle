@@ -10,6 +10,7 @@ import {
 
 import { decideMerge } from "../normalize/dedupe-merge.js";
 import { type SqlDatabase, type SqlStatement, type SqlValue } from "./sql.js";
+import { parseJsonWith, StringListSchema } from "../parse-json.js";
 
 /** What both source mappers produce (REQ-DATA-005); OpenAlex also lists its work IDs. */
 export type MappedRecord = {
@@ -329,7 +330,10 @@ export async function upsertMappedRecord(
     completeness: missing.length === 0 ? "complete" : "incomplete",
     retracted: existing?.retracted || incoming.RetractionFlag ? 1 : 0,
     topics_json: JSON.stringify(
-      union(JSON.parse(existing?.topics_json ?? "[]") as string[], incoming.Topics),
+      union(
+        parseJsonWith(StringListSchema, existing?.topics_json ?? "[]", "publication.topics_json"),
+        incoming.Topics,
+      ),
     ),
     missing_fields_json: JSON.stringify(missing),
     language: pick(existing?.language ?? null, incoming.Language, refresh),
@@ -445,7 +449,11 @@ export async function upsertMappedRecord(
       );
       for (const authorship of desired) {
         const author = authors.get(authorship.author_id);
-        const affiliations = JSON.parse(authorship.affiliations_json) as string[];
+        const affiliations = parseJsonWith(
+          StringListSchema,
+          authorship.affiliations_json,
+          "authorship.affiliations_json",
+        );
         statements.push(
           db
             .prepare(

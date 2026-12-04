@@ -11,6 +11,7 @@ import { deriveCategories, weightedScore } from "./scoring.js";
 import { type AgentStepInput, type CandidateSteps } from "./steps.js";
 import { type PipelineDeps } from "../queue/deps.js";
 import { type SqlDatabase, type SqlStatement } from "../store/sql.js";
+import { NumberRecordSchema, parseJsonWith } from "../parse-json.js";
 
 /**
  * The durable step runner of a Workflow: Cloudflare's `WorkflowStep` satisfies it, and the
@@ -89,7 +90,9 @@ async function previousOutputs(
   for (const row of results) {
     const step = AGENT_STEP_OF[row.agent];
     if (step) {
-      outputs[step] = JSON.parse(row.output_json) as unknown;
+      // Each step's output is parsed with its own schema where it is read (scoring.ts).
+      const output: unknown = JSON.parse(row.output_json);
+      outputs[step] = output;
     }
   }
   return outputs;
@@ -256,7 +259,7 @@ async function scoringStep(
   const now = deps.Now();
   const derived = deriveCategories(
     await previousOutputs(db, run.id),
-    JSON.parse(model.currency_rates_json) as Record<string, number>,
+    parseJsonWith(NumberRecordSchema, model.currency_rates_json, "score_model.currency_rates_json"),
   );
   if (!derived.Ok) {
     // No score: the opportunity stays incomplete (scoring.md, REQ-SCORE-005).
@@ -272,7 +275,7 @@ async function scoringStep(
   }
   const weighted = weightedScore(
     derived.Categories,
-    JSON.parse(model.weights_json) as Record<string, number>,
+    parseJsonWith(NumberRecordSchema, model.weights_json, "score_model.weights_json"),
   );
   const scoreId = `sc_${deps.NewId()}`;
   await db.batch([

@@ -196,12 +196,13 @@ export async function runSlice(options: SliceOptions = {}): Promise<SliceResult>
     db,
     new Request(`http://localhost/api/v1/opportunities/${opportunity.id}`),
   );
+  const body: unknown = await response.json();
   return {
     RunId: runId,
     PublicationId: publication.id,
     OpportunityId: opportunity.id,
     Report: report,
-    Response: { Status: response.status, Body: (await response.json()) as unknown },
+    Response: { Status: response.status, Body: body },
     Database: database,
   };
 }
