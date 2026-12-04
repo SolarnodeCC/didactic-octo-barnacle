@@ -66,6 +66,10 @@
       "command": "bash scripts/ci-local.sh fast",
       "purpose": "the CI lanes run locally as in GitHub Actions (ADR 0132)"
     },
+    "agent/baselines/": {
+      "command": "python3 scripts/check-jankurai-ratchet.py <report> after `jankurai audit . --full --mode ratchet --baseline agent/baselines/main.repo-score.json --json <report>`",
+      "purpose": "the accepted Jankurai baseline that the ratchet gate compares against (REQ-TEST-008, ADR 0133)"
+    },
     "agent/": {
       "command": "python3 scripts/check-config.py",
       "purpose": "the Jankurai manifests stay strict JSON"

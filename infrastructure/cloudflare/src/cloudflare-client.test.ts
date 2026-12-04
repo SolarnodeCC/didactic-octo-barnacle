@@ -10,7 +10,7 @@ import {
 } from "./cloudflare-client.js";
 
 const ACCOUNT = "0123456789abcdef0123456789abcdef";
-const TOKEN = "secret-token-value";
+const TOKEN = "fake-cloudflare-token";
 
 type Call = { method: string; path: string; auth: string | null; body: unknown };
 

@@ -15,6 +15,8 @@ import { OpenAlexWorkSchema, type OpenAlexWork } from "./types.js";
 import { type FetchFn } from "../../http/retry.js";
 
 const backoff = { MaxAttempts: 3, BaseMs: 1, Sleep: () => Promise.resolve() };
+// A fake placeholder, not a credential.
+const OPENALEX_KEY = "fake-openalex-key";
 
 describe("REQ-DATA-001: OpenAlex client", () => {
   beforeEach(() => {
@@ -102,12 +104,12 @@ describe("REQ-DATA-001: OpenAlex client", () => {
       return Promise.resolve(Response.json({ results: [], meta: { next_cursor: null } }));
     };
     await fetchOpenAlexPage(
-      { FromDate: "2026-09-29", ApiKey: "secret-key" },
+      { FromDate: "2026-09-29", ApiKey: OPENALEX_KEY },
       { Fetch: fetchFn, Backoff: backoff },
     );
     expect(headersSeen[0]).toEqual({
       accept: "application/json",
-      authorization: "Bearer secret-key",
+      authorization: `Bearer ${OPENALEX_KEY}`,
     });
   });
 
