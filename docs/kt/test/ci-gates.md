@@ -26,16 +26,13 @@ When a gate is added, record the name of its status check here and add it to the
 |---|---|
 | `parse` | Configuration check, KT check, hardening check (REQ-NFR-021), workspace install |
 | `toolchain` | Dependency audit (REQ-NFR-021), lint, format check, typecheck, build, unit tests, integration tests, tests of the check scripts, traceability (REQ-TEST-001); also prints a coverage report that does not gate |
+| `jankurai` | Jankurai repository audit with a ratchet gate (REQ-TEST-008, ADR 0133): fails only on a regression against `agent/baselines/main.repo-score.json`; the owner adds it to the branch protection once ADR 0133 is accepted |
 
 Dependency review is covered by `pnpm audit:ci` and Dependabot (ADR 0033); GitHub's dependency review action is added when the repository's dependency graph is on.
 
 ## Advisory checks
 
-An advisory check reports on every pull request but never blocks a merge. It is not a required check of `main`, and the staging gate does not wait for it.
-
-| Status check | Report |
-|---|---|
-| `jankurai` | Jankurai repository audit (REQ-TEST-008, ADR 0131): score and findings in the job summary, full report as the artifact `jankurai-report` |
+An advisory check reports on every pull request but never blocks a merge. It is not a required check of `main`, and the staging gate does not wait for it. There is none at the moment: the Jankurai audit started as one (ADR 0131) and became a ratchet gate (ADR 0133).
 
 An advisory check becomes a gate only through an ADR, which then moves it to the table above.
 
@@ -79,7 +76,7 @@ pnpm check:scripts
 pnpm check:traceability
 ```
 
-`.github/workflows/jankurai.yml` runs the advisory Jankurai audit with `neverhuman/jankurai-action` in `mode: advisory`, pinned to a commit and to auditor release `v1.7.1`, the newest release that this Action commit can verify (ADR 0131). The job fails only when the audit produced no report. It uses no secrets, and its one `run:` step reads no event data.
+`.github/workflows/jankurai.yml` runs the Jankurai audit with `neverhuman/jankurai-action` in `mode: ratchet` against `agent/baselines/main.repo-score.json`, pinned to a commit and to auditor release `v1.7.1`, the newest release that this Action commit can verify (ADR 0131). The Action's own gate also fails on every existing hard finding, so its step may fail; `scripts/check-jankurai-ratchet.py` then reads the ratchet decision from the fresh report and fails the job only on a regression: a lower score, a new cap, a changed audit policy, or a file with more hard findings of a rule than the baseline has; a finding that only moved within its file does not count (ADR 0133). The job also fails when the audit produced no report. It uses no secrets, and its `run:` steps read no event data. To accept a new baseline, replace the file with `repo-score.json` from the `jankurai-report` artifact of a `Jankurai` run, in a pull request that says why.
 
 `pnpm typecheck` builds `@roi/models` first so workspace packages can resolve its declaration files, and also typechecks `test-support/`.
 

@@ -113,21 +113,23 @@ The eval report shows where triage and extraction go wrong, not only whether the
   6. These metrics are report-only: the entry pass rule and the thresholds of REQ-TEST-006 do not change.
 - Verification: unit tests of the eval runner with stub models whose answers produce known metric values
 
-### REQ-TEST-008: Advisory repository audit
+### REQ-TEST-008: Repository audit with a ratchet gate
 
-An external static audit (Jankurai) scores the repository on every change and reports its findings without blocking delivery (ADR 0131).
+An external static audit (Jankurai) scores the repository on every change, reports its findings, and blocks a change only when it makes the repository worse than the accepted baseline (ADR 0131, ADR 0133).
 
 - Phase: 2
 - Priority: should
 - Status: in-progress
-- Source: ADR 0131
+- Source: ADR 0131, ADR 0133
 - Acceptance criteria:
   1. The `Jankurai` workflow runs on every pull request and on every push to `main`.
   2. The score and findings appear in the job summary, and the full report is kept as the artifact `jankurai-report`.
-  3. The audit never blocks a merge and is not a required status check, until an ADR makes it a gate.
-  4. The job fails when the audit did not run, so a broken install is never shown as green.
+  3. The job fails on a regression against `agent/baselines/main.repo-score.json`: a lower score, a new cap, a new hard finding, a changed audit policy, or a ratchet that did not pass. Existing findings do not fail it.
+  4. The job fails when the audit did not run or produced no ratchet decision, so a broken install is never shown as green.
   5. The workflow uses no secrets, reads the repository with `contents: read` only, and pins its actions to a full SHA and the auditor to a release tag (REQ-NFR-021).
-- Verification: `.github/workflows/jankurai.yml` with `scripts/check-hardening.py`, and code review
+  6. The baseline changes only in a pull request that replaces it with the `jankurai-report` artifact of a `Jankurai` run and says why.
+  7. `jankurai` is a required status check of `main`.
+- Verification: `.github/workflows/jankurai.yml` with `scripts/check-hardening.py`, `scripts/tests/test_check_jankurai_ratchet.py`, and code review
 
 ### REQ-TEST-009: Local CI parity
 

@@ -8,3 +8,5 @@ coverage
 .claude/
 # Escaped invisible and typographic characters that Prettier would print as raw characters.
 packages/models/test-fixtures/quote-normalisation.json
+# The accepted Jankurai report, committed byte for byte as the auditor wrote it (ADR 0133).
+agent/baselines/

@@ -112,11 +112,11 @@ describe("REQ-NFR-008: run report", () => {
 describe("REQ-NFR-019: failure reasons are shortened before they leave the pipeline", () => {
   it("REQ-NFR-019: replaces links and long tokens, collapses whitespace, and caps the length", () => {
     const text = sanitizeReason(
-      "failed   fetching https://api.example.org/x?token=abc123  with key ghp_abcdefghijklmnopqrstuvwxyz0123456789 " +
+      "failed   fetching https://api.example.org/x?token=abc123  with id fake_value_0123456789abcdefghijklmnopqrstuvwxyz " +
         "and a very long tail ".repeat(20),
     );
     expect(text).not.toContain("https://");
-    expect(text).not.toContain("ghp_abcdefghijklmnop");
+    expect(text).not.toContain("fake_value_0123456789");
     expect(text).toContain("[link]");
     expect(text).toContain("[token]");
     expect(text).not.toMatch(/\s{2,}/);

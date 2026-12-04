@@ -15,6 +15,7 @@
     "test-support/": "test",
     "scripts/": "ops",
     "ops/": "ops",
+    "agent/baselines/": "ops",
     "agent/": "ops",
     ".github/": "ops",
     ".cursor/": "ops",

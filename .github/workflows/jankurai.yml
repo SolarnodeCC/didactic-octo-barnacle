@@ -1,7 +1,8 @@
 name: Jankurai
 
-# Advisory repository audit (REQ-TEST-008, ADR 0131). It reports a score and
-# findings but never blocks a merge, and it is not a required status check.
+# Repository audit with a ratchet gate (REQ-TEST-008, ADR 0131, ADR 0133). It
+# fails only when a change makes the repository worse than the accepted baseline
+# in agent/baselines/main.repo-score.json; existing findings do not block.
 
 on:
   pull_request:
@@ -30,21 +31,29 @@ jobs:
       # its build attestation before it runs the auditor. This Action commit can
       # verify releases up to v1.7.1 only: later releases ship key-signed
       # .cosign.bundle files instead of keyless signatures (ADR 0131).
-      - name: Audit the repository
+      # The Action's own gate also fails on every existing high or critical
+      # finding, so the step may fail and the ratchet step below decides (ADR 0133).
+      - name: Audit the repository against the baseline
         id: quality
         uses: neverhuman/jankurai-action@6cd9cbfdd503431ea33278a7444ff8f1772f3115
         continue-on-error: true
         with:
           release-tag: v1.7.1
-          mode: advisory
-          fail-under: "85"
+          mode: ratchet
+          baseline: agent/baselines/main.repo-score.json
+          fail-under: "0"
 
-      # A low score must not fail the job, but an audit that never ran must.
+      # An audit that never ran must fail, not pass.
       - name: Fail when the audit did not run
         if: steps.quality.outputs.report-directory == ''
         run: |
           echo "::error::The Jankurai auditor did not run; see the install step above."
           exit 1
+
+      - name: Fail on a regression against the baseline
+        env:
+          REPORT: ${{ steps.quality.outputs.report-json }}
+        run: python3 scripts/check-jankurai-ratchet.py "$REPORT" agent/baselines/main.repo-score.json
 
       - name: Upload the audit report
         if: always() && steps.quality.outputs.report-directory != ''
