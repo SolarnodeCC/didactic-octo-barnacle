@@ -1,4 +1,9 @@
+import { z } from "zod";
+
 import { fetchWithBackoff, type BackoffOptions, type FetchFn } from "../http/retry.js";
+
+/** The only field read from GitHub's answer to a created issue. */
+const CreatedIssueSchema = z.object({ number: z.number().int().positive() });
 
 export type GithubConfig = {
   /** `owner/repo`; the token can only create and comment on issues (REQ-NFR-019 AC5). */
@@ -53,11 +58,18 @@ export async function createAlertIssue(
     },
     githubBackoff(deps.Backoff),
   );
-  const created = (await response.json()) as { number?: number };
-  if (typeof created.number !== "number") {
+  // The answer is parsed with a schema before use (REQ-NFR-021 AC14).
+  let body: unknown;
+  try {
+    body = await response.json();
+  } catch {
+    body = null;
+  }
+  const created = CreatedIssueSchema.safeParse(body);
+  if (!created.success) {
     throw new Error("GitHub did not return an issue number");
   }
-  return created.number;
+  return created.data.number;
 }
 
 export async function commentOnAlertIssue(

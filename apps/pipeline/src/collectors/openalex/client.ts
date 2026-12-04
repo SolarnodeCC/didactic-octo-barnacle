@@ -1,6 +1,8 @@
 import { fetchWithBackoff, type BackoffOptions, type FetchFn } from "../../http/retry.js";
 import { DEFAULT_MAX_RESPONSE_BYTES, readTextCapped } from "../../http/read-capped.js";
-import { type OpenAlexWork } from "./types.js";
+import { type z } from "zod";
+
+import { OpenAlexPageResponseSchema, OpenAlexWorkSchema, type OpenAlexWork } from "./types.js";
 
 export type OpenAlexPageRequest = {
   /** First publication date to fetch, YYYY-MM-DD (REQ-DATA-009 computes it from the cursor). */
@@ -44,14 +46,74 @@ export type OpenAlexPageRequest = {
 
 export type OpenAlexPage = {
   Works: OpenAlexWork[];
+  /**
+   * Items that did not match `OpenAlexWorkSchema` (REQ-NFR-021 AC14). They are recorded as
+   * failed items, like a work the mapper cannot store, and never reach other code.
+   */
+  Rejected?: OpenAlexRejectedItem[];
   /** Null on the last page. */
   NextCursor: string | null;
 };
 
-type OpenAlexResponse = {
-  results?: OpenAlexWork[];
-  meta?: { next_cursor?: string | null };
-};
+export type OpenAlexRejectedItem = { SourceId: string | null; Reason: string };
+
+/** An OpenAlex page whose envelope is not JSON of the documented shape. */
+export class OpenAlexResponseError extends Error {
+  override readonly name = "OpenAlexResponseError";
+}
+
+/**
+ * Where the schema failed, by field path and rule only: the values are untrusted
+ * content and stay out of reports and logs.
+ */
+export function describeSchemaIssues(error: z.ZodError, limit = 3): string {
+  return error.issues
+    .slice(0, limit)
+    .map((issue) => `${issue.path.length > 0 ? issue.path.join(".") : "(root)"}: ${issue.code}`)
+    .join("; ");
+}
+
+function sourceIdOf(item: unknown): string | null {
+  if (typeof item === "object" && item !== null && "id" in item) {
+    const id = (item as { id: unknown }).id;
+    return typeof id === "string" && id !== "" ? id : null;
+  }
+  return null;
+}
+
+/** Parse a response body into works; a work that fails the schema is rejected alone. */
+export function parseOpenAlexPage(text: string): OpenAlexPage {
+  let json: unknown;
+  try {
+    json = JSON.parse(text);
+  } catch {
+    throw new OpenAlexResponseError("OpenAlex returned a page that is not JSON");
+  }
+  const envelope = OpenAlexPageResponseSchema.safeParse(json);
+  if (!envelope.success) {
+    throw new OpenAlexResponseError(
+      `OpenAlex returned a page of an unexpected shape (${describeSchemaIssues(envelope.error)})`,
+    );
+  }
+  const works: OpenAlexWork[] = [];
+  const rejected: OpenAlexRejectedItem[] = [];
+  for (const item of envelope.data.results ?? []) {
+    const work = OpenAlexWorkSchema.safeParse(item);
+    if (work.success) {
+      works.push(work.data);
+    } else {
+      rejected.push({
+        SourceId: sourceIdOf(item),
+        Reason: `OpenAlex work does not match the schema (${describeSchemaIssues(work.error)})`,
+      });
+    }
+  }
+  return {
+    Works: works,
+    ...(rejected.length > 0 ? { Rejected: rejected } : {}),
+    NextCursor: envelope.data.meta?.next_cursor ?? null,
+  };
+}
 
 const OPENALEX_WORKS_URL = "https://api.openalex.org/works";
 
@@ -136,9 +198,5 @@ export async function fetchOpenAlexPage(
     deps.Backoff,
   );
   const text = await readTextCapped(response, deps.MaxResponseBytes ?? DEFAULT_MAX_RESPONSE_BYTES);
-  const body = JSON.parse(text) as OpenAlexResponse;
-  return {
-    Works: body.results ?? [],
-    NextCursor: body.meta?.next_cursor ?? null,
-  };
+  return parseOpenAlexPage(text);
 }

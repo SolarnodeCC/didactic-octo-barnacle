@@ -79,7 +79,8 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -b "$branch"
-          git commit -am "Update OpenAlex subfield IDs (REQ-DATA-001)"
+          # Commit only the scope file, never anything else the build left in the tree.
+          git commit -m "Update OpenAlex subfield IDs (REQ-DATA-001)" -- apps/pipeline/src/normalize/scope.ts
           git push "https://x-access-token:${SCOPE_PR_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$branch"
           {
             echo "Automatic monthly check of the OpenAlex subfield IDs (REQ-DATA-001)."

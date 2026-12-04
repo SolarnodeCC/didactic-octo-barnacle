@@ -107,6 +107,42 @@ describe("REQ-REV-005: Access token verification", () => {
     await expect(verifier.verify(forged)).resolves.toBeNull();
   });
 
+  it("REQ-NFR-021: refuses every token when the key set is not a list of RSA keys (AC14)", async () => {
+    const pair = await keyPair();
+    const token = await sign(pair.privateKey, validClaims);
+    const jwk = await crypto.subtle.exportKey("jwk", pair.publicKey);
+    for (const body of [
+      new Response("<html>login</html>"),
+      Response.json({ keys: { k1: jwk } }),
+      Response.json({ keys: [{ ...jwk, kid: "k1", n: 42 }] }),
+      Response.json({ keys: [{ ...jwk, kid: "k1", kty: "EC" }] }),
+    ]) {
+      const verifier = new AccessVerifier({
+        TeamDomain: TEAM,
+        Audience: AUD,
+        Fetch: (() => Promise.resolve(body)) as unknown as typeof fetch,
+        Now: () => NOW_MS,
+      });
+      await expect(verifier.verify(token)).resolves.toBeNull();
+    }
+  });
+
+  it("REQ-NFR-021: skips a malformed key and still uses the valid one next to it (AC14)", async () => {
+    const pair = await keyPair();
+    const jwk = await crypto.subtle.exportKey("jwk", pair.publicKey);
+    const verifier = new AccessVerifier({
+      TeamDomain: TEAM,
+      Audience: AUD,
+      Fetch: (() =>
+        Promise.resolve(
+          Response.json({ keys: [null, { kid: "k0", kty: "RSA" }, { ...jwk, kid: "k1" }] }),
+        )) as unknown as typeof fetch,
+      Now: () => NOW_MS,
+    });
+    const token = await sign(pair.privateKey, validClaims);
+    await expect(verifier.verify(token)).resolves.toEqual({ Subject: "subject-1" });
+  });
+
   it("REQ-REV-005: accepts only Cloudflare Access team domains", () => {
     expect(normaliseTeamDomain("https://Example.cloudflareaccess.com/")).toBe(TEAM);
     expect(normaliseTeamDomain("example.org")).toBeNull();
