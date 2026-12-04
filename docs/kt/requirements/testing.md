@@ -2,7 +2,7 @@
 title: Test requirements
 owner: "@SolarnodeCC"
 status: approved
-last_reviewed: 2026-11-11
+last_reviewed: 2026-12-04
 ---
 
 # Test requirements
@@ -112,3 +112,18 @@ The eval report shows where triage and extraction go wrong, not only whether the
   5. Over three runs the report gives agreement of the triage decision and signals and of the extraction candidate count.
   6. These metrics are report-only: the entry pass rule and the thresholds of REQ-TEST-006 do not change.
 - Verification: unit tests of the eval runner with stub models whose answers produce known metric values
+
+### REQ-TEST-008: Advisory repository audit
+
+An external static audit (Jankurai) scores the repository on every change and reports its findings without blocking delivery (ADR 0131).
+
+- Phase: 2
+- Priority: should
+- Status: in-progress
+- Source: ADR 0131
+- Acceptance criteria:
+  1. The `Jankurai` workflow runs on every pull request and on every push to `main`.
+  2. The score and findings appear in the job summary, and the full report is kept as the artifact `jankurai-report`.
+  3. The audit never blocks a merge and is not a required status check, until an ADR makes it a gate.
+  4. The workflow uses no secrets, reads the repository with `contents: read` only, and pins its actions to a full SHA and the auditor to a release tag (REQ-NFR-021).
+- Verification: `.github/workflows/jankurai.yml` with `scripts/check-hardening.py`, and code review
