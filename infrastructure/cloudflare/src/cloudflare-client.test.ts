@@ -282,7 +282,9 @@ describe("REQ-NFR-020: Cloudflare bootstrap client", () => {
     const client = createCloudflareClient({ AccountId: ACCOUNT, ApiToken: TOKEN, Fetch: odd });
     const error = await client.list().catch((caught: unknown) => caught);
     expect(error).toBeInstanceOf(CloudflareApiError);
-    expect((error as Error).message).toContain("HTTP 200: unexpected answer (success: invalid_type)");
+    expect((error as Error).message).toContain(
+      "HTTP 200: unexpected answer (success: invalid_type)",
+    );
     expect((error as Error).message).not.toContain("yes");
   });
 
