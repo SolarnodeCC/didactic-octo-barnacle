@@ -10,8 +10,9 @@ import { createHarness, makeWork, openAlexPage, type Harness } from "../test/har
 
 const OPENALEX_CRON = "0 6 * * *";
 const ARXIV_CRON = "30 7 * * *";
-const GITHUB_TOKEN = "ghp_SECRETTOKEN000000000000000000";
-const RESEND_KEY = "re_SECRETKEY0000";
+// Fake placeholder values, not credentials: the tests check they never reach a log or an alert.
+const GITHUB_TOKEN = "fake-github-issue-writer";
+const RESEND_KEY = "fake-resend-sender";
 const HOUR = 60 * 60 * 1000;
 
 const noSleep = { MaxAttempts: 3, BaseMs: 1, Sleep: () => Promise.resolve() };

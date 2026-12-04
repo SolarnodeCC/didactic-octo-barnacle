@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Optional pre-push hook (ADR 0132). Turn it on once per clone:
+#   git config core.hooksPath ops/git-hooks
+# It runs the fast lane; skip it once with `git push --no-verify`.
+set -euo pipefail
+exec bash "$(git rev-parse --show-toplevel)/ops/ci/fast.sh"

@@ -17,6 +17,7 @@ class HardeningTest(ScriptTestCase):
         "infrastructure/cloudflare/wrangler.toml",
         "apps/review/wrangler.toml",
         "package.json",
+        "ops/ci",
     )
 
     def test_req_nfr_021_passes_on_the_repository(self) -> None:
@@ -42,11 +43,14 @@ class HardeningTest(ScriptTestCase):
         self.assert_fails_with("ci.yml: pull_request_target is not allowed")
 
     def test_req_nfr_021_fails_on_a_secret_in_a_pull_request_workflow(self) -> None:
-        self.replace(CI, "run: pnpm lint", "run: pnpm lint ${{ secrets.TOKEN }}")
+        lane = "run: bash ops/ci/toolchain.sh"
+        self.replace(CI, lane, lane + " ${{ secrets.TOKEN }}")
         self.assert_fails_with("a workflow that runs on pull_request must not use secrets")
 
     def test_req_nfr_021_fails_on_event_data_in_a_run_script(self) -> None:
-        self.replace(CI, "run: pnpm lint", 'run: echo "${{ github.event.pull_request.title }}"')
+        self.replace(
+            CI, "run: bash ops/ci/toolchain.sh", 'run: echo "${{ github.event.pull_request.title }}"'
+        )
         self.assert_fails_with("pass event data or inputs through `env`, not into `run`")
 
     def test_req_nfr_021_fails_on_a_call_to_a_workflow_that_uses_an_environment(self) -> None:
@@ -97,6 +101,14 @@ class HardeningTest(ScriptTestCase):
         del package["scripts"]["audit:ci"]
         self.write("package.json", json.dumps(package))
         self.assert_fails_with("package.json: add the `audit:ci` script")
+
+    def test_req_nfr_021_fails_when_the_toolchain_lane_drops_the_audit(self) -> None:
+        self.replace("ops/ci/toolchain.sh", "pnpm audit:ci", "true")
+        self.assert_fails_with("ci.yml: run `pnpm audit:ci`, directly or in ops/ci/toolchain.sh")
+
+    def test_req_nfr_021_fails_when_ci_stops_calling_the_toolchain_lane(self) -> None:
+        self.replace(CI, "run: bash ops/ci/toolchain.sh", "run: pnpm test")
+        self.assert_fails_with("ci.yml: run `pnpm audit:ci`, directly or in ops/ci/toolchain.sh")
 
     def test_req_nfr_016_fails_when_another_workflow_reads_the_erasure_key(self) -> None:
         self.replace(

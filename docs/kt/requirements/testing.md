@@ -128,3 +128,19 @@ An external static audit (Jankurai) scores the repository on every change and re
   4. The job fails when the audit did not run, so a broken install is never shown as green.
   5. The workflow uses no secrets, reads the repository with `contents: read` only, and pins its actions to a full SHA and the auditor to a release tag (REQ-NFR-021).
 - Verification: `.github/workflows/jankurai.yml` with `scripts/check-hardening.py`, and code review
+
+### REQ-TEST-009: Local CI parity
+
+A contributor runs the required checks locally with one command, and CI runs the same commands from the same scripts (ADR 0132).
+
+- Phase: 2
+- Priority: should
+- Status: done
+- Source: ADR 0132
+- Acceptance criteria:
+  1. The commands of the `parse` and `toolchain` status checks live in `ops/ci/config.sh` and `ops/ci/toolchain.sh`, and the workflows `Configuration` and `CI` run those scripts after setting up Node and pnpm.
+  2. `scripts/ci-local.sh` runs the lanes by name, and `config` then `toolchain` with no argument. `pnpm check`, `pnpm check:fast`, and the `Makefile` targets `check` and `check-fast` call it.
+  3. `scripts/ci-doctor.sh` reports a missing or wrong tool (Node 24, pnpm 10.18.2, Python with PyYAML) before a lane runs.
+  4. Every file in the repository has a route in `agent/owner-map.json` and in `agent/test-map.json`, every route names an existing path, and every proof route has a command and a purpose.
+  5. The dependency audit (`pnpm audit:ci`) stays in the `toolchain` lane; `scripts/check-hardening.py` fails when it is dropped (REQ-NFR-021).
+- Verification: `scripts/tests/test_ci_lanes.py` and `scripts/tests/test_check_hardening.py`

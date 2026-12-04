@@ -41,28 +41,6 @@ jobs:
           node --version
           pnpm --version
 
-      - name: Parse JSON, YAML, and rule frontmatter
-        run: |
-          python3 -m pip install --disable-pip-version-check -q -r scripts/requirements.txt
-          python3 scripts/check-config.py
-
-      - name: Check KT documents
-        run: python3 scripts/check-kt.py
-
-      - name: Check golden sets
-        run: python3 scripts/check-golden-sets.py
-
-      - name: Check repository hardening
-        run: python3 scripts/check-hardening.py
-
-      - name: Run environment install
-        run: |
-          python3 - << 'PY'
-          import json, pathlib, subprocess, sys
-          install = json.loads(pathlib.Path(".cursor/environment.json").read_text())["install"]
-          for n in (1, 2):
-              result = subprocess.run(["bash", "-lc", install])
-              print(f"install_run_{n}={result.returncode}")
-              if result.returncode != 0:
-                  sys.exit(result.returncode)
-          PY
+      # The commands live in ops/ci/config.sh, so `scripts/ci-local.sh config` runs the same (ADR 0132).
+      - name: Run the config lane
+        run: bash ops/ci/config.sh

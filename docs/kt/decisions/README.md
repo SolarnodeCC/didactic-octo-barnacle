@@ -140,6 +140,7 @@ One decision per file, numbered in order: `NNNN-short-title.md`. A decision is n
 | [0129](0129-market-and-competition-search-in-two-steps.md) | Market Analysis and Competition search in two steps | Accepted |
 | [0130](0130-market-golden-set-blind-cross-check.md) | Blind cross-check of the market golden sets | Accepted |
 | [0131](0131-jankurai-advisory-audit.md) | Advisory Jankurai repository audit | Proposed |
+| [0132](0132-ci-lanes-and-jankurai-triage.md) | CI lanes in ops/ci and the triage of the first Jankurai audit | Proposed |
 
 ## When an ADR is needed
 

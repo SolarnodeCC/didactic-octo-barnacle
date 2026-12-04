@@ -15,7 +15,8 @@ here, in CI, on every pull request. Rules (see docs/kt/decisions/0033-repository
 7. CODEOWNERS has a default owner (`*`).
 8. Every `wrangler.toml` (the pipeline's and each app's) turns off workers.dev and preview URLs
    and never turns them on.
-9. CI audits the dependencies (`audit:ci` in package.json and in ci.yml).
+9. CI audits the dependencies (`audit:ci` in package.json, and in ci.yml or the
+   ops/ci/toolchain.sh lane it calls).
 10. A workflow that runs on `workflow_run` limits it to `branches: [main]`, and no job passes
     `secrets: inherit` to a called workflow (ADR 0046).
 11. No job calls (`uses:`) a local workflow whose jobs use an `environment`. Environment
@@ -211,8 +212,13 @@ def check_audit() -> None:
     package = json.loads((ROOT / "package.json").read_text())
     if "audit:ci" not in package.get("scripts", {}):
         fail("package.json: add the `audit:ci` script")
-    if "pnpm audit:ci" not in (ROOT / ".github" / "workflows" / "ci.yml").read_text():
-        fail("ci.yml: run `pnpm audit:ci`")
+    # ci.yml may run the audit itself or through the toolchain lane it calls (ADR 0132).
+    ci = (ROOT / ".github" / "workflows" / "ci.yml").read_text()
+    lane = ROOT / "ops" / "ci" / "toolchain.sh"
+    if "run: bash ops/ci/toolchain.sh" in ci and lane.is_file():
+        ci += lane.read_text()
+    if "pnpm audit:ci" not in ci:
+        fail("ci.yml: run `pnpm audit:ci`, directly or in ops/ci/toolchain.sh")
 
 
 def main() -> None:

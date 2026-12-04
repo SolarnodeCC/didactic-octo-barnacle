@@ -17,6 +17,8 @@
     "test:integration": "pnpm --filter @roi/models --filter @roi/prompts --filter @roi/vector-store run build && pnpm -r run test:integration",
     "test:coverage": "pnpm --filter @roi/models --filter @roi/prompts --filter @roi/vector-store run build && pnpm -r run test:coverage",
     "check:traceability": "python3 scripts/check-traceability.py",
+    "check": "bash scripts/ci-local.sh",
+    "check:fast": "bash scripts/ci-local.sh fast",
     "check:scripts": "python3 -m unittest discover -s scripts/tests",
     "check:hardening": "python3 scripts/check-hardening.py",
     "audit:ci": "pnpm audit --prod && pnpm audit --audit-level=high"
