@@ -155,7 +155,7 @@ export function assembleEventStream(text: string): Record<string, unknown> {
       event.usage !== null &&
       (usage === null || tokenTotal(event.usage) >= tokenTotal(usage))
     ) {
-      const details: unknown = (usage as Record<string, unknown> | null)?.prompt_tokens_details;
+      const details: unknown = usage?.prompt_tokens_details;
       usage =
         event.usage.prompt_tokens_details === undefined && details !== undefined
           ? { ...event.usage, prompt_tokens_details: details }

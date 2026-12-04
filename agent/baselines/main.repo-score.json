@@ -1,13 +1,13 @@
 {
-  "report_fingerprint": "sha256:6e22e71be06201f764c7bbc9be4225e6bb32a7b7b5df3c82a5cf394c27272045",
-  "input_fingerprint": "sha256:4374f2e78bc3543edc750e0f8fd9593e5447c2a59c40c5d3f99eaafe3c29aa81",
+  "report_fingerprint": "sha256:34fbfd7b3f0213d62c91b4692f5b6b8a0dffb83fcf7f660b682a6964d84f3c99",
+  "input_fingerprint": "sha256:c0d708299748966ff788e68a6ff41276068a3a6119d2ad816f4a733c5241d719",
   "policy_fingerprint": "sha256:6af56b3413cb751c5e1eb5a4aa0f081b619d5d9ff91de180061805b97ec3fdb7",
   "manifest_fingerprints": {
     "owner_map": "sha256:a1b6c9ef810cb97ee9d443363278961d05d95c1e27c3d77cd9912cb0c8baeb9f",
     "test_map": "sha256:faf311acc07b3c26d383a33c786c24d686cc5c080562e77894aa551ef2f1b6a9"
   },
   "dirty_worktree": false,
-  "generated_at": "1796395076",
+  "generated_at": "1796395964",
   "schema_url": "schemas/repo-score.schema.json",
   "standard": "jankurai",
   "standard_version": "0.9.0",
@@ -44,8 +44,6 @@
     "HLT-031-TYPESCRIPT-BAD-BEHAVIOR on agents/extraction/src/analysis/eval.ts",
     "HLT-031-TYPESCRIPT-BAD-BEHAVIOR on agents/extraction/src/analysis/market.ts",
     "HLT-031-TYPESCRIPT-BAD-BEHAVIOR on agents/extraction/src/analysis/market.ts",
-    "HLT-031-TYPESCRIPT-BAD-BEHAVIOR on agents/extraction/src/benchmark/cli.ts",
-    "HLT-031-TYPESCRIPT-BAD-BEHAVIOR on agents/extraction/src/benchmark/cli.ts",
     "HLT-001-DEAD-MARKER on agents/extraction/src/benchmark/recall.ts",
     "HLT-001-DEAD-MARKER on agents/extraction/src/benchmark/recall.ts",
     "HLT-031-TYPESCRIPT-BAD-BEHAVIOR on agents/extraction/src/benchmark/run.ts",
@@ -102,9 +100,9 @@
     "HLT-005-PYTHON-PRODUCT-TRUTH on python/"
   ],
   "repo": ".",
-  "run_id": "1796395076",
-  "started_at": "1796395076",
-  "elapsed_ms": 4811,
+  "run_id": "1796395964",
+  "started_at": "1796395964",
+  "elapsed_ms": 3428,
   "scope": {
     "mode": "full",
     "paths": []
@@ -115,35 +113,23 @@
     "status": "fail",
     "minimum_score": 85,
     "passed": false,
-    "hard_findings": 80,
+    "hard_findings": 78,
     "soft_findings": 13,
     "ratchet": {
       "baseline_score": 56,
       "allowed_drop": 0,
-      "passed": false,
+      "passed": true,
       "score_delta": 0,
-      "baseline_report_fingerprint": "sha256:3051fb80eee7144e0079c0921ce96d80caaa4ffecf03f2476524f55b18ea83b9",
-      "baseline_input_fingerprint": "sha256:2d3a8c2620556b2de50362d4975b8588e8342ea0184b882944a57a515e0f3929",
+      "baseline_report_fingerprint": "sha256:6e22e71be06201f764c7bbc9be4225e6bb32a7b7b5df3c82a5cf394c27272045",
+      "baseline_input_fingerprint": "sha256:4374f2e78bc3543edc750e0f8fd9593e5447c2a59c40c5d3f99eaafe3c29aa81",
       "baseline_policy_fingerprint": "sha256:6af56b3413cb751c5e1eb5a4aa0f081b619d5d9ff91de180061805b97ec3fdb7",
       "new_caps": [],
-      "new_hard_findings": [
-        "sha256:1f106979ba239bd63124e872b795c4896f343eabdea49b4a20ed4c9a59a2b9fe",
-        "sha256:25a957b011f0fd3e1e2b0a4b90e615018560862cb79f22cc6f88dd60155d0efa",
-        "sha256:53f3a15148d259146404d58d214d53e148d287a0ee2f3313988a260fdd49a677",
-        "sha256:77d0ae10b84677af8442e4e6affd832ec90df3ec484eb4d81fe354783fbbd831",
-        "sha256:83ab6f4a367be371f0f1100449af272902ed4513087226d9281192fbccb97683",
-        "sha256:8eee87cdac416147b42c6fe083ec4a580227558bd2f74df42d65e5c6145ec824",
-        "sha256:9133aa20dbb6547f87e10bc69dd98a1dbd744fde7c9bdd80f604819eeef915af",
-        "sha256:962b9bb7da504a23a18487989a2b53f1fc3ed8c44e381ab878d2b8b7625cf648",
-        "sha256:9e206888caf8aa87cc68273f8d376b06c994edc3866018dc781d57833a981146",
-        "sha256:a6b60b1dcc34b53705596200feb41c4bd1b3878ef8a9d4e37fcd18b52145d5dd",
-        "sha256:d097f4d6858ce412111d07c318c8181c3665453ec2842ce84df8ab580decd0d2"
-      ],
+      "new_hard_findings": [],
       "policy_changed": false
     }
   },
   "git": {
-    "head": "1e80b6024f460e66072b286891b18a6d1c19d4d0",
+    "head": "90f8842c716ac13e163163922b4fe50f40bc13a3",
     "base": null,
     "changed_files": 0,
     "mode": "full",
@@ -434,7 +420,7 @@
         "secret or dependency scan tooling found",
         "security lane present",
         "agent-readiness audit gate found in CI",
-        "typescript bad-behavior hard findings: 40",
+        "typescript bad-behavior hard findings: 38",
         "ci bad-behavior hard findings: 7",
         "git bad-behavior advisory signals: 1",
         "gittools bad-behavior advisory signals: 1",
@@ -454,7 +440,7 @@
         "copy-code inexcusable classes found: 1 (exact file or same-name function copy)",
         "TODO/stub marker found",
         "future-hostile/dead-language marker found",
-        "typescript bad-behavior hard findings: 40",
+        "typescript bad-behavior hard findings: 38",
         "ci bad-behavior hard findings: 7",
         "git bad-behavior advisory signals: 1",
         "gittools bad-behavior advisory signals: 1"
@@ -561,7 +547,6 @@
     "has_rendered_ux_lane": false,
     "missing_categories": [
       "Playwright screenshot capture",
-      "visual review or geometry runtime",
       "design token discipline"
     ],
     "evidence": {
@@ -591,7 +576,9 @@
         "agents/extraction/evals/fixtures/arxiv/2605.06703.json",
         "pnpm-lock.yaml"
       ],
-      "visual_review": []
+      "visual_review": [
+        "agent/baselines/main.repo-score.json"
+      ]
     }
   },
   "tool_adoption": {
@@ -1159,7 +1146,7 @@
   "copy_code": {
     "schema_version": "1.1.0",
     "generated_by": "jankurai copy-code",
-    "generated_at": "2026-12-04T14:37:51.460425264+00:00",
+    "generated_at": "2026-12-04T14:52:41.133602195+00:00",
     "repo": ".",
     "auditor_version": "1.7.1",
     "status": "review",
@@ -1197,20 +1184,20 @@
       ]
     },
     "summary": {
-      "files_scanned": 1278,
-      "files_considered": 234,
-      "active_files": 234,
+      "files_scanned": 1280,
+      "files_considered": 235,
+      "active_files": 235,
       "exact_file_classes": 1,
       "hard_classes": 1,
-      "warning_classes": 6,
+      "warning_classes": 7,
       "hard_instances": 3,
-      "warning_instances": 12,
-      "duplicate_lines": 78,
-      "duplicate_tokens": 233,
-      "duplicate_bytes": 2080,
-      "total_redundant_lines": 93,
-      "total_redundant_tokens": 272,
-      "total_redundant_bytes": 2480
+      "warning_instances": 14,
+      "duplicate_lines": 83,
+      "duplicate_tokens": 254,
+      "duplicate_bytes": 2234,
+      "total_redundant_lines": 98,
+      "total_redundant_tokens": 293,
+      "total_redundant_bytes": 2634
     },
     "classes": [
       {
@@ -1393,6 +1380,41 @@
             "start_line": 18,
             "end_line": 24,
             "unit_name": "count"
+          }
+        ]
+      },
+      {
+        "id": "copy-code-body-typescript-9b692a44d04c7a6c",
+        "kind": "exact_unit_different_name",
+        "severity": "warning",
+        "confidence": "medium",
+        "language": "typescript",
+        "duplicate_lines": 5,
+        "duplicate_tokens": 21,
+        "duplicate_bytes": 154,
+        "instance_count": 2,
+        "total_redundant_lines": 5,
+        "total_redundant_tokens": 21,
+        "total_redundant_bytes": 154,
+        "effective_severity": "warning",
+        "hard_fail": false,
+        "fingerprint": "4a808391c0a496b8",
+        "reason": "same body appears under different names across files",
+        "recommended_action": "choose one owner for the shared body or intentionally differentiate the behavior",
+        "instances": [
+          {
+            "path": "agents/extraction/src/benchmark/cli.ts",
+            "language": "typescript",
+            "start_line": 141,
+            "end_line": 146,
+            "unit_name": "schemaIssues"
+          },
+          {
+            "path": "infrastructure/cloudflare/src/cloudflare-client.ts",
+            "language": "typescript",
+            "start_line": 57,
+            "end_line": 62,
+            "unit_name": "describeIssues"
           }
         ]
       },
@@ -2518,60 +2540,6 @@
       "line": 145,
       "matched_term": "typescript.runtime.dangerous-eval-dom",
       "reason": "sink is not proven safe locally"
-    },
-    {
-      "severity": "high",
-      "category": "boundary",
-      "path": "agents/extraction/src/benchmark/cli.ts",
-      "problem": "unchecked boundary cast or parse result crosses a trust boundary",
-      "agent_fix": "validate the value first, then narrow it with a proof-aware decoder",
-      "evidence": [
-        "detector=typescript.types.any-boundary",
-        "path=agents/extraction/src/benchmark/cli.ts",
-        "line=451",
-        "snippet=stored = JSON.parse(readFileSync(join(dir, \"run.json\"), \"utf8\")) as StoredRun;"
-      ],
-      "check_id": "HLT-031-TYPESCRIPT-BAD-BEHAVIOR:boundary",
-      "hardness": "hard",
-      "confidence": 0.95,
-      "evidence_kind": "repository-scan",
-      "rerun_command": "just fast",
-      "fingerprint": "sha256:bfe756b81ad4dbf53da6f58dd1c6c35e3a739b155d3c7fc107c993040a35f63a",
-      "rule_id": "HLT-031-TYPESCRIPT-BAD-BEHAVIOR",
-      "tlr": "Contracts/data",
-      "lane": "fast",
-      "docs_url": "docs/testing.md",
-      "owner": "agents",
-      "line": 451,
-      "matched_term": "typescript.types.any-boundary",
-      "reason": "value shape is not proven before the cast"
-    },
-    {
-      "severity": "high",
-      "category": "boundary",
-      "path": "agents/extraction/src/benchmark/cli.ts",
-      "problem": "unchecked boundary cast or parse result crosses a trust boundary",
-      "agent_fix": "validate the value first, then narrow it with a proof-aware decoder",
-      "evidence": [
-        "detector=typescript.types.any-boundary",
-        "path=agents/extraction/src/benchmark/cli.ts",
-        "line=464",
-        "snippet=return [JSON.parse(line) as RunCheckpoint];"
-      ],
-      "check_id": "HLT-031-TYPESCRIPT-BAD-BEHAVIOR:boundary",
-      "hardness": "hard",
-      "confidence": 0.95,
-      "evidence_kind": "repository-scan",
-      "rerun_command": "just fast",
-      "fingerprint": "sha256:8e69f60923bd6e0bb8a792eb6efe418e750524833fbfcd97ffc40b9ed457032f",
-      "rule_id": "HLT-031-TYPESCRIPT-BAD-BEHAVIOR",
-      "tlr": "Contracts/data",
-      "lane": "fast",
-      "docs_url": "docs/testing.md",
-      "owner": "agents",
-      "line": 464,
-      "matched_term": "typescript.types.any-boundary",
-      "reason": "value shape is not proven before the cast"
     },
     {
       "severity": "high",
@@ -4124,16 +4092,6 @@
       "owner": "agents",
       "task": "replace the dynamic sink with a bounded parser, sanitizer, or typed renderer",
       "why": "dynamic code or raw HTML sink appears in product TypeScript"
-    },
-    {
-      "path": "agents/extraction/src/benchmark/cli.ts",
-      "priority": "high",
-      "rule_id": "HLT-031-TYPESCRIPT-BAD-BEHAVIOR",
-      "tlr": "Contracts/data",
-      "lane": "fast",
-      "owner": "agents",
-      "task": "validate the value first, then narrow it with a proof-aware decoder",
-      "why": "unchecked boundary cast or parse result crosses a trust boundary"
     },
     {
       "path": "agents/extraction/src/benchmark/run.ts",
