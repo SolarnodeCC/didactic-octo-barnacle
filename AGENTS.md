@@ -8,6 +8,7 @@ Planned layout:
 - `agents/extraction` (present; eval runner and benchmark), `agents/analysis` (golden sets only), `agents/market` (present; the Tavily search tool, search recordings, and golden sets), and `agents/startup`
 - `packages/vector-store` (present; vector writes, deletes, and search), `packages/prompts` (present), `packages/scoring`, and `packages/models` (present)
 - `infrastructure/cloudflare` (present)
+- `ops/ci` (present; the CI lane scripts, ADR 0132), `ops/git-hooks` (present; the opt-in pre-push hook), and `agent/` (present; the owner and proof routing maps)
 
 The intended stack is Cloudflare Workers, Workflows, Queues, D1, R2, Vectorize, and AI Gateway; Next.js on Workers (OpenNext) with Tailwind CSS; and plain TypeScript agents on Workers AI models through AI Gateway, with Anthropic only as the eval judge (ADR 0049). Academic sources named in the KT documents are OpenAlex, arXiv, and Semantic Scholar.
 
@@ -15,6 +16,7 @@ Do not invent credentials, commit secrets, or add a second license. Open a pull 
 
 ## Checks
 
+- One command: `pnpm check` (or `make check`) runs `scripts/ci-local.sh`, the same lanes in `ops/ci/` that the `parse` and `toolchain` checks run in CI (REQ-TEST-009, ADR 0132). `pnpm check:fast` runs the Python checks, lint, and the format check. Change a gate in its lane script, not in the workflow. `agent/owner-map.json` and `agent/test-map.json` give every path an owner area and a proof command; add a route when you add a top-level file or directory.
 - Configuration check: `python3 scripts/check-config.py` from the repository root (after `install`, or after `python3 -m pip install -r scripts/requirements.txt`). It parses every JSON and YAML file and the frontmatter of `.cursor/rules/*.mdc`. CI runs the same script.
 - KT check: `python3 scripts/check-kt.py` from the repository root. It checks frontmatter, file size limits (400 lines and 25 KiB per file, 40 requirements per requirement file), directory indexes, relative links, and requirement IDs in `docs/kt/`. CI runs the same script.
 - Workspace check: run the `install` command from `.cursor/environment.json`. That command installs `scripts/requirements.txt`, checks Node 24, and runs `pnpm install --frozen-lockfile`.

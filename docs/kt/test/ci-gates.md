@@ -3,7 +3,7 @@ title: CI gates
 owner: "@SolarnodeCC"
 status: draft
 last_reviewed: 2026-12-04
-related: [REQ-TEST-001, REQ-TEST-002, REQ-TEST-003, REQ-TEST-004, REQ-TEST-008, REQ-NFR-021]
+related: [REQ-TEST-001, REQ-TEST-002, REQ-TEST-003, REQ-TEST-004, REQ-TEST-008, REQ-TEST-009, REQ-NFR-021]
 ---
 
 # CI gates
@@ -41,7 +41,17 @@ An advisory check becomes a gate only through an ADR, which then moves it to the
 
 ## Current CI
 
-`.github/workflows/config.yml` runs on every pull request and on pushes to `main`:
+The commands of each required check live in a lane script in `ops/ci/` (ADR 0132, REQ-TEST-009). The workflows set up Node 24 and pnpm and then run one lane, so a local run uses the same commands:
+
+```bash
+bash scripts/ci-local.sh            # config, then toolchain (also `pnpm check` and `make check`)
+bash scripts/ci-local.sh fast       # Python checks, lint, and format (`pnpm check:fast`)
+bash scripts/ci-local.sh toolchain  # one lane by name
+```
+
+`scripts/ci-local.sh` first runs `scripts/ci-doctor.sh`, which checks git, bash, Python with PyYAML, Node 24, Corepack, and pnpm 10.18.2. The opt-in hook `ops/git-hooks/pre-push` runs the fast lane (`git config core.hooksPath ops/git-hooks`).
+
+`.github/workflows/config.yml` runs on every pull request and on pushes to `main`. Its lane `ops/ci/config.sh` runs:
 
 ```bash
 python3 scripts/check-config.py
@@ -54,7 +64,7 @@ python3 scripts/check-hardening.py
 
 It also runs the `install` command from `.cursor/environment.json` twice to prove it is idempotent.
 
-`.github/workflows/ci.yml` runs the phase 1 toolchain gates:
+`.github/workflows/ci.yml` runs the phase 1 toolchain gates in its lane `ops/ci/toolchain.sh`:
 
 ```bash
 pnpm audit:ci
@@ -81,7 +91,7 @@ Both workflows cache the pnpm store through `actions/setup-node` (`cache: pnpm`,
 - `pnpm install --frozen-lockfile` still checks every package against the lockfile.
 - Corepack is enabled before `setup-node` so the cache step finds pnpm, and again after it so pnpm runs on Node 24.
 
-`pnpm test:unit` runs the `*.test.ts` files and `pnpm test:integration` runs the `*.int.test.ts` files (ADR 0043). Every Vitest project loads `test-support/no-network.ts`, which makes any unstubbed `fetch` or outbound TCP connection fail with a REQ-TEST-003 error. `pnpm test:coverage` runs both levels with V8 coverage; coverage is reported, not gated. `pnpm check:scripts` runs the `unittest` tests in `scripts/tests/`. They cover every check script and `scripts/record-fixture.py`; each check script runs on a copy of the real inputs with one rule broken, and the recorder runs with a stubbed fetch. `pnpm check:traceability` fails on an uncovered `done` requirement or an undefined REQ-ID, and warns about uncovered `in-progress` requirements.
+`pnpm test:unit` runs the `*.test.ts` files and `pnpm test:integration` runs the `*.int.test.ts` files (ADR 0043). Every Vitest project loads `test-support/no-network.ts`, which makes any unstubbed `fetch` or outbound TCP connection fail with a REQ-TEST-003 error. `pnpm test:coverage` runs both levels with V8 coverage; coverage is reported, not gated. `pnpm check:scripts` runs the `unittest` tests in `scripts/tests/`. They cover every check script, `scripts/record-fixture.py`, and the parity of CI and local lanes with the routing maps in `agent/` (`test_ci_lanes.py`, REQ-TEST-009); each check script runs on a copy of the real inputs with one rule broken, and the recorder runs with a stubbed fetch. `pnpm check:traceability` fails on an uncovered `done` requirement or an undefined REQ-ID, and warns about uncovered `in-progress` requirements.
 
 The collector integration tests in `apps/pipeline` run in `pnpm test:integration`. They apply the real migrations from `infrastructure/cloudflare/migrations` to an in-memory SQLite database that stands in for D1, and use recorded fixtures and stubbed `fetch` functions (REQ-TEST-003). The queue tests add an in-memory queue with at-least-once delivery, retries, and a dead-letter queue (`apps/pipeline/src/test/fake-queue.ts`); they deliver every message twice and replay a dead-lettered message (REQ-DATA-011). PDF tests use an in-memory R2 bucket and a stubbed fetch; the fetcher's URL rules, redirects, limits, and timeout are unit-tested (REQ-DATA-010). Alert tests use an in-memory GitHub and Resend; they check the issue, the email, the 24-hour comment, channel failures, and that no content or credential leaves the pipeline (REQ-NFR-019). The erasure tests search every table and the bucket for the erased name, ORCID, and affiliation, restore the database to an earlier state, and fail when a new person-related column appears (REQ-NFR-016, REQ-NFR-009). The measurement queries are tested against a database with the real migrations and hand-calculated expectations, and each must be a single read-only SELECT (REQ-NFR-005).
 

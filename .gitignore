@@ -16,3 +16,9 @@ __pycache__/
 benchmark-out/
 .slice/
 .load/
+
+# Corepack shims written into the checkout by `corepack enable --install-directory .`.
+/pnpm
+/pnpx
+/yarn
+/yarnpkg
