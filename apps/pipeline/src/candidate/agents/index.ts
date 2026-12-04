@@ -8,7 +8,12 @@ import {
 } from "./analysis.js";
 import { competitionStep, marketAnalysisStep, type MarketStepDeps } from "./market.js";
 
-export { MODEL_BACKED_STEPS, type AgentModels, type ModelBackedStep } from "./common.js";
+export {
+  MODEL_BACKED_STEPS,
+  stepVersions,
+  type AgentModels,
+  type ModelBackedStep,
+} from "./common.js";
 export { MAX_RELATED, type NeighbourSearch } from "./analysis.js";
 
 export type AgentStepDeps = AnalysisStepDeps & MarketStepDeps;

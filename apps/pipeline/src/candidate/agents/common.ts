@@ -6,7 +6,7 @@ import {
   type ModelConfig,
   type ModelPrompt,
 } from "@roi/models";
-import { modelConfig, type Sampling } from "@roi/prompts";
+import { SEARCH_QUERIES_PROMPT_VERSION, modelConfig, type Sampling } from "@roi/prompts";
 import { type z } from "zod";
 
 import { StepFailure, type AgentStepInput } from "../steps.js";
@@ -120,4 +120,24 @@ export async function loadPublicationText(
     throw new Error(`no publication ${publicationId}`);
   }
   return { Title: row.title, Abstract: row.abstract ?? "" };
+}
+
+/**
+ * The model and prompt versions each step calls, for the re-drive's change check
+ * (REQ-PROC-010 AC2). Market Analysis and Competition also call `search-queries@1` (ADR 0129).
+ */
+export function stepVersions(
+  models: AgentModels,
+): Record<ModelBackedStep, { Model: string; PromptVersions: string[] }> {
+  const versions = (step: ModelBackedStep, extra: string[] = []) => ({
+    Model: models[step].Model,
+    PromptVersions: [String(models[step].PromptVersion), ...extra],
+  });
+  return {
+    research_analyst: versions("research_analyst"),
+    problem_discovery: versions("problem_discovery"),
+    market_analysis: versions("market_analysis", [SEARCH_QUERIES_PROMPT_VERSION]),
+    competition: versions("competition", [SEARCH_QUERIES_PROMPT_VERSION]),
+    relevance: versions("relevance"),
+  };
 }

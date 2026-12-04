@@ -30,7 +30,7 @@ import {
   type CandidateRunParams,
   type StepRunner,
 } from "./candidate/pipeline.js";
-import { createAgentSteps } from "./candidate/agents/index.js";
+import { createAgentSteps, stepVersions } from "./candidate/agents/index.js";
 import { STUB_STEPS, type CandidateSteps } from "./candidate/steps.js";
 import { WORKERS_AI_LIMIT_KEY, createLimiter, type LimiterNamespace } from "./limiter/limiter.js";
 import { searchCurrentIndex } from "./embedding/backfill.js";
@@ -348,6 +348,8 @@ function buildDeps(env: Env): PipelineDeps {
     deps.Candidate = {
       Workflow: env.CANDIDATE_WORKFLOW,
       Steps: candidateSteps(env, deps, processing),
+      // The re-drive's change check compares a content failure with these (ADR 0136).
+      ...(deps.Triage?.Call ? { Versions: stepVersions(processing.AgentModels) } : {}),
     };
   }
   return deps;

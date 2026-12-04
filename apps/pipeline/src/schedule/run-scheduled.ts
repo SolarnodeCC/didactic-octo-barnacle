@@ -2,6 +2,7 @@ import { ADMISSION_CRON, CRON_SOURCES, RECOVERY_CRON, RETRACTION_CRON } from "..
 import { probeStep } from "../recovery/breaker.js";
 import { replayDueDeadLetters } from "../recovery/dead-letters.js";
 import { redriveEmbedding, redriveExtraction, redriveTriage } from "../recovery/redrive.js";
+import { redriveCandidates } from "../recovery/candidate-redrive.js";
 import { admitDay } from "../triage/admission.js";
 import { startRetractionCheck } from "../retraction/check.js";
 import { sweepRetractions } from "../retraction/sweep.js";
@@ -95,6 +96,8 @@ export async function runAdmissionCron(deps: PipelineDeps, day: string): Promise
   // (REQ-PROC-010 AC3).
   const redriven = await step("redrive-extraction", () => redriveExtraction(deps, day));
   await step("redrive-embedding", () => redriveEmbedding(deps, day));
+  // Failed candidate runs start again from their failed step (REQ-AGENT-016, ADR 0136).
+  await step("redrive-candidates", () => redriveCandidates(deps, day));
   const admitted = await step("admission", () => admitDay(deps, day));
   if (admitted !== undefined) {
     // Admitted extractions are paced after the re-driven ones (ADR 0118).

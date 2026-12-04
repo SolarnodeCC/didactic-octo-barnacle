@@ -246,7 +246,7 @@ Candidate runs that fail or never start are re-driven automatically, within the 
 
 - Phase: 3
 - Priority: must
-- Status: planned
+- Status: in-progress
 - Source: ADR 0063
 - Depends on: REQ-PROC-010, REQ-AGENT-007, REQ-AGENT-009
 - Acceptance criteria:
