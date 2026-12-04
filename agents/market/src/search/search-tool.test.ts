@@ -17,6 +17,7 @@ import {
   MAX_RESPONSE_BYTES,
   SearchProviderError,
   TAVILY_SEARCH_URL,
+  cut,
   tavilySearch,
 } from "./tavily.js";
 
@@ -148,6 +149,15 @@ describe("REQ-AGENT-013: the Tavily search call", () => {
       },
       { Title: "", Url: "https://second.example", Snippet: "", RetrievedAt: NOW.toISOString() },
     ]);
+  });
+
+  it("REQ-AGENT-013: AC1 a cut snippet never ends in half a surrogate pair, so the model call stays valid JSON", () => {
+    const bold = "\u{1D400}"; // MATHEMATICAL BOLD CAPITAL A, two UTF-16 units
+    const text = `${"x".repeat(499)}${bold}tail`;
+    expect(cut(text, 500)).toBe("x".repeat(499));
+    expect(cut(text, 501)).toBe(`${"x".repeat(499)}${bold}`);
+    expect(cut("ok\uD800ok", 10)).toBe("ok\uFFFDok");
+    expect(cut(`${bold}${bold}`, 3)).toBe(bold);
   });
 
   it("REQ-AGENT-013: AC2 a non-2xx status, a malformed body, or an oversized body is a provider error", async () => {

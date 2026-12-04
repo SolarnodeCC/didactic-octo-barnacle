@@ -20,5 +20,5 @@ expected:
       domain: sherpa.ai
   saturationRange:
     - 2
-    - 3
-notes: Required competitors appear in the recorded results. Drafted by Claude on 2026-12-03 from the recorded search results; pending review by Remco Oostelaar (ADR 0129).
+    - 4
+notes: Required competitors appear in the recorded results. Drafted by Claude on 2026-12-03 from the recorded search results; pending review by Remco Oostelaar (ADR 0129). Saturation widened up by one after the blind cross-check of 2026-12-04 (ADR 0130).

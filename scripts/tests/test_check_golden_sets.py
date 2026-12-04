@@ -112,7 +112,7 @@ class GoldenSetsTest(ScriptTestCase):
         self.assert_fails_with("cagrRange [0, 25] is wider than 20")
 
     def test_req_agent_004_fails_on_a_saturation_range_wider_than_2(self) -> None:
-        self.replace(COMPETITION, "  saturationRange:\n    - 2\n    - 3", "  saturationRange:\n    - 1\n    - 4")
+        self.replace(COMPETITION, "  saturationRange:\n    - 2\n    - 4", "  saturationRange:\n    - 1\n    - 4")
         self.assert_fails_with("saturationRange [1, 4] is wider than 2")
 
     def test_req_agent_004_fails_on_a_research_analyst_reference_that_points_nowhere(self) -> None:

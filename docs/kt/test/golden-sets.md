@@ -2,7 +2,7 @@
 title: Golden sets and reviewers
 owner: "@SolarnodeCC"
 status: approved
-last_reviewed: 2026-12-03
+last_reviewed: 2026-12-04
 related: [REQ-TEST-004, REQ-TEST-005, REQ-SCORE-006, REQ-AGENT-001, REQ-AGENT-003, REQ-AGENT-004]
 ---
 
@@ -186,7 +186,7 @@ expected:
     - name: Everstream Analytics
       aliases: [Everstream]
       domain: everstream.ai
-  saturationRange: [2, 3]               # at most 2 wide
+  saturationRange: [2, 4]               # at most 2 wide
 ```
 
 Evidence envelopes are required on agent expected outputs (unlike the short product examples). Injection fixtures live under `fixtures/injection/` (REQ-NFR-006).

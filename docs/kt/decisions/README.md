@@ -138,6 +138,7 @@ One decision per file, numbered in order: `NNNN-short-title.md`. A decision is n
 | [0127](0127-admission-cron-step-isolation.md) | Admission cron step isolation and the retraction sweep index | Accepted |
 | [0128](0128-admission-retry-and-alerts-without-d1.md) | Same-day admission retry and alerts without D1 | Accepted |
 | [0129](0129-market-and-competition-search-in-two-steps.md) | Market Analysis and Competition search in two steps | Accepted |
+| [0130](0130-market-golden-set-blind-cross-check.md) | Blind cross-check of the market golden sets | Accepted |
 
 ## When an ADR is needed
 
