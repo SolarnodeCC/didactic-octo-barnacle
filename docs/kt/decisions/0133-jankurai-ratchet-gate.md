@@ -46,7 +46,7 @@ So `mode: ratchet` through the Action alone would block every pull request until
 
 Option 3.
 
-- **Baseline.** `agent/baselines/main.repo-score.json` is the report of a `Jankurai` run on `main` (auditor v1.7.1). The first was taken at `e21bff7` (#216, score 50); it was replaced by the run at `c951291` (#219, score 56), which no longer has the secret-like finding. It is committed byte for byte as the auditor wrote it and is excluded from Prettier. It holds repository-relative paths, finding fingerprints, and the commit, and no machine paths or secrets.
+- **Baseline.** `agent/baselines/main.repo-score.json` is the report of a `Jankurai` run (auditor v1.7.1), on `main` or on the pull request that updates it. The first was taken on `main` at `e21bff7` (#216, score 50). It was replaced by the run on `main` at `c951291` (#219, score 56), which no longer has the secret-like finding. It was replaced again by the run of #221 (score 56, 80 hard findings), after the casts of `apps/pipeline` were fixed. It is committed byte for byte as the auditor wrote it and is excluded from Prettier. It holds repository-relative paths, finding fingerprints, and the commit, and no machine paths or secrets.
 - **Workflow.** The Action runs with `mode: ratchet`, `baseline: agent/baselines/main.repo-score.json`, and `fail-under: "0"`, which removes only the Action's extra floor. It keeps `continue-on-error: true`. The step that fails when the audit produced no report stays.
 - **Regression check.** A new step runs `python3 scripts/check-jankurai-ratchet.py "$REPORT" agent/baselines/main.repo-score.json` on the fresh report, passed through `env`. The script fails when:
   - the report or the baseline is missing, unreadable, or not a full audit;
