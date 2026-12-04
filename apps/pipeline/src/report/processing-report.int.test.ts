@@ -138,6 +138,52 @@ describe("REQ-NFR-005: cost per publication and per opportunity in the run repor
   });
 });
 
+describe("REQ-AGENT-012: concurrency and wait in the run report", () => {
+  it("REQ-AGENT-012: AC4 states the day's peak concurrency and total wait over every run's model calls", async () => {
+    const h = createHarness();
+    seedDay(h);
+    const insert = h.Database.Raw.prepare(
+      `INSERT INTO model_call (id, run_kind, run_id, step_name, model, attempt, cost_amount,
+         cost_currency, estimated, outcome, call_kind, wait_ms, concurrency, created_at)
+       VALUES (?, ?, ?, ?, '@cf/example/model', 1, 0, 'EUR', 0, 'ok', ?, ?, ?, ?)`,
+    );
+    // A candidate run's calls of the same day count; a search, or a call of the next day, not.
+    insert.run("mc_w1", "pipeline", "pr_1", "relevance", "model", 1200, 8, `${DAY}T09:00:00.000Z`);
+    insert.run("mc_w2", "pipeline", "pr_1", "competition", "model", 300, 5, `${DAY}T09:01:00.000Z`);
+    insert.run(
+      "mc_s",
+      "pipeline",
+      "pr_1",
+      "competition",
+      "search",
+      9000,
+      null,
+      `${DAY}T09:02:00.000Z`,
+    );
+    insert.run(
+      "mc_n",
+      "pipeline",
+      "pr_2",
+      "relevance",
+      "model",
+      7000,
+      8,
+      "2026-10-30T00:00:00.000Z",
+    );
+
+    const report = await buildProcessingReport(h.Database.Db, RUN);
+    // Seven calls of the run without a limiter, plus the two pipeline calls.
+    expect(report?.Concurrency).toEqual({ Peak: 8, WaitMs: 1500, WaitedCalls: 2, Calls: 9 });
+  });
+
+  it("REQ-AGENT-012: AC4 a day without a limiter has no peak and no wait", async () => {
+    const h = createHarness();
+    seedDay(h);
+    const report = await buildProcessingReport(h.Database.Db, RUN);
+    expect(report?.Concurrency).toEqual({ Peak: null, WaitMs: 0, WaitedCalls: 0, Calls: 7 });
+  });
+});
+
 describe("REQ-NFR-008: the daily processing run is closed and reported", () => {
   it("REQ-NFR-008: AC2 the admission cron closes yesterday's run and stores its report", async () => {
     const h = createHarness();

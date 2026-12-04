@@ -90,6 +90,8 @@ describe("REQ-NFR-005: processing configuration", () => {
       BreakerMinCalls: 10,
       ExtractionRequestsPerMinute: 20,
       ModelMaxAttempts: 3,
+      ModelSemaphoreMax: 8,
+      ModelSemaphoreLeaseMs: 300_000,
       TriageModel: {
         Model: "@cf/google/gemma-4-26b-a4b-it",
         PromptVersion: "triage@2",

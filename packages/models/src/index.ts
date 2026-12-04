@@ -66,6 +66,7 @@ export {
 export { AlertTypeSchema, RunReportSchema, type AlertType, type RunReport } from "./run-report.js";
 
 export {
+  ModelConcurrencySchema,
   ProcessingCostSchema,
   ProcessingReportSchema,
   ProcessingStepCostSchema,
@@ -73,6 +74,7 @@ export {
   QualitySectionSchema,
   type QualityMetric,
   type QualitySection,
+  type ModelConcurrency,
   type ProcessingCost,
   type ProcessingReport,
   type ProcessingStepCost,
@@ -222,6 +224,12 @@ export {
   type ModelPrompt,
   type ModelUsageStore,
 } from "./call-model.js";
+export {
+  withSlot,
+  type ModelCallLimiter,
+  type ModelCallSlot,
+  type SlotUsage,
+} from "./concurrency.js";
 export {
   FocusMatchSchema,
   ImplementationEffortSchema,

@@ -103,6 +103,16 @@ export type ProcessingConfig = {
   /** `model.max_attempts`: attempts per step, including retries (REQ-AGENT-009). */
   ModelMaxAttempts: number;
   /**
+   * `model.semaphore_max`: Workers AI calls in flight across the platform, held by the
+   * `ModelLimiter` Durable Object (REQ-AGENT-012, ADR 0017).
+   */
+  ModelSemaphoreMax: number;
+  /**
+   * `model.semaphore_lease_ms`: how long a slot is held at most. Longer than any one provider
+   * call, so only a crashed holder's slot expires.
+   */
+  ModelSemaphoreLeaseMs: number;
+  /**
    * `model.triage`: the model of the triage step, chosen by benchmark round two (ADR 0088,
    * OQ-036). Temperature and output budget come with the prompt version (`TRIAGE_SAMPLING`).
    */
@@ -163,6 +173,8 @@ export const DEFAULT_PROCESSING_CONFIG: ProcessingConfig = {
   BreakerMinCalls: 10,
   ExtractionRequestsPerMinute: 20,
   ModelMaxAttempts: 3,
+  ModelSemaphoreMax: 8,
+  ModelSemaphoreLeaseMs: 300_000,
   TriageModel: {
     Model: GEMMA,
     PromptVersion: "triage@2",

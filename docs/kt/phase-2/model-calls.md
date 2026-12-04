@@ -2,7 +2,7 @@
 title: Phase 2 model calls
 owner: "@SolarnodeCC"
 status: approved
-last_reviewed: 2026-11-23
+last_reviewed: 2026-12-04
 related: [REQ-NFR-003, REQ-NFR-005, REQ-NFR-011, REQ-AGENT-008, REQ-AGENT-009, REQ-PROC-001]
 ---
 
@@ -30,5 +30,5 @@ Implementation (WP2): `callModel` in `packages/models/src/call-model.ts`, with t
 - A 429, a 5xx, or an error with no status is retried with exponential backoff from 500 ms, capped at 30 s, or after `Retry-After` when that is longer. Any other 4xx, such as 410 for a deprecated model, fails the step at once.
 - A retry after invalid output adds the previous answer and the validation errors to the messages (REQ-AGENT-009 AC1).
 
-In phase 2 the model queue's concurrency (8, equal to `model.semaphore_max`) is the global limit on calls in flight. The Durable Object semaphore of ADR 0017 arrives in phase 3, when candidate Workflows also call models.
+In phase 2 the model queue's concurrency (8, equal to `model.semaphore_max`) is the global limit on calls in flight. Since phase 3 WP2 the `ModelLimiter` Durable Object holds that limit for every model call, the candidate Workflows' included; each call records its wait and the concurrency it saw (ADR 0135).
 - Embedding calls (WP5): `callEmbedding` in `packages/models/src/embedding.ts` embeds a whole batch in one call. It uses the same gateway options, budget check, retries, and one `model_call` row per attempt as `callModel`, with `PromptVersion` null and no output tokens. When the binding reports no usage, the input tokens are estimated at four characters per token.

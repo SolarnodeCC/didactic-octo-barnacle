@@ -22,6 +22,7 @@ const REPORT = {
     Opportunities: 0,
     CostPerOpportunity: null,
   },
+  Concurrency: { Peak: 8, WaitMs: 4200, WaitedCalls: 3, Calls: 40 },
   Quality: null,
 };
 
@@ -35,5 +36,20 @@ describe("REQ-NFR-005: the processing run report", () => {
     expect(() =>
       ProcessingReportSchema.parse({ ...REPORT, Cost: { ...REPORT.Cost, Total: -1 } }),
     ).toThrow();
+  });
+
+  it("REQ-AGENT-012: AC4 states the peak concurrency and the total wait of the day's model calls", () => {
+    expect(ProcessingReportSchema.parse(REPORT).Concurrency).toEqual({
+      Peak: 8,
+      WaitMs: 4200,
+      WaitedCalls: 3,
+      Calls: 40,
+    });
+    expect(
+      ProcessingReportSchema.parse({
+        ...REPORT,
+        Concurrency: { Peak: null, WaitMs: 0, WaitedCalls: 0, Calls: 0 },
+      }).Concurrency.Peak,
+    ).toBeNull();
   });
 });

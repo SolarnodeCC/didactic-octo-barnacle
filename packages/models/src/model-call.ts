@@ -46,6 +46,13 @@ export const ModelCallRecordSchema = z
     CallKind: ModelCallKindSchema,
     SearchQuery: z.string().min(1).max(400).nullable(),
     SearchResultCount: NonNegativeInt.nullable(),
+    /**
+     * Time the call waited for a slot of the global limit before it was sent (REQ-AGENT-012
+     * AC4); 0 without a limiter. Not part of `LatencyMs`.
+     */
+    WaitMs: NonNegativeInt.optional(),
+    /** Calls in flight once this one held its slot, itself included; null without a limiter. */
+    Concurrency: z.number().int().min(1).nullable().optional(),
     CreatedAt: IsoDateTimeSchema,
   })
   .strict()

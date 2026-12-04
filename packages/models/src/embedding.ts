@@ -1,4 +1,5 @@
 import { writeRecord, type CallModelDeps } from "./call-model.js";
+import { withSlot } from "./concurrency.js";
 import { type ModelCallRunKind } from "./model-call.js";
 import { classifyProviderError, type WorkersAiRunOptions } from "./workers-ai.js";
 
@@ -84,19 +85,19 @@ export async function callEmbedding(
 
   for (let attempt = 1; attempt <= deps.MaxAttempts; attempt += 1) {
     attempts = attempt;
-    const started = Date.now();
-    let response: unknown;
-    try {
-      response = await deps.Ai.run(request.Model, { text: [...request.Texts] }, options);
-    } catch (error) {
-      const failure = classifyProviderError(error);
+    const call = await withSlot(deps.Limiter, () =>
+      deps.Ai.run(request.Model, { text: [...request.Texts] }, options),
+    );
+    if (!call.Ok) {
+      const failure = classifyProviderError(call.Error);
       await writeRecord(
         deps,
         identity,
         attempt,
         { InputTokens: 0, OutputTokens: 0 },
-        Date.now() - started,
+        call.LatencyMs,
         "provider-error",
+        call.Slot,
       );
       reason = "provider-error";
       errors = [
@@ -113,7 +114,7 @@ export async function callEmbedding(
       );
       continue;
     }
-    const parsed = parseEmbedding(response);
+    const parsed = parseEmbedding(call.Value);
     const valid = parsed !== null && parsed.Vectors.length === request.Texts.length;
     await writeRecord(
       deps,
@@ -123,8 +124,9 @@ export async function callEmbedding(
         InputTokens: parsed?.InputTokens ?? estimateTokens(request.Texts),
         OutputTokens: 0,
       },
-      Date.now() - started,
+      call.LatencyMs,
       valid ? "ok" : "invalid-output",
+      call.Slot,
     );
     if (valid) {
       return { Ok: true, Vectors: parsed.Vectors, Attempts: attempt };

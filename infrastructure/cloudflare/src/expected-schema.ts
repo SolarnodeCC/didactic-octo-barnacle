@@ -178,6 +178,8 @@ export const EXPECTED_PHASE2_TABLES: ExpectedTable[] = [
       "search_query",
       "search_result_count",
       "created_at",
+      "wait_ms",
+      "concurrency",
     ],
   },
   {

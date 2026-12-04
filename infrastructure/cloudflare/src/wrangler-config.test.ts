@@ -167,3 +167,19 @@ describe("REQ-NFR-010: processing in staging for the seven staging days (WP11)",
     expect(production).not.toContain("PROCESSING_ENABLED");
   });
 });
+
+describe("REQ-AGENT-012: the global model-call limit is bound in every environment", () => {
+  it("REQ-AGENT-012: AC1 declares the ModelLimiter class once, as a SQLite-backed Durable Object", () => {
+    expect(wrangler).toContain(`[[migrations]]\ntag = "v1"\nnew_sqlite_classes = ["ModelLimiter"]`);
+    expect(wrangler.match(/^\[\[(env\.\w+\.)?migrations\]\]/gm)).toHaveLength(1);
+  });
+
+  it.each(["", "env.preview.", "env.staging.", "env.production."])(
+    "REQ-AGENT-012: AC1 %sdurable_objects binds MODEL_LIMITER",
+    (prefix) => {
+      expect(wrangler).toContain(
+        `[[${prefix}durable_objects.bindings]]\nname = "MODEL_LIMITER"\nclass_name = "ModelLimiter"`,
+      );
+    },
+  );
+});
