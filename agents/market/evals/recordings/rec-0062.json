@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0062",
+  "Query": "federated learning market size growth CAGR",
+  "RecordedAt": "2026-12-03T17:43:04.986Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "4234ddd811192c64723cd11c81cd6ff113ad2df75684b0916511eb894f1e5310",
+  "ObjectKey": "tavily/rec-0062.json"
+}

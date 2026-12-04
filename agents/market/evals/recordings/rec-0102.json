@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0102",
+  "Query": "AI in medical imaging market growth CAGR",
+  "RecordedAt": "2026-12-03T17:43:41.872Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "bd1bed545e7b9a7190dfcfef1c055b28bd7dfc8efcaad7d1be83cdb0f5833ef5",
+  "ObjectKey": "tavily/rec-0102.json"
+}

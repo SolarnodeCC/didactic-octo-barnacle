@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0231",
+  "Query": "retail supply chain management software market size",
+  "RecordedAt": "2026-12-03T17:45:40.514Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "351863e836d2cf8935140ea151f9fde241739dcf03acd11f7e8ecc43b5a5be00",
+  "ObjectKey": "tavily/rec-0231.json"
+}

@@ -13,6 +13,8 @@ TRIAGE_REJECTED = f"{EXT}/triage/gs-triage-001.yaml"
 TRIAGE_ACCEPTED = f"{EXT}/triage/gs-triage-002.yaml"
 EXTRACTION = f"{EXT}/extraction/gs-extraction-001.yaml"
 ANALYST = "agents/analysis/evals/research-analyst/gs-research-analyst-001.yaml"
+MARKET = "agents/market/evals/market-analysis/gs-market-analysis-001.yaml"
+COMPETITION = "agents/market/evals/competition/gs-competition-001.yaml"
 
 
 class GoldenSetsTest(ScriptTestCase):
@@ -96,6 +98,26 @@ class GoldenSetsTest(ScriptTestCase):
     def test_req_test_005_fails_on_a_candidate_reference_that_points_nowhere(self) -> None:
         self.replace(ANALYST, "gs-extraction-001.yaml#0", "gs-extraction-001.yaml#9")
         self.assert_fails_with("does not point to a candidate")
+
+    def test_req_agent_013_fails_on_a_search_without_a_manifest(self) -> None:
+        self.replace(MARKET, "  - rec-0012", "  - rec-0999")
+        self.assert_fails_with("gs-market-analysis-001.yaml: search rec-0999 has no manifest in recordings")
+
+    def test_req_agent_003_fails_on_a_sam_range_wider_than_two_decades(self) -> None:
+        self.replace(MARKET, "    - 10000000\n", "    - 1000000\n")
+        self.assert_fails_with("gs-market-analysis-001.yaml: samRangeEur is wider than a factor of 100")
+
+    def test_req_agent_003_fails_on_a_cagr_range_wider_than_20_points(self) -> None:
+        self.replace(MARKET, "  cagrRange:\n    - 5\n    - 20", "  cagrRange:\n    - 0\n    - 25")
+        self.assert_fails_with("cagrRange [0, 25] is wider than 20")
+
+    def test_req_agent_004_fails_on_a_saturation_range_wider_than_2(self) -> None:
+        self.replace(COMPETITION, "  saturationRange:\n    - 2\n    - 3", "  saturationRange:\n    - 1\n    - 4")
+        self.assert_fails_with("saturationRange [1, 4] is wider than 2")
+
+    def test_req_agent_004_fails_on_a_research_analyst_reference_that_points_nowhere(self) -> None:
+        self.replace(COMPETITION, "gs-research-analyst-001.yaml", "gs-research-analyst-999.yaml")
+        self.assert_fails_with("gs-competition-001.yaml: researchAnalystRef not found")
 
 
 class QuoteNormalisationTest(unittest.TestCase):

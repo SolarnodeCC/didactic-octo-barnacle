@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0242",
+  "Query": "fresh food inventory and markdown optimization market growth",
+  "RecordedAt": "2026-12-03T17:45:52.374Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "0984d15b5b77f349e95c5b8ff4a15c2009376788a312d0e2b9a7d0aedfd58256",
+  "ObjectKey": "tavily/rec-0242.json"
+}

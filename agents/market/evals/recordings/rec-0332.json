@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0332",
+  "Query": "insurance analytics market growth CAGR",
+  "RecordedAt": "2026-12-03T17:47:14.542Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "292053403588372dd4950f66c8fd8479a03ab297ca80fa1b396a88645eb36ec2",
+  "ObjectKey": "tavily/rec-0332.json"
+}

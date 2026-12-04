@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0014",
+  "Query": "agricultural risk analytics companies crop damage forecasting",
+  "RecordedAt": "2026-12-03T17:42:32.488Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "397da95bb49da6ea687108eaa6bc9a4996394adbaa0d41a86479c80bff09dd56",
+  "ObjectKey": "tavily/rec-0014.json"
+}

@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0303",
+  "Query": "tail assignment optimization software airlines",
+  "RecordedAt": "2026-12-03T17:46:49.959Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "25a5c340e50d4950fc1d15d12d3b900a5afc69c312faa7fe3db9884cd6575704",
+  "ObjectKey": "tavily/rec-0303.json"
+}

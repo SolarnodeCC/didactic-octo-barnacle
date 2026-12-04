@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0223",
+  "Query": "independent workshop diagnostic platform vehicle data access",
+  "RecordedAt": "2026-12-03T17:45:34.648Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "a2af6ae63901267e5c18ef8c1fb6071892534296dab4236519dca64f8e7e51cd",
+  "ObjectKey": "tavily/rec-0223.json"
+}

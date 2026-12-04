@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0154",
+  "Query": "claim denial analytics AI vendors",
+  "RecordedAt": "2026-12-03T17:44:34.242Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "fbda8d101326fa3b2216e71131108a029e557d5485ec0d4d84f41a8b9741ac13",
+  "ObjectKey": "tavily/rec-0154.json"
+}

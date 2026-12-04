@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0023",
+  "Query": "media ownership database tool regulators",
+  "RecordedAt": "2026-12-03T17:42:39.276Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "d07985eeee4f94cfbe1423fed0b40de3445c459231a283eb5f84088ea4104ee6",
+  "ObjectKey": "tavily/rec-0023.json"
+}

@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0234",
+  "Query": "autonomous supply chain planning AI agents retail vendors",
+  "RecordedAt": "2026-12-03T17:45:48.238Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "ca904a2858b1a41875b5243a13517db4460b9110414bfc58b007434c17f7fe34",
+  "ObjectKey": "tavily/rec-0234.json"
+}

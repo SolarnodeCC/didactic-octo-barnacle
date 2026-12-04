@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Check the golden sets under agents/*/evals (REQ-TEST-005, REQ-TEST-006).
 
-Paths in analysis entries are relative to agents/analysis/evals; paths in triage and extraction entries are relative to agents/extraction/evals.
+Paths in analysis entries are relative to agents/analysis/evals; paths in triage and extraction entries are relative to agents/extraction/evals;
+paths in market entries are relative to agents/market/evals, whose searches name manifests in agents/market/evals/recordings (ADR 0129).
 
 Checks references, verbatim extraction quotes, the triage rule, range widths, enums, and the coverage of
 the eight target industries. It reads files only and never calls a model.
@@ -19,6 +20,8 @@ import yaml
 ROOT = Path(__file__).resolve().parent.parent
 EXT = ROOT / "agents/extraction/evals"
 ANA = ROOT / "agents/analysis/evals"
+MKT = ROOT / "agents/market/evals"
+RECORDING_ID = re.compile(r"^rec-\d{4}$")
 INDUSTRIES = [
     "automotive", "aerospace-defense", "consumer-retail", "energy-utilities",
     "banking", "insurance", "public-sector", "life-sciences",
@@ -30,6 +33,8 @@ SIGNALS = ["namedParty", "statedHarm", "trigger", "existingAlternative", "adopta
 ACCEPT_SCORE_CUT = 0.55  # triage.accept_score_cut, docs/kt/agents/triage.md
 MIN_ENTRIES = 20
 MIN_EMPTY_EXTRACTIONS = 3
+MAX_SAM_RATIO = 100  # one order of magnitude either way of the estimate (ADR 0129)
+MAX_CAGR_WIDTH = 20
 
 errors: list[str] = []
 
@@ -311,10 +316,74 @@ def analysis(candidates: dict[str, tuple[Path, list]]) -> None:
                 err(ANA / kind, f"no entry for industry {industry}")
 
 
+def market(candidates: dict[str, tuple[Path, list]]) -> None:
+    """Market Analysis and Competition (ADR 0129): refs, recordings, label widths, and industry coverage."""
+    recordings = {path.stem for path in (MKT / "recordings").glob("rec-*.json")}
+    for kind in ("market-analysis", "competition"):
+        files = sorted((MKT / kind).glob(f"gs-{kind}-*.yaml"))
+        industries: set[str] = set()
+        for path in files:
+            entry = load(path)
+            if not isinstance(entry, dict):
+                continue
+            check_id(path, entry)
+            if not (MKT / str(entry.get("publicationFixture", ""))).resolve().is_file():
+                err(path, "publicationFixture not found")
+            ref = str(entry.get("candidateRef", ""))
+            file_part, _, index = ref.partition("#")
+            name = Path(file_part).name
+            if name not in candidates or not index.isdigit() or int(index) >= len(candidates[name][1]):
+                err(path, f"candidateRef {ref!r} does not point to a candidate")
+            elif (MKT / file_part).resolve() != candidates[name][0].resolve():
+                err(path, f"candidateRef {ref!r} does not resolve to the extraction entry")
+            for ref_key in ("researchAnalystRef", "problemDiscoveryRef"):
+                if not (MKT / str(entry.get(ref_key, ""))).resolve().is_file():
+                    err(path, f"{ref_key} not found")
+            analyst = MKT / str(entry.get("researchAnalystRef", ""))
+            if analyst.resolve().is_file():
+                industries.update((load(analyst) or {}).get("handoff", {}).get("industry", []))
+            searches = entry.get("searches") or []
+            if not searches:
+                err(path, "searches is empty")
+            for search in searches:
+                if not RECORDING_ID.match(str(search)):
+                    err(path, f"search {search!r} is not a recording id")
+                elif search not in recordings:
+                    err(path, f"search {search} has no manifest in recordings")
+            exp = entry.get("expected") or {}
+            if kind == "market-analysis":
+                sam = exp.get("samRangeEur")
+                if not (isinstance(sam, list) and len(sam) == 2 and all(isinstance(v, (int, float)) for v in sam)):
+                    err(path, "samRangeEur must be [low, high]")
+                elif not 0 < sam[0] <= sam[1]:
+                    err(path, "samRangeEur must be positive and ordered")
+                elif sam[1] / sam[0] > MAX_SAM_RATIO:
+                    err(path, f"samRangeEur is wider than a factor of {MAX_SAM_RATIO}")
+                check_range(path, "cagrRange", exp.get("cagrRange"), -50, 100, MAX_CAGR_WIDTH)
+                geographies = exp.get("geographies")
+                if not (isinstance(geographies, list) and geographies and all(isinstance(g, str) and g for g in geographies)):
+                    err(path, "geographies must be a non-empty list of names")
+            else:
+                required = exp.get("competitorsInclude")
+                if not (isinstance(required, list) and 1 <= len(required) <= 3):
+                    err(path, "competitorsInclude needs 1 to 3 competitors")
+                else:
+                    for i, competitor in enumerate(required):
+                        if not isinstance(competitor, dict) or not competitor.get("name"):
+                            err(path, f"competitor {i}: name is missing")
+                check_range(path, "saturationRange", exp.get("saturationRange"), 1, 5, 2)
+        if len(files) < MIN_ENTRIES:
+            err(MKT / kind, f"{len(files)} entries, minimum {MIN_ENTRIES}")
+        for industry in INDUSTRIES:
+            if industry not in industries:
+                err(MKT / kind, f"no entry for industry {industry}")
+
+
 def main() -> int:
     accepted = triage()
     candidates = extraction(accepted)
     analysis(candidates)
+    market(candidates)
     if errors:
         print("\n".join(errors))
         print(f"golden sets: {len(errors)} problem(s)")

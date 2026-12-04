@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0271",
+  "Query": "utility vegetation management market size",
+  "RecordedAt": "2026-12-03T17:46:20.042Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "40129325d16475a4ae194ce8f38eb74c17c1ebb107b82639fd4fb726050a0d8e",
+  "ObjectKey": "tavily/rec-0271.json"
+}

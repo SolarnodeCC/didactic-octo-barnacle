@@ -87,8 +87,7 @@ async function readCapped(response: Response): Promise<string> {
 }
 
 /** Maps the provider's results to the tool's I/O: https only, cut to the I/O limits. */
-function toResults(body: z.infer<typeof TavilyBodySchema>, max: number, now: Date) {
-  const retrievedAt = now.toISOString();
+function toResults(body: z.infer<typeof TavilyBodySchema>, max: number, retrievedAt: string) {
   const results: SearchResult[] = [];
   for (const item of body.results) {
     const parsed = SearchResultSchema.safeParse({
@@ -108,16 +107,34 @@ function toResults(body: z.infer<typeof TavilyBodySchema>, max: number, now: Dat
 }
 
 /**
- * One search call: a single attempt within the timeout, no generated answer and no raw page
- * content. Throws `SearchProviderError` on a timeout, a network error, a non-2xx status, an
- * oversized response, or a body that does not parse.
+ * Parses a Tavily response body into results. Live calls and recorded responses use the same
+ * mapping, so a replayed recording gives what the live call gave (ADR 0129). Throws
+ * `SearchProviderError("malformed")` on a body that does not parse.
  */
-export async function tavilySearch(
+export function parseTavilyBody(text: string, max: number, retrievedAt: string): SearchResult[] {
+  let json: unknown;
+  try {
+    json = JSON.parse(text);
+  } catch {
+    throw new SearchProviderError("malformed");
+  }
+  const body = TavilyBodySchema.safeParse(json);
+  if (!body.success) {
+    throw new SearchProviderError("malformed");
+  }
+  return toResults(body.data, max, retrievedAt);
+}
+
+/**
+ * One search call returning the raw response body: a single attempt within the timeout, no
+ * generated answer and no raw page content. Throws `SearchProviderError` on a timeout, a network
+ * error, a non-2xx status, or an oversized response. The recorder stores this body (ADR 0039).
+ */
+export async function tavilySearchRaw(
   fetchFn: typeof fetch,
   apiKey: string,
   request: TavilyRequest,
-  now: () => Date,
-): Promise<TavilyResponse> {
+): Promise<string> {
   let response: Response;
   try {
     response = await fetchFn(TAVILY_SEARCH_URL, {
@@ -146,9 +163,8 @@ export async function tavilySearch(
     await response.body?.cancel();
     throw new SearchProviderError("http", response.status);
   }
-  let text: string;
   try {
-    text = await readCapped(response);
+    return await readCapped(response);
   } catch (error) {
     if (error instanceof SearchProviderError) {
       throw error;
@@ -158,15 +174,19 @@ export async function tavilySearch(
       name === "TimeoutError" || name === "AbortError" ? "timeout" : "network",
     );
   }
-  let json: unknown;
-  try {
-    json = JSON.parse(text);
-  } catch {
-    throw new SearchProviderError("malformed");
-  }
-  const body = TavilyBodySchema.safeParse(json);
-  if (!body.success) {
-    throw new SearchProviderError("malformed");
-  }
-  return { Results: toResults(body.data, request.MaxResults, now()) };
+}
+
+/**
+ * One search call: `tavilySearchRaw` and then `parseTavilyBody`. Throws `SearchProviderError` on
+ * a timeout, a network error, a non-2xx status, an oversized response, or a body that does not
+ * parse.
+ */
+export async function tavilySearch(
+  fetchFn: typeof fetch,
+  apiKey: string,
+  request: TavilyRequest,
+  now: () => Date,
+): Promise<TavilyResponse> {
+  const text = await tavilySearchRaw(fetchFn, apiKey, request);
+  return { Results: parseTavilyBody(text, request.MaxResults, now().toISOString()) };
 }

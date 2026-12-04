@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0022",
+  "Query": "regulatory compliance analytics for media regulators market growth",
+  "RecordedAt": "2026-12-03T17:42:37.286Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "97c08367fd6f8d407f567714b185625e982138ad7d95e223f35badd70e4ad73e",
+  "ObjectKey": "tavily/rec-0022.json"
+}

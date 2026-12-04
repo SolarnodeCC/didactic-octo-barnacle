@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0141",
+  "Query": "nurse telephone triage software market size",
+  "RecordedAt": "2026-12-03T17:44:13.815Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "350ab4b7358fc30d0c8fe5f0c69c2f89fdc148a4b2b48b8a9cd43a294633a6c7",
+  "ObjectKey": "tavily/rec-0141.json"
+}

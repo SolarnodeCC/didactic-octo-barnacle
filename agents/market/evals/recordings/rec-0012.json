@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0012",
+  "Query": "parametric crop insurance and agricultural disaster analytics market growth CAGR",
+  "RecordedAt": "2026-12-03T17:42:26.217Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "527f912ed037990e40b142ae5a7656e7287fdaa621f578df929641730bdb3d3f",
+  "ObjectKey": "tavily/rec-0012.json"
+}

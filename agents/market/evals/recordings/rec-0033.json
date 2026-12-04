@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0033",
+  "Query": "AI coding agent audit trail attestation tool",
+  "RecordedAt": "2026-12-03T17:42:49.314Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "25a312168b460cfea28da191ae6fcb966ac44e633b2adeb972ddce24e536c74d",
+  "ObjectKey": "tavily/rec-0033.json"
+}

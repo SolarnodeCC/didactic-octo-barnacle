@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0101",
+  "Query": "radiology reporting software market size",
+  "RecordedAt": "2026-12-03T17:43:40.215Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "04e7b948739842c1f00652928260ce861455475d0a31d8759738778e81fe40d6",
+  "ObjectKey": "tavily/rec-0101.json"
+}

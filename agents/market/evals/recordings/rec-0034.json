@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0034",
+  "Query": "software supply chain attestation SLSA in-toto vendors",
+  "RecordedAt": "2026-12-03T17:42:52.243Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "4a8d02dbfc092216e00b60a7ca81c685d21db784c998eda7705677e034d5329e",
+  "ObjectKey": "tavily/rec-0034.json"
+}

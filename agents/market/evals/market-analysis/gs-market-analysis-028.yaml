@@ -1,0 +1,27 @@
+id: gs-market-analysis-028
+publicationFixture: ../../extraction/evals/fixtures/arxiv/2604.26150.json
+candidateRef: ../../extraction/evals/extraction/gs-extraction-031.yaml#0
+researchAnalystRef: ../../analysis/evals/research-analyst/gs-research-analyst-028.yaml
+problemDiscoveryRef: ../../analysis/evals/problem-discovery/gs-problem-discovery-028.yaml
+searches:
+  - rec-0281
+  - rec-0282
+expected:
+  samRangeEur:
+    - 10000000
+    - 1000000000
+  cagrRange:
+    - 8
+    - 16
+  geographies:
+    - EU
+    - EU27
+    - EU-27
+    - European Union
+    - Europe
+    - EEA
+    - United States
+    - US
+    - USA
+    - U.S.
+notes: Shutoff decision support for utilities; wildfire risk mitigation for utilities is USD 7-9 billion, mostly in the US. Drafted by Claude on 2026-12-03 from the recorded search results; pending review by Remco Oostelaar (ADR 0129).

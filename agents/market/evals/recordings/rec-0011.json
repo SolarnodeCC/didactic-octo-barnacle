@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0011",
+  "Query": "agricultural crop loss prediction software market size",
+  "RecordedAt": "2026-12-03T17:42:15.015Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "26e87f2108147bbd71c9ca3f3d28c786ed8a9c24c46bcafc64680be5e32742e5",
+  "ObjectKey": "tavily/rec-0011.json"
+}

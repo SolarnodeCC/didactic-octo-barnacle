@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0054",
+  "Query": "AI assurance and model validation vendors banks",
+  "RecordedAt": "2026-12-03T17:43:00.646Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "fa8b7de2c683bcd979ee813622c76d54659d322c678e62fa22d3e59b82c7a7c5",
+  "ObjectKey": "tavily/rec-0054.json"
+}

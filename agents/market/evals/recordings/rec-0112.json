@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0112",
+  "Query": "healthcare workforce management software market growth CAGR",
+  "RecordedAt": "2026-12-03T17:43:49.520Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "5ae5c0d9ef055fe67f50823f808f5b2795faa59a3a867576d58c27c233813055",
+  "ObjectKey": "tavily/rec-0112.json"
+}

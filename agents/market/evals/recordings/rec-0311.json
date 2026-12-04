@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0311",
+  "Query": "command and control systems market size",
+  "RecordedAt": "2026-12-03T17:46:54.091Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "24fe17147292b45f0cd27b2025a480296dd2bb19ca9ef25a34b11f94e65c5c62",
+  "ObjectKey": "tavily/rec-0311.json"
+}

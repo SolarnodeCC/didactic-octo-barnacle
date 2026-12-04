@@ -1,0 +1,23 @@
+id: gs-market-analysis-013
+publicationFixture: ../../extraction/evals/fixtures/arxiv/2609.21149.json
+candidateRef: ../../extraction/evals/extraction/gs-extraction-014.yaml#0
+researchAnalystRef: ../../analysis/evals/research-analyst/gs-research-analyst-013.yaml
+problemDiscoveryRef: ../../analysis/evals/problem-discovery/gs-problem-discovery-013.yaml
+searches:
+  - rec-0131
+  - rec-0132
+expected:
+  samRangeEur:
+    - 3000000
+    - 300000000
+  cagrRange:
+    - 15
+    - 35
+  geographies:
+    - EU
+    - EU27
+    - EU-27
+    - European Union
+    - Europe
+    - EEA
+notes: Evaluating AI psychiatric intake tools is a niche of AI in mental health (about USD 2 billion, 25-35 % CAGR). Drafted by Claude on 2026-12-03 from the recorded search results; pending review by Remco Oostelaar (ADR 0129).

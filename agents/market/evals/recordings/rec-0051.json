@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0051",
+  "Query": "AI model risk management software market size banking",
+  "RecordedAt": "2026-12-03T17:42:53.978Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "fcdd27666e4c20930446f03bf9a4b2e5b5d3486ac3d361373ba533d61a1cf5ef",
+  "ObjectKey": "tavily/rec-0051.json"
+}

@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0323",
+  "Query": "commercial insurance submission intake AI underwriting",
+  "RecordedAt": "2026-12-03T17:47:07.603Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "ebe003fe81a590f7573d44e25d3f219176d3a5dbe82c946a21d48bd51595c323",
+  "ObjectKey": "tavily/rec-0323.json"
+}

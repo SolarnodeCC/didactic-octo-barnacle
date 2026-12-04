@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0144",
+  "Query": "AI clinical decision support telephone triage vendors",
+  "RecordedAt": "2026-12-03T17:44:22.970Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "433a18cdfdc3972e03acc8caf9b41ada7af842d023d1827dec7f0b6248d36e35",
+  "ObjectKey": "tavily/rec-0144.json"
+}

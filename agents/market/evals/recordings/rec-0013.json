@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0013",
+  "Query": "crop loss estimation platform extreme weather governments",
+  "RecordedAt": "2026-12-03T17:42:29.316Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "9f18157f93ab5bac23f957c2c50f67ef2933692e118296a1d59d943a35b0ce00",
+  "ObjectKey": "tavily/rec-0013.json"
+}

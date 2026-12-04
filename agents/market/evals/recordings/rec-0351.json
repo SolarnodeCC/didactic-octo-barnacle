@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0351",
+  "Query": "pharmacovigilance software market size",
+  "RecordedAt": "2026-12-03T17:47:30.405Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "f33ba7fcc83223f024aeab30a850ba74148e20d3c18a07f048b54377d681642b",
+  "ObjectKey": "tavily/rec-0351.json"
+}

@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0244",
+  "Query": "perishables markdown and waste reduction software vendors",
+  "RecordedAt": "2026-12-03T17:45:57.827Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "500a713e7e96e09c74ed066e5d613e366bb8ee7e071a9237739c604766ad1493",
+  "ObjectKey": "tavily/rec-0244.json"
+}

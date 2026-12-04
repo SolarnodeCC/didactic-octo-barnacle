@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0113",
+  "Query": "AI nurse staffing forecasting software hospitals",
+  "RecordedAt": "2026-12-03T17:43:51.531Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "5175e07bd64f45bab6809439b513216d2db37b27a59a4531654ad816cb89a54c",
+  "ObjectKey": "tavily/rec-0113.json"
+}

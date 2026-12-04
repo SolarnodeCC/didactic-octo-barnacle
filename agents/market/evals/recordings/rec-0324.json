@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0324",
+  "Query": "AI underwriting workbench vendors commercial P&C",
+  "RecordedAt": "2026-12-03T17:47:09.368Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "53fcd549a3561cd5f6f4fc8168ffda81133760dabdc7de365c5249bb282915be",
+  "ObjectKey": "tavily/rec-0324.json"
+}

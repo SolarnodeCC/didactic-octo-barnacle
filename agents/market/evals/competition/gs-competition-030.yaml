@@ -1,0 +1,21 @@
+id: gs-competition-030
+publicationFixture: ../../extraction/evals/fixtures/arxiv/2608.22569.json
+candidateRef: ../../extraction/evals/extraction/gs-extraction-033.yaml#0
+researchAnalystRef: ../../analysis/evals/research-analyst/gs-research-analyst-030.yaml
+problemDiscoveryRef: ../../analysis/evals/problem-discovery/gs-problem-discovery-030.yaml
+searches:
+  - rec-0303
+  - rec-0304
+expected:
+  competitorsInclude:
+    - name: IBS Software
+      aliases:
+        - IBS
+      domain: ibsplc.com
+    - name: IFS
+      aliases:
+        - Maintenix
+  saturationRange:
+    - 2
+    - 3
+notes: Required competitors appear in the recorded results. Drafted by Claude on 2026-12-03 from the recorded search results; pending review by Remco Oostelaar (ADR 0129).

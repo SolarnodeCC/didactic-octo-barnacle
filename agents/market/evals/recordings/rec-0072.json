@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0072",
+  "Query": "developer portal and internal developer platform market growth",
+  "RecordedAt": "2026-12-03T17:43:13.288Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "432eb33c93f06dac37f9118d061b7cce9279d55dd6f81b705beac2a041ea3a14",
+  "ObjectKey": "tavily/rec-0072.json"
+}

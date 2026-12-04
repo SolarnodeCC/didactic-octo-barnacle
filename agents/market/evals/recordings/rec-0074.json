@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0074",
+  "Query": "internal developer portal software catalog vendors",
+  "RecordedAt": "2026-12-03T17:43:18.426Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "f0de9693c7c308753acacc6de7ea0efae76c233b35f42b13008f782f6889e518",
+  "ObjectKey": "tavily/rec-0074.json"
+}

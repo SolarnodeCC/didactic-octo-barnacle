@@ -1,0 +1,23 @@
+id: gs-market-analysis-018
+publicationFixture: ../../extraction/evals/fixtures/arxiv/2605.06703.json
+candidateRef: ../../extraction/evals/extraction/gs-extraction-021.yaml#0
+researchAnalystRef: ../../analysis/evals/research-analyst/gs-research-analyst-018.yaml
+problemDiscoveryRef: ../../analysis/evals/problem-discovery/gs-problem-discovery-018.yaml
+searches:
+  - rec-0181
+  - rec-0182
+expected:
+  samRangeEur:
+    - 50000000
+    - 5000000000
+  cagrRange:
+    - 12
+    - 22
+  geographies:
+    - EU
+    - EU27
+    - EU-27
+    - European Union
+    - Europe
+    - EEA
+notes: Governance tooling for modernization programs, a slice of application modernization services (USD 20-28 billion). Drafted by Claude on 2026-12-03 from the recorded search results; pending review by Remco Oostelaar (ADR 0129).

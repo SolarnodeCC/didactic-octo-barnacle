@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0183",
+  "Query": "enterprise modernization program governance framework tool",
+  "RecordedAt": "2026-12-03T17:44:58.833Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "f8af1e536f35117f8b5fa27882f8c3b9238f2f9cdd219819598c2a80cc791853",
+  "ObjectKey": "tavily/rec-0183.json"
+}

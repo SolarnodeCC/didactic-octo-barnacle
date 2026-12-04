@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0283",
+  "Query": "public safety power shutoff decision support software",
+  "RecordedAt": "2026-12-03T17:46:32.769Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "d68cafdbfb303d9a87e16ed191657994d6984f9a74e7bcf2d409738a73e3a37c",
+  "ObjectKey": "tavily/rec-0283.json"
+}

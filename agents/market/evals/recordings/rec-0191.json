@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0191",
+  "Query": "government call center software market size",
+  "RecordedAt": "2026-12-03T17:45:04.350Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "edc39ad4bd56c3645131f95628ab183641b9574abd00d5b84609d76795d4b61a",
+  "ObjectKey": "tavily/rec-0191.json"
+}

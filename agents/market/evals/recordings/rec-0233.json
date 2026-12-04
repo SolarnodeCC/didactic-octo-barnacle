@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0233",
+  "Query": "AI replenishment and demand forecasting software grocery",
+  "RecordedAt": "2026-12-03T17:45:45.285Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "ea8fc08486bf9504b5c9f05ce43a2e4a8354ad69a3d685af1435b940631eab02",
+  "ObjectKey": "tavily/rec-0233.json"
+}

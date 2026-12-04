@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0162",
+  "Query": "fraud detection and prevention banking market growth CAGR",
+  "RecordedAt": "2026-12-03T17:44:39.484Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "ae2a7a087a7b16a9634a7af18eb406377fefb070d2fd4ef7c5f8a22daf43e7f1",
+  "ObjectKey": "tavily/rec-0162.json"
+}

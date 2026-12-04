@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0284",
+  "Query": "wildfire risk modeling software utilities vendors",
+  "RecordedAt": "2026-12-03T17:46:34.784Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "0bd4b8ab4ecce569a87f57029867040bde250ae412de049a154d9312edaf49ab",
+  "ObjectKey": "tavily/rec-0284.json"
+}

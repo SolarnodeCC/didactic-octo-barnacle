@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0032",
+  "Query": "AI agent governance and observability market growth CAGR",
+  "RecordedAt": "2026-12-03T17:42:47.130Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "71d528742ab2ce7cc8a7d664f1a7f9a51e1c69fe009fa24de315c00b195e84e0",
+  "ObjectKey": "tavily/rec-0032.json"
+}

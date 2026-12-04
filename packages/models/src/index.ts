@@ -247,6 +247,7 @@ export {
   CompetitorSchema,
   MarketAnalysisOutputSchema,
   MarketFigureSchema,
+  SourceSchema,
   StartupGeneratorOutputSchema,
   type CompetitionOutput,
   type Competitor,

@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0171",
+  "Query": "anti-money laundering software market size Europe",
+  "RecordedAt": "2026-12-03T17:44:46.065Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "12f78ba2ddfabb24943b44fb6005c07e34ade48829c525a3bd66f61be4e93842",
+  "ObjectKey": "tavily/rec-0171.json"
+}

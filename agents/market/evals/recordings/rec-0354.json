@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0354",
+  "Query": "pharmacovigilance safety database vendors",
+  "RecordedAt": "2026-12-03T17:47:38.656Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "65d9c31a941cf8bc49af5a54a263e6e2c4daace656a5584952c602370405e6d0",
+  "ObjectKey": "tavily/rec-0354.json"
+}

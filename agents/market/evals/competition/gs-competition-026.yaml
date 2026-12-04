@@ -1,0 +1,19 @@
+id: gs-competition-026
+publicationFixture: ../../extraction/evals/fixtures/arxiv/2610.28167.json
+candidateRef: ../../extraction/evals/extraction/gs-extraction-029.yaml#0
+researchAnalystRef: ../../analysis/evals/research-analyst/gs-research-analyst-026.yaml
+problemDiscoveryRef: ../../analysis/evals/problem-discovery/gs-problem-discovery-026.yaml
+searches:
+  - rec-0263
+  - rec-0264
+expected:
+  competitorsInclude:
+    - name: Power Factors
+      aliases:
+        - Greenbyte
+    - name: iFactory
+      domain: ifactoryapp.com
+  saturationRange:
+    - 3
+    - 4
+notes: Required competitors appear in the recorded results. Drafted by Claude on 2026-12-03 from the recorded search results; pending review by Remco Oostelaar (ADR 0129).

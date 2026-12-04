@@ -1,0 +1,18 @@
+id: gs-competition-024
+publicationFixture: ../../extraction/evals/fixtures/arxiv/2602.04464.json
+candidateRef: ../../extraction/evals/extraction/gs-extraction-027.yaml#0
+researchAnalystRef: ../../analysis/evals/research-analyst/gs-research-analyst-024.yaml
+problemDiscoveryRef: ../../analysis/evals/problem-discovery/gs-problem-discovery-024.yaml
+searches:
+  - rec-0243
+  - rec-0244
+expected:
+  competitorsInclude:
+    - name: Afresh
+      domain: afresh.com
+    - name: Leafio
+      domain: leafio.ai
+  saturationRange:
+    - 3
+    - 4
+notes: Required competitors appear in the recorded results. Drafted by Claude on 2026-12-03 from the recorded search results; pending review by Remco Oostelaar (ADR 0129).

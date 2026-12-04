@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0143",
+  "Query": "telephone triage protocol software nurses",
+  "RecordedAt": "2026-12-03T17:44:20.439Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "9a9d0c6a57bad040b8379a8e3f381cd2d452a020006c58a478c467ce01013a81",
+  "ObjectKey": "tavily/rec-0143.json"
+}

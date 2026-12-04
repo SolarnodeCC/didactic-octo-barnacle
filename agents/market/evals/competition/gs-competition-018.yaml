@@ -1,0 +1,16 @@
+id: gs-competition-018
+publicationFixture: ../../extraction/evals/fixtures/arxiv/2605.06703.json
+candidateRef: ../../extraction/evals/extraction/gs-extraction-021.yaml#0
+researchAnalystRef: ../../analysis/evals/research-analyst/gs-research-analyst-018.yaml
+problemDiscoveryRef: ../../analysis/evals/problem-discovery/gs-problem-discovery-018.yaml
+searches:
+  - rec-0183
+  - rec-0184
+expected:
+  competitorsInclude:
+    - name: TOGAF
+    - name: ITIL
+  saturationRange:
+    - 3
+    - 4
+notes: Required competitors appear in the recorded results. Drafted by Claude on 2026-12-03 from the recorded search results; pending review by Remco Oostelaar (ADR 0129).

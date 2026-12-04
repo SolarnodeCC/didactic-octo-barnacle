@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0212",
+  "Query": "electric vehicle market India growth CAGR",
+  "RecordedAt": "2026-12-03T17:45:18.316Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "5b293d98645f2be1ea73c0dc4acac79479455cd3541c5d984e9fb885dafbb571",
+  "ObjectKey": "tavily/rec-0212.json"
+}

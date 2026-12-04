@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0264",
+  "Query": "wind asset performance management software vendors",
+  "RecordedAt": "2026-12-03T17:46:14.967Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "0fd89c821bdf59f72bb57c91c4fd724805114e516350bce36201fdba63218507",
+  "ObjectKey": "tavily/rec-0264.json"
+}

@@ -37,7 +37,7 @@ Publications are read from `agents/extraction/evals/fixtures/arxiv/`. Candidates
 
 - Every one of the eight industries now has entries in all three sets. Care providers (nurses, emergency departments, psychiatric intake, telephone triage) and cross-industry software stay `other` for Research Analyst and Problem Discovery; Relevance scores them against the closest industry, at most in the indirect band (ADR 0099).
 - Relevance reads the frozen `handoff` blocks and the Problem Discovery facts of the same entries. Its ranges are at most 30 points wide. The strategic relevance range follows one band against the best industry's focus areas, read literally: outside [20, 50], indirect [45, 75], within [75, 100] (ADR 0099).
-- The other three agents (Market Analysis, Competition, Startup Generator) have no entries yet. Market Analysis and Competition need recorded search results first (REQ-AGENT-013).
+- Market Analysis and Competition have their sets in `agents/market/evals`, built on the same candidates and frozen outputs (ADR 0129). Startup Generator has no entries yet.
 
 ## How the neighbor fixtures were made
 

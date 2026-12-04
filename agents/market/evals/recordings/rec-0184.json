@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0184",
+  "Query": "legacy modernization platform vendors",
+  "RecordedAt": "2026-12-03T17:45:01.267Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "7e8bd9503458c8605b1b568f693ecf97a491e5c2a5359416b6e0576827f2d708",
+  "ObjectKey": "tavily/rec-0184.json"
+}

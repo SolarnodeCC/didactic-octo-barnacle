@@ -1,0 +1,22 @@
+id: gs-market-analysis-031
+publicationFixture: ../../extraction/evals/fixtures/arxiv/2609.20080.json
+candidateRef: ../../extraction/evals/extraction/gs-extraction-034.yaml#0
+researchAnalystRef: ../../analysis/evals/research-analyst/gs-research-analyst-031.yaml
+problemDiscoveryRef: ../../analysis/evals/problem-discovery/gs-problem-discovery-031.yaml
+searches:
+  - rec-0311
+  - rec-0312
+expected:
+  samRangeEur:
+    - 5000000
+    - 500000000
+  cagrRange:
+    - 5
+    - 25
+  geographies:
+    - Brazil
+    - Latin America
+    - South America
+    - global
+    - worldwide
+notes: Agentic C2 decision support for the Brazilian Armed Forces; C2 grows 2-4 %, military AI 12-33 %. Drafted by Claude on 2026-12-03 from the recorded search results; pending review by Remco Oostelaar (ADR 0129).

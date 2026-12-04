@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0293",
+  "Query": "AI search aircraft maintenance manuals technicians",
+  "RecordedAt": "2026-12-03T17:46:41.822Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "8b2601fcf9a1fc93d9286d6c8518fcae87d4b332c0812c24d882744b7b934e10",
+  "ObjectKey": "tavily/rec-0293.json"
+}

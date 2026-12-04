@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0193",
+  "Query": "SNAP benefits call center modernization vendor",
+  "RecordedAt": "2026-12-03T17:45:09.595Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "970c65067964f8e7e0b6d38926fce86a3d6624c7f679a6a770e2c83a03517801",
+  "ObjectKey": "tavily/rec-0193.json"
+}

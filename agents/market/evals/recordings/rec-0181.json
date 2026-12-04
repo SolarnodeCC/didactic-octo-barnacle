@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0181",
+  "Query": "IT modernization services market size",
+  "RecordedAt": "2026-12-03T17:44:54.408Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "7210a7c3dc86dbc0fc36c0124c71c8196d75212957b4c769e259b3454423cc57",
+  "ObjectKey": "tavily/rec-0181.json"
+}

@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0221",
+  "Query": "automotive diagnostic tools market size",
+  "RecordedAt": "2026-12-03T17:45:27.346Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "90191c1d6531919d796fdce8bbd909084eb05a194d97bc8a0a18ef345e88bd97",
+  "ObjectKey": "tavily/rec-0221.json"
+}

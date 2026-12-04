@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0024",
+  "Query": "media pluralism monitor ownership concentration platform",
+  "RecordedAt": "2026-12-03T17:42:41.704Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 4,
+  "Sha256": "bbdc5814e5cd27bba80c754b685bece43cc1616e645756a5ff9431bd6142539d",
+  "ObjectKey": "tavily/rec-0024.json"
+}

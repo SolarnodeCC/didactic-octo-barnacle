@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0341",
+  "Query": "medical device regulatory compliance software market size",
+  "RecordedAt": "2026-12-03T17:47:21.765Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "c61f47447cb78b3fe64cea0cc2e638c1759fb342a80b417ede8a754a11445bfa",
+  "ObjectKey": "tavily/rec-0341.json"
+}

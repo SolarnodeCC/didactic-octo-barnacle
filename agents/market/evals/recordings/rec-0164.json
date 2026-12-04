@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0164",
+  "Query": "behavioral analytics fraud detection vendors banks",
+  "RecordedAt": "2026-12-03T17:44:44.149Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "50809da1432b5cc1aca91e892e130546d320d0f23e672da9e01d7e29d15ee239",
+  "ObjectKey": "tavily/rec-0164.json"
+}

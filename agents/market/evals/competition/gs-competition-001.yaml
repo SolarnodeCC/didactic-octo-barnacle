@@ -1,0 +1,22 @@
+id: gs-competition-001
+publicationFixture: ../../extraction/evals/fixtures/arxiv/2610.40641.json
+candidateRef: ../../extraction/evals/extraction/gs-extraction-001.yaml#0
+researchAnalystRef: ../../analysis/evals/research-analyst/gs-research-analyst-001.yaml
+problemDiscoveryRef: ../../analysis/evals/problem-discovery/gs-problem-discovery-001.yaml
+searches:
+  - rec-0013
+  - rec-0014
+expected:
+  competitorsInclude:
+    - name: Everstream Analytics
+      aliases:
+        - Everstream
+      domain: everstream.ai
+    - name: ClimAgro Analytics
+      aliases:
+        - ClimAgro
+      domain: climagroanalytics.com
+  saturationRange:
+    - 2
+    - 3
+notes: Required competitors appear in the recorded results. Drafted by Claude on 2026-12-03 from the recorded search results; pending review by Remco Oostelaar (ADR 0129).

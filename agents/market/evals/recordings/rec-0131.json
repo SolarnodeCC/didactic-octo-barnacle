@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0131",
+  "Query": "AI in mental health market size",
+  "RecordedAt": "2026-12-03T17:44:04.468Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "082a2a98a51cf8e2c4baeb988eacd90ae3b83ba69c78014d7255e62a44e1cbf6",
+  "ObjectKey": "tavily/rec-0131.json"
+}

@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0021",
+  "Query": "media monitoring and media intelligence market size",
+  "RecordedAt": "2026-12-03T17:42:34.675Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "2589216610a6bdfc838c341fdf692c843c227068c7024ea44db39df93f196cad",
+  "ObjectKey": "tavily/rec-0021.json"
+}

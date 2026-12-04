@@ -1,0 +1,23 @@
+id: gs-market-analysis-006
+publicationFixture: ../../extraction/evals/fixtures/arxiv/2610.17523.json
+candidateRef: ../../extraction/evals/extraction/gs-extraction-007.yaml#0
+researchAnalystRef: ../../analysis/evals/research-analyst/gs-research-analyst-006.yaml
+problemDiscoveryRef: ../../analysis/evals/problem-discovery/gs-problem-discovery-006.yaml
+searches:
+  - rec-0061
+  - rec-0062
+expected:
+  samRangeEur:
+    - 10000000
+    - 1000000000
+  cagrRange:
+    - 14
+    - 34
+  geographies:
+    - EU
+    - EU27
+    - EU-27
+    - European Union
+    - Europe
+    - EEA
+notes: "Federated fraud detection for EU banks: banking fraud detection is large, federated learning platforms are small and fast growing. Drafted by Claude on 2026-12-03 from the recorded search results; pending review by Remco Oostelaar (ADR 0129)."

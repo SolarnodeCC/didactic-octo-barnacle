@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0282",
+  "Query": "utility wildfire mitigation spending growth",
+  "RecordedAt": "2026-12-03T17:46:30.163Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "59a61cd1f4372e8c4a4a9a0bb02f2e15053cbdd4b7493d12e43d50ed65f14b8f",
+  "ObjectKey": "tavily/rec-0282.json"
+}

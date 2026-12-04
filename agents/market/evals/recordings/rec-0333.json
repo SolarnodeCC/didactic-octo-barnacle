@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0333",
+  "Query": "unstructured claims notes AI extraction insurers",
+  "RecordedAt": "2026-12-03T17:47:16.879Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "cbf88e7844f3573d0e5d46a624ff14ab53f0157f3b8f13fe0369bf23cd10b122",
+  "ObjectKey": "tavily/rec-0333.json"
+}

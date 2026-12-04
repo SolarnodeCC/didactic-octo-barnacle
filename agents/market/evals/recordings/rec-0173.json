@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0173",
+  "Query": "real-time transaction monitoring AML instant payments vendor",
+  "RecordedAt": "2026-12-03T17:44:50.069Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "2fb7e5cbf1fb6d5de2028e7d976ef052f762b378d0edc30ae23c7608a9be24c6",
+  "ObjectKey": "tavily/rec-0173.json"
+}

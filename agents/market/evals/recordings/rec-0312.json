@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0312",
+  "Query": "military artificial intelligence market growth CAGR",
+  "RecordedAt": "2026-12-03T17:46:57.242Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "0733f877784089ed885f12b86c1a8f8c55e2cabb2174c15a5a9696233af575f9",
+  "ObjectKey": "tavily/rec-0312.json"
+}

@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0084",
+  "Query": "AI Act compliance platform high-risk AI systems",
+  "RecordedAt": "2026-12-03T17:43:27.782Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "2dffe481feab05130a67bdf424f75f155586d828db3aa63f5a678f636e96cd35",
+  "ObjectKey": "tavily/rec-0084.json"
+}

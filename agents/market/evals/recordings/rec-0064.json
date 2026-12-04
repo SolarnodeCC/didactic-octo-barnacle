@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0064",
+  "Query": "privacy-preserving collaborative fraud detection platform banks",
+  "RecordedAt": "2026-12-03T17:43:09.131Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "11671f7fafe9807e826454f3a11840b52112e7794b52b915cae95735dffa71cb",
+  "ObjectKey": "tavily/rec-0064.json"
+}

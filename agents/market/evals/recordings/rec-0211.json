@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0211",
+  "Query": "automotive regulatory compliance software market size",
+  "RecordedAt": "2026-12-03T17:45:16.039Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "f7aae584c693c0dd929dbb1516790732e18b2ecee5d6552416b30197eb0e1444",
+  "ObjectKey": "tavily/rec-0211.json"
+}

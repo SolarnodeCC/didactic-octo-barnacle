@@ -2,7 +2,7 @@
 title: AI evals
 owner: "@SolarnodeCC"
 status: approved
-last_reviewed: 2026-11-24
+last_reviewed: 2026-12-03
 related: [REQ-TEST-004, REQ-TEST-005, REQ-NFR-003, REQ-NFR-006, REQ-AGENT-008, REQ-SCORE-006]
 ---
 
@@ -30,7 +30,7 @@ Agent output comes from language models and varies between runs. Exact assertion
 | Schema | every output | must pass, always |
 | Evidence | fields marked evidence required | every quote occurs in the input (REQ-AGENT-008) |
 | Rule checks | fields with ranges or fixed values (scores, levels, industries) | within the expected range |
-| Reference check | free-text fields (Problem, Gap, USP, NextSteps) | graded by a model judge with a written rubric, or by string rules |
+| Reference check | free-text fields (Problem, Gap, USP, NextSteps) | graded by a model judge with a written rubric, or by string rules; not graded for Market Analysis and Competition (ADR 0129) |
 | Stability | every agent | over three runs on the same input, enum fields agree and numeric fields stay within the tolerance stored with the golden set |
 
 An entry passes when all checks pass. Triage is the exception: an entry passes on the schema and the accept decision that code derives from its signals, and a run also needs the agreement of every signal to reach a floor (REQ-TEST-006 AC5, [ADR 0087](../decisions/0087-triage-passes-on-the-decision-with-a-signal-floor.md)).
@@ -69,7 +69,7 @@ Agent evals check each agent alone. The calibration set (REQ-SCORE-006, at least
 | Nightly | live model through AI Gateway | reports regressions, does not block |
 | Other pull requests | none | no eval run |
 
-Eval runs that call live models use the secrets of the `evals` GitHub environment, which requires approval by a reviewer before a job starts, and never run on code from forks (ADR 0006). Search results for the Market Analysis and Competition evals are recorded fixtures (REQ-AGENT-013). Sampling settings are fixed in the model configuration for eval runs.
+Eval runs that call live models use the secrets of the `evals` GitHub environment, which requires approval by a reviewer before a job starts, and never run on code from forks (ADR 0006). Search results for the Market Analysis and Competition evals are recorded fixtures (REQ-AGENT-013): each entry freezes its searches, so every model answers the same results, and the query step is not graded ([ADR 0129](../decisions/0129-market-and-competition-search-in-two-steps.md)). Sampling settings are fixed in the model configuration for eval runs.
 
 ## Cost and latency
 

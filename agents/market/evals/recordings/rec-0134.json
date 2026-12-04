@@ -1,0 +1,13 @@
+{
+  "Id": "rec-0134",
+  "Query": "evaluation platform for clinical AI conversational agents",
+  "RecordedAt": "2026-12-03T17:44:11.326Z",
+  "Provider": "tavily",
+  "Parameters": {
+    "Depth": "basic",
+    "MaxResults": 5
+  },
+  "ResultCount": 5,
+  "Sha256": "1841c05d2e3d4c2bb979437342685445f0ad8266fbfe38536728c9acb93651fb",
+  "ObjectKey": "tavily/rec-0134.json"
+}
