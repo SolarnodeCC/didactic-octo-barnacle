@@ -254,6 +254,40 @@ describe("REQ-NFR-020: Cloudflare bootstrap client", () => {
     await expect(client.create({ Kind: "d1", Name: "roi-staging" })).rejects.toThrow(/bad/);
   });
 
+  it("REQ-NFR-021: accepts `errors: null` on success, as the Queues API sends it (AC14)", async () => {
+    const queues: typeof fetch = (input) => {
+      const path = new URL(String(input)).pathname;
+      if (path.endsWith("/queues")) {
+        return Promise.resolve(
+          Response.json({
+            success: true,
+            errors: null,
+            messages: null,
+            result: [{ queue_name: "roi-publications-staging" }],
+            result_info: { page: 1, per_page: 100, count: 1, total_count: 1, total_pages: 1 },
+          }),
+        );
+      }
+      const empty = path.endsWith("/r2/buckets") ? { buckets: [] } : [];
+      return Promise.resolve(Response.json({ success: true, errors: [], result: empty }));
+    };
+    const client = createCloudflareClient({ AccountId: ACCOUNT, ApiToken: TOKEN, Fetch: queues });
+    const names = (await client.list()).filter((r) => r.Kind === "queue").map((r) => r.Name);
+    expect(names).toContain("roi-publications-staging");
+  });
+
+  it("REQ-NFR-021: an answer that is no envelope names the field, never the value (AC14)", async () => {
+    const odd: typeof fetch = () =>
+      Promise.resolve(Response.json({ success: "yes", result: [{ name: "roi-staging" }] }));
+    const client = createCloudflareClient({ AccountId: ACCOUNT, ApiToken: TOKEN, Fetch: odd });
+    const error = await client.list().catch((caught: unknown) => caught);
+    expect(error).toBeInstanceOf(CloudflareApiError);
+    expect((error as Error).message).toContain(
+      "HTTP 200: unexpected answer (success: invalid_type)",
+    );
+    expect((error as Error).message).not.toContain("yes");
+  });
+
   it("REQ-NFR-021: a list of another shape fails loudly instead of reading as empty (AC14)", async () => {
     for (const [path, result] of [
       ["/d1/database", { databases: [{ name: "roi-staging" }] }],
