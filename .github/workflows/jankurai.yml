@@ -53,7 +53,7 @@ jobs:
       - name: Fail on a regression against the baseline
         env:
           REPORT: ${{ steps.quality.outputs.report-json }}
-        run: python3 scripts/check-jankurai-ratchet.py "$REPORT"
+        run: python3 scripts/check-jankurai-ratchet.py "$REPORT" agent/baselines/main.repo-score.json
 
       - name: Upload the audit report
         if: always() && steps.quality.outputs.report-directory != ''

@@ -22,3 +22,7 @@ benchmark-out/
 /pnpx
 /yarn
 /yarnpkg
+
+# Local output of `jankurai audit .` (ADR 0133).
+/.jankurai/
+/target/

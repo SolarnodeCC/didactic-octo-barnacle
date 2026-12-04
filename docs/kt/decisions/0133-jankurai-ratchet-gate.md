@@ -24,6 +24,11 @@ The pinned Action supports `mode: ratchet` with a `baseline` input, and the audi
 - After one new `JSON.parse(raw) as T` in `apps/pipeline/src`, the ratchet failed and named that finding, with the score delta still 0.
 - After that change was reverted, the ratchet passed again.
 
+The same tests showed two limits of the auditor's own ratchet:
+
+- **Fingerprints include the line number.** One line added at the top of `apps/api/src/opportunity.ts` made its two existing casts "new hard findings". Any edit above an existing finding would trip a gate that trusts `new_hard_findings` as it is.
+- **At most 50 findings per rule.** The report lists 50 `HLT-031` findings, and a new one can push an older one out. A new finding of a rule at that limit can also stay out of the report.
+
 The Action's own gate (`scripts/action-gate.mjs` at the pinned commit) has two problems for us:
 
 - It fails whenever the audit policy did not pass, which means any hard finding or any high or critical finding.
@@ -43,18 +48,19 @@ Option 3.
 
 - **Baseline.** `agent/baselines/main.repo-score.json` is the report of the `Jankurai` run on `main` at `e21bff7` (#216, auditor v1.7.1). It is committed byte for byte as the auditor wrote it and is excluded from Prettier. It holds repository-relative paths, finding fingerprints, and the commit, and no machine paths or secrets.
 - **Workflow.** The Action runs with `mode: ratchet`, `baseline: agent/baselines/main.repo-score.json`, and `fail-under: "0"`, which removes only the Action's extra floor. It keeps `continue-on-error: true`. The step that fails when the audit produced no report stays.
-- **Regression check.** A new step runs `python3 scripts/check-jankurai-ratchet.py "$REPORT"` on the fresh report, passed through `env`. The script fails when:
-  - the report is missing, unreadable, or not a full audit;
-  - it has no ratchet decision, or one that compared against no baseline (an advisory report has all-zero baseline fingerprints);
-  - the ratchet did not pass;
+- **Regression check.** A new step runs `python3 scripts/check-jankurai-ratchet.py "$REPORT" agent/baselines/main.repo-score.json` on the fresh report, passed through `env`. The script fails when:
+  - the report or the baseline is missing, unreadable, or not a full audit;
+  - the report has no ratchet decision, or one that compared against no baseline (an advisory report has all-zero baseline fingerprints);
   - the score dropped;
-  - a cap or a hard finding is new;
-  - the audit policy changed.
+  - a cap is new;
+  - the audit policy changed;
+  - a file has more hard findings of one rule and problem than the baseline has. It compares counts, not fingerprints, so a finding that only moved is printed as "moved, not new" and does not fail;
+  - a fingerprint the auditor flags as new is missing from the report's findings.
 
   It names each new hard finding by rule, path, and line.
 - **Updating the baseline.** The baseline changes only in a pull request that replaces the file with the `jankurai-report` artifact of a `Jankurai` run, and says why:
   - after an improvement, to lock it in;
-  - when a change moves code with existing findings, because a moved finding gets a new fingerprint;
+  - when a finding moves to another file, because the count of that file grows;
   - when the audit policy changes on purpose.
 
   CODEOWNERS review covers `agent/`.
@@ -65,6 +71,7 @@ The same pull request removes the last secret-like test values that the secret-s
 ## Consequences
 
 - A pull request that adds an unchecked cast, a new secret-like value, or another hard finding, or that lowers the score, fails `jankurai` and names the cause. Existing findings do not block.
-- Moving or renaming code with existing findings needs a baseline update in the same pull request. This is the main cost of the gate.
+- Moving code with existing findings into another file, or renaming a file with findings, needs a baseline update in the same pull request. This is the main cost of the gate. Edits within a file do not, because counts per file ignore line numbers.
+- A new finding of a rule at the auditor's limit of 50 listed findings (today `HLT-031`) can go unseen. Fixing findings of that rule lowers the risk; code review stays the control.
 - The decision rests on the ratchet fields of the auditor's report (`decision.ratchet`). When the auditor release or the Action commit changes, re-run the regression test of this ADR before the update is merged.
 - The score itself is no gate. Raising the floor toward 85 is a later decision, once the open findings of ADR 0132 are fixed.
