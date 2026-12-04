@@ -1,8 +1,10 @@
+import { cpSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { fakeEmbedding } from "@roi/models";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 
 import { evaluateRecall, recallAt10, type RecallCorpus } from "./recall.js";
 import { buildRecallCorpus, loadRecallCorpus, loadRecallThreshold } from "./recall-corpus.js";
@@ -77,5 +79,56 @@ describe("REQ-PROC-003: the recall evaluator", () => {
       Promise.resolve(texts.map((text) => fakeEmbedding(text))),
     );
     expect(report.Recall).toBe(1);
+  });
+});
+
+describe("REQ-NFR-021: the corpus files are read through schemas (AC15)", () => {
+  const dirs: string[] = [];
+  afterEach(() => {
+    for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
+  });
+
+  function copyCorpus(): string {
+    const dir = mkdtempSync(join(tmpdir(), "roi-recall-"));
+    dirs.push(dir);
+    cpSync(CORPUS_DIR, dir, { recursive: true });
+    return dir;
+  }
+
+  it("REQ-NFR-021: a corpus file of another shape names the file and field, never the value", () => {
+    const dir = copyCorpus();
+    writeFileSync(
+      join(dir, "queries.json"),
+      JSON.stringify([{ Id: "q1", Relevant: "private value" }]),
+    );
+    const load = () => loadRecallCorpus(dir);
+    expect(load).toThrow(
+      `${join(dir, "queries.json")} does not match its schema (0.Relevant: invalid_type)`,
+    );
+    expect(load).toThrow(
+      expect.objectContaining({ message: expect.not.stringContaining("private value") }),
+    );
+  });
+
+  it("REQ-NFR-021: a threshold for another metric or outside 0 to 1 is refused", () => {
+    const dir = copyCorpus();
+    writeFileSync(
+      join(dir, "recall.threshold.json"),
+      JSON.stringify({ metric: "recall-at-5", minimum: 0.8 }),
+    );
+    expect(() => loadRecallThreshold(dir)).toThrow("(metric: invalid_value)");
+    writeFileSync(
+      join(dir, "recall.threshold.json"),
+      JSON.stringify({ metric: "recall-at-10", minimum: 80 }),
+    );
+    expect(() => loadRecallThreshold(dir)).toThrow("(minimum: too_big)");
+  });
+
+  it("REQ-NFR-021: a fixture whose fields are not text is refused", () => {
+    const arxiv = mkdtempSync(join(tmpdir(), "roi-arxiv-"));
+    const neighbours = mkdtempSync(join(tmpdir(), "roi-neighbours-"));
+    dirs.push(arxiv, neighbours);
+    writeFileSync(join(arxiv, "2510.00001.json"), JSON.stringify({ id: "2510.00001", title: 7 }));
+    expect(() => buildRecallCorpus(arxiv, neighbours)).toThrow("(title: invalid_type)");
   });
 });

@@ -1,6 +1,8 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { basename, join } from "node:path";
 
+import { z } from "zod";
+
 import { type RecallCorpus } from "./recall.js";
 
 /**
@@ -22,7 +24,7 @@ export function buildRecallCorpus(arxivDir: string, neighboursDir: string): Reca
   for (const file of readdirSync(arxivDir)
     .filter((name) => name.endsWith(".json"))
     .sort()) {
-    const data = JSON.parse(readFileSync(join(arxivDir, file), "utf8")) as Fixture;
+    const data = readJson(FixtureSchema, join(arxivDir, file));
     add(arxivId(data.id ?? basename(file, ".json")), data.title ?? "", data.summary ?? "");
   }
   const queries: RecallCorpus["Queries"] = [];
@@ -30,7 +32,7 @@ export function buildRecallCorpus(arxivDir: string, neighboursDir: string): Reca
     .filter((name) => name.endsWith(".json"))
     .sort()) {
     const base = arxivId(basename(file, ".json"));
-    const neighbours = JSON.parse(readFileSync(join(neighboursDir, file), "utf8")) as Fixture[];
+    const neighbours = readJson(z.array(FixtureSchema), join(neighboursDir, file));
     for (const neighbour of neighbours) {
       add(arxivId(neighbour.id ?? ""), neighbour.title ?? "", neighbour.summary ?? "");
     }
@@ -53,7 +55,37 @@ export function buildRecallCorpus(arxivDir: string, neighboursDir: string): Reca
   };
 }
 
-type Fixture = { id?: string; title?: string; summary?: string };
+/** The fields of an arXiv fixture or a neighbour the corpus uses; other fields are ignored. */
+const FixtureSchema = z.object({
+  id: z.string().optional(),
+  title: z.string().optional(),
+  summary: z.string().optional(),
+});
+
+const PublicationsSchema = z.array(
+  z.object({ Id: z.string().min(1), Title: z.string(), Abstract: z.string() }),
+);
+const QueriesSchema = z.array(z.object({ Id: z.string().min(1), Relevant: z.array(z.string()) }));
+const ThresholdSchema = z.object({
+  metric: z.literal("recall-at-10"),
+  minimum: z.number().min(0).max(1),
+});
+
+/**
+ * Reads a JSON file through its schema (REQ-NFR-021 AC15). A file of another shape fails with
+ * its path and the field path, never the value.
+ */
+function readJson<Schema extends z.ZodType>(schema: Schema, path: string): z.output<Schema> {
+  const parsed = schema.safeParse(JSON.parse(readFileSync(path, "utf8")));
+  if (!parsed.success) {
+    const where = parsed.error.issues
+      .slice(0, 3)
+      .map((issue) => `${issue.path.length > 0 ? issue.path.join(".") : "(root)"}: ${issue.code}`)
+      .join("; ");
+    throw new Error(`${path} does not match its schema (${where})`);
+  }
+  return parsed.data;
+}
 
 /** `http://arxiv.org/abs/2510.27493v2` and `2510.27493` both become `2510.27493`. */
 function arxivId(value: string): string {
@@ -69,14 +101,9 @@ function clean(text: string): string {
 
 /** Reads the committed corpus: `publications.json` and `queries.json` (ADR 0057). */
 export function loadRecallCorpus(dir: string): RecallCorpus {
-  const publications = JSON.parse(
-    readFileSync(join(dir, "publications.json"), "utf8"),
-  ) as RecallCorpus["Publications"];
+  const publications = readJson(PublicationsSchema, join(dir, "publications.json"));
   const byId = new Map(publications.map((p) => [p.Id, p]));
-  const queries = JSON.parse(readFileSync(join(dir, "queries.json"), "utf8")) as Array<{
-    Id: string;
-    Relevant: string[];
-  }>;
+  const queries = readJson(QueriesSchema, join(dir, "queries.json"));
   return {
     Publications: publications,
     Queries: queries.map((query) => {
@@ -95,8 +122,5 @@ export function loadRecallCorpus(dir: string): RecallCorpus {
 
 /** `recall.threshold.json`: the recall at 10 the corpus requires (ADR 0057, REQ-PROC-003 AC3). */
 export function loadRecallThreshold(dir: string): { metric: "recall-at-10"; minimum: number } {
-  return JSON.parse(readFileSync(join(dir, "recall.threshold.json"), "utf8")) as {
-    metric: "recall-at-10";
-    minimum: number;
-  };
+  return readJson(ThresholdSchema, join(dir, "recall.threshold.json"));
 }
