@@ -137,9 +137,11 @@ function completeStepStatement(
 }
 
 /**
- * Records a failed step. A `StepFailure` also records the candidate for the daily re-drive, in
- * the same batch, with its class: a provider error or a spent budget is transient, an invalid
- * output is a content failure that waits for a model or prompt change (REQ-PROC-010, ADR 0063).
+ * Records a failed step and, in the same batch, the candidate for the daily re-drive
+ * (REQ-AGENT-016, REQ-PROC-010, ADR 0063). A `StepFailure` brings its class: a provider error or
+ * a spent budget is transient, an invalid output is a content failure that waits for a model or
+ * prompt change. Any other error, such as a failed database write, is transient, so the
+ * candidate is never left without a re-drive; `recovery.max_redrives` still bounds it.
  */
 async function failStep(
   deps: CandidatePipelineDeps,
@@ -160,23 +162,22 @@ async function failStep(
        ON CONFLICT (pipeline_run_id, step_name) DO UPDATE SET status = 'failed',
          attempt = pipeline_step.attempt + 1, error_json = excluded.error_json`,
     ).bind(`ps_${deps.NewId()}`, run.id, step, JSON.stringify(detail)),
-    ...(error instanceof StepFailure
-      ? [
-          recordFailureStatement(
-            deps.Db,
-            {
-              ItemKind: "candidate",
-              ItemId: run.candidate_id,
-              Step: step,
-              Class: error.Reason === "invalid-output" ? "content" : "transient",
-              Model: error.Model,
-              PromptVersion: error.PromptVersion,
-            },
-            deps.Now(),
-            `rd_${deps.NewId()}`,
-          ),
-        ]
-      : []),
+    recordFailureStatement(
+      deps.Db,
+      {
+        ItemKind: "candidate",
+        ItemId: run.candidate_id,
+        Step: step,
+        Class:
+          error instanceof StepFailure && error.Reason === "invalid-output"
+            ? "content"
+            : "transient",
+        Model: error instanceof StepFailure ? error.Model : null,
+        PromptVersion: error instanceof StepFailure ? error.PromptVersion : null,
+      },
+      deps.Now(),
+      `rd_${deps.NewId()}`,
+    ),
   ]);
 }
 
@@ -367,7 +368,17 @@ export async function runCandidatePipeline(
     step.do(name, CANDIDATE_STEP_CONFIG, () => agentStep(deps, run, name));
   await agent("research_analyst");
   await agent("problem_discovery");
-  await Promise.all([agent("market_analysis"), agent("competition"), agent("relevance")]);
+  // Every parallel step finishes and stores its output before a failure ends the run, so a
+  // re-drive repeats only the step that failed, never a sibling's paid calls (ADR 0131).
+  const parallel = await Promise.allSettled([
+    agent("market_analysis"),
+    agent("competition"),
+    agent("relevance"),
+  ]);
+  const failed = parallel.find((result) => result.status === "rejected");
+  if (failed) {
+    throw failed.reason;
+  }
   await agent("startup_generator");
   const scored = await step.do("scoring", CANDIDATE_STEP_CONFIG, () => scoringStep(deps, run));
   deps.Log?.("candidate.pipeline_done", {

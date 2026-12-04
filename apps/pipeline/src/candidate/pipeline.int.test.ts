@@ -230,6 +230,58 @@ describe("REQ-PROC-007: the candidate pipeline with stub steps", () => {
     expect(h.Count("score")).toBe(0);
   });
 
+  it("REQ-AGENT-016: any failed step is recorded for the re-drive, an unexpected error as transient", async () => {
+    const failing: AgentStep = {
+      ...stubStep("competition"),
+      run: () => Promise.reject(new Error("D1_ERROR: database is locked")),
+    };
+    const h = setup({ competition: failing });
+    await handleCandidateRun(h.Deps, candidateRunEnvelope(CANDIDATE));
+
+    expect(
+      rows(
+        h,
+        "SELECT item_kind, item_id, step, failure_class, last_model, last_prompt_version FROM redrive",
+      ),
+    ).toEqual([
+      {
+        item_kind: "candidate",
+        item_id: CANDIDATE,
+        step: "competition",
+        failure_class: "transient",
+        last_model: null,
+        last_prompt_version: null,
+      },
+    ]);
+  });
+
+  it("REQ-AGENT-016: a failed parallel step lets its siblings finish and store their outputs", async () => {
+    const failing: AgentStep = {
+      ...stubStep("competition"),
+      run: () => Promise.reject(new Error("the competition agent is not available")),
+    };
+    const slow: AgentStep = {
+      ...stubStep("relevance"),
+      run: async (input) => {
+        await new Promise((resolve) => setTimeout(resolve, 20));
+        return stubStep("relevance").run(input);
+      },
+    };
+    const h = setup({ competition: failing, relevance: slow });
+    await handleCandidateRun(h.Deps, candidateRunEnvelope(CANDIDATE));
+
+    // The run ended with the failure, after Relevance stored its output, so a re-drive repeats
+    // only Competition.
+    expect(h.Workflows[0]?.Error).toBeInstanceOf(Error);
+    expect(rows(h, "SELECT agent FROM agent_output ORDER BY agent")).toEqual([
+      { agent: "MarketAnalysis" },
+      { agent: "ProblemDiscovery" },
+      { agent: "Relevance" },
+      { agent: "ResearchAnalyst" },
+    ]);
+    expect(h.Workflows[0]?.Steps).not.toContain("startup_generator");
+  });
+
   it("REQ-PROC-007: AC1 an output that breaks its contract is not stored", async () => {
     const broken: AgentStep = {
       ...stubStep("market_analysis"),

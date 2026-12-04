@@ -119,6 +119,22 @@ function sourceChecks(
   );
 }
 
+/**
+ * A competitor's `Url` must come from the results given, as a result's address or verbatim in
+ * its title or snippet (ADR 0129, ADR 0131). The model reads live web content, so a link it
+ * invents or an injected result plants is retried, never stored.
+ */
+function urlChecks(results: readonly SearchResult[], urls: Array<string | null | undefined>) {
+  const text = results.map((r) => `${r.Url}\n${r.Title}\n${r.Snippet}`).join("\n");
+  return urls.flatMap((url, index) =>
+    typeof url === "string" && !text.includes(url)
+      ? [
+          `Competitors.${index}.Url: ${url.slice(0, 100)} is not in the search results; copy an address exactly from a result or set null`,
+        ]
+      : [],
+  );
+}
+
 /** `external-url` evidence for a cited result, with its URL and retrieval time. */
 function cited(field: string, result: SearchResult): Evidence {
   return {
@@ -204,13 +220,18 @@ export function competitionStep(deps: MarketStepDeps): AgentStep {
         Sampling: COMPETITION_SAMPLING,
         Contract: COMPETITION_CONTRACT,
         Prompt: built.Prompt,
-        ItemChecks: (output) =>
-          sourceChecks(
+        ItemChecks: (output) => [
+          ...sourceChecks(
             Results,
             output.Competitors.map(
               (c, i) => [`Competitors.${i}`, c.Source] as [string, number | null | undefined],
             ),
           ),
+          ...urlChecks(
+            Results,
+            output.Competitors.map((c) => c.Url),
+          ),
+        ],
       });
       const output = CompetitionOutputSchema.parse(called.Output);
       const evidence: Evidence[] = [];

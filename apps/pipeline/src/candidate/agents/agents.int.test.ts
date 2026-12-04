@@ -390,6 +390,39 @@ describe("REQ-AGENT-007: the candidate pipeline with real agent steps", () => {
     expect(h.Workflows[0]?.Error).toBeUndefined();
   });
 
+  it("REQ-AGENT-013: a competitor Url that is not in the search results is retried, not stored", async () => {
+    const motion = (url: string) => ({
+      ...COMPETITION,
+      Competitors: [
+        {
+          Name: "Motion",
+          Url: url,
+          Kind: "direct",
+          Description: "AI calendar",
+          Verified: true,
+          Source: 2,
+        },
+      ],
+    });
+    const { Harness: h, Ai: ai } = setup({
+      Replies: {
+        competition: [
+          output({ Queries: ["focus time planner vendors"] }),
+          output(motion("https://lookalike.example/login")),
+          output(motion("https://source2.example/report")),
+        ],
+      },
+    });
+    await handleCandidateRun(h.Deps, candidateRunEnvelope(CANDIDATE));
+
+    expect(ai.callsOf("competition")).toHaveLength(3);
+    expect(h.Workflows[0]?.Error).toBeUndefined();
+    const stored = envelope(h, "Competition") as {
+      Output: { Competitors: Array<{ Url: string }> };
+    };
+    expect(stored.Output.Competitors[0]?.Url).toBe("https://source2.example/report");
+  });
+
   it("REQ-AGENT-004: with no verified competitor the gap is none-found", async () => {
     const { Harness: h } = setup({
       Replies: {
@@ -468,6 +501,18 @@ describe("REQ-AGENT-016: a failed real step is recorded for the re-drive", () =>
     expect(rows(h, "SELECT pipeline_status FROM opportunity")).toEqual([
       { pipeline_status: "incomplete" },
     ]);
+  });
+
+  it("REQ-AGENT-016: a failed neighbour search fails the Research Analyst as transient, not content", async () => {
+    const { Harness: h, Ai: ai } = setup({
+      Neighbours: () => Promise.resolve({ Ok: false, Reason: "invalid-output" }),
+    });
+    await handleCandidateRun(h.Deps, candidateRunEnvelope(CANDIDATE));
+
+    expect(rows(h, "SELECT step, failure_class FROM redrive")).toEqual([
+      { step: "research_analyst", failure_class: "transient" },
+    ]);
+    expect(ai.callsOf("research_analyst")).toHaveLength(0);
   });
 
   it("REQ-AGENT-016: a provider error fails the step as a transient failure", async () => {

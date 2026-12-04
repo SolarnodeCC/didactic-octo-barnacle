@@ -64,7 +64,14 @@ async function relatedPublications(
   }
   const found = await deps.Neighbours(query, MAX_RELATED + 1, input.PipelineRunId);
   if (!found.Ok) {
-    throw new StepFailure(found.Reason, ["the neighbour search failed"], null, null);
+    // A failed embedding is the provider's fault, not the Research Analyst's answer: it is
+    // transient, never a content failure that waits for a prompt change.
+    throw new StepFailure(
+      found.Reason === "budget-exhausted" ? "budget-exhausted" : "provider-error",
+      [`the neighbour search failed (${found.Reason})`],
+      null,
+      null,
+    );
   }
   const ids = found.Hits.map((hit) => hit.PublicationId)
     .filter((id) => id !== input.PublicationId)
