@@ -178,8 +178,14 @@ export function createHarness(
     };
     /** Recovery settings (REQ-PROC-010, REQ-DATA-012); the configured defaults when left out. */
     Recovery?: Partial<NonNullable<PipelineDeps["Recovery"]>>;
-    /** The candidate Workflow, run inline; the stub steps unless a test replaces one (ADR 0117). */
-    Candidate?: { Steps?: Partial<CandidateSteps> };
+    /**
+     * The candidate Workflow, run inline; the stub steps unless a test replaces one (ADR 0117).
+     * A function receives the built dependencies, so real agent steps can share the test
+     * database and usage store (ADR 0134).
+     */
+    Candidate?: {
+      Steps?: Partial<CandidateSteps> | ((deps: PipelineDeps) => Partial<CandidateSteps>);
+    };
   } = {},
 ): Harness {
   const database = createTestDatabase();
@@ -219,7 +225,7 @@ export function createHarness(
   // The candidate Workflow binding, run inline: each step runs once, in the order the pipeline
   // asks for it, as a Workflow step does (ADR 0117).
   const workflows: Harness["Workflows"] = [];
-  const steps: CandidateSteps = { ...STUB_STEPS, ...overrides.Candidate?.Steps };
+  let steps: CandidateSteps = STUB_STEPS;
   const deps: PipelineDeps = {
     AuthorGuard: createAuthorGuard(database.Db, hashAuthorId),
     Db: database.Db,
@@ -338,7 +344,7 @@ export function createHarness(
                 const record: Harness["Workflows"][number] = { Id: options.id, Steps: [] };
                 workflows.push(record);
                 const runner: StepRunner = {
-                  do(name, callback) {
+                  do(name, _config, callback) {
                     record.Steps.push(name);
                     return callback();
                   },
@@ -387,6 +393,11 @@ export function createHarness(
       },
     },
   };
+  const chosen = overrides.Candidate?.Steps;
+  steps = { ...STUB_STEPS, ...(typeof chosen === "function" ? chosen(deps) : chosen) };
+  if (deps.Candidate) {
+    deps.Candidate.Steps = steps;
+  }
 
   return {
     Database: database,

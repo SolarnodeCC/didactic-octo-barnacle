@@ -43,7 +43,7 @@ Notes: string(max 400)?
 
 ```yaml
 Name: string(max 80)
-Url: string?
+Url: string(https, max 2048)?                # copied from a search result, else null (ADR 0134)
 Kind: enum [direct, indirect, substitute]
 Description: string(max 200)
 Verified: boolean                           # true only when found by the search tool

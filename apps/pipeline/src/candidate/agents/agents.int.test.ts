@@ -1,0 +1,553 @@
+import { DEFAULT_SEARCH_CONFIG } from "@roi/agent-market";
+import { type CallModelDeps, type FakeReply } from "@roi/models";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { createAgentSteps, type AgentStepDeps, type NeighbourSearch } from "./index.js";
+import { handleCandidateRun } from "../run-consumer.js";
+import { STUB_OUTPUTS } from "../stub-outputs.js";
+import { DEFAULT_PROCESSING_CONFIG } from "../../processing-config.js";
+import { PRICE_TABLE } from "../../prices.js";
+import { candidateRunEnvelope } from "../../queue/deps.js";
+import { createModelUsageStore } from "../../store/model-usage.js";
+import { createHarness, type Harness } from "../../test/harness.js";
+import { counter } from "../../test/sqlite-d1.js";
+import { StepKeyedAi } from "../../test/step-keyed-ai.js";
+
+beforeEach(() => {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(() => Promise.reject(new Error("REQ-TEST-003: unexpected network fetch"))),
+  );
+});
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+const NOW = "2026-12-04T10:00:00.000Z";
+const CANDIDATE = "cand_1";
+const PUBLICATION = "pub_1";
+const NEIGHBOUR = "pub_2";
+const QUOTE = "Frequent switching between tasks reduced sustained focus.";
+
+const output = (value: unknown): FakeReply => ({
+  Kind: "output",
+  Output: value,
+  InputTokens: 1000,
+  OutputTokens: 200,
+});
+
+/** The example outputs of the thin slice, as a model would answer them (no `Evidence`). */
+function answer(agent: string, change: Record<string, unknown> = {}): Record<string, unknown> {
+  const { Evidence: _evidence, ...rest } = STUB_OUTPUTS[agent] ?? {};
+  return { ...rest, ...change };
+}
+
+const RESEARCH = answer("ResearchAnalyst", { RelatedPublicationIds: [NEIGHBOUR] });
+const MARKET = answer("MarketAnalysis", {
+  TAM: { ...(STUB_OUTPUTS.MarketAnalysis?.TAM as object), Basis: "sourced", Source: 1 },
+  SAM: { ...(STUB_OUTPUTS.MarketAnalysis?.SAM as object), Basis: "estimated", Source: null },
+  GrowthRate: { CagrPercent: 14, Period: "2026-2031", Basis: "sourced", Source: 2 },
+});
+const COMPETITION = answer("Competition", {
+  Competitors: [
+    { Name: "Motion", Kind: "direct", Description: "AI calendar", Verified: true, Source: 2 },
+    { Name: "Todoist", Kind: "indirect", Description: "Task manager", Verified: false },
+  ],
+});
+
+/** Replies per step; Market Analysis and Competition first propose queries (ADR 0129). */
+function replies(change: Partial<Record<string, FakeReply[]>> = {}): Record<string, FakeReply[]> {
+  return {
+    research_analyst: [output(RESEARCH)],
+    problem_discovery: [output(answer("ProblemDiscovery"))],
+    market_analysis: [output({ Queries: ["focus planning software market size"] }), output(MARKET)],
+    competition: [output({ Queries: ["focus time planner vendors"] }), output(COMPETITION)],
+    relevance: [output(answer("Relevance"))],
+    ...change,
+  };
+}
+
+function tavilyBody(prefix: string, count: number): string {
+  return JSON.stringify({
+    query: "q",
+    answer: null,
+    results: Array.from({ length: count }, (_, i) => ({
+      title: `${prefix} ${i + 1}`,
+      url: `https://${prefix}${i + 1}.example/report`,
+      content: `${prefix} ${i + 1} reports on focus software.`,
+      score: 0.9,
+      raw_content: null,
+    })),
+    response_time: 0.5,
+  });
+}
+
+type Setup = {
+  Harness: Harness;
+  Ai: StepKeyedAi;
+  SearchRequests: string[];
+  NeighbourQueries: Array<{ Query: string; TopK: number }>;
+};
+
+function setup(
+  options: {
+    Replies?: Partial<Record<string, FakeReply[]>>;
+    Search?: boolean;
+    Neighbours?: NeighbourSearch;
+    SearchFetch?: typeof fetch;
+  } = {},
+): Setup {
+  const ai = new StepKeyedAi(replies(options.Replies));
+  const searchRequests: string[] = [];
+  const neighbourQueries: Setup["NeighbourQueries"] = [];
+  const searchFetch: typeof fetch =
+    options.SearchFetch ??
+    ((_input, init) => {
+      const body = JSON.parse(String(init?.body)) as { query: string };
+      searchRequests.push(body.query);
+      return Promise.resolve(new Response(tavilyBody("source", 3)));
+    });
+  const h = createHarness(
+    {},
+    {
+      Candidate: {
+        Steps: (deps) => {
+          const call: CallModelDeps = {
+            Ai: ai,
+            GatewayId: "roi-test",
+            Usage: createModelUsageStore(deps.Db, { Limit: { Amount: 1, Currency: "EUR" } }),
+            Prices: PRICE_TABLE,
+            MaxAttempts: DEFAULT_PROCESSING_CONFIG.ModelMaxAttempts,
+            NewId: counter("mc"),
+            Now: () => new Date(NOW),
+            Sleep: () => Promise.resolve(),
+          };
+          const agentDeps: AgentStepDeps = {
+            Db: deps.Db,
+            Call: call,
+            Models: DEFAULT_PROCESSING_CONFIG.AgentModels,
+            Neighbours:
+              options.Neighbours ??
+              ((query, topK) => {
+                neighbourQueries.push({ Query: query, TopK: topK });
+                return Promise.resolve({
+                  Ok: true,
+                  Hits: [{ PublicationId: PUBLICATION }, { PublicationId: NEIGHBOUR }],
+                });
+              }),
+            ...(options.Search === false
+              ? {}
+              : {
+                  Search: { Fetch: searchFetch, ApiKey: "test-key", Config: DEFAULT_SEARCH_CONFIG },
+                }),
+          };
+          return createAgentSteps(agentDeps);
+        },
+      },
+    },
+  );
+  h.Clock.Now = NOW;
+  seed(h);
+  return { Harness: h, Ai: ai, SearchRequests: searchRequests, NeighbourQueries: neighbourQueries };
+}
+
+function seed(h: Harness): void {
+  const sql = (statement: string, ...values: unknown[]) =>
+    h.Database.Raw.prepare(statement).run(...values);
+  for (const [id, title] of [
+    [PUBLICATION, "Task switching and focus loss"],
+    [NEIGHBOUR, "Interruptions at work"],
+  ] as const) {
+    sql(
+      `INSERT INTO publication (id, title, abstract, published_at, completeness, created_at, updated_at)
+       VALUES (?, ?, ?, '2025-03-01', 'complete', ?, ?)`,
+      id,
+      title,
+      QUOTE,
+      NOW,
+      NOW,
+    );
+  }
+  sql(
+    `INSERT INTO extraction_result (id, publication_id, run_id, model, prompt_version, input_mode,
+       confidence, candidate_count, created_at)
+     VALUES ('ext_1', ?, 'prun_1', 'm', 'extraction@4', 'abstract', 0.7, 1, ?)`,
+    PUBLICATION,
+    NOW,
+  );
+  sql(
+    `INSERT INTO candidate (id, publication_id, extraction_result_id, finding, evidence_quote,
+       customer, customer_quote, created_at)
+     VALUES (?, ?, 'ext_1', 'Task switching reduces focus.', ?, 'knowledge workers',
+       'knowledge workers', ?)`,
+    CANDIDATE,
+    PUBLICATION,
+    QUOTE,
+    NOW,
+  );
+}
+
+const rows = (h: Harness, sql: string, ...values: unknown[]) =>
+  h.Database.Raw.prepare(sql).all(...values) as Array<Record<string, unknown>>;
+
+function envelope(h: Harness, agent: string): Record<string, unknown> {
+  const [row] = rows(h, "SELECT envelope_json FROM agent_output WHERE agent = ?", agent);
+  return JSON.parse(String(row?.envelope_json)) as Record<string, unknown>;
+}
+
+function evidence(h: Harness, agent: string) {
+  return rows(
+    h,
+    `SELECT e.field, e.kind, e.publication_id, e.url, e.quote FROM evidence e
+     JOIN agent_output o ON o.id = e.agent_output_id WHERE o.agent = ? ORDER BY e.field, e.url`,
+    agent,
+  );
+}
+
+describe("REQ-AGENT-007: the candidate pipeline with real agent steps", () => {
+  it("REQ-AGENT-007: AC1 a candidate runs through every real step on stubbed models and is scored", async () => {
+    const { Harness: h, Ai: ai, SearchRequests, NeighbourQueries } = setup();
+    expect(await handleCandidateRun(h.Deps, candidateRunEnvelope(CANDIDATE, "run_1"))).toBe(
+      "started",
+    );
+
+    expect(h.Workflows[0]?.Error).toBeUndefined();
+    expect(ai.Remaining).toEqual({
+      research_analyst: 0,
+      problem_discovery: 0,
+      market_analysis: 0,
+      competition: 0,
+      relevance: 0,
+    });
+    expect(rows(h, "SELECT pipeline_status FROM opportunity")).toEqual([
+      { pipeline_status: "complete" },
+    ]);
+    expect(h.Count("score")).toBe(1);
+    // The neighbours exclude the publication itself (REQ-PROC-003); MA and Comp searched once each.
+    expect(NeighbourQueries).toEqual([
+      { Query: `Task switching and focus loss\n\n${QUOTE}`, TopK: 11 },
+    ]);
+    expect([...SearchRequests].sort()).toEqual([
+      "focus planning software market size",
+      "focus time planner vendors",
+    ]);
+    // Every call carries the step and agent for the gateway log (ADR 0054).
+    expect(ai.Calls.every((call) => call.Options.gateway.id === "roi-test")).toBe(true);
+  });
+
+  it("REQ-AGENT-014: AC3 each envelope stores the pinned model, prompt version, and output mode", async () => {
+    const { Harness: h } = setup();
+    await handleCandidateRun(h.Deps, candidateRunEnvelope(CANDIDATE));
+
+    const expected: Array<[string, string, string]> = [
+      ["ResearchAnalyst", "@cf/deepseek-ai/deepseek-v4.1-flash-1017", "research-analyst@2"],
+      ["ProblemDiscovery", "@cf/google/gemma-4-26b-a4b-it", "problem-discovery@1"],
+      ["MarketAnalysis", "@cf/deepseek-ai/deepseek-v4.1-flash-1017", "market-analysis@1"],
+      ["Competition", "@cf/deepseek-ai/deepseek-v4.1-flash-1017", "competition@1"],
+      ["Relevance", "@cf/deepseek-ai/deepseek-v4.1-flash-1017", "relevance@5"],
+    ];
+    for (const [agent, model, version] of expected) {
+      expect(envelope(h, agent)).toMatchObject({
+        Agent: agent,
+        Model: model,
+        PromptVersion: version,
+        OutputMode: "json-schema",
+        Repairs: [],
+        InputMode: "abstract",
+      });
+    }
+    // The Startup Generator stays the stub until WP5.
+    expect(envelope(h, "StartupGenerator")).toMatchObject({ Model: "stub" });
+  });
+
+  it("REQ-AGENT-009: AC1 every model call goes through callModel with the pinned model and records its usage", async () => {
+    const { Harness: h, Ai: ai } = setup();
+    await handleCandidateRun(h.Deps, candidateRunEnvelope(CANDIDATE));
+
+    expect(ai.callsOf("problem_discovery").map((call) => call.Model)).toEqual([
+      "@cf/google/gemma-4-26b-a4b-it",
+    ]);
+    expect(ai.callsOf("market_analysis")).toHaveLength(2);
+    const usage = rows(
+      h,
+      "SELECT step_name, agent, prompt_version, run_kind FROM model_call WHERE call_kind = 'model' ORDER BY step_name, prompt_version",
+    );
+    expect(usage).toContainEqual({
+      step_name: "market_analysis",
+      agent: "market_analysis",
+      prompt_version: "search-queries@1",
+      run_kind: "pipeline",
+    });
+    expect(usage).toHaveLength(7);
+    // The two searches are recorded with their run and agent (REQ-AGENT-013 AC3).
+    expect(
+      rows(h, "SELECT agent, run_kind FROM model_call WHERE call_kind = 'search' ORDER BY agent"),
+    ).toEqual([
+      { agent: "competition", run_kind: "pipeline" },
+      { agent: "market_analysis", run_kind: "pipeline" },
+    ]);
+  });
+
+  it("REQ-AGENT-008: AC1 the evidence of each agent comes from its inputs and sources", async () => {
+    const { Harness: h } = setup();
+    await handleCandidateRun(h.Deps, candidateRunEnvelope(CANDIDATE));
+
+    expect(evidence(h, "ResearchAnalyst")).toEqual([
+      {
+        field: "Novelty",
+        kind: "related-publication",
+        publication_id: NEIGHBOUR,
+        url: null,
+        quote: null,
+      },
+    ]);
+    expect(evidence(h, "ProblemDiscovery")).toEqual([
+      {
+        field: "Problem",
+        kind: "publication-quote",
+        publication_id: PUBLICATION,
+        url: null,
+        quote: QUOTE,
+      },
+    ]);
+    // A sourced figure cites its result; an estimated one has no evidence (REQ-AGENT-013 AC4).
+    expect(evidence(h, "MarketAnalysis")).toEqual([
+      {
+        field: "GrowthRate",
+        kind: "external-url",
+        publication_id: null,
+        url: "https://source2.example/report",
+        quote: null,
+      },
+      {
+        field: "TAM",
+        kind: "external-url",
+        publication_id: null,
+        url: "https://source1.example/report",
+        quote: null,
+      },
+    ]);
+    // Only the verified competitor is evidence, and it backs the gap.
+    expect(evidence(h, "Competition")).toEqual([
+      {
+        field: "Competitors.0",
+        kind: "external-url",
+        publication_id: null,
+        url: "https://source2.example/report",
+        quote: null,
+      },
+      {
+        field: "Gap",
+        kind: "external-url",
+        publication_id: null,
+        url: "https://source2.example/report",
+        quote: null,
+      },
+    ]);
+    expect(evidence(h, "Relevance")).toEqual([]);
+  });
+
+  it("REQ-AGENT-001: a related publication the agent was not given is retried, not stored", async () => {
+    const { Harness: h, Ai: ai } = setup({
+      Replies: {
+        research_analyst: [
+          output({ ...RESEARCH, RelatedPublicationIds: ["pub_invented"] }),
+          output(RESEARCH),
+        ],
+      },
+    });
+    await handleCandidateRun(h.Deps, candidateRunEnvelope(CANDIDATE));
+
+    expect(ai.callsOf("research_analyst")).toHaveLength(2);
+    expect(envelope(h, "ResearchAnalyst")).toMatchObject({ Attempts: 2 });
+    expect(evidence(h, "ResearchAnalyst").map((row) => row.publication_id)).toEqual([NEIGHBOUR]);
+  });
+
+  it("REQ-AGENT-013: AC4 a Source beyond the results given is retried", async () => {
+    const { Harness: h, Ai: ai } = setup({
+      Replies: {
+        competition: [
+          output({ Queries: ["focus time planner vendors"] }),
+          output({
+            ...COMPETITION,
+            Competitors: [
+              {
+                Name: "Motion",
+                Kind: "direct",
+                Description: "AI calendar",
+                Verified: true,
+                Source: 9,
+              },
+            ],
+          }),
+          output(COMPETITION),
+        ],
+      },
+    });
+    await handleCandidateRun(h.Deps, candidateRunEnvelope(CANDIDATE));
+
+    expect(ai.callsOf("competition")).toHaveLength(3);
+    expect(h.Workflows[0]?.Error).toBeUndefined();
+  });
+
+  it("REQ-AGENT-013: a competitor Url that is not in the search results is retried, not stored", async () => {
+    const motion = (url: string) => ({
+      ...COMPETITION,
+      Competitors: [
+        {
+          Name: "Motion",
+          Url: url,
+          Kind: "direct",
+          Description: "AI calendar",
+          Verified: true,
+          Source: 2,
+        },
+      ],
+    });
+    const { Harness: h, Ai: ai } = setup({
+      Replies: {
+        competition: [
+          output({ Queries: ["focus time planner vendors"] }),
+          output(motion("https://lookalike.example/login")),
+          output(motion("https://source2.example/report")),
+        ],
+      },
+    });
+    await handleCandidateRun(h.Deps, candidateRunEnvelope(CANDIDATE));
+
+    expect(ai.callsOf("competition")).toHaveLength(3);
+    expect(h.Workflows[0]?.Error).toBeUndefined();
+    const stored = envelope(h, "Competition") as {
+      Output: { Competitors: Array<{ Url: string }> };
+    };
+    expect(stored.Output.Competitors[0]?.Url).toBe("https://source2.example/report");
+  });
+
+  it("REQ-AGENT-004: with no verified competitor the gap is none-found", async () => {
+    const { Harness: h } = setup({
+      Replies: {
+        competition: [
+          output({ Queries: ["focus time planner vendors"] }),
+          output(answer("Competition")),
+        ],
+      },
+    });
+    await handleCandidateRun(h.Deps, candidateRunEnvelope(CANDIDATE));
+
+    expect(evidence(h, "Competition")).toEqual([
+      { field: "Gap", kind: "none-found", publication_id: null, url: null, quote: null },
+    ]);
+  });
+
+  it("REQ-AGENT-001: without an embedding index the Research Analyst compares against none", async () => {
+    const { Harness: h, Ai: ai } = setup({
+      Neighbours: () => Promise.resolve({ Ok: true, Hits: [] }),
+      Replies: {
+        research_analyst: [output({ ...RESEARCH, RelatedPublicationIds: [] })],
+      },
+    });
+    await handleCandidateRun(h.Deps, candidateRunEnvelope(CANDIDATE));
+
+    const user = String(
+      (ai.callsOf("research_analyst")[0]?.Inputs.messages as Array<{ content: string }>)[1]
+        ?.content,
+    );
+    expect(user).toContain("Related publications: none found.");
+    expect(evidence(h, "ResearchAnalyst")).toEqual([
+      { field: "Novelty", kind: "none-found", publication_id: null, url: null, quote: null },
+    ]);
+  });
+});
+
+describe("REQ-AGENT-016: a failed real step is recorded for the re-drive", () => {
+  it("REQ-AGENT-016: an invalid output fails the step as a content failure with its model and prompt", async () => {
+    const broken = output({ TAM: "large" });
+    const { Harness: h } = setup({
+      Replies: {
+        market_analysis: [
+          output({ Queries: ["focus planning software market size"] }),
+          broken,
+          broken,
+          broken,
+        ],
+      },
+    });
+    await handleCandidateRun(h.Deps, candidateRunEnvelope(CANDIDATE));
+
+    expect(h.Workflows[0]?.Error).toBeDefined();
+    const [step] = rows(
+      h,
+      "SELECT status, error_json FROM pipeline_step WHERE step_name = 'market_analysis'",
+    );
+    expect(step?.status).toBe("failed");
+    expect(JSON.parse(String(step?.error_json))).toMatchObject({ Reason: "invalid-output" });
+    expect(
+      rows(
+        h,
+        "SELECT item_kind, item_id, step, failure_class, last_model, last_prompt_version, count, final FROM redrive",
+      ),
+    ).toEqual([
+      {
+        item_kind: "candidate",
+        item_id: CANDIDATE,
+        step: "market_analysis",
+        failure_class: "content",
+        last_model: "@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+        last_prompt_version: "market-analysis@1",
+        count: 0,
+        final: 0,
+      },
+    ]);
+    expect(rows(h, "SELECT pipeline_status FROM opportunity")).toEqual([
+      { pipeline_status: "incomplete" },
+    ]);
+  });
+
+  it("REQ-AGENT-016: a failed neighbour search fails the Research Analyst as transient, not content", async () => {
+    const { Harness: h, Ai: ai } = setup({
+      Neighbours: () => Promise.resolve({ Ok: false, Reason: "invalid-output" }),
+    });
+    await handleCandidateRun(h.Deps, candidateRunEnvelope(CANDIDATE));
+
+    expect(rows(h, "SELECT step, failure_class FROM redrive")).toEqual([
+      { step: "research_analyst", failure_class: "transient" },
+    ]);
+    expect(ai.callsOf("research_analyst")).toHaveLength(0);
+  });
+
+  it("REQ-AGENT-016: a provider error fails the step as a transient failure", async () => {
+    const down: FakeReply = { Kind: "error", Status: 503 };
+    const { Harness: h } = setup({ Replies: { relevance: [down, down, down] } });
+    await handleCandidateRun(h.Deps, candidateRunEnvelope(CANDIDATE));
+
+    expect(rows(h, "SELECT step, failure_class FROM redrive")).toEqual([
+      { step: "relevance", failure_class: "transient" },
+    ]);
+  });
+
+  it("REQ-AGENT-013: without a search key Market Analysis and Competition fail as provider errors", async () => {
+    const { Harness: h } = setup({ Search: false });
+    await handleCandidateRun(h.Deps, candidateRunEnvelope(CANDIDATE));
+
+    expect(rows(h, "SELECT step, failure_class FROM redrive ORDER BY step")).toEqual([
+      { step: "competition", failure_class: "transient" },
+      { step: "market_analysis", failure_class: "transient" },
+    ]);
+    const errors = rows(h, "SELECT error_json FROM pipeline_step WHERE status = 'failed'").map(
+      (row) => JSON.parse(String(row.error_json)) as { Errors: string[] },
+    );
+    expect(errors.every((e) => e.Errors[0] === "the search tool is not configured")).toBe(true);
+  });
+
+  it("REQ-AGENT-013: when every search fails the step fails as a provider error", async () => {
+    const { Harness: h } = setup({
+      SearchFetch: () => Promise.resolve(new Response("{}", { status: 500 })),
+    });
+    await handleCandidateRun(h.Deps, candidateRunEnvelope(CANDIDATE));
+
+    expect(rows(h, "SELECT step, failure_class FROM redrive ORDER BY step")).toEqual([
+      { step: "competition", failure_class: "transient" },
+      { step: "market_analysis", failure_class: "transient" },
+    ]);
+  });
+});

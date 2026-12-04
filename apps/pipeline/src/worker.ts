@@ -1,5 +1,6 @@
 import { WorkflowEntrypoint } from "cloudflare:workers";
 
+import { DEFAULT_SEARCH_CONFIG } from "@roi/agent-market";
 import { type CallModelDeps } from "@roi/models";
 import { type VectorIndex } from "@roi/vector-store";
 
@@ -29,7 +30,9 @@ import {
   type CandidateRunParams,
   type StepRunner,
 } from "./candidate/pipeline.js";
-import { STUB_STEPS } from "./candidate/steps.js";
+import { createAgentSteps } from "./candidate/agents/index.js";
+import { STUB_STEPS, type CandidateSteps } from "./candidate/steps.js";
+import { searchCurrentIndex } from "./embedding/backfill.js";
 import { type SqlDatabase } from "./store/sql.js";
 
 /** Bindings declared in infrastructure/cloudflare/wrangler.toml. */
@@ -54,6 +57,11 @@ export type Env = {
   PUBLICATION_VECTORS_NEXT?: VectorIndex;
   /** Worker secret; the name is listed in docs/kt/operations.md. */
   OPENALEX_API_KEY?: string;
+  /**
+   * Worker secret: the Tavily key of Market Analysis and Competition (ADR 0126). Without it
+   * those two steps fail as a provider error.
+   */
+  SEARCH_PROVIDER_API_KEY?: string;
   /**
    * Worker secret (at least 32 random characters). It keys the erasure list; without it
    * ingestion stops rather than store an erased author again (REQ-NFR-016).
@@ -149,6 +157,42 @@ function modelSteps(
   };
 }
 
+/**
+ * The candidate steps (ADR 0134): the real agents where Workers AI is bound, else the stubs of
+ * the thin slice. The Research Analyst compares against the current embedding index where one
+ * is bound; Market Analysis and Competition search with the environment's provider key.
+ */
+function candidateSteps(
+  env: Env,
+  deps: PipelineDeps,
+  processing: ProcessingConfig,
+): CandidateSteps {
+  const call = deps.Triage?.Call;
+  if (!call) {
+    return STUB_STEPS;
+  }
+  return createAgentSteps({
+    Db: env.DB,
+    Call: call,
+    Models: processing.AgentModels,
+    ...(deps.Embedding
+      ? {
+          Neighbours: (query: string, topK: number, runId: string) =>
+            searchCurrentIndex(deps, query, { topK }, runId),
+        }
+      : {}),
+    ...(env.SEARCH_PROVIDER_API_KEY
+      ? {
+          Search: {
+            Fetch: workerFetch,
+            ApiKey: env.SEARCH_PROVIDER_API_KEY,
+            Config: DEFAULT_SEARCH_CONFIG,
+          },
+        }
+      : {}),
+  });
+}
+
 function buildDeps(env: Env): PipelineDeps {
   const config = DEFAULT_INGEST_CONFIG;
   const backoff = {
@@ -200,9 +244,6 @@ function buildDeps(env: Env): PipelineDeps {
       },
     },
     ...(env.AI ? modelSteps(env, env.AI, processing, budget) : {}),
-    ...(env.CANDIDATE_WORKFLOW
-      ? { Candidate: { Workflow: env.CANDIDATE_WORKFLOW, Steps: STUB_STEPS } }
-      : {}),
     Retraction: { LookbackDays: processing.RetractionLookbackDays },
     Monitor: {
       BaselineDays: processing.MonitorBaselineDays,
@@ -282,6 +323,12 @@ function buildDeps(env: Env): PipelineDeps {
         }),
     },
   };
+  if (env.CANDIDATE_WORKFLOW) {
+    deps.Candidate = {
+      Workflow: env.CANDIDATE_WORKFLOW,
+      Steps: candidateSteps(env, deps, processing),
+    };
+  }
   return deps;
 }
 
@@ -292,14 +339,18 @@ function buildDeps(env: Env): PipelineDeps {
  */
 /**
  * The candidate Workflow (ADR 0003, REQ-PROC-007): one instance per pipeline run, one durable
- * step per agent, then scoring. In phase 2 every agent is a stub (ADR 0117).
+ * step per agent, then scoring. The agents are real where Workers AI is bound; the Startup
+ * Generator stays a stub until WP5 (ADR 0134).
  */
 export class CandidateWorkflow extends WorkflowEntrypoint<Env, CandidateRunParams> {
   async run(
     event: { payload: Readonly<CandidateRunParams> },
     step: StepRunner,
   ): Promise<CandidatePipelineOutcome> {
-    return runCandidatePipeline({ ...buildDeps(this.env), Steps: STUB_STEPS }, step, {
+    const deps = buildDeps(this.env);
+    const steps =
+      deps.Candidate?.Steps ?? candidateSteps(this.env, deps, loadProcessingConfig(this.env));
+    return runCandidatePipeline({ ...deps, Steps: steps }, step, {
       PipelineRunId: event.payload.PipelineRunId,
     });
   }

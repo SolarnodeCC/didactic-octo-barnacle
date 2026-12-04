@@ -89,7 +89,16 @@ export type MarketAnalysisOutput = z.infer<typeof MarketAnalysisOutputSchema>;
 export const CompetitorSchema = z
   .object({
     Name: z.string().min(1).max(80),
-    Url: z.string().nullable().optional(),
+    /**
+     * Copied from a search result (ADR 0129). Model text from live web content, so only an
+     * `https` address of bounded length is accepted, as for `SearchResult.Url` (ADR 0134).
+     */
+    Url: z
+      .string()
+      .max(2048)
+      .refine((url) => url.startsWith("https://"), "Url is an https address or null")
+      .nullable()
+      .optional(),
     Kind: z.enum(["direct", "indirect", "substitute"]),
     Description: z.string().min(1).max(200),
     /** True only when the search tool found it (REQ-AGENT-013). */

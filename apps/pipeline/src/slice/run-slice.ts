@@ -101,7 +101,7 @@ export async function runSlice(options: SliceOptions = {}): Promise<SliceResult>
       // The Workflow's steps run inline, each once, in the order the pipeline asks for them.
       Workflow: {
         async create(instance) {
-          const step: StepRunner = { do: (_name, callback) => callback() };
+          const step: StepRunner = { do: (_name, _config, callback) => callback() };
           await runCandidatePipeline({ ...deps, Steps: STUB_STEPS }, step, instance.params);
           return { id: instance.id };
         },

@@ -17,6 +17,7 @@
     "load": "node ./dist/load/cli.js"
   },
   "dependencies": {
+    "@roi/agent-market": "workspace:*",
     "@roi/api": "workspace:*",
     "@roi/models": "workspace:*",
     "@roi/prompts": "workspace:*",

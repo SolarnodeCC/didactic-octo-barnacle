@@ -2,7 +2,7 @@
 title: Runtime defaults
 owner: "@SolarnodeCC"
 status: approved
-last_reviewed: 2026-11-28
+last_reviewed: 2026-12-04
 related: [REQ-PROC-005, REQ-PROC-006, REQ-AGENT-007, REQ-AGENT-012, REQ-AGENT-013, REQ-DATA-011, REQ-NFR-005]
 ---
 
@@ -106,9 +106,11 @@ Read by `loadProcessingConfig` in `apps/pipeline/src/processing-config.ts`. Only
 | `recovery.breaker_failure_share` | `0.5` | Share of `provider-error` calls in the last hour that pauses a step (REQ-PROC-010 AC6) |
 | `recovery.breaker_min_calls` | `10` | Calls a step needs in that hour before its share is judged (WP6) |
 | `retraction.lookback_days` | `30` | How far back the weekly retraction check looks (ADR 0061) |
-| `model.price_table_version` | `2026-11-11` | Price table used when the gateway gives no cost (REQ-NFR-011 AC2); it has cached-input prices (ADR 0078) |
+| `model.price_table_version` | `2026-11-28` | Price table used when the gateway gives no cost (REQ-NFR-011 AC2); it has cached-input prices (ADR 0078) and the search prices (ADR 0126) |
 | `model.triage` | `@cf/google/gemma-4-26b-a4b-it`, thinking off, prompt `triage@2`, `json-schema` output | Chosen by benchmark round two (ADR 0088); temperature 0 and at most 8192 output tokens come with the prompt version |
 | `model.research_analyst` | `@cf/deepseek-ai/deepseek-v4.1-flash-1017` at its default reasoning, prompt `research-analyst@2`, `json-schema` output | Provisional: one of three runs missed the floor by two entries; reviewed after the first live sample (ADR 0107) |
+| `model.market_analysis` | `@cf/deepseek-ai/deepseek-v4.1-flash-1017` at its default reasoning, prompts `search-queries@1` and `market-analysis@1`, `json-schema` output | Provisional until the WP4 benchmark round (owner, 2026-12-04; ADR 0134) |
+| `model.competition` | `@cf/deepseek-ai/deepseek-v4.1-flash-1017` at its default reasoning, prompts `search-queries@1` and `competition@1`, `json-schema` output | Provisional until the WP4 benchmark round (owner, 2026-12-04; ADR 0134) |
 | `model.problem_discovery` | `@cf/google/gemma-4-26b-a4b-it`, thinking off, prompt `problem-discovery@1`, `json-schema` output | Chosen on the code checks (ADR 0096); final, the fact judge stays report-only (ADR 0111) |
 | `model.extraction` | `@cf/deepseek-ai/deepseek-v4.1-flash-1017` at its default reasoning, prompt `extraction@4`, `json-schema` output | Chosen by benchmark round three (ADR 0091); temperature 0 and at most 8192 output tokens come with the prompt version |
 | `model.relevance` | `@cf/deepseek-ai/deepseek-v4.1-flash-1017` at its default reasoning, prompt `relevance@5`, `json-schema` output | Chosen by analysis round five (ADR 0106); temperature 0 and at most 8192 output tokens come with the prompt version |

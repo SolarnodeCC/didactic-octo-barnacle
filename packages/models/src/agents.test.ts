@@ -85,6 +85,18 @@ describe("REQ-AGENT-004: the Competition contract (ADR 0129)", () => {
     ).toBe(true);
   });
 
+  it("REQ-AGENT-013: a competitor Url is an https address of bounded length, or null", () => {
+    const [first] = competition.Competitors;
+    const withUrl = (Url: string | null) =>
+      CompetitionOutputSchema.safeParse({ ...competition, Competitors: [{ ...first, Url }] })
+        .success;
+    expect(withUrl(null)).toBe(true);
+    expect(withUrl("https://vendor.example/product")).toBe(true);
+    expect(withUrl("javascript:alert(1)")).toBe(false);
+    expect(withUrl("http://vendor.example")).toBe(false);
+    expect(withUrl(`https://vendor.example/${"a".repeat(2048)}`)).toBe(false);
+  });
+
   it("REQ-AGENT-004: AC1 GapStrength 5 is invalid with a direct competitor", () => {
     expect(CompetitionOutputSchema.safeParse({ ...competition, GapStrength: 5 }).success).toBe(
       false,

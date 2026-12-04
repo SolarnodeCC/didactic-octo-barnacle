@@ -6,7 +6,7 @@ import { PriceTableSchema, type PriceTable } from "@roi/models";
  * this copy equal to it, so a price change is one reviewed file plus this mirror.
  */
 export const PRICE_TABLE: PriceTable = PriceTableSchema.parse({
-  Version: "2026-11-11",
+  Version: "2026-11-28",
   Source: "https://developers.cloudflare.com/workers-ai/platform/pricing/",
   UsdPerEur: 1.1193,
   ExchangeRateDate: "2026-11-09",
@@ -38,5 +38,10 @@ export const PRICE_TABLE: PriceTable = PriceTableSchema.parse({
       InputUsdPerMillionTokens: 0.0666,
       OutputUsdPerMillionTokens: 0,
     },
+  },
+  SearchSource: "https://docs.tavily.com/documentation/api-credits",
+  Search: {
+    "tavily/search-basic": { UsdPerCall: 0.008 },
+    "tavily/search-advanced": { UsdPerCall: 0.016 },
   },
 });

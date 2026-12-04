@@ -2,7 +2,7 @@
 title: Pipeline orchestration
 owner: "@SolarnodeCC"
 status: approved
-last_reviewed: 2026-11-05
+last_reviewed: 2026-12-04
 related: [REQ-AGENT-007, REQ-AGENT-009, REQ-AGENT-011, REQ-AGENT-012, REQ-AGENT-013, REQ-PROC-004, REQ-PROC-005, REQ-PROC-006, REQ-SCORE-007, REQ-ADM-002]
 ---
 
@@ -105,7 +105,7 @@ Daily admission cron (ADR 0055)
 | Evidence quote not found in the input | Treated as invalid output. |
 | Provider error, rate limit (429), or timeout | Retry with backoff, honoring `Retry-After`; counts toward the same attempt limit. |
 | Daily budget reached | No new runs start; running steps finish (REQ-NFR-005). |
-| Final failure | Step marked failed with errors stored; the opportunity is incomplete and not scored (REQ-SCORE-005) until a re-drive succeeds (ADR 0063). |
+| Final failure | Step marked failed with its reason and errors stored; the opportunity is incomplete and not scored (REQ-SCORE-005) until a re-drive succeeds (ADR 0063). A candidate step is not retried by the Workflow (`retries.limit` 0), because `callModel` already made its attempts; its failure is recorded for the re-drive as content (`invalid-output`) or transient (any other reason) (ADR 0134). |
 | Failed or budget-deferred work | Re-driven by the daily cron within limits, from the first failed step (REQ-PROC-010, REQ-AGENT-016, ADR 0063). |
 | A step failing for most calls | The step pauses after more than `recovery.breaker_failure_share` provider errors in an hour, sends one `step-paused` alert, and resumes after a successful probe (ADR 0063). |
 
@@ -115,6 +115,7 @@ Daily admission cron (ADR 0055)
 - Prompts live in `packages/prompts`, one versioned prompt per agent. The version is stored in the output envelope (see [contract conventions](../agents/contract-conventions.md)).
 - Changing a prompt or a model triggers the evals for that agent (REQ-TEST-004).
 - Temperature and other sampling settings are part of the model configuration and are versioned with it.
+- The candidate Workflow runs the real agents where Workers AI is bound and the stubs of the thin slice otherwise; the Startup Generator stays a stub until its prompt exists (ADR 0134). A configuration check rejects a model that is not an exact, priced model ID (REQ-AGENT-014 AC1).
 
 ## Recovery
 

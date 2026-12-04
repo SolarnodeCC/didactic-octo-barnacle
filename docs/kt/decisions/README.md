@@ -142,6 +142,7 @@ One decision per file, numbered in order: `NNNN-short-title.md`. A decision is n
 | [0131](0131-jankurai-advisory-audit.md) | Advisory Jankurai repository audit | Proposed |
 | [0132](0132-ci-lanes-and-jankurai-triage.md) | CI lanes in ops/ci and the triage of the first Jankurai audit | Proposed |
 | [0133](0133-jankurai-ratchet-gate.md) | Jankurai ratchet gate against an accepted baseline | Proposed |
+| [0134](0134-real-candidate-steps.md) | Real agent steps in the candidate Workflow | Accepted |
 
 ## When an ADR is needed
 
