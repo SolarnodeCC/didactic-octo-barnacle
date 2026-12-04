@@ -32,8 +32,12 @@ import {
 } from "./candidate/pipeline.js";
 import { createAgentSteps } from "./candidate/agents/index.js";
 import { STUB_STEPS, type CandidateSteps } from "./candidate/steps.js";
+import { WORKERS_AI_LIMIT_KEY, createLimiter, type LimiterNamespace } from "./limiter/limiter.js";
 import { searchCurrentIndex } from "./embedding/backfill.js";
 import { type SqlDatabase } from "./store/sql.js";
+
+// Every Durable Object class is exported from the Worker entry (wrangler.toml).
+export { ModelLimiter } from "./limiter/limiter-object.js";
 
 /** Bindings declared in infrastructure/cloudflare/wrangler.toml. */
 export type Env = {
@@ -49,6 +53,11 @@ export type Env = {
   MODEL_QUEUE?: QueueSender;
   /** Workers AI, always called through the environment's AI Gateway (REQ-NFR-003). */
   AI?: WorkersAiBinding;
+  /**
+   * The `ModelLimiter` Durable Object: the global limit on Workers AI calls in flight
+   * (REQ-AGENT-012, ADR 0017). Without it, calls are bounded only by the queue consumers.
+   */
+  MODEL_LIMITER?: LimiterNamespace;
   /** Embeddings, 50 per batch and one model call per batch (ADR 0053). */
   EMBEDDING_QUEUE?: QueueSender;
   /** Vectorize `roi-publications-<env>`, the current index of the registry (ADR 0056). */
@@ -117,6 +126,18 @@ function modelSteps(
     NewId: () => crypto.randomUUID(),
     Now: () => new Date(),
     Sleep: sleep,
+    ...(env.MODEL_LIMITER
+      ? {
+          Limiter: createLimiter({
+            Stub: env.MODEL_LIMITER.getByName(WORKERS_AI_LIMIT_KEY),
+            Key: WORKERS_AI_LIMIT_KEY,
+            Max: processing.ModelSemaphoreMax,
+            LeaseMs: processing.ModelSemaphoreLeaseMs,
+            Sleep: sleep,
+            Now: () => Date.now(),
+          }),
+        }
+      : {}),
   };
   return {
     Triage: {

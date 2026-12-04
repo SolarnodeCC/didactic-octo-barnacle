@@ -54,6 +54,23 @@ export const ProcessingBudgetSchema = z
   })
   .strict();
 
+/**
+ * The model-call concurrency of the run's day (REQ-AGENT-012 AC4): the most Workers AI calls in
+ * flight at once, and how long calls waited for a slot of the global limit. The limit is
+ * platform-wide, so the figures cover every model call of the day, not only the run's.
+ */
+export const ModelConcurrencySchema = z
+  .object({
+    /** Highest `Concurrency` of a call that day; null when no call held a slot. */
+    Peak: z.number().int().min(1).nullable(),
+    WaitMs: z.number().int().nonnegative(),
+    /** Calls that waited at all. */
+    WaitedCalls: z.number().int().nonnegative(),
+    Calls: z.number().int().nonnegative(),
+  })
+  .strict();
+export type ModelConcurrency = z.infer<typeof ModelConcurrencySchema>;
+
 /** One quality rate of the day against its baseline (ADR 0071, REQ-NFR-023 AC3). */
 export const QualityMetricSchema = z
   .object({
@@ -108,6 +125,7 @@ export const ProcessingReportSchema = z
     Failures: z.array(ProcessingRunFailureSchema),
     Budget: ProcessingBudgetSchema.nullable(),
     Cost: ProcessingCostSchema,
+    Concurrency: ModelConcurrencySchema,
     /** The quality section of a `daily` run; null for other runs. */
     Quality: QualitySectionSchema.nullable(),
   })

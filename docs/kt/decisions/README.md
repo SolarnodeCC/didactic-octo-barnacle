@@ -143,6 +143,7 @@ One decision per file, numbered in order: `NNNN-short-title.md`. A decision is n
 | [0132](0132-ci-lanes-and-jankurai-triage.md) | CI lanes in ops/ci and the triage of the first Jankurai audit | Proposed |
 | [0133](0133-jankurai-ratchet-gate.md) | Jankurai ratchet gate against an accepted baseline | Proposed |
 | [0134](0134-real-candidate-steps.md) | Real agent steps in the candidate Workflow | Accepted |
+| [0135](0135-model-call-limit-in-a-durable-object.md) | The global model-call limit in a Durable Object | Accepted |
 
 ## When an ADR is needed
 

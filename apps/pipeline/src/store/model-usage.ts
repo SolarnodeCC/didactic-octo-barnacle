@@ -125,8 +125,9 @@ export function createModelUsageStore(
               id, run_kind, run_id, step_name, agent, publication_id, candidate_id, model,
               prompt_version, attempt, input_tokens, cached_input_tokens, output_tokens,
               latency_ms, cost_amount, cost_currency, price_table_version, estimated, outcome,
-              gateway_request_id, call_kind, search_query, search_result_count, created_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+              gateway_request_id, call_kind, search_query, search_result_count, created_at,
+              wait_ms, concurrency
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
           )
           .bind(
             record.Id,
@@ -153,6 +154,8 @@ export function createModelUsageStore(
             record.SearchQuery,
             record.SearchResultCount,
             record.CreatedAt,
+            record.WaitMs ?? 0,
+            record.Concurrency ?? null,
           ),
         db
           .prepare(

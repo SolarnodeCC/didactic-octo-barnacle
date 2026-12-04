@@ -142,6 +142,17 @@ name = "roi-candidate-local"
 binding = "CANDIDATE_WORKFLOW"
 class_name = "CandidateWorkflow"
 
+# The global limit on Workers AI calls in flight (REQ-AGENT-012, ADR 0017, ADR 0135): one
+# SQLite-backed Durable Object per limit key, `model.semaphore_max` slots with leases. The class
+# migration is top level, so every environment inherits it; each environment binds the class.
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["ModelLimiter"]
+
+[[durable_objects.bindings]]
+name = "MODEL_LIMITER"
+class_name = "ModelLimiter"
+
 [env.preview]
 name = "roi-pipeline-preview"
 vars = { ENVIRONMENT = "preview", BUDGET_EXPECTED_DAILY_TRIAGED = "100", BUDGET_EXPECTED_DAILY_EMBEDDINGS = "100" }
@@ -260,6 +271,11 @@ index_name = "roi-publications-preview"
 # Workers AI, called only through the environment's AI Gateway `roi-preview` (REQ-NFR-003).
 [env.preview.ai]
 binding = "AI"
+
+# The global limit on Workers AI calls in flight (REQ-AGENT-012, ADR 0017).
+[[env.preview.durable_objects.bindings]]
+name = "MODEL_LIMITER"
+class_name = "ModelLimiter"
 
 [[env.preview.workflows]]
 name = "roi-candidate-preview"
@@ -411,6 +427,11 @@ index_name = "roi-publications-staging"
 [env.staging.ai]
 binding = "AI"
 
+# The global limit on Workers AI calls in flight (REQ-AGENT-012, ADR 0017).
+[[env.staging.durable_objects.bindings]]
+name = "MODEL_LIMITER"
+class_name = "ModelLimiter"
+
 [env.production]
 name = "roi-pipeline-production"
 vars = { ENVIRONMENT = "production", ALERT_GITHUB_REPO = "SolarnodeCC/didactic-octo-barnacle", BUDGET_EXPECTED_DAILY_TRIAGED = "4634", BUDGET_EXPECTED_DAILY_EMBEDDINGS = "4634" }
@@ -554,3 +575,8 @@ index_name = "roi-publications-production"
 # Workers AI, called only through the environment's AI Gateway `roi-production` (REQ-NFR-003).
 [env.production.ai]
 binding = "AI"
+
+# The global limit on Workers AI calls in flight (REQ-AGENT-012, ADR 0017).
+[[env.production.durable_objects.bindings]]
+name = "MODEL_LIMITER"
+class_name = "ModelLimiter"

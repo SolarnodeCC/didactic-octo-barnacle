@@ -101,7 +101,7 @@ Daily admission cron (ADR 0055)
 |---|---|
 | Output is correct but wrapped wrongly | Repaired by plain code and validated; no attempt is used (REQ-AGENT-011). |
 | Output does not match the contract | Retry with the validation errors, up to three attempts (REQ-AGENT-009). |
-| Too many model calls in flight | The call waits for a free slot in the Durable Object semaphore; waiting is not an attempt (REQ-AGENT-012). |
+| Too many model calls in flight | The call waits for a free slot in the `ModelLimiter` Durable Object; waiting is not an attempt and is not part of the latency. The slot is held only for the provider call, and a lease expires after `model.semaphore_lease_ms` (REQ-AGENT-012, ADR 0135). |
 | Evidence quote not found in the input | Treated as invalid output. |
 | Provider error, rate limit (429), or timeout | Retry with backoff, honoring `Retry-After`; counts toward the same attempt limit. |
 | Daily budget reached | No new runs start; running steps finish (REQ-NFR-005). |

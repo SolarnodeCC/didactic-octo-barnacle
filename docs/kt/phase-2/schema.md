@@ -2,7 +2,7 @@
 title: Phase 2 schema, configuration, and bindings
 owner: "@SolarnodeCC"
 status: approved
-last_reviewed: 2026-11-24
+last_reviewed: 2026-12-04
 related: [REQ-NFR-020, REQ-NFR-011, REQ-PROC-001, REQ-PROC-006, REQ-PROC-009, REQ-DATA-006, REQ-DATA-008, REQ-PROC-007, REQ-REV-003, REQ-REV-006]
 ---
 
@@ -17,7 +17,7 @@ It extends the tables planned in schema migration 0001 with the fields that REQ-
 | Table | Columns | Keys and indexes |
 |---|---|---|
 | `processing_run` | `id`, `kind` (`daily`, `backfill`, `retraction-check`, `slice`), `day`, `status`, `started_at`, `ended_at`, `counts_json`, `failures_json`, `report_json` (from migration 0012) | UNIQUE (`kind`, `day`) for `daily`; index `day` |
-| `model_call` | `id`, `run_kind` (`processing`, `pipeline`), `run_id`, `step_name`, `agent`, `publication_id`, `candidate_id`, `model`, `prompt_version`, `attempt`, `input_tokens`, `cached_input_tokens` (from migration 0010), `output_tokens`, `latency_ms`, `cost_amount`, `cost_currency`, `price_table_version`, `estimated`, `outcome` (`ok`, `invalid-output`, `provider-error`), `gateway_request_id`, `call_kind` (`model`, `search`), `search_query`, `search_result_count`, `created_at` | index (`run_kind`, `run_id`); index `created_at`. No prompt or publication text |
+| `model_call` | `id`, `run_kind` (`processing`, `pipeline`), `run_id`, `step_name`, `agent`, `publication_id`, `candidate_id`, `model`, `prompt_version`, `attempt`, `input_tokens`, `cached_input_tokens` (from migration 0010), `output_tokens`, `latency_ms`, `cost_amount`, `cost_currency`, `price_table_version`, `estimated`, `outcome` (`ok`, `invalid-output`, `provider-error`), `gateway_request_id`, `call_kind` (`model`, `search`), `search_query`, `search_result_count`, `created_at`, `wait_ms` and `concurrency` (from migration 0018) | index (`run_kind`, `run_id`); index `created_at`. No prompt or publication text |
 | `budget_day` | `day`, `limit_amount`, `spent_amount`, `currency`, `stopped_at`, `alerted_at` | PRIMARY `day` |
 | `embedding_index` | `id`, `binding`, `vectorize_name`, `model_name`, `model_version`, `dimensions`, `metric`, `current`, `backfill_started_at`, `backfill_done_at` | UNIQUE `vectorize_name`; at most one row with `current = 1` |
 | `embedding` | `id`, `publication_id`, `embedding_index_id`, `vectorize_id`, `model_name`, `model_version`, `input_kind` (`title-abstract`, `title-only`), `created_at` | UNIQUE (`publication_id`, `embedding_index_id`) |
@@ -145,3 +145,7 @@ Schedules: admission at `0 11 * * *` UTC, after both ingestion crons, with the r
 | `CANDIDATE_WORKFLOW` | Workflow class `CandidateWorkflow` | local and preview in phase 2 |
 
 The gateway and Vectorize index are already in the bootstrap list (`infrastructure/cloudflare/src/bootstrap.ts`). The queues, the metadata indexes, and the Workflow are added there first. Secrets: none new. Workers AI and AI Gateway are reached through bindings, and the eval judge keys of [operations](../operations.md) stay in the `evals` environment.
+
+## Migration 0018: model-call wait and concurrency
+
+Migration 0018 is `infrastructure/cloudflare/migrations/0018_model_call_wait.sql` (ADR 0135; REQ-AGENT-012 AC4). It adds `model_call.wait_ms`, the time a call waited for a slot of the global limit (default 0), and `model_call.concurrency`, the calls in flight once it held its slot (null without a limiter). The processing run report reads them for its `Concurrency` section. It is expand-only.

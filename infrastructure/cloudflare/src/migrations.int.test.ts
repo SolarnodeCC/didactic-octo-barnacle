@@ -39,6 +39,7 @@ describe("REQ-NFR-020: migrations hold columns required by packages/models", () 
       "0015_thin_slice.sql",
       "0016_review_queue.sql",
       "0017_retraction_pending_index.sql",
+      "0018_model_call_wait.sql",
     ]);
   });
 
@@ -65,6 +66,7 @@ describe("REQ-NFR-020: migrations hold columns required by packages/models", () 
       "0015_thin_slice.sql",
       "0016_review_queue.sql",
       "0017_retraction_pending_index.sql",
+      "0018_model_call_wait.sql",
     ]);
 
     for (const table of [...EXPECTED_PHASE1_TABLES, ...EXPECTED_PHASE2_TABLES]) {

@@ -87,6 +87,17 @@ export async function buildProcessingReport(
     )
     .bind(runId)
     .first<{ n: number }>();
+  // The limit is platform-wide (REQ-AGENT-012 AC4), so the day's model calls of every run count.
+  const concurrency = await db
+    .prepare(
+      `SELECT MAX(concurrency) AS peak, COALESCE(SUM(wait_ms), 0) AS wait_ms,
+              COALESCE(SUM(CASE WHEN wait_ms > 0 THEN 1 ELSE 0 END), 0) AS waited,
+              COUNT(*) AS calls
+       FROM model_call
+       WHERE call_kind = 'model' AND created_at >= ? AND created_at < ?`,
+    )
+    .bind(`${run.day}T00:00:00.000Z`, nextDay(run.day))
+    .first<{ peak: number | null; wait_ms: number; waited: number; calls: number }>();
   const budget = await db
     .prepare("SELECT limit_amount, spent_amount, stopped_at FROM budget_day WHERE day = ?")
     .bind(run.day)
@@ -136,8 +147,21 @@ export async function buildProcessingReport(
       Opportunities: opportunityCount,
       CostPerOpportunity: per(total, opportunityCount),
     },
+    Concurrency: {
+      Peak: concurrency?.peak ?? null,
+      WaitMs: concurrency?.wait_ms ?? 0,
+      WaitedCalls: concurrency?.waited ?? 0,
+      Calls: concurrency?.calls ?? 0,
+    },
     Quality: null,
   });
+}
+
+/** The start of the day after `day`, as a stored timestamp compares. */
+function nextDay(day: string): string {
+  const next = new Date(`${day}T00:00:00.000Z`);
+  next.setUTCDate(next.getUTCDate() + 1);
+  return next.toISOString();
 }
 
 /** Most runs reported per cron, so one invocation stays short. */

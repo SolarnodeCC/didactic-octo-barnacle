@@ -180,7 +180,7 @@ The number of model calls in flight is limited across the whole platform, so a b
 
 - Phase: 3
 - Priority: must
-- Status: planned
+- Status: in-progress
 - Source: KT review of a comparable internal governance platform (cap on concurrent model calls)
 - Depends on: REQ-AGENT-007, REQ-NFR-005
 - Acceptance criteria:

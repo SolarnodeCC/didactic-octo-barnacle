@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { repairModelOutput, type RepairKind } from "./agent-contract.js";
+import { withSlot, type ModelCallLimiter, type SlotUsage } from "./concurrency.js";
 import { type ModelCallRecord, type ModelCallRunKind } from "./model-call.js";
 import { BUDGET_CURRENCY, estimateCost, type PriceTable, type TokenUsage } from "./price-table.js";
 import {
@@ -62,6 +63,11 @@ export type CallModelDeps = {
   NewId: () => string;
   Now: () => Date;
   Sleep: (ms: number) => Promise<void>;
+  /**
+   * The global limit on calls in flight (REQ-AGENT-012, ADR 0017). Each attempt takes a slot
+   * for its provider call only; without one, calls are not limited here.
+   */
+  Limiter?: ModelCallLimiter;
   /** First backoff after a provider error; it doubles per attempt. */
   BackoffBaseMs?: number;
   BackoffMaxMs?: number;
@@ -201,19 +207,17 @@ export async function callModel<S extends z.ZodObject>(
       }
     }
 
-    const started = Date.now();
-    let response: unknown;
-    try {
-      response = await deps.Ai.run(config.Model, inputs, options);
-    } catch (error) {
-      const failure = classifyProviderError(error);
+    const call = await withSlot(deps.Limiter, () => deps.Ai.run(config.Model, inputs, options));
+    if (!call.Ok) {
+      const failure = classifyProviderError(call.Error);
       await writeRecord(
         deps,
         request,
         attempt,
         { InputTokens: 0, OutputTokens: 0 },
-        Date.now() - started,
+        call.LatencyMs,
         "provider-error",
+        call.Slot,
       );
       lastReason = "provider-error";
       lastErrors = [
@@ -231,8 +235,7 @@ export async function callModel<S extends z.ZodObject>(
       continue;
     }
 
-    const latency = Date.now() - started;
-    const generation = parseGeneration(response);
+    const generation = parseGeneration(call.Value);
     const repaired = repairModelOutput(generation.Output, request.Contract);
     let errors: string[];
     let output: z.infer<S> | null = null;
@@ -256,7 +259,15 @@ export async function callModel<S extends z.ZodObject>(
     }
 
     const ok = errors.length === 0 && output !== null;
-    await writeRecord(deps, request, attempt, generation, latency, ok ? "ok" : "invalid-output");
+    await writeRecord(
+      deps,
+      request,
+      attempt,
+      generation,
+      call.LatencyMs,
+      ok ? "ok" : "invalid-output",
+      call.Slot,
+    );
     if (ok) {
       return {
         Ok: true,
@@ -303,6 +314,7 @@ export async function writeRecord(
   usage: TokenUsage,
   latencyMs: number,
   outcome: ModelCallRecord["Outcome"],
+  slot: SlotUsage = { WaitMs: 0, Concurrency: null },
 ): Promise<void> {
   // The binding returns no gateway cost, so the cost is estimated from the price table
   // (REQ-NFR-011 AC2, ADR 0054), with cached input at its own price (ADR 0078). A provider
@@ -335,6 +347,8 @@ export async function writeRecord(
     CallKind: "model",
     SearchQuery: null,
     SearchResultCount: null,
+    WaitMs: slot.WaitMs,
+    Concurrency: slot.Concurrency,
     CreatedAt: deps.Now().toISOString(),
   });
 }

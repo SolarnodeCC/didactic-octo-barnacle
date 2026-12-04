@@ -43,7 +43,8 @@ Ten work packages. Each one is a pull request or a short series, and names its R
 - Add contract-failure handling, structured output and repair through `callModel`, pinned model versions, and the global concurrency limit (ADR 0017).
 - Add automatic recovery of candidate runs, using the limits of REQ-PROC-010.
 - Three pull requests (owner, 2026-12-04). The first, on 2026-12-04, builds the real steps of every agent with a prompt, the pinned agent models and their check, step retries off, and the re-drive record of a failed step ([ADR 0134](../decisions/0134-real-candidate-steps.md)). Market Analysis and Competition run on the Research Analyst model, provisional until the WP4 benchmark.
-- Next: the Durable Object concurrency limit (REQ-AGENT-012), then the candidate re-drive (REQ-AGENT-016) with the exit test.
+- The second adds the global model-call limit: the `ModelLimiter` Durable Object, a slot per provider call in `callModel`, and the peak concurrency and wait in the run report ([ADR 0135](../decisions/0135-model-call-limit-in-a-durable-object.md)).
+- Next: the candidate re-drive (REQ-AGENT-016) with the exit test.
 - **Exit:** a candidate runs through every real step on stubbed models, and a failed step is re-driven within its limits.
 
 ## WP3: Research Analyst, Problem Discovery, Relevance
