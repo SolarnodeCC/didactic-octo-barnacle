@@ -181,7 +181,7 @@ export function createHarness(
     /**
      * The candidate Workflow, run inline; the stub steps unless a test replaces one (ADR 0117).
      * A function receives the built dependencies, so real agent steps can share the test
-     * database and usage store (ADR 0131).
+     * database and usage store (ADR 0134).
      */
     Candidate?: {
       Steps?: Partial<CandidateSteps> | ((deps: PipelineDeps) => Partial<CandidateSteps>);

@@ -2,7 +2,7 @@
 title: Test requirements
 owner: "@SolarnodeCC"
 status: approved
-last_reviewed: 2026-11-11
+last_reviewed: 2026-12-04
 ---
 
 # Test requirements
@@ -112,3 +112,37 @@ The eval report shows where triage and extraction go wrong, not only whether the
   5. Over three runs the report gives agreement of the triage decision and signals and of the extraction candidate count.
   6. These metrics are report-only: the entry pass rule and the thresholds of REQ-TEST-006 do not change.
 - Verification: unit tests of the eval runner with stub models whose answers produce known metric values
+
+### REQ-TEST-008: Repository audit with a ratchet gate
+
+An external static audit (Jankurai) scores the repository on every change, reports its findings, and blocks a change only when it makes the repository worse than the accepted baseline (ADR 0131, ADR 0133).
+
+- Phase: 2
+- Priority: should
+- Status: in-progress
+- Source: ADR 0131, ADR 0133
+- Acceptance criteria:
+  1. The `Jankurai` workflow runs on every pull request and on every push to `main`.
+  2. The score and findings appear in the job summary, and the full report is kept as the artifact `jankurai-report`.
+  3. The job fails on a regression against `agent/baselines/main.repo-score.json`: a lower score, a new cap, a new hard finding, a changed audit policy, or a ratchet that did not pass. Existing findings do not fail it.
+  4. The job fails when the audit did not run or produced no ratchet decision, so a broken install is never shown as green.
+  5. The workflow uses no secrets, reads the repository with `contents: read` only, and pins its actions to a full SHA and the auditor to a release tag (REQ-NFR-021).
+  6. The baseline changes only in a pull request that replaces it with the `jankurai-report` artifact of a `Jankurai` run and says why.
+  7. `jankurai` is a required status check of `main`.
+- Verification: `.github/workflows/jankurai.yml` with `scripts/check-hardening.py`, `scripts/tests/test_check_jankurai_ratchet.py`, and code review
+
+### REQ-TEST-009: Local CI parity
+
+A contributor runs the required checks locally with one command, and CI runs the same commands from the same scripts (ADR 0132).
+
+- Phase: 2
+- Priority: should
+- Status: done
+- Source: ADR 0132
+- Acceptance criteria:
+  1. The commands of the `parse` and `toolchain` status checks live in `ops/ci/config.sh` and `ops/ci/toolchain.sh`, and the workflows `Configuration` and `CI` run those scripts after setting up Node and pnpm.
+  2. `scripts/ci-local.sh` runs the lanes by name, and `config` then `toolchain` with no argument. `pnpm check`, `pnpm check:fast`, and the `Makefile` targets `check` and `check-fast` call it.
+  3. `scripts/ci-doctor.sh` reports a missing or wrong tool (Node 24, pnpm 10.18.2, Python with PyYAML) before a lane runs.
+  4. Every file in the repository has a route in `agent/owner-map.json` and in `agent/test-map.json`, every route names an existing path, and every proof route has a command and a purpose.
+  5. The dependency audit (`pnpm audit:ci`) stays in the `toolchain` lane; `scripts/check-hardening.py` fails when it is dropped (REQ-NFR-021).
+- Verification: `scripts/tests/test_ci_lanes.py` and `scripts/tests/test_check_hardening.py`

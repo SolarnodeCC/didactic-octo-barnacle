@@ -6,6 +6,7 @@ import {
   buildTaxonomySearchUrl,
   exactSubfieldIds,
   formatReport,
+  LookupReportSchema,
   parseCandidates,
   runLookup,
   shortTaxonomyId,
@@ -90,5 +91,27 @@ describe("REQ-DATA-001: OpenAlex scope lookup", () => {
     expect(text).toContain("| 2706 | Medicine | 9 |");
     // Nothing but read requests, and none of them is a works download.
     expect(requested.every((url) => !url.includes("per-page=100&"))).toBe(true);
+  });
+
+  it("REQ-NFR-021: the JSON report reads back through its schema (AC15)", async () => {
+    const report = await runLookup({
+      Days: 90,
+      FromDate: "2026-08-03",
+      TopicNames: ["Information systems"],
+      FetchJson: (url) =>
+        Promise.resolve(url.includes("/subfields?search=") ? subfieldBody : { results: [] }),
+    });
+    expect(LookupReportSchema.parse(JSON.parse(JSON.stringify(report)))).toEqual(report);
+  });
+
+  it("REQ-NFR-021: an OpenAlex answer of the wrong shape names the field, never the value (AC14)", async () => {
+    const lookup = runLookup({
+      Days: 90,
+      FromDate: "2026-08-03",
+      TopicNames: ["Information systems"],
+      FetchJson: () => Promise.resolve({ results: [{ id: 1710, display_name: "private value" }] }),
+    });
+    await expect(lookup).rejects.toThrow("with an unexpected shape (results.0.id: invalid_type)");
+    await expect(lookup).rejects.not.toThrow("private value");
   });
 });

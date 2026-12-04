@@ -10,7 +10,7 @@ import {
 } from "./cloudflare-client.js";
 
 const ACCOUNT = "0123456789abcdef0123456789abcdef";
-const TOKEN = "secret-token-value";
+const TOKEN = "fake-cloudflare-token";
 
 type Call = { method: string; path: string; auth: string | null; body: unknown };
 
@@ -252,6 +252,78 @@ describe("REQ-NFR-020: Cloudflare bootstrap client", () => {
       Promise.resolve(Response.json({ success: false, errors: [{ message: "bad" }] }));
     const client = createCloudflareClient({ AccountId: ACCOUNT, ApiToken: TOKEN, Fetch: failing });
     await expect(client.create({ Kind: "d1", Name: "roi-staging" })).rejects.toThrow(/bad/);
+  });
+
+  it("REQ-NFR-021: accepts `errors: null` on success, as the Queues API sends it (AC14)", async () => {
+    const queues: typeof fetch = (input) => {
+      const path = new URL(String(input)).pathname;
+      if (path.endsWith("/queues")) {
+        return Promise.resolve(
+          Response.json({
+            success: true,
+            errors: null,
+            messages: null,
+            result: [{ queue_name: "roi-publications-staging" }],
+            result_info: { page: 1, per_page: 100, count: 1, total_count: 1, total_pages: 1 },
+          }),
+        );
+      }
+      const empty = path.endsWith("/r2/buckets") ? { buckets: [] } : [];
+      return Promise.resolve(Response.json({ success: true, errors: [], result: empty }));
+    };
+    const client = createCloudflareClient({ AccountId: ACCOUNT, ApiToken: TOKEN, Fetch: queues });
+    const names = (await client.list()).filter((r) => r.Kind === "queue").map((r) => r.Name);
+    expect(names).toContain("roi-publications-staging");
+  });
+
+  it("REQ-NFR-021: an answer that is no envelope names the field, never the value (AC14)", async () => {
+    const odd: typeof fetch = () =>
+      Promise.resolve(Response.json({ success: "yes", result: [{ name: "roi-staging" }] }));
+    const client = createCloudflareClient({ AccountId: ACCOUNT, ApiToken: TOKEN, Fetch: odd });
+    const error = await client.list().catch((caught: unknown) => caught);
+    expect(error).toBeInstanceOf(CloudflareApiError);
+    expect((error as Error).message).toContain(
+      "HTTP 200: unexpected answer (success: invalid_type)",
+    );
+    expect((error as Error).message).not.toContain("yes");
+  });
+
+  it("REQ-NFR-021: a list of another shape fails loudly instead of reading as empty (AC14)", async () => {
+    for (const [path, result] of [
+      ["/d1/database", { databases: [{ name: "roi-staging" }] }],
+      ["/d1/database", [{ title: "roi-staging" }]],
+      ["/r2/buckets", { buckets: "roi-staging" }],
+      ["/ai-gateway/gateways", [{ name: "roi-staging", authentication: true }]],
+    ] as const) {
+      const fetchFn: typeof fetch = (input) => {
+        const requested = new URL(String(input)).pathname.replace(
+          `/client/v4/accounts/${ACCOUNT}`,
+          "",
+        );
+        return Promise.resolve(
+          Response.json({
+            success: true,
+            errors: [],
+            result:
+              requested === path ? result : requested === "/r2/buckets" ? { buckets: [] } : [],
+          }),
+        );
+      };
+      const client = createCloudflareClient({
+        AccountId: ACCOUNT,
+        ApiToken: TOKEN,
+        Fetch: fetchFn,
+      });
+      await expect(client.list()).rejects.toThrow(
+        new RegExp(`GET ${path} returned an unexpected shape`, "u"),
+      );
+    }
+  });
+
+  it("REQ-NFR-021: an answer that is not an API envelope fails with its HTTP status (AC14)", async () => {
+    const fetchFn: typeof fetch = () => Promise.resolve(Response.json([{ name: "roi-staging" }]));
+    const client = createCloudflareClient({ AccountId: ACCOUNT, ApiToken: TOKEN, Fetch: fetchFn });
+    await expect(client.list()).rejects.toThrow(CloudflareApiError);
   });
 
   it("REQ-NFR-020: rejects a malformed account ID before any request and never prints it", () => {

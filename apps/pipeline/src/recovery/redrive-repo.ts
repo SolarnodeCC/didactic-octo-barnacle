@@ -1,3 +1,7 @@
+import { ProcessingRunFailureSchema } from "@roi/models";
+import { z } from "zod";
+
+import { parseJsonWith } from "../parse-json.js";
 import { type SqlDatabase, type SqlStatement } from "../store/sql.js";
 
 /** How a step ended without a stored result (ADR 0063). */
@@ -66,10 +70,11 @@ export async function addRunFailures(
     .prepare("SELECT failures_json FROM processing_run WHERE id = ?")
     .bind(runId)
     .first<{ failures_json: string }>();
-  const listed = JSON.parse(row?.failures_json ?? "[]") as Array<{
-    PublicationId: string | null;
-    Reason: string;
-  }>;
+  const listed = parseJsonWith(
+    z.array(ProcessingRunFailureSchema),
+    row?.failures_json ?? "[]",
+    "processing_run.failures_json",
+  );
   const seen = new Set(listed.map((entry) => `${entry.PublicationId ?? ""}|${entry.Reason}`));
   for (const failure of failures) {
     const key = `${failure.PublicationId ?? ""}|${failure.Reason}`;

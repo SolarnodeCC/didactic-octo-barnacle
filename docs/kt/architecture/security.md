@@ -2,7 +2,7 @@
 title: Security and data protection
 owner: "@SolarnodeCC"
 status: approved
-last_reviewed: 2026-11-24
+last_reviewed: 2026-12-04
 related: [REQ-ACC-001, REQ-ACC-004, REQ-NFR-001, REQ-NFR-006, REQ-NFR-007, REQ-NFR-009, REQ-NFR-011, REQ-NFR-012, REQ-NFR-013, REQ-NFR-014, REQ-NFR-015, REQ-NFR-016, REQ-NFR-021, REQ-DATA-010, REQ-AGENT-013, REQ-REV-005]
 ---
 
@@ -28,6 +28,7 @@ related: [REQ-ACC-001, REQ-ACC-004, REQ-NFR-001, REQ-NFR-006, REQ-NFR-007, REQ-N
 | A CI or deploy change weakens the pipeline's own security | `scripts/check-hardening.py` fails the pull request: SHA-pinned actions, no stored checkout token, least-privilege `permissions`, no `pull_request_target`, no script injection, default code owner, environment jobs only on `main` with secrets scoped to steps; staging deploys only after green checks (ADR 0074) | REQ-NFR-021 |
 | A signed download token in a PDF URL is kept in traces | Staging and production redact query strings in Workers Observability; log lines name the host only (ADR 0121) | REQ-NFR-008, REQ-NFR-021 |
 | A hung or hostile upstream stalls the Worker, or a retry duplicates an alert | Timeout per request, capped `Retry-After`, capped response size, no XML document type declarations, no retry of a non-idempotent request after an unclear outcome, Resend idempotency key (ADR 0074) | REQ-NFR-021 |
+| A malformed or hostile answer from an outside service is read as trusted data | Every outside answer is parsed with a schema before use; a bad OpenAlex work fails alone, a bad envelope fails the call, and errors name fields, never values | REQ-NFR-021 |
 | A hijacked release of a dependency or of pnpm reaches CI or the Worker | Dependabot cooldown of seven days, pnpm `minimumReleaseAge` of three days, `packageManager` pinned with its hash, lockfile installs only (ADR 0074) | REQ-NFR-021 |
 
 ## PDF fetcher

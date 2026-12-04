@@ -91,7 +91,7 @@ export const CompetitorSchema = z
     Name: z.string().min(1).max(80),
     /**
      * Copied from a search result (ADR 0129). Model text from live web content, so only an
-     * `https` address of bounded length is accepted, as for `SearchResult.Url` (ADR 0131).
+     * `https` address of bounded length is accepted, as for `SearchResult.Url` (ADR 0134).
      */
     Url: z
       .string()

@@ -158,7 +158,7 @@ function modelSteps(
 }
 
 /**
- * The candidate steps (ADR 0131): the real agents where Workers AI is bound, else the stubs of
+ * The candidate steps (ADR 0134): the real agents where Workers AI is bound, else the stubs of
  * the thin slice. The Research Analyst compares against the current embedding index where one
  * is bound; Market Analysis and Competition search with the environment's provider key.
  */
@@ -340,7 +340,7 @@ function buildDeps(env: Env): PipelineDeps {
 /**
  * The candidate Workflow (ADR 0003, REQ-PROC-007): one instance per pipeline run, one durable
  * step per agent, then scoring. The agents are real where Workers AI is bound; the Startup
- * Generator stays a stub until WP5 (ADR 0131).
+ * Generator stays a stub until WP5 (ADR 0134).
  */
 export class CandidateWorkflow extends WorkflowEntrypoint<Env, CandidateRunParams> {
   async run(

@@ -1,0 +1,146 @@
+{
+  "workspace": "research-opportunity-intelligence",
+  "_comment": "The proof command for each area, for the Jankurai audit (ADR 0132). CI runs all of them through ops/ci.",
+  "tests": {
+    "README.md": {
+      "command": "python3 scripts/check-kt.py",
+      "purpose": "README links stay valid next to the KT documents"
+    },
+    "AGENTS.md": {
+      "command": "python3 scripts/check-config.py",
+      "purpose": "agent instructions stay parseable with the rest of the configuration"
+    },
+    "docs/kt/": {
+      "command": "python3 scripts/check-kt.py && python3 scripts/check-traceability.py",
+      "purpose": "KT frontmatter, limits, links, and requirement traceability (REQ-NFR-004, REQ-TEST-001)"
+    },
+    "apps/pipeline/": {
+      "command": "pnpm --filter @roi/pipeline run test:unit && pnpm --filter @roi/pipeline run test:integration",
+      "purpose": "collector, queues, processing, and their recorded-fixture integration tests"
+    },
+    "apps/api/": {
+      "command": "pnpm --filter @roi/api run test:unit && pnpm --filter @roi/api run test:integration",
+      "purpose": "the read route of the thin slice"
+    },
+    "apps/review/": {
+      "command": "pnpm --filter @roi/review run test:unit && pnpm --filter @roi/review run test:integration",
+      "purpose": "the owner review tool and its Access check"
+    },
+    "agents/extraction/": {
+      "command": "pnpm --filter @roi/agent-extraction run test:unit",
+      "purpose": "eval runner and benchmark of the model-backed steps"
+    },
+    "agents/market/": {
+      "command": "pnpm --filter @roi/agent-market run test:unit",
+      "purpose": "the search tool of Market Analysis and Competition"
+    },
+    "agents/": {
+      "command": "python3 scripts/check-golden-sets.py",
+      "purpose": "golden sets of every agent (REQ-TEST-005, REQ-TEST-006)"
+    },
+    "packages/models/": {
+      "command": "pnpm --filter @roi/models run test:unit",
+      "purpose": "shared schemas and the model-call helper"
+    },
+    "packages/prompts/": {
+      "command": "pnpm --filter @roi/prompts run test:unit",
+      "purpose": "versioned prompts"
+    },
+    "packages/vector-store/": {
+      "command": "pnpm --filter @roi/vector-store run test:unit",
+      "purpose": "vector writes, deletes, and search"
+    },
+    "infrastructure/": {
+      "command": "pnpm --filter @roi/cloudflare-infra run test:unit && pnpm --filter @roi/cloudflare-infra run test:integration",
+      "purpose": "bootstrap, migrations, measurement, and release planning"
+    },
+    "test-support/": {
+      "command": "pnpm exec tsc -p test-support && pnpm -r run test:unit",
+      "purpose": "the network guard every Vitest project loads (REQ-TEST-003)"
+    },
+    "scripts/": {
+      "command": "pnpm check:scripts",
+      "purpose": "the check scripts and their unittest suites"
+    },
+    "ops/": {
+      "command": "bash scripts/ci-local.sh fast",
+      "purpose": "the CI lanes run locally as in GitHub Actions (ADR 0132)"
+    },
+    "agent/baselines/": {
+      "command": "python3 scripts/check-jankurai-ratchet.py <report> after `jankurai audit . --full --mode ratchet --baseline agent/baselines/main.repo-score.json --json <report>`",
+      "purpose": "the accepted Jankurai baseline that the ratchet gate compares against (REQ-TEST-008, ADR 0133)"
+    },
+    "agent/": {
+      "command": "python3 scripts/check-config.py",
+      "purpose": "the Jankurai manifests stay strict JSON"
+    },
+    ".github/": {
+      "command": "python3 scripts/check-hardening.py && python3 scripts/check-config.py",
+      "purpose": "workflow, Dependabot, and CODEOWNERS hardening (REQ-NFR-021)"
+    },
+    ".cursor/": {
+      "command": "python3 scripts/check-config.py",
+      "purpose": "Cursor configuration stays strict JSON and valid rule frontmatter"
+    },
+    ".claude/": {
+      "command": "python3 scripts/check-config.py",
+      "purpose": "Claude Code settings stay strict JSON"
+    },
+    ".gitignore": {
+      "command": "pnpm lint && pnpm format:check",
+      "purpose": "lint and format configuration still applies to the whole workspace"
+    },
+    ".prettierignore": {
+      "command": "pnpm lint && pnpm format:check",
+      "purpose": "lint and format configuration still applies to the whole workspace"
+    },
+    ".prettierrc.json": {
+      "command": "pnpm lint && pnpm format:check",
+      "purpose": "lint and format configuration still applies to the whole workspace"
+    },
+    "eslint.config.js": {
+      "command": "pnpm lint && pnpm format:check",
+      "purpose": "lint and format configuration still applies to the whole workspace"
+    },
+    ".npmrc": {
+      "command": "pnpm install --frozen-lockfile && bash scripts/ci-doctor.sh",
+      "purpose": "Node 24, the pinned pnpm, and the lockfile still install (ADR 0008)"
+    },
+    ".nvmrc": {
+      "command": "pnpm install --frozen-lockfile && bash scripts/ci-doctor.sh",
+      "purpose": "Node 24, the pinned pnpm, and the lockfile still install (ADR 0008)"
+    },
+    "package.json": {
+      "command": "pnpm install --frozen-lockfile && bash scripts/ci-doctor.sh",
+      "purpose": "Node 24, the pinned pnpm, and the lockfile still install (ADR 0008)"
+    },
+    "pnpm-lock.yaml": {
+      "command": "pnpm install --frozen-lockfile && bash scripts/ci-doctor.sh",
+      "purpose": "Node 24, the pinned pnpm, and the lockfile still install (ADR 0008)"
+    },
+    "pnpm-workspace.yaml": {
+      "command": "pnpm install --frozen-lockfile && bash scripts/ci-doctor.sh",
+      "purpose": "Node 24, the pinned pnpm, and the lockfile still install (ADR 0008)"
+    },
+    "tsconfig.base.json": {
+      "command": "pnpm build && pnpm -r run typecheck",
+      "purpose": "every package still builds and typechecks against the shared compiler settings"
+    },
+    "Makefile": {
+      "command": "make -n setup check check-fast test",
+      "purpose": "every target still resolves to the scripts CI runs"
+    },
+    "LICENSE": {
+      "command": "test -s LICENSE && grep -q 'MIT License' LICENSE",
+      "purpose": "the MIT license file stays present (AGENTS.md)"
+    },
+    "CONTRIBUTING.md": {
+      "command": "bash scripts/ci-local.sh fast",
+      "purpose": "repository guidance next to the checked configuration; reviewed by the code owner"
+    },
+    "SECURITY.md": {
+      "command": "bash scripts/ci-local.sh fast",
+      "purpose": "repository guidance next to the checked configuration; reviewed by the code owner"
+    }
+  }
+}

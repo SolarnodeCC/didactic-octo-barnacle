@@ -1,4 +1,5 @@
 import { ProviderCallError, type WorkersAiBinding, type WorkersAiRunOptions } from "@roi/models";
+import { z } from "zod";
 
 /**
  * A `WorkersAiBinding` for a command line run, outside a Worker: the AI REST API on
@@ -29,11 +30,27 @@ export type GatewayRestOptions = {
 
 const API_BASE = "https://api.cloudflare.com/client/v4";
 
-type Envelope = {
-  success?: boolean;
-  result?: unknown;
-  errors?: Array<{ code?: number; message?: string }>;
-};
+/**
+ * Answers of the AI REST API are parsed with these schemas before use (REQ-NFR-021 AC14).
+ * Only the envelope and the stream framing are checked here; the model output in `result`
+ * is checked by `parseGeneration` in `@roi/models`.
+ */
+const ApiErrorsSchema = z
+  .array(
+    z.object({
+      code: z.union([z.number(), z.string()]).optional(),
+      message: z.string().optional(),
+    }),
+  )
+  .nullish();
+
+const EnvelopeSchema = z.object({
+  success: z.boolean().optional(),
+  result: z.unknown().optional(),
+  errors: ApiErrorsSchema,
+});
+
+type Envelope = z.infer<typeof EnvelopeSchema>;
 
 function retryAfterSeconds(value: string | null): number | null {
   if (value === null) {
@@ -43,18 +60,27 @@ function retryAfterSeconds(value: string | null): number | null {
   return Number.isFinite(seconds) && seconds >= 0 ? seconds : null;
 }
 
-type StreamChoice = {
-  delta?: { content?: unknown; reasoning?: unknown; reasoning_content?: unknown };
-  finish_reason?: unknown;
-};
-
-type StreamEvent = {
-  response?: unknown;
-  choices?: StreamChoice[];
-  usage?: Record<string, unknown>;
-  error?: unknown;
-  errors?: Array<{ code?: number; message?: string }>;
-};
+const StreamEventSchema = z.object({
+  response: z.unknown().optional(),
+  choices: z
+    .array(
+      z.object({
+        delta: z
+          .object({
+            content: z.unknown().optional(),
+            reasoning: z.unknown().optional(),
+            reasoning_content: z.unknown().optional(),
+          })
+          .nullish(),
+        finish_reason: z.unknown().optional(),
+      }),
+    )
+    .nullish(),
+  // OpenAI-shaped streams send `usage: null` on every chunk but the last.
+  usage: z.record(z.string(), z.unknown()).nullish(),
+  error: z.unknown().optional(),
+  errors: ApiErrorsSchema,
+});
 
 function tokenTotal(usage: Record<string, unknown>): number {
   const total = usage.total_tokens;
@@ -90,13 +116,18 @@ export function assembleEventStream(text: string): Record<string, unknown> {
     if (data === "" || data === "[DONE]") {
       continue;
     }
-    let event: StreamEvent;
+    let json: unknown;
     try {
-      event = JSON.parse(data) as StreamEvent;
+      json = JSON.parse(data);
     } catch {
       throw new ProviderCallError("unreadable stream event", 502);
     }
-    if (event.error !== undefined || (event.errors?.length ?? 0) > 0) {
+    const parsed = StreamEventSchema.safeParse(json);
+    if (!parsed.success) {
+      throw new ProviderCallError("stream event of an unexpected shape", 502);
+    }
+    const event = parsed.data;
+    if ((event.error !== undefined && event.error !== null) || (event.errors?.length ?? 0) > 0) {
       const message =
         event.errors?.map((e) => e.message ?? `code ${String(e.code)}`).join("; ") ||
         (typeof event.error === "string" ? event.error : JSON.stringify(event.error));
@@ -121,9 +152,10 @@ export function assembleEventStream(text: string): Record<string, unknown> {
     }
     if (
       event.usage !== undefined &&
+      event.usage !== null &&
       (usage === null || tokenTotal(event.usage) >= tokenTotal(usage))
     ) {
-      const details: unknown = (usage as Record<string, unknown> | null)?.prompt_tokens_details;
+      const details: unknown = usage?.prompt_tokens_details;
       usage =
         event.usage.prompt_tokens_details === undefined && details !== undefined
           ? { ...event.usage, prompt_tokens_details: details }
@@ -209,7 +241,8 @@ export class GatewayRestBinding implements WorkersAiBinding {
     }
     let body: Envelope | null;
     try {
-      body = (await response.json()) as Envelope;
+      const parsed = EnvelopeSchema.safeParse(await response.json());
+      body = parsed.success ? parsed.data : null;
     } catch {
       body = null;
     }

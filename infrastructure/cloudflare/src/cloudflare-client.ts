@@ -1,3 +1,5 @@
+import { z } from "zod";
+
 import {
   PUBLICATION_METADATA_INDEXES,
   parseMetadataIndexName,
@@ -23,12 +25,41 @@ export type CloudflareClientOptions = {
   Fetch?: typeof fetch;
 };
 
-type ApiEnvelope<T> = {
-  success: boolean;
-  errors?: Array<{ code?: number; message?: string }>;
-  result?: T;
-  result_info?: { total_pages?: number };
-};
+/**
+ * Answers of the Cloudflare API are parsed with these schemas before use (REQ-NFR-021 AC14).
+ * A list of another shape fails the run loudly instead of reading as "nothing exists", which
+ * would make the bootstrap create resources again or pass a drift check it should fail.
+ */
+// Some endpoints (Queues) send `"errors": null` on success; others send `[]`.
+const ApiEnvelopeSchema = z.object({
+  success: z.boolean(),
+  errors: z
+    .array(
+      z.object({
+        code: z.union([z.number(), z.string()]).nullish(),
+        message: z.string().nullish(),
+      }),
+    )
+    .nullish(),
+  result: z.unknown().optional(),
+});
+
+const NamedListSchema = (key: string) => z.array(z.object({ [key]: z.string() }));
+const R2BucketListSchema = z.object({ buckets: z.array(z.object({ name: z.string() })).nullish() });
+const MetadataIndexListSchema = z.object({
+  metadataIndexes: z.array(z.object({ propertyName: z.string() })).nullish(),
+});
+const GatewayListSchema = z.array(
+  z.object({ id: z.string(), authentication: z.unknown().optional() }),
+);
+
+/** Where a schema failed, by field path and rule only, never by value. */
+function describeIssues(error: z.ZodError): string {
+  return error.issues
+    .slice(0, 3)
+    .map((issue) => `${issue.path.length > 0 ? issue.path.join(".") : "(root)"}: ${issue.code}`)
+    .join("; ");
+}
 
 /** A credential has the wrong shape; raised before any request is made. */
 export class CloudflareConfigError extends Error {
@@ -97,7 +128,7 @@ export function createCloudflareClient(options: CloudflareClientOptions): Resour
   const credentials = normalizeCredentials(options);
   const base = `https://api.cloudflare.com/client/v4/accounts/${credentials.AccountId}`;
 
-  async function call<T>(method: "GET" | "POST", path: string, body?: unknown): Promise<T> {
+  async function call(method: "GET" | "POST", path: string, body?: unknown): Promise<unknown> {
     const response = await fetchFn(`${base}${path}`, {
       method,
       headers: {
@@ -107,28 +138,47 @@ export function createCloudflareClient(options: CloudflareClientOptions): Resour
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
     });
 
-    let envelope: ApiEnvelope<T> | undefined;
+    let json: unknown;
     try {
-      envelope = (await response.json()) as ApiEnvelope<T>;
+      json = await response.json();
     } catch {
-      envelope = undefined;
+      json = undefined;
     }
+    const parsed = ApiEnvelopeSchema.safeParse(json);
+    const envelope = parsed.success ? parsed.data : undefined;
     if (!response.ok || !envelope?.success) {
-      const reason = envelope?.errors?.map((e) => e.message ?? String(e.code)).join("; ");
+      const reason = envelope
+        ? envelope.errors?.map((e) => e.message ?? String(e.code)).join("; ")
+        : `unexpected answer (${parsed.success ? "no envelope" : describeIssues(parsed.error)})`;
       throw new CloudflareApiError(
         `${method} ${path} failed with HTTP ${response.status}${reason ? `: ${reason}` : ""}`,
         response.status,
       );
     }
-    return envelope.result as T;
+    return envelope.result;
+  }
+
+  /** Parse a result with its schema, or fail with the path that did not match. */
+  function expectShape<S extends z.ZodType>(schema: S, path: string, result: unknown): z.infer<S> {
+    const parsed = schema.safeParse(result);
+    if (!parsed.success) {
+      throw new CloudflareApiError(
+        `GET ${path} returned an unexpected shape (${describeIssues(parsed.error)})`,
+        200,
+      );
+    }
+    return parsed.data;
   }
 
   /** Reads all pages of a list endpoint with `page` and `per_page`. */
-  async function listPages<T>(path: string, pick: (result: unknown) => T[]): Promise<T[]> {
+  async function listPages<T>(
+    path: string,
+    pick: (result: unknown, path: string) => T[],
+  ): Promise<T[]> {
     const items: T[] = [];
     for (let page = 1; ; page += 1) {
-      const result = await call<unknown>("GET", `${path}?page=${page}&per_page=${PAGE_SIZE}`);
-      const batch = pick(result);
+      const result = await call("GET", `${path}?page=${page}&per_page=${PAGE_SIZE}`);
+      const batch = pick(result, path);
       items.push(...batch);
       if (batch.length < PAGE_SIZE) {
         return items;
@@ -136,8 +186,8 @@ export function createCloudflareClient(options: CloudflareClientOptions): Resour
     }
   }
 
-  const named = (key: string) => (result: unknown) =>
-    ((result as Array<Record<string, string>>) ?? []).map((item) => item[key] ?? "");
+  const named = (key: string) => (result: unknown, path: string) =>
+    expectShape(NamedListSchema(key), path, result ?? []).map((item) => item[key] ?? "");
 
   return {
     async list(): Promise<ExistingResource[]> {
@@ -151,8 +201,8 @@ export function createCloudflareClient(options: CloudflareClientOptions): Resour
       add("d1", await listPages("/d1/database", named("name")));
       add(
         "r2",
-        await listPages("/r2/buckets", (result) =>
-          ((result as { buckets?: Array<{ name: string }> }).buckets ?? []).map((b) => b.name),
+        await listPages("/r2/buckets", (result, path) =>
+          (expectShape(R2BucketListSchema, path, result).buckets ?? []).map((b) => b.name),
         ),
       );
       const queues = await listPages("/queues", named("queue_name"));
@@ -164,26 +214,23 @@ export function createCloudflareClient(options: CloudflareClientOptions): Resour
       const indexes = await listPages("/vectorize/v2/indexes", named("name"));
       add("vectorize", indexes);
       for (const index of indexes.filter((name) => name.startsWith(PROJECT_PREFIX))) {
-        const result = await call<{ metadataIndexes?: Array<{ propertyName?: string }> }>(
-          "GET",
-          `/vectorize/v2/indexes/${index}/metadata_index/list`,
-        );
+        const path = `/vectorize/v2/indexes/${index}/metadata_index/list`;
+        const result = expectShape(MetadataIndexListSchema, path, await call("GET", path));
         // Named `<property>@<index>`; the index is ours, so its metadata indexes are too.
         for (const item of result.metadataIndexes ?? []) {
           found.push({
             Kind: "vectorize-metadata-index",
-            Name: `${item.propertyName ?? ""}@${index}`,
+            Name: `${item.propertyName}@${index}`,
           });
         }
       }
       // Authenticated Gateway is read with the gateway: anything but `true` counts as off,
       // so a changed or missing field fails the drift check instead of passing it (ADR 0120).
-      const gateways = await listPages(
-        "/ai-gateway/gateways",
-        (result) => (result as Array<{ id?: string; authentication?: unknown }>) ?? [],
+      const gateways = await listPages("/ai-gateway/gateways", (result, path) =>
+        expectShape(GatewayListSchema, path, result ?? []),
       );
       for (const gateway of gateways) {
-        const id = gateway.id ?? "";
+        const id = gateway.id;
         if (id.startsWith(PROJECT_PREFIX)) {
           found.push({
             Kind: "ai-gateway",

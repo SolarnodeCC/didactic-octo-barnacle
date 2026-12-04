@@ -2,7 +2,7 @@
 title: Decisions index
 owner: "@SolarnodeCC"
 status: approved
-last_reviewed: 2026-11-28
+last_reviewed: 2026-12-04
 ---
 
 # Architecture decision records
@@ -139,7 +139,10 @@ One decision per file, numbered in order: `NNNN-short-title.md`. A decision is n
 | [0128](0128-admission-retry-and-alerts-without-d1.md) | Same-day admission retry and alerts without D1 | Accepted |
 | [0129](0129-market-and-competition-search-in-two-steps.md) | Market Analysis and Competition search in two steps | Accepted |
 | [0130](0130-market-golden-set-blind-cross-check.md) | Blind cross-check of the market golden sets | Accepted |
-| [0131](0131-real-candidate-steps.md) | Real agent steps in the candidate Workflow | Accepted |
+| [0131](0131-jankurai-advisory-audit.md) | Advisory Jankurai repository audit | Proposed |
+| [0132](0132-ci-lanes-and-jankurai-triage.md) | CI lanes in ops/ci and the triage of the first Jankurai audit | Proposed |
+| [0133](0133-jankurai-ratchet-gate.md) | Jankurai ratchet gate against an accepted baseline | Proposed |
+| [0134](0134-real-candidate-steps.md) | Real agent steps in the candidate Workflow | Accepted |
 
 ## When an ADR is needed
 

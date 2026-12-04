@@ -24,7 +24,8 @@
     "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
-    "@roi/models": "workspace:*"
+    "@roi/models": "workspace:*",
+    "zod": "^4.1.12"
   },
   "devDependencies": {
     "typescript": "^6.0.3",

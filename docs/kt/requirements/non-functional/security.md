@@ -2,7 +2,7 @@
 title: Security requirements
 owner: "@SolarnodeCC"
 status: approved
-last_reviewed: 2026-11-24
+last_reviewed: 2026-12-04
 ---
 
 # Security requirements
@@ -126,7 +126,7 @@ The repository, its CI, and the collector's outbound requests keep their securit
 - Phase: 1
 - Priority: must
 - Status: in-progress
-- Source: Code review of 2026-10-31; ADR 0033; security audit of 2026-11-05 (ADR 0074)
+- Source: Code review of 2026-10-31; ADR 0033; security audit of 2026-11-05 (ADR 0074); Jankurai audit of 2026-12-04 (ADR 0131)
 - Depends on: REQ-NFR-001, REQ-DATA-001, REQ-DATA-010
 - Acceptance criteria:
   1. `scripts/check-hardening.py` runs in CI and fails when: a workflow action is not pinned to a commit SHA; `actions/checkout` keeps credentials; a workflow has no top-level `permissions`; a workflow uses `pull_request_target`, or uses secrets on `pull_request`; a `run` script interpolates event data or inputs; Dependabot misses github-actions, pip, or npm; CODEOWNERS has no default owner; `wrangler.toml` turns on workers.dev or preview URLs; or CI does not audit dependencies; a `workflow_run` workflow is not limited to `branches: [main]`; a job passes `secrets: inherit`; or a job calls a local workflow whose jobs use an environment, whose secrets would not reach it (ADR 0046).
@@ -142,5 +142,7 @@ The repository, its CI, and the collector's outbound requests keep their securit
   11. A failure reason in an alert cannot notify a GitHub account: `@name` is broken up before the text leaves the pipeline.
   12. Only the deploy workflows read `ERASURE_HASH_KEY`, and no Worker has a route or custom domain outside local and preview unless the script lists it with the ADR of its authentication. `scripts/check-hardening.py` fails otherwise (rules 14 and 15, ADR 0123).
   13. The staging and production Workers redact query strings in their traces, because a publisher's PDF URL can carry a signed download token (ADR 0121).
+  14. An answer from an outside service is parsed with a schema before any code reads it: OpenAlex pages and works, the taxonomy and count answers of the scope lookup, the Cloudflare Access key set, GitHub's answer to a new alert issue, the Cloudflare API lists of the bootstrap script, and the AI REST API envelope and stream events of the benchmark. A malformed OpenAlex work is recorded as a failed item and does not stop the page; a malformed envelope fails the call; a key set that is not a list of RSA keys lets no token through. A schema error names the field path and rule, never the value (Jankurai audit of 2026-12-04, ADR 0131).
+  15. JSON that the pipeline reads back is parsed with a schema before any code reads it: the JSON columns of D1 rows (run counts and failures, topics, affiliations, quote positions, and the score model's weights and currency rates), the report file of `scope-sync`, the `run.json` and `checkpoint.jsonl` of a benchmark round, the recall corpus, its threshold, and the fixtures it is built from, and the output of a measuring child process. A value that does not match fails the read with the column or file and the field path, never the value. An agent's stored output stays `unknown` until the step that reads it parses it with that agent's schema (ADR 0132).
 - Verification: `scripts/check-hardening.py` in CI, unit tests, and code review. Required reviewers on the GitHub environment `staging` and required status checks on `main` are repository settings; [operations](../../operations.md) lists them for the quarterly review.
 

@@ -237,6 +237,39 @@ describe("REQ-NFR-003: streamed calls through AI Gateway", () => {
     expect(error).toMatchObject({ Status: 502, message: "Capacity exceeded" });
   });
 
+  it("REQ-NFR-021: a stream event of another shape is a provider error, not a crash (AC14)", () => {
+    for (const event of [null, 7, { choices: "text" }, { usage: [1, 2] }]) {
+      expect(() => assembleEventStream(sse([event]))).toThrow(
+        new ProviderCallError("stream event of an unexpected shape", 502),
+      );
+    }
+  });
+
+  it("REQ-NFR-021: the usage: null of OpenAI-shaped chunks is read as no usage (AC14)", () => {
+    const rebuilt = assembleEventStream(
+      sse([
+        { choices: [{ delta: { content: "Hel" } }], usage: null },
+        { choices: [{ delta: { content: "lo" }, finish_reason: "stop" }], usage: null },
+      ]),
+    );
+    expect(rebuilt).toEqual({
+      choices: [
+        {
+          index: 0,
+          message: { role: "assistant", content: "Hello", reasoning: null },
+          finish_reason: "stop",
+        },
+      ],
+    });
+  });
+
+  it("REQ-NFR-021: an answer that is not an API envelope is a provider error (AC14)", async () => {
+    const { Fetch } = stubFetch([{ Status: 200, Body: [{ result: "x" }] }]);
+    await expect(
+      binding(Fetch).run("@cf/meta/model", { prompt: "x" }, { gateway: { id: "roi-staging" } }),
+    ).rejects.toMatchObject({ Status: 502 });
+  });
+
   it("REQ-AGENT-012: a streamed call that fails before the stream keeps its HTTP status", async () => {
     const { Fetch } = stubFetch([
       {

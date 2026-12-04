@@ -8,6 +8,7 @@ Planned layout:
 - `agents/extraction` (present; eval runner and benchmark), `agents/analysis` (golden sets only), `agents/market` (present; the Tavily search tool, search recordings, and golden sets), and `agents/startup`
 - `packages/vector-store` (present; vector writes, deletes, and search), `packages/prompts` (present), `packages/scoring`, and `packages/models` (present)
 - `infrastructure/cloudflare` (present)
+- `ops/ci` (present; the CI lane scripts, ADR 0132), `ops/git-hooks` (present; the opt-in pre-push hook), and `agent/` (present; the owner and proof routing maps)
 
 The intended stack is Cloudflare Workers, Workflows, Queues, D1, R2, Vectorize, and AI Gateway; Next.js on Workers (OpenNext) with Tailwind CSS; and plain TypeScript agents on Workers AI models through AI Gateway, with Anthropic only as the eval judge (ADR 0049). Academic sources named in the KT documents are OpenAlex, arXiv, and Semantic Scholar.
 
@@ -15,11 +16,13 @@ Do not invent credentials, commit secrets, or add a second license. Open a pull 
 
 ## Checks
 
+- One command: `pnpm check` (or `make check`) runs `scripts/ci-local.sh`, the same lanes in `ops/ci/` that the `parse` and `toolchain` checks run in CI (REQ-TEST-009, ADR 0132). `pnpm check:fast` runs the Python checks, lint, and the format check. Change a gate in its lane script, not in the workflow. `agent/owner-map.json` and `agent/test-map.json` give every path an owner area and a proof command; add a route when you add a top-level file or directory.
 - Configuration check: `python3 scripts/check-config.py` from the repository root (after `install`, or after `python3 -m pip install -r scripts/requirements.txt`). It parses every JSON and YAML file and the frontmatter of `.cursor/rules/*.mdc`. CI runs the same script.
 - KT check: `python3 scripts/check-kt.py` from the repository root. It checks frontmatter, file size limits (400 lines and 25 KiB per file, 40 requirements per requirement file), directory indexes, relative links, and requirement IDs in `docs/kt/`. CI runs the same script.
 - Workspace check: run the `install` command from `.cursor/environment.json`. That command installs `scripts/requirements.txt`, checks Node 24, and runs `pnpm install --frozen-lockfile`.
 - Golden-set check: `python3 scripts/check-golden-sets.py` from the repository root (REQ-TEST-005, REQ-TEST-006). It checks references, verbatim extraction quotes, the triage rule, range widths, enums, and the coverage of the eight industries in `agents/*/evals`. CI runs the same script.
 - Hardening check: `python3 scripts/check-hardening.py` from the repository root (REQ-NFR-021). It fails when a workflow action is not SHA-pinned, `actions/checkout` keeps credentials, `permissions` is missing, Dependabot or CODEOWNERS loses coverage, or `wrangler.toml` turns on workers.dev. CI runs the same script; run `pnpm audit:ci` for the dependency gate.
+- Repository audit (ratchet gate): `.github/workflows/jankurai.yml` runs the Jankurai audit on every pull request and push to `main` (REQ-TEST-008, ADR 0131, ADR 0133). It reports a score and findings in the job summary and the artifact `jankurai-report`, and `scripts/check-jankurai-ratchet.py` fails the job only on a regression against `agent/baselines/main.repo-score.json` (a lower score, a new cap, a new hard finding, or a changed policy). Do not add unchecked casts or secret-like literals; when you move a finding to another file or improve the score, replace the baseline with the `repo-score.json` of the run's artifact and say why. Locally, on Linux x86-64 only: `jankurai audit . --full --mode ratchet --no-score-history --baseline agent/baselines/main.repo-score.json --json /tmp/jankurai.json --md /tmp/jankurai.md`, then `python3 scripts/check-jankurai-ratchet.py /tmp/jankurai.json`. Write the reports outside the repository: a `.jankurai/` folder in it counts as an unowned path in the next run.
 - Toolchain: `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm build`, `pnpm test:unit`, `pnpm test:integration`, `pnpm check:scripts`, and `pnpm check:traceability` (REQ-TEST-001). CI runs them in `.github/workflows/ci.yml`.
 
 ## KT documents

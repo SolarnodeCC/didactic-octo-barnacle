@@ -13,6 +13,7 @@ import { claimMessage, completeStatement, markFailed } from "../queue/log.js";
 import { type PipelineDeps } from "../queue/deps.js";
 import { dailyRunId } from "../store/processing-run-repo.js";
 import { type SqlDatabase } from "../store/sql.js";
+import { parseJsonWith, StringListSchema } from "../parse-json.js";
 
 export type TriageOutcome =
   | "rule-rejected"
@@ -107,7 +108,7 @@ async function triage(
   const rule = ruleReason({
     Completeness: publication.completeness,
     Retracted: publication.retracted === 1,
-    Topics: JSON.parse(publication.topics_json) as string[],
+    Topics: parseJsonWith(StringListSchema, publication.topics_json, "publication.topics_json"),
   });
   if (rule !== null) {
     await store(deps, messageId, {

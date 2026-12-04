@@ -12,6 +12,7 @@ import { StepFailure, type AgentStepInput, type CandidateSteps } from "./steps.j
 import { type PipelineDeps } from "../queue/deps.js";
 import { recordFailureStatement } from "../recovery/redrive-repo.js";
 import { type SqlDatabase, type SqlStatement } from "../store/sql.js";
+import { NumberRecordSchema, parseJsonWith } from "../parse-json.js";
 
 /**
  * The durable step runner of a Workflow: Cloudflare's `WorkflowStep` satisfies it, and the
@@ -27,7 +28,7 @@ export type StepConfig = { retries: { limit: number; delay: number } };
 
 /**
  * No retry inside the Workflow: `callModel` already makes its attempts (REQ-AGENT-009), and a
- * failed step is re-driven by the daily cron within its limits (REQ-AGENT-016, ADR 0131). A
+ * failed step is re-driven by the daily cron within its limits (REQ-AGENT-016, ADR 0134). A
  * Workflow retry would repeat paid calls outside those limits.
  */
 export const CANDIDATE_STEP_CONFIG: StepConfig = { retries: { limit: 0, delay: 0 } };
@@ -100,7 +101,9 @@ async function previousOutputs(
   for (const row of results) {
     const step = AGENT_STEP_OF[row.agent];
     if (step) {
-      outputs[step] = JSON.parse(row.output_json) as unknown;
+      // Each step's output is parsed with its own schema where it is read (scoring.ts).
+      const output: unknown = JSON.parse(row.output_json);
+      outputs[step] = output;
     }
   }
   return outputs;
@@ -294,7 +297,7 @@ async function scoringStep(
   const now = deps.Now();
   const derived = deriveCategories(
     await previousOutputs(db, run.id),
-    JSON.parse(model.currency_rates_json) as Record<string, number>,
+    parseJsonWith(NumberRecordSchema, model.currency_rates_json, "score_model.currency_rates_json"),
   );
   if (!derived.Ok) {
     // No score: the opportunity stays incomplete (scoring.md, REQ-SCORE-005).
@@ -310,7 +313,7 @@ async function scoringStep(
   }
   const weighted = weightedScore(
     derived.Categories,
-    JSON.parse(model.weights_json) as Record<string, number>,
+    parseJsonWith(NumberRecordSchema, model.weights_json, "score_model.weights_json"),
   );
   const scoreId = `sc_${deps.NewId()}`;
   await db.batch([
@@ -369,7 +372,7 @@ export async function runCandidatePipeline(
   await agent("research_analyst");
   await agent("problem_discovery");
   // Every parallel step finishes and stores its output before a failure ends the run, so a
-  // re-drive repeats only the step that failed, never a sibling's paid calls (ADR 0131).
+  // re-drive repeats only the step that failed, never a sibling's paid calls (ADR 0134).
   const parallel = await Promise.allSettled([
     agent("market_analysis"),
     agent("competition"),

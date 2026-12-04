@@ -121,7 +121,7 @@ function sourceChecks(
 
 /**
  * A competitor's `Url` must come from the results given, as a result's address or verbatim in
- * its title or snippet (ADR 0129, ADR 0131). The model reads live web content, so a link it
+ * its title or snippet (ADR 0129, ADR 0134). The model reads live web content, so a link it
  * invents or an injected result plants is retried, never stored.
  */
 function urlChecks(results: readonly SearchResult[], urls: Array<string | null | undefined>) {

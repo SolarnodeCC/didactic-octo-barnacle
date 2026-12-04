@@ -1,12 +1,12 @@
 ---
-title: "0131: Real agent steps in the candidate Workflow"
+title: "0134: Real agent steps in the candidate Workflow"
 owner: "@SolarnodeCC"
 status: approved
 last_reviewed: 2026-12-04
 related: [REQ-AGENT-001, REQ-AGENT-002, REQ-AGENT-003, REQ-AGENT-004, REQ-AGENT-006, REQ-AGENT-007, REQ-AGENT-009, REQ-AGENT-013, REQ-AGENT-014, REQ-AGENT-016, REQ-PROC-007, REQ-PROC-010]
 ---
 
-# 0131: Real agent steps in the candidate Workflow
+# 0134: Real agent steps in the candidate Workflow
 
 - Decision status: Accepted
 - Date: 2026-12-04

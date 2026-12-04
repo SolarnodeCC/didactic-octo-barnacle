@@ -114,7 +114,7 @@ export type ProcessingConfig = {
    */
   ExtractionModel: ModelConfig;
   /**
-   * `model.<agent>` of the candidate steps (REQ-AGENT-014, ADR 0131). Temperature and output
+   * `model.<agent>` of the candidate steps (REQ-AGENT-014, ADR 0134). Temperature and output
    * budget come with each prompt version. Research Analyst, Market Analysis, and Competition are
    * provisional until a benchmark round settles them.
    */

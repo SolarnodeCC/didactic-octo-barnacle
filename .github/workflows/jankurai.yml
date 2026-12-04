@@ -1,0 +1,65 @@
+name: Jankurai
+
+# Repository audit with a ratchet gate (REQ-TEST-008, ADR 0131, ADR 0133). It
+# fails only when a change makes the repository worse than the accepted baseline
+# in agent/baselines/main.repo-score.json; existing findings do not block.
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  jankurai:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      # The installer verifies the release checksum, its Sigstore signature, and
+      # its build attestation before it runs the auditor. This Action commit can
+      # verify releases up to v1.7.1 only: later releases ship key-signed
+      # .cosign.bundle files instead of keyless signatures (ADR 0131).
+      # The Action's own gate also fails on every existing high or critical
+      # finding, so the step may fail and the ratchet step below decides (ADR 0133).
+      - name: Audit the repository against the baseline
+        id: quality
+        uses: neverhuman/jankurai-action@6cd9cbfdd503431ea33278a7444ff8f1772f3115
+        continue-on-error: true
+        with:
+          release-tag: v1.7.1
+          mode: ratchet
+          baseline: agent/baselines/main.repo-score.json
+          fail-under: "0"
+
+      # An audit that never ran must fail, not pass.
+      - name: Fail when the audit did not run
+        if: steps.quality.outputs.report-directory == ''
+        run: |
+          echo "::error::The Jankurai auditor did not run; see the install step above."
+          exit 1
+
+      - name: Fail on a regression against the baseline
+        env:
+          REPORT: ${{ steps.quality.outputs.report-json }}
+        run: python3 scripts/check-jankurai-ratchet.py "$REPORT" agent/baselines/main.repo-score.json
+
+      - name: Upload the audit report
+        if: always() && steps.quality.outputs.report-directory != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: jankurai-report
+          path: ${{ steps.quality.outputs.report-directory }}
+          retention-days: 14
+          if-no-files-found: warn

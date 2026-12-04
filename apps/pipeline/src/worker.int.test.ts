@@ -200,7 +200,7 @@ describe("REQ-PROC-007: the candidate Workflow in the Worker", () => {
     );
     expect(outcome).toMatchObject({ PipelineRunId: "pr_cand_w", Status: "complete" });
     expect(steps).toHaveLength(7);
-    // No Workflow retry: the daily re-drive repeats a failed step (ADR 0131).
+    // No Workflow retry: the daily re-drive repeats a failed step (ADR 0134).
     expect([...retries]).toEqual([0]);
     expect(count("score")).toBe(1);
   });

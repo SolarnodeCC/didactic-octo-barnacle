@@ -1,29 +1,70 @@
+import { z } from "zod";
+
 import { SCOPE_OPENALEX_TOPIC_NAMES } from "../normalize/scope.js";
+import { describeSchemaIssues } from "../parse-json.js";
 
 const OPENALEX_URL = "https://api.openalex.org";
 
-export type TaxonomyLevel = "field" | "subfield";
+const TaxonomyLevelSchema = z.enum(["field", "subfield"]);
+export type TaxonomyLevel = z.infer<typeof TaxonomyLevelSchema>;
 
-export type Candidate = {
+const CandidateSchema = z.object({
   /** Numeric ID as OpenAlex filters take it, for example `1710`. */
-  Id: string;
-  Name: string;
-  Level: TaxonomyLevel;
-  WorksCount: number | null;
+  Id: z.string(),
+  Name: z.string(),
+  Level: TaxonomyLevelSchema,
+  WorksCount: z.number().nullable(),
   /** The name equals the topic-map name (case-insensitive). */
-  Exact: boolean;
-};
+  Exact: z.boolean(),
+});
+export type Candidate = z.infer<typeof CandidateSchema>;
 
-export type SubfieldCount = { Id: string; Name: string; Count: number };
+const SubfieldCountSchema = z.object({ Id: z.string(), Name: z.string(), Count: z.number() });
+export type SubfieldCount = z.infer<typeof SubfieldCountSchema>;
 
-type TaxonomyResponse = {
-  results?: Array<{ id?: string; display_name?: string; works_count?: number }>;
-};
+/** The fields of an OpenAlex taxonomy search that the lookup reads (REQ-NFR-021 AC14). */
+const TaxonomyResponseSchema = z.object({
+  results: z
+    .array(
+      z.object({
+        id: z.string().nullish(),
+        display_name: z.string().nullish(),
+        works_count: z.number().nullish(),
+      }),
+    )
+    .nullish(),
+});
+type TaxonomyResponse = z.infer<typeof TaxonomyResponseSchema>;
 
-type GroupByResponse = {
-  group_by?: Array<{ key?: string; key_display_name?: string; count?: number }>;
-  meta?: { count?: number };
-};
+/** The fields of an OpenAlex `group_by` or count answer that the lookup reads. */
+const GroupByResponseSchema = z.object({
+  group_by: z
+    .array(
+      z.object({
+        key: z.string().nullish(),
+        key_display_name: z.string().nullish(),
+        count: z.number().nullish(),
+      }),
+    )
+    .nullish(),
+  meta: z.object({ count: z.number().nullish() }).nullish(),
+});
+type GroupByResponse = z.infer<typeof GroupByResponseSchema>;
+
+/** Parses an OpenAlex answer; a wrong shape names the field path, never the value. */
+function parseAnswer<Schema extends z.ZodType>(
+  schema: Schema,
+  body: unknown,
+  url: string,
+): z.output<Schema> {
+  const parsed = schema.safeParse(body);
+  if (!parsed.success) {
+    throw new Error(
+      `OpenAlex answered ${url} with an unexpected shape (${describeSchemaIssues(parsed.error)})`,
+    );
+  }
+  return parsed.data;
+}
 
 /** `https://openalex.org/subfields/1710` becomes `1710`. */
 export function shortTaxonomyId(id: string): string {
@@ -105,19 +146,22 @@ export function parseCount(body: GroupByResponse): number | null {
   return typeof body.meta?.count === "number" ? body.meta.count : null;
 }
 
-export type TopicLookup = { TopicName: string; Candidates: Candidate[] };
+const TopicLookupSchema = z.object({ TopicName: z.string(), Candidates: z.array(CandidateSchema) });
+export type TopicLookup = z.infer<typeof TopicLookupSchema>;
 
-export type LookupReport = {
-  FromDate: string;
-  Days: number;
-  Topics: TopicLookup[];
+/** The lookup's JSON report, which `scope-sync` reads back (REQ-NFR-021 AC15). */
+export const LookupReportSchema = z.object({
+  FromDate: z.string(),
+  Days: z.number(),
+  Topics: z.array(TopicLookupSchema),
   /** Works per subfield in the window, largest first. OpenAlex returns at most 200 groups. */
-  Volume: SubfieldCount[];
+  Volume: z.array(SubfieldCountSchema),
   /** Subfield IDs whose name equals a topic-map name exactly. */
-  ExactSubfieldIds: string[];
+  ExactSubfieldIds: z.array(z.string()),
   /** Works that match `ExactSubfieldIds` in the window, or null when there are none. */
-  MatchingWorks: number | null;
-};
+  MatchingWorks: z.number().nullable(),
+});
+export type LookupReport = z.infer<typeof LookupReportSchema>;
 
 /** The subfields that carry exactly the name of a topic-map entry, once each. */
 export function exactSubfieldIds(topics: readonly TopicLookup[]): string[] {
@@ -194,25 +238,22 @@ export async function runLookup(options: {
   for (const name of names) {
     const candidates: Candidate[] = [];
     for (const level of ["field", "subfield"] as const) {
-      const body = (await options.FetchJson(
-        buildTaxonomySearchUrl(level, name),
-      )) as TaxonomyResponse;
+      const url = buildTaxonomySearchUrl(level, name);
+      const body = parseAnswer(TaxonomyResponseSchema, await options.FetchJson(url), url);
       candidates.push(...parseCandidates(level, name, body));
     }
     topics.push({ TopicName: name, Candidates: candidates });
   }
 
+  const groupByUrl = buildGroupByUrl({ FromDate: options.FromDate });
   const volume = parseGroupBy(
-    (await options.FetchJson(buildGroupByUrl({ FromDate: options.FromDate }))) as GroupByResponse,
+    parseAnswer(GroupByResponseSchema, await options.FetchJson(groupByUrl), groupByUrl),
   );
   const ids = exactSubfieldIds(topics);
+  const countUrl = buildCountUrl({ FromDate: options.FromDate, SubfieldIds: ids });
   const matching =
     ids.length > 0
-      ? parseCount(
-          (await options.FetchJson(
-            buildCountUrl({ FromDate: options.FromDate, SubfieldIds: ids }),
-          )) as GroupByResponse,
-        )
+      ? parseCount(parseAnswer(GroupByResponseSchema, await options.FetchJson(countUrl), countUrl))
       : null;
 
   return {

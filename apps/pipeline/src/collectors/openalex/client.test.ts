@@ -4,11 +4,19 @@ import { fileURLToPath } from "node:url";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { buildOpenAlexUrl, fetchOpenAlexPage, OPENALEX_WORK_FIELDS } from "./client.js";
-import { type OpenAlexWork } from "./types.js";
+import {
+  buildOpenAlexUrl,
+  fetchOpenAlexPage,
+  OPENALEX_WORK_FIELDS,
+  OpenAlexResponseError,
+  parseOpenAlexPage,
+} from "./client.js";
+import { OpenAlexWorkSchema, type OpenAlexWork } from "./types.js";
 import { type FetchFn } from "../../http/retry.js";
 
 const backoff = { MaxAttempts: 3, BaseMs: 1, Sleep: () => Promise.resolve() };
+// A fake placeholder, not a credential.
+const OPENALEX_KEY = "fake-openalex-key";
 
 describe("REQ-DATA-001: OpenAlex client", () => {
   beforeEach(() => {
@@ -96,12 +104,12 @@ describe("REQ-DATA-001: OpenAlex client", () => {
       return Promise.resolve(Response.json({ results: [], meta: { next_cursor: null } }));
     };
     await fetchOpenAlexPage(
-      { FromDate: "2026-09-29", ApiKey: "secret-key" },
+      { FromDate: "2026-09-29", ApiKey: OPENALEX_KEY },
       { Fetch: fetchFn, Backoff: backoff },
     );
     expect(headersSeen[0]).toEqual({
       accept: "application/json",
-      authorization: "Bearer secret-key",
+      authorization: `Bearer ${OPENALEX_KEY}`,
     });
   });
 
@@ -195,5 +203,74 @@ describe("REQ-DATA-008: the retraction check asks OpenAlex for retracted works (
     );
     expect(url.searchParams.get("page")).toBe("2");
     expect(url.searchParams.has("cursor")).toBe(false);
+  });
+});
+
+describe("REQ-NFR-021: an OpenAlex page is parsed with a schema before use (AC14)", () => {
+  const fixtures = join(dirname(fileURLToPath(import.meta.url)), "../../fixtures/openalex");
+
+  it("REQ-NFR-021: every recorded OpenAlex fixture matches the schema", () => {
+    for (const name of ["page-empty.json", "page-retracted.json"]) {
+      const page = parseOpenAlexPage(readFileSync(join(fixtures, name), "utf8"));
+      expect(page.Rejected).toBeUndefined();
+    }
+    for (const name of ["work-complete.json", "work-no-abstract.json", "work-retracted.json"]) {
+      const work: unknown = JSON.parse(readFileSync(join(fixtures, name), "utf8"));
+      expect(OpenAlexWorkSchema.safeParse(work).success).toBe(true);
+    }
+  });
+
+  it("REQ-NFR-021: accepts the nulls OpenAlex sends for absent values", () => {
+    const page = parseOpenAlexPage(
+      JSON.stringify({
+        results: [
+          {
+            id: "https://openalex.org/W1",
+            title: null,
+            primary_topic: null,
+            primary_location: null,
+            authorships: [{ author: { id: null, display_name: null, orcid: null } }],
+          },
+        ],
+        meta: { next_cursor: null },
+      }),
+    );
+    expect(page.Works).toHaveLength(1);
+    expect(page.Rejected).toBeUndefined();
+  });
+
+  it("REQ-NFR-021: rejects one malformed work alone, by field path and never by value", () => {
+    const page = parseOpenAlexPage(
+      JSON.stringify({
+        results: [
+          { id: "https://openalex.org/W1" },
+          { id: "https://openalex.org/W2", authorships: "SECRET-VALUE", cited_by_count: -1 },
+          { title: "no id" },
+          "not an object",
+        ],
+        meta: { next_cursor: "next" },
+      }),
+    );
+    expect(page.Works.map((work) => work.id)).toEqual(["https://openalex.org/W1"]);
+    expect(page.NextCursor).toBe("next");
+    expect(page.Rejected?.map((item) => item.SourceId)).toEqual([
+      "https://openalex.org/W2",
+      null,
+      null,
+    ]);
+    const reason = page.Rejected?.[0]?.Reason ?? "";
+    expect(reason).toMatch(/authorships/u);
+    expect(reason).toMatch(/cited_by_count/u);
+    expect(reason).not.toContain("SECRET-VALUE");
+  });
+
+  it("REQ-NFR-021: a page that is not JSON or not of the page shape fails as a whole", () => {
+    expect(() => parseOpenAlexPage("<html>busy</html>")).toThrow(OpenAlexResponseError);
+    expect(() => parseOpenAlexPage(JSON.stringify({ results: { id: "W1" } }))).toThrow(
+      /unexpected shape \(results: invalid_type\)/u,
+    );
+    expect(() => parseOpenAlexPage(JSON.stringify({ meta: { next_cursor: 7 } }))).toThrow(
+      OpenAlexResponseError,
+    );
   });
 });

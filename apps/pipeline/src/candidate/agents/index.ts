@@ -14,7 +14,7 @@ export { MAX_RELATED, type NeighbourSearch } from "./analysis.js";
 export type AgentStepDeps = AnalysisStepDeps & MarketStepDeps;
 
 /**
- * The candidate steps of phase 3 (WP2, ADR 0131): every agent with a prompt is real; the
+ * The candidate steps of phase 3 (WP2, ADR 0134): every agent with a prompt is real; the
  * Startup Generator stays the stub until its prompt exists (WP5). The registry has the same
  * shape as the stubs, so the pipeline does not change (REQ-PROC-007 AC4).
  */

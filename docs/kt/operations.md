@@ -2,8 +2,8 @@
 title: Operations
 owner: "@SolarnodeCC"
 status: approved
-last_reviewed: 2026-11-28
-related: [REQ-NFR-001, REQ-NFR-005, REQ-NFR-008, REQ-NFR-015, REQ-NFR-017, REQ-ADM-001, REQ-ADM-002, REQ-REV-005]
+last_reviewed: 2026-12-04
+related: [REQ-NFR-001, REQ-NFR-005, REQ-NFR-008, REQ-NFR-015, REQ-NFR-017, REQ-ADM-001, REQ-ADM-002, REQ-REV-005, REQ-TEST-009]
 ---
 
 # Operations
@@ -26,6 +26,8 @@ The repository holds the KT documents, the phase 1 foundation toolchain (`packag
 | Coverage report | `pnpm test:coverage` | no, reported only (`CI` / `toolchain`) |
 | Check-script tests | `pnpm check:scripts` | yes (`CI` / `toolchain`) |
 | Traceability | `pnpm check:traceability` | yes (`CI` / `toolchain`) |
+| All required checks | `pnpm check` or `make check` (`scripts/ci-local.sh`, ADR 0132) | yes, the same lanes (`ops/ci/config.sh`, `ops/ci/toolchain.sh`) |
+| Repository audit | `jankurai audit . --full --mode ratchet --no-score-history --baseline agent/baselines/main.repo-score.json --json /tmp/jankurai.json --md /tmp/jankurai.md`, then `python3 scripts/check-jankurai-ratchet.py /tmp/jankurai.json` (Linux x86-64 only) | yes, fails only on a regression against `agent/baselines/main.repo-score.json` (`Jankurai` / `jankurai`, ADR 0133) |
 
 Install the Python dependency first, then the Node workspace (Node 24, ADR 0008):
 
@@ -36,7 +38,9 @@ corepack prepare pnpm@10.18.2 --activate
 pnpm install --frozen-lockfile
 ```
 
-CI is defined in `.github/workflows/config.yml` and `.github/workflows/ci.yml` and runs on every pull request and on pushes to `main`.
+`make setup` runs the `install` command of `.cursor/environment.json`, which does all of the above. `bash scripts/ci-doctor.sh` reports a missing or wrong tool.
+
+CI is defined in `.github/workflows/config.yml`, `.github/workflows/ci.yml`, and `.github/workflows/jankurai.yml`, and runs on every pull request and on pushes to `main`. The commands of the required checks live in `ops/ci/`, so `scripts/ci-local.sh` runs the same lanes locally (REQ-TEST-009).
 
 ## Environments (planned)
 

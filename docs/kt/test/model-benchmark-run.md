@@ -108,6 +108,7 @@ pnpm --filter @roi/agent-extraction benchmark --resume bench-2026-11-10T12-21-14
 - The plan, the item limit, and the budget come from `run.json`, so `--resume` takes no `--step`, `--models`, `--runs`, `--limit`, `--budget-eur`, or `--output-mode`. Transport flags such as `--gateway`, `--timeout-ms`, and `--min-interval-ms` may be given again.
 - Runs in `checkpoint.jsonl` make no new calls. Their records, raw responses, and cost count as before, so the budget, stability, and the report are those of an uninterrupted round, and record IDs and call numbers continue where they stopped.
 - A run that was cut off is run again from its first item. A last line cut off mid-write is ignored.
+- `run.json` and every line of `checkpoint.jsonl` are read back through a schema (REQ-NFR-021 AC15). A file or a complete line of another shape stops the resume and names the line and field, so a round never counts runs it cannot read.
 - The round must resume with the price table it started with; a different version is refused.
 
 ## After a round
