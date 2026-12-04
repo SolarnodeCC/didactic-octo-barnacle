@@ -2,7 +2,7 @@
 title: Operations
 owner: "@SolarnodeCC"
 status: approved
-last_reviewed: 2026-11-28
+last_reviewed: 2026-12-04
 related: [REQ-NFR-001, REQ-NFR-005, REQ-NFR-008, REQ-NFR-015, REQ-NFR-017, REQ-ADM-001, REQ-ADM-002, REQ-REV-005]
 ---
 
@@ -26,6 +26,7 @@ The repository holds the KT documents, the phase 1 foundation toolchain (`packag
 | Coverage report | `pnpm test:coverage` | no, reported only (`CI` / `toolchain`) |
 | Check-script tests | `pnpm check:scripts` | yes (`CI` / `toolchain`) |
 | Traceability | `pnpm check:traceability` | yes (`CI` / `toolchain`) |
+| Repository audit | `jankurai audit .` (Linux x86-64 only) | yes, advisory, never blocks (`Jankurai` / `jankurai`, ADR 0131) |
 
 Install the Python dependency first, then the Node workspace (Node 24, ADR 0008):
 
@@ -36,7 +37,7 @@ corepack prepare pnpm@10.18.2 --activate
 pnpm install --frozen-lockfile
 ```
 
-CI is defined in `.github/workflows/config.yml` and `.github/workflows/ci.yml` and runs on every pull request and on pushes to `main`.
+CI is defined in `.github/workflows/config.yml`, `.github/workflows/ci.yml`, and the advisory `.github/workflows/jankurai.yml`, and runs on every pull request and on pushes to `main`.
 
 ## Environments (planned)
 

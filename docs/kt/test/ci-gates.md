@@ -2,8 +2,8 @@
 title: CI gates
 owner: "@SolarnodeCC"
 status: draft
-last_reviewed: 2026-11-06
-related: [REQ-TEST-001, REQ-TEST-002, REQ-TEST-003, REQ-TEST-004, REQ-NFR-021]
+last_reviewed: 2026-12-04
+related: [REQ-TEST-001, REQ-TEST-002, REQ-TEST-003, REQ-TEST-004, REQ-TEST-008, REQ-NFR-021]
 ---
 
 # CI gates
@@ -28,6 +28,16 @@ When a gate is added, record the name of its status check here and add it to the
 | `toolchain` | Dependency audit (REQ-NFR-021), lint, format check, typecheck, build, unit tests, integration tests, tests of the check scripts, traceability (REQ-TEST-001); also prints a coverage report that does not gate |
 
 Dependency review is covered by `pnpm audit:ci` and Dependabot (ADR 0033); GitHub's dependency review action is added when the repository's dependency graph is on.
+
+## Advisory checks
+
+An advisory check reports on every pull request but never blocks a merge. It is not a required check of `main`, and the staging gate does not wait for it.
+
+| Status check | Report |
+|---|---|
+| `jankurai` | Jankurai repository audit (REQ-TEST-008, ADR 0131): score and findings in the job summary, full report as the artifact `jankurai-report` |
+
+An advisory check becomes a gate only through an ADR, which then moves it to the table above.
 
 ## Current CI
 
@@ -58,6 +68,8 @@ pnpm test:coverage
 pnpm check:scripts
 pnpm check:traceability
 ```
+
+`.github/workflows/jankurai.yml` runs the advisory Jankurai audit with `neverhuman/jankurai-action` in `mode: advisory`, pinned to a commit and to auditor release `v1.7.6`. It has no `run:` steps and uses no secrets.
 
 `pnpm typecheck` builds `@roi/models` first so workspace packages can resolve its declaration files, and also typechecks `test-support/`.
 

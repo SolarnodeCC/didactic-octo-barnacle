@@ -20,6 +20,7 @@ Do not invent credentials, commit secrets, or add a second license. Open a pull 
 - Workspace check: run the `install` command from `.cursor/environment.json`. That command installs `scripts/requirements.txt`, checks Node 24, and runs `pnpm install --frozen-lockfile`.
 - Golden-set check: `python3 scripts/check-golden-sets.py` from the repository root (REQ-TEST-005, REQ-TEST-006). It checks references, verbatim extraction quotes, the triage rule, range widths, enums, and the coverage of the eight industries in `agents/*/evals`. CI runs the same script.
 - Hardening check: `python3 scripts/check-hardening.py` from the repository root (REQ-NFR-021). It fails when a workflow action is not SHA-pinned, `actions/checkout` keeps credentials, `permissions` is missing, Dependabot or CODEOWNERS loses coverage, or `wrangler.toml` turns on workers.dev. CI runs the same script; run `pnpm audit:ci` for the dependency gate.
+- Repository audit (advisory): `.github/workflows/jankurai.yml` runs the Jankurai audit on every pull request and push to `main` (REQ-TEST-008, ADR 0131). It reports a score and findings in the job summary and the artifact `jankurai-report`, and never blocks a merge. Locally, on Linux x86-64 only: `jankurai audit .`.
 - Toolchain: `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm build`, `pnpm test:unit`, `pnpm test:integration`, `pnpm check:scripts`, and `pnpm check:traceability` (REQ-TEST-001). CI runs them in `.github/workflows/ci.yml`.
 
 ## KT documents
