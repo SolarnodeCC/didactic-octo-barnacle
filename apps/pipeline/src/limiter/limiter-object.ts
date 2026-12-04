@@ -1,6 +1,6 @@
 import { DurableObject, type DurableObjectStateLike } from "cloudflare:workers";
 
-import { type LimiterStub } from "./limiter.js";
+import { type LimiterHandle } from "./limiter.js";
 import {
   release,
   sqlSemaphoreStorage,
@@ -15,7 +15,7 @@ import {
  * Workflow shares its one exact count. State lives in the object's SQLite storage, whose
  * synchronous calls make each acquire and release atomic; nothing is kept in memory.
  */
-export class ModelLimiter extends DurableObject<unknown> implements LimiterStub {
+export class ModelLimiter extends DurableObject<unknown> implements LimiterHandle {
   private readonly semaphore: SemaphoreStorage;
 
   constructor(ctx: DurableObjectStateLike, env: unknown) {

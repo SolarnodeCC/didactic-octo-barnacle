@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { createLimiter, type LimiterStub } from "./limiter.js";
+import { createLimiter, type LimiterHandle } from "./limiter.js";
 import { ModelLimiter } from "./limiter-object.js";
 import { MAX_POLL_MS, MemorySemaphoreStorage, release, tryAcquire } from "./semaphore.js";
 import { fakeDurableObjectState } from "../test/fake-durable-object.js";
@@ -79,7 +79,7 @@ describe("REQ-AGENT-012: the limiter client", () => {
       { Ok: true as const, LeaseId: "lease_9", Concurrency: 8 },
     ];
     const released: string[] = [];
-    const stub: LimiterStub = {
+    const handle: LimiterHandle = {
       acquire: () => Promise.resolve(answers.shift()!),
       release: (_key, leaseId) => {
         released.push(leaseId);
@@ -88,7 +88,7 @@ describe("REQ-AGENT-012: the limiter client", () => {
     };
     const sleeps: number[] = [];
     const limiter = createLimiter({
-      Stub: stub,
+      Handle: handle,
       Key: "workers-ai",
       Max: 8,
       LeaseMs: 300_000,

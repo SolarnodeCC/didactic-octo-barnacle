@@ -129,7 +129,7 @@ function modelSteps(
     ...(env.MODEL_LIMITER
       ? {
           Limiter: createLimiter({
-            Stub: env.MODEL_LIMITER.getByName(WORKERS_AI_LIMIT_KEY),
+            Handle: env.MODEL_LIMITER.getByName(WORKERS_AI_LIMIT_KEY),
             Key: WORKERS_AI_LIMIT_KEY,
             Max: processing.ModelSemaphoreMax,
             LeaseMs: processing.ModelSemaphoreLeaseMs,

@@ -6,21 +6,21 @@ import { type AcquireResult } from "./semaphore.js";
  * The calls a Worker makes on the `ModelLimiter` Durable Object (RPC), or on an in-process
  * stand-in in tests.
  */
-export interface LimiterStub {
+export interface LimiterHandle {
   acquire(key: string, max: number, leaseMs: number): Promise<AcquireResult>;
   release(key: string, leaseId: string): Promise<void>;
 }
 
 /** The `MODEL_LIMITER` binding: one object per limit key (ADR 0017). */
 export interface LimiterNamespace {
-  getByName(name: string): LimiterStub;
+  getByName(name: string): LimiterHandle;
 }
 
 /** The key of the Workers AI limit: one limit per provider (REQ-AGENT-012 AC1). */
 export const WORKERS_AI_LIMIT_KEY = "workers-ai";
 
 export type LimiterOptions = {
-  Stub: LimiterStub;
+  Handle: LimiterHandle;
   Key: string;
   /** `model.semaphore_max`. */
   Max: number;
@@ -39,12 +39,12 @@ export function createLimiter(options: LimiterOptions): ModelCallLimiter {
     async acquire(): Promise<ModelCallSlot> {
       const started = options.Now();
       for (;;) {
-        const result = await options.Stub.acquire(options.Key, options.Max, options.LeaseMs);
+        const result = await options.Handle.acquire(options.Key, options.Max, options.LeaseMs);
         if (result.Ok) {
           return {
             WaitMs: options.Now() - started,
             Concurrency: result.Concurrency,
-            release: () => options.Stub.release(options.Key, result.LeaseId),
+            release: () => options.Handle.release(options.Key, result.LeaseId),
           };
         }
         await options.Sleep(result.RetryAfterMs);

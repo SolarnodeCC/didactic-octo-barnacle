@@ -1,3 +1,7 @@
+import { z } from "zod";
+
+import { parseJsonWith } from "../parse-json.js";
+
 /**
  * A keyed counting semaphore with leases (ADR 0017, REQ-AGENT-012). The Durable Object
  * `ModelLimiter` runs it over its SQLite storage. Storage is synchronous, so a read-change-write
@@ -6,7 +10,10 @@
  */
 
 /** Lease IDs and their expiry, in epoch milliseconds. */
-export type SemaphoreState = { Leases: Record<string, number> };
+export const SemaphoreStateSchema = z
+  .object({ Leases: z.record(z.string(), z.number().int().nonnegative()) })
+  .strict();
+export type SemaphoreState = z.infer<typeof SemaphoreStateSchema>;
 
 /** The storage the semaphore needs: synchronous, as Durable Object SQLite storage is. */
 export interface SemaphoreStorage {
@@ -88,7 +95,7 @@ export function sqlSemaphoreStorage(sql: SqlExec): SemaphoreStorage {
       const [row] = sql
         .exec<{ state: string }>("SELECT state FROM semaphore WHERE key = ?", key)
         .toArray();
-      return row ? (JSON.parse(row.state) as SemaphoreState) : undefined;
+      return row ? parseJsonWith(SemaphoreStateSchema, row.state, "semaphore.state") : undefined;
     },
     put(key, value) {
       sql.exec(

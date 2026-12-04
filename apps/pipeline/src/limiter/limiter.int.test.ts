@@ -57,7 +57,7 @@ describe("REQ-AGENT-012: the global limit holds across concurrent runs", () => {
       Now: () => new Date("2026-12-04T10:00:00.000Z"),
       Sleep: tick,
       Limiter: createLimiter({
-        Stub: object,
+        Handle: object,
         Key: WORKERS_AI_LIMIT_KEY,
         Max: 3,
         LeaseMs: 60_000,
