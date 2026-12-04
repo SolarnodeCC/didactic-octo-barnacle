@@ -6,6 +6,7 @@ import {
 } from "@roi/models";
 
 import { type VirtualClock } from "./virtual-clock.js";
+import { StringListSchema } from "../parse-json.js";
 
 /** How one model behaves under load: its latency and its request limit (ADR 0118). */
 export type ModelProfile = {
@@ -93,7 +94,7 @@ export class TimedWorkersAi implements WorkersAiBinding {
     const seconds = profile.P50Seconds + (profile.P95Seconds - profile.P50Seconds) * this.random();
     await this.clock.sleep(seconds * 1000);
     stats.Busy -= 1;
-    const texts = Array.isArray(inputs.text) ? (inputs.text as string[]) : null;
+    const texts = Array.isArray(inputs.text) ? StringListSchema.parse(inputs.text) : null;
     if (texts) {
       const data = texts.map((text) => fakeEmbedding(text));
       return { shape: [data.length, data[0]?.length ?? 0], data };

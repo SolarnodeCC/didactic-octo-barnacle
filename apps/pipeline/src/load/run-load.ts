@@ -1,5 +1,6 @@
 import { FakeVectorize } from "@roi/vector-store";
 import { REFERENCE_EMBEDDING } from "@roi/vector-store";
+import { z } from "zod";
 
 import { LOAD_SENTENCES, loadEntry, loadWork, splitCorpus } from "./corpus.js";
 import { TimedQueue, WRANGLER_QUEUES, type QueueStats } from "./timed-queues.js";
@@ -101,9 +102,12 @@ function hash(text: string): number {
   return value >>> 0;
 }
 
+/** The chat messages the triage step sends; only their text decides the fake answer. */
+const ChatMessagesSchema = z.array(z.object({ content: z.string() }));
+
 /** About 60 % of publications pass triage: three true signals, or one. */
 function triageAnswer(inputs: Record<string, unknown>): unknown {
-  const messages = (inputs.messages ?? []) as Array<{ content: string }>;
+  const messages = ChatMessagesSchema.parse(inputs.messages ?? []);
   const accept = hash(messages.map((message) => message.content).join("\n")) % 10 < 6;
   return {
     Signals: {

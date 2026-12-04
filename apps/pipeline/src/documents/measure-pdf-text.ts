@@ -17,6 +17,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { z } from "zod";
+
 import {
   corruptPdf,
   largeLongPdf,
@@ -26,6 +28,7 @@ import {
   twoColumnPaperPdf,
 } from "./fixture-pdfs.js";
 import { extractPdfText, PdfTextError } from "./pdf-text.js";
+import { parseJsonWith } from "../parse-json.js";
 
 const MIB = 1024 * 1024;
 
@@ -45,15 +48,16 @@ const FIXTURES: Record<string, () => Uint8Array> = {
 /** No page or text limit applies while measuring. */
 const NO_LIMITS = { MaxPages: Number.MAX_SAFE_INTEGER, MinChars: 1 };
 
-type Measurement = {
-  Fixture: string;
-  Bytes: number;
-  Outcome: string;
-  Pages: number;
-  TextChars: number;
-  PeakRssMiB: number;
-  CpuMs: number;
-};
+const MeasurementSchema = z.object({
+  Fixture: z.string(),
+  Bytes: z.number(),
+  Outcome: z.string(),
+  Pages: z.number(),
+  TextChars: z.number(),
+  PeakRssMiB: z.number(),
+  CpuMs: z.number(),
+});
+type Measurement = z.infer<typeof MeasurementSchema>;
 
 async function measureOne(name: string, path: string): Promise<Measurement> {
   const bytes = new Uint8Array(readFileSync(path));
@@ -106,7 +110,8 @@ function runChild(name: string, path: string): Measurement {
   if (child.status !== 0) {
     throw new Error(`measuring ${name} failed: ${child.stderr}`);
   }
-  return JSON.parse(child.stdout.trim().split("\n").at(-1) ?? "{}") as Measurement;
+  const lastLine = child.stdout.trim().split("\n").at(-1) ?? "{}";
+  return parseJsonWith(MeasurementSchema, lastLine, `the measurement of ${name}`);
 }
 
 function table(rows: Measurement[], baseline: number): string {

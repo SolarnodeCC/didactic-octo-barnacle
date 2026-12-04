@@ -1,6 +1,6 @@
 import { fetchWithBackoff, type BackoffOptions, type FetchFn } from "../../http/retry.js";
 import { DEFAULT_MAX_RESPONSE_BYTES, readTextCapped } from "../../http/read-capped.js";
-import { type z } from "zod";
+import { describeSchemaIssues } from "../../parse-json.js";
 
 import { OpenAlexPageResponseSchema, OpenAlexWorkSchema, type OpenAlexWork } from "./types.js";
 
@@ -60,17 +60,6 @@ export type OpenAlexRejectedItem = { SourceId: string | null; Reason: string };
 /** An OpenAlex page whose envelope is not JSON of the documented shape. */
 export class OpenAlexResponseError extends Error {
   override readonly name = "OpenAlexResponseError";
-}
-
-/**
- * Where the schema failed, by field path and rule only: the values are untrusted
- * content and stay out of reports and logs.
- */
-export function describeSchemaIssues(error: z.ZodError, limit = 3): string {
-  return error.issues
-    .slice(0, limit)
-    .map((issue) => `${issue.path.length > 0 ? issue.path.join(".") : "(root)"}: ${issue.code}`)
-    .join("; ");
 }
 
 function sourceIdOf(item: unknown): string | null {

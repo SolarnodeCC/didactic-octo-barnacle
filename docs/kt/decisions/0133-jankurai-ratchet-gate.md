@@ -72,6 +72,7 @@ The same pull request removes the last secret-like test values that the secret-s
 
 - A pull request that adds an unchecked cast, a new secret-like value, or another hard finding, or that lowers the score, fails `jankurai` and names the cause. Existing findings do not block.
 - Moving code with existing findings into another file, or renaming a file with findings, needs a baseline update in the same pull request. This is the main cost of the gate. Edits within a file do not, because counts per file ignore line numbers.
-- A new finding of a rule at the auditor's limit of 50 listed findings (today `HLT-031`) can go unseen. Fixing findings of that rule lowers the risk; code review stays the control.
+- A new finding of a rule at the auditor's limit of 50 listed findings can go unseen. Code review stays the control.
+- Fixing findings of a rule at that limit brings hidden findings of other files into the report, and they count as new against the baseline. The pull request that fixes them updates the baseline and names the files that surfaced. The first such update came with the casts of `apps/pipeline` (REQ-NFR-021 AC15): `HLT-031` fell from 50 listed findings to 40, so its list is complete again.
 - The decision rests on the ratchet fields of the auditor's report (`decision.ratchet`). When the auditor release or the Action commit changes, re-run the regression test of this ADR before the update is merged.
 - The score itself is no gate. Raising the floor toward 85 is a later decision, once the open findings of ADR 0132 are fixed.

@@ -1,11 +1,15 @@
 import {
+  IngestionRunCountsSchema,
+  IngestionRunFailureSchema,
   type IngestionRunCounts,
   type IngestionRunFailure,
   type IngestionRunStatus,
   type SourceName,
 } from "@roi/models";
+import { z } from "zod";
 
 import { type SqlDatabase, type SqlStatement } from "./sql.js";
+import { parseJsonWith } from "../parse-json.js";
 
 /** Failures kept per run; the count in `Counts.Failed` stays exact. */
 export const MAX_STORED_FAILURES = 100;
@@ -75,8 +79,12 @@ function toRun(row: DbRun): RunRow {
     WindowEnd: row.window_end,
     PageCursor: row.page_cursor,
     PagesDone: row.pages_done,
-    Counts: JSON.parse(row.counts_json) as IngestionRunCounts,
-    Failures: JSON.parse(row.failures_json) as IngestionRunFailure[],
+    Counts: parseJsonWith(IngestionRunCountsSchema, row.counts_json, "ingestion_run.counts_json"),
+    Failures: parseJsonWith(
+      z.array(IngestionRunFailureSchema),
+      row.failures_json,
+      "ingestion_run.failures_json",
+    ),
   };
 }
 
