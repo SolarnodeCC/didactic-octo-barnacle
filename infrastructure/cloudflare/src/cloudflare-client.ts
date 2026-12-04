@@ -30,11 +30,17 @@ export type CloudflareClientOptions = {
  * A list of another shape fails the run loudly instead of reading as "nothing exists", which
  * would make the bootstrap create resources again or pass a drift check it should fail.
  */
+// Some endpoints (Queues) send `"errors": null` on success; others send `[]`.
 const ApiEnvelopeSchema = z.object({
   success: z.boolean(),
   errors: z
-    .array(z.object({ code: z.number().optional(), message: z.string().optional() }))
-    .optional(),
+    .array(
+      z.object({
+        code: z.union([z.number(), z.string()]).nullish(),
+        message: z.string().nullish(),
+      }),
+    )
+    .nullish(),
   result: z.unknown().optional(),
 });
 
@@ -141,7 +147,9 @@ export function createCloudflareClient(options: CloudflareClientOptions): Resour
     const parsed = ApiEnvelopeSchema.safeParse(json);
     const envelope = parsed.success ? parsed.data : undefined;
     if (!response.ok || !envelope?.success) {
-      const reason = envelope?.errors?.map((e) => e.message ?? String(e.code)).join("; ");
+      const reason = envelope
+        ? envelope.errors?.map((e) => e.message ?? String(e.code)).join("; ")
+        : `unexpected answer (${parsed.success ? "no envelope" : describeIssues(parsed.error)})`;
       throw new CloudflareApiError(
         `${method} ${path} failed with HTTP ${response.status}${reason ? `: ${reason}` : ""}`,
         response.status,
