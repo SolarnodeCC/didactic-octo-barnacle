@@ -79,10 +79,12 @@ async function relatedPublications(
   if (ids.length === 0) {
     return [];
   }
+  // One bound parameter holds the IDs as JSON, so the statement text never changes with them.
   const { results } = await deps.Db.prepare(
-    `SELECT id, title, abstract, published_at FROM publication WHERE id IN (${ids.map(() => "?").join(", ")})`,
+    `SELECT id, title, abstract, published_at FROM publication
+     WHERE id IN (SELECT value FROM json_each(?))`,
   )
-    .bind(...ids)
+    .bind(JSON.stringify(ids))
     .all<{ id: string; title: string; abstract: string | null; published_at: string | null }>();
   const byId = new Map(results.map((row) => [row.id, row]));
   // Best first, as the search returned them; an ID without a stored row is skipped.
