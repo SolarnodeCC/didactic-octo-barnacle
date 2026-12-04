@@ -2,6 +2,7 @@ import { type IngestionRunCounts, type IngestionRunFailure } from "@roi/models";
 
 import { mapArxivEntry } from "../collectors/arxiv/map-entry.js";
 import { type ArxivEntry } from "../collectors/arxiv/types.js";
+import { type OpenAlexRejectedItem } from "../collectors/openalex/client.js";
 import { mapOpenAlexWork } from "../collectors/openalex/map-work.js";
 import { type OpenAlexWork } from "../collectors/openalex/types.js";
 import {
@@ -147,8 +148,14 @@ export async function ingestOpenAlexWorks(
    * (REQ-DATA-009 AC7, ADR 0068).
    */
   kind: { WorkTypes?: readonly string[]; RequireAbstract?: boolean; LatestDate?: string } = {},
+  /** Items of the page that failed the schema (REQ-NFR-021 AC14): counted and recorded as failed. */
+  rejected: readonly OpenAlexRejectedItem[] = [],
 ): Promise<IngestResult> {
   const result = emptyResult();
+  for (const item of rejected) {
+    result.Counts.Fetched += 1;
+    recordFailure(result, item.SourceId, new Error(item.Reason));
+  }
   const fetchedAt = deps.Now();
   const prepared: PreparedItem[] = [];
   const types = kind.WorkTypes && kind.WorkTypes.length > 0 ? new Set(kind.WorkTypes) : null;

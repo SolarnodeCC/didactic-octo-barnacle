@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 
 import { ingestArxivEntries, ingestOpenAlexWorks, type IngestDeps } from "./ingest-page.js";
 import { parseArxivFeed } from "../collectors/arxiv/parse-feed.js";
+import { parseOpenAlexPage } from "../collectors/openalex/client.js";
 import { type OpenAlexWork } from "../collectors/openalex/types.js";
 import { SCOPE_OPENALEX_TOPIC_NAMES } from "../normalize/scope.js";
 import { counter, createTestDatabase } from "../test/sqlite-d1.js";
@@ -140,6 +141,33 @@ describe("REQ-DATA-001: OpenAlex page ingestion", () => {
     });
     expect(result.Failures).toHaveLength(1);
     expect(rows("publication")).toBe(2);
+  });
+
+  it("REQ-NFR-021: a work the schema rejected is counted and recorded as a failed item", async () => {
+    const { deps, rows } = setup();
+    const page = parseOpenAlexPage(
+      JSON.stringify({
+        results: [work("work-complete.json"), { id: "https://openalex.org/W9", topics: "x" }],
+        meta: { next_cursor: null },
+      }),
+    );
+    const result = await ingestOpenAlexWorks(
+      deps,
+      page.Works,
+      SCOPE_OPENALEX_TOPIC_NAMES,
+      undefined,
+      {},
+      page.Rejected,
+    );
+
+    expect(result.Counts).toMatchObject({ Fetched: 2, Created: 1, Failed: 1 });
+    expect(result.Failures).toEqual([
+      {
+        SourceId: "https://openalex.org/W9",
+        Reason: "OpenAlex work does not match the schema (topics: invalid_type)",
+      },
+    ]);
+    expect(rows("publication")).toBe(1);
   });
 
   it("REQ-DATA-001: a repeated run creates no duplicates and counts the items as skipped", async () => {

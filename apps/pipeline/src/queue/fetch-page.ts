@@ -66,8 +66,10 @@ async function fetchAndIngest(deps: PipelineDeps, run: RunRow): Promise<FetchedP
           RequireAbstract: deps.Config.OpenAlexScope.RequireAbstract,
           LatestDate: runDay,
         },
+        fetched.Rejected,
       ),
-      HasMore: fetched.NextCursor !== null && fetched.Works.length > 0,
+      HasMore:
+        fetched.NextCursor !== null && fetched.Works.length + (fetched.Rejected?.length ?? 0) > 0,
       NextCursor: fetched.NextCursor,
     };
   }

@@ -4,6 +4,8 @@
  * Access application is missing or misconfigured.
  */
 
+import { z } from "zod";
+
 export const ACCESS_HEADER = "Cf-Access-Jwt-Assertion";
 
 /** How long the team's signing keys are reused before they are fetched again. */
@@ -22,8 +24,18 @@ export type AccessConfig = {
 
 export type AccessIdentity = { Subject: string };
 
-/** The RSA public key fields of a JSON Web Key, as Access publishes them. */
-type Jwk = { kty?: string; kid?: string; n?: string; e?: string };
+/**
+ * The key set Access publishes. It comes from the network, so it is parsed with a schema
+ * (REQ-NFR-021 AC14): a body that is not a key list yields no keys, and every token is then
+ * refused. A key without the RSA public fields is skipped, as before.
+ */
+const JwkSetSchema = z.object({ keys: z.array(z.unknown()) });
+const RsaJwkSchema = z.object({
+  kty: z.literal("RSA"),
+  kid: z.string().min(1),
+  n: z.string().min(1),
+  e: z.string().min(1),
+});
 
 type KeyCache = { TeamDomain: string; FetchedAt: number; Keys: Map<string, CryptoKey> };
 
@@ -138,12 +150,23 @@ export class AccessVerifier {
     if (!response.ok) {
       return null;
     }
-    const body = (await response.json()) as { keys?: Jwk[] };
+    let body: unknown;
+    try {
+      body = await response.json();
+    } catch {
+      return null;
+    }
+    const set = JwkSetSchema.safeParse(body);
+    if (!set.success) {
+      return null;
+    }
     const keys = new Map<string, CryptoKey>();
-    for (const jwk of body.keys ?? []) {
-      if (jwk.kty !== "RSA" || !jwk.kid || !jwk.n || !jwk.e) {
+    for (const item of set.data.keys) {
+      const parsed = RsaJwkSchema.safeParse(item);
+      if (!parsed.success) {
         continue;
       }
+      const jwk = parsed.data;
       keys.set(
         jwk.kid,
         await crypto.subtle.importKey(

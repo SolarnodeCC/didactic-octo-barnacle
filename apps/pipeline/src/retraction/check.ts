@@ -151,7 +151,8 @@ async function checkOpenAlexPage(
   return {
     Statements: flagged.Statements,
     Counts: { OpenAlexRetractedSeen: ids.length, OpenAlexFlagged: flagged.Count },
-    HasMore: fetched.Works.length >= deps.Config.PageSize,
+    // A rejected item still filled a slot of the page (REQ-NFR-021 AC14).
+    HasMore: fetched.Works.length + (fetched.Rejected?.length ?? 0) >= deps.Config.PageSize,
   };
 }
 

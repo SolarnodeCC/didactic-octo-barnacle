@@ -21,7 +21,8 @@
     "release-plan": "node ./dist/release/plan-cli.js"
   },
   "dependencies": {
-    "@roi/models": "workspace:*"
+    "@roi/models": "workspace:*",
+    "zod": "^4.1.12"
   },
   "devDependencies": {
     "@types/better-sqlite3": "^7.6.13",
