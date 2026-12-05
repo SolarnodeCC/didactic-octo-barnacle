@@ -2,7 +2,7 @@
 title: Startup Generator Agent
 owner: "@SolarnodeCC"
 status: draft
-last_reviewed: 2026-11-04
+last_reviewed: 2026-12-05
 related: [REQ-AGENT-005, REQ-AGENT-015]
 ---
 
@@ -65,6 +65,12 @@ BriefEntry:
 - The brief entries must be consistent with the inputs. They are not evidence, are not read by scoring or by the readiness label, and never state that an element has been validated.
 - `OpportunityType` values match the types in the [overview](../overview.md) goal.
 
+## Prompt
+
+The prompt is `startup-generator@1` (`packages/prompts/src/startup-generator.ts`), at temperature 0 with at most 8192 output tokens. It reads the candidate, the Research Analyst handoff, and the Problem Discovery, Market Analysis, Competition, and Relevance outputs as plain lines inside the data delimiters, never the publication. It states the rules above, asks for prices in EUR above zero, and calls the brief a plan for testing, not evidence ([ADR 0138](../decisions/0138-startup-generator-evals-on-code-checks.md)).
+
 ## Evals
 
-Golden set entries hold the required elements of the concept and check consistency with the Problem Discovery and Competition outputs. A model judge grades the value proposition, the next steps, and the kill question and stop criterion of each brief entry with a rubric (see [AI evals](../test/ai-evals.md)).
+The golden set in `agents/startup/evals` holds 33 entries on the candidates of the analysis and market sets. Each builds a frozen input from the labels of those sets and its own `handoff` (the Relevance constraints and the Competition gap and differentiation), and lists the terms that the customer, the USP, the risks or next steps, and, with a trigger, the WhyNow brief entry must name.
+
+Code checks decide whether an entry passes: the contract, the allowed types and models, a price in EUR above zero, the expected terms, and no claim that an element was validated. A model judge grades the value proposition, the next steps, and the kill question and stop criterion of each brief entry with the rubric `startup-generator.rubric.md`. Its verdicts are reported only until it is calibrated against the owner ([ADR 0138](../decisions/0138-startup-generator-evals-on-code-checks.md), [AI evals](../test/ai-evals.md)).

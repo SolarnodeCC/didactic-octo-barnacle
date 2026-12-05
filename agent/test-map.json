@@ -34,6 +34,10 @@
       "command": "pnpm --filter @roi/agent-market run test:unit",
       "purpose": "the search tool of Market Analysis and Competition"
     },
+    "agents/startup/": {
+      "command": "python3 scripts/check-golden-sets.py && pnpm --filter @roi/agent-extraction run test:unit",
+      "purpose": "the Startup Generator golden set and the eval runner that reads it (ADR 0138)"
+    },
     "agents/": {
       "command": "python3 scripts/check-golden-sets.py",
       "purpose": "golden sets of every agent (REQ-TEST-005, REQ-TEST-006)"

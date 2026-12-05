@@ -1,0 +1,50 @@
+id: gs-startup-generator-023
+publicationFixture: ../../extraction/evals/fixtures/arxiv/2604.05987.json
+candidateRef: ../../extraction/evals/extraction/gs-extraction-026.yaml#0
+researchAnalystRef: ../../analysis/evals/research-analyst/gs-research-analyst-023.yaml
+problemDiscoveryRef: ../../analysis/evals/problem-discovery/gs-problem-discovery-023.yaml
+relevanceRef: ../../analysis/evals/relevance/gs-relevance-023.yaml
+marketAnalysisRef: ../../market/evals/market-analysis/gs-market-analysis-023.yaml
+competitionRef: ../../market/evals/competition/gs-competition-023.yaml
+handoff:
+  relevanceConstraints:
+    - Integration with ERP and supplier systems
+    - Managers must stay in the loop for purchase decisions
+  competitionGap: Retail planning suites automate forecasting or ordering separately; supply chain managers still coordinate the steps by hand.
+  competitionDifferentiation: Agents that run forecasting, procurement, supplier coordination, and replenishment end to end, with managers approving decisions.
+expected:
+  opportunityTypes:
+    - ai-solution
+    - enterprise-software
+  businessModels:
+    - subscription
+    - license
+  customerTerms:
+    - supermarket
+    - supermarkets
+    - grocery
+    - grocer
+    - grocers
+    - retailer
+    - retailers
+    - chain
+    - chains
+    - supply chain
+  uspTerms:
+    - end to end
+    - agentic
+    - agents
+    - human in the loop
+    - coordination
+    - approve
+  constraintTerms:
+    - ERP
+    - integration
+    - integrate
+    - supplier
+    - suppliers
+    - human in the loop
+    - approval
+    - approve
+    - managers
+notes: Drafted by Claude on 2026-12-05 from the upstream labels; handoff and term lists pending review by Remco Oostelaar (ADR 0138).

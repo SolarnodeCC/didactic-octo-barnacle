@@ -1,0 +1,55 @@
+id: gs-startup-generator-035
+publicationFixture: ../../extraction/evals/fixtures/arxiv/2610.33279.json
+candidateRef: ../../extraction/evals/extraction/gs-extraction-038.yaml#0
+researchAnalystRef: ../../analysis/evals/research-analyst/gs-research-analyst-035.yaml
+problemDiscoveryRef: ../../analysis/evals/problem-discovery/gs-problem-discovery-035.yaml
+relevanceRef: ../../analysis/evals/relevance/gs-relevance-035.yaml
+marketAnalysisRef: ../../market/evals/market-analysis/gs-market-analysis-035.yaml
+competitionRef: ../../market/evals/competition/gs-competition-035.yaml
+handoff:
+  relevanceConstraints:
+    - GVP and inspection rules require validated systems
+    - An expert must confirm every causality assessment
+  competitionGap: Safety databases manage case intake and reporting; causality assessment stays a manual expert task.
+  competitionDifferentiation: Agents that prepare a Naranjo causality assessment from the case and literature for the expert to confirm.
+expected:
+  opportunityTypes:
+    - ai-solution
+    - saas
+  businessModels:
+    - subscription
+    - license
+  customerTerms:
+    - pharmacovigilance
+    - safety
+    - pharma
+    - pharmaceutical
+    - drug safety
+    - marketing authorisation
+    - MAH
+    - MAHs
+    - company
+    - companies
+  uspTerms:
+    - Naranjo
+    - causality
+    - assessment
+    - agents
+    - prepare
+  constraintTerms:
+    - GVP
+    - validated
+    - validation
+    - inspection
+    - inspections
+    - expert
+    - experts
+    - confirm
+  whyNowTerms:
+    - volume
+    - volumes
+    - case safety
+    - ICSR
+    - ICSRs
+    - reports
+notes: Drafted by Claude on 2026-12-05 from the upstream labels; handoff and term lists pending review by Remco Oostelaar (ADR 0138).

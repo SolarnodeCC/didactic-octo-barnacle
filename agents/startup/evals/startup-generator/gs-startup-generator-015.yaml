@@ -1,0 +1,48 @@
+id: gs-startup-generator-015
+publicationFixture: ../../extraction/evals/fixtures/arxiv/2610.27684.json
+candidateRef: ../../extraction/evals/extraction/gs-extraction-017.yaml#0
+researchAnalystRef: ../../analysis/evals/research-analyst/gs-research-analyst-015.yaml
+problemDiscoveryRef: ../../analysis/evals/problem-discovery/gs-problem-discovery-015.yaml
+relevanceRef: ../../analysis/evals/relevance/gs-relevance-015.yaml
+marketAnalysisRef: ../../market/evals/market-analysis/gs-market-analysis-015.yaml
+competitionRef: ../../market/evals/competition/gs-competition-015.yaml
+handoff:
+  relevanceConstraints:
+    - Claims hold patient data under health privacy law
+    - Payer contracts differ, so patterns need contract data
+  competitionGap: Revenue-cycle tools flag single denied claims; few find the recurring, correctable patterns behind underpayments at hospital volume.
+  competitionDifferentiation: Clustering of claims that surfaces recurring underpayment and denial patterns, explained in plain language.
+expected:
+  opportunityTypes:
+    - ai-solution
+    - saas
+  businessModels:
+    - subscription
+    - usage-based
+  customerTerms:
+    - hospital
+    - hospitals
+    - provider
+    - providers
+    - revenue cycle
+    - billing
+    - health
+  uspTerms:
+    - pattern
+    - patterns
+    - cluster
+    - clusters
+    - clustering
+    - recurring
+    - underpayment
+    - underpayments
+  constraintTerms:
+    - patient
+    - privacy
+    - GDPR
+    - HIPAA
+    - health data
+    - contract
+    - contracts
+    - payer
+notes: Drafted by Claude on 2026-12-05 from the upstream labels; handoff and term lists pending review by Remco Oostelaar (ADR 0138).

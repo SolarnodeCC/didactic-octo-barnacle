@@ -1,0 +1,55 @@
+id: gs-startup-generator-017
+publicationFixture: ../../extraction/evals/fixtures/arxiv/2608.22389.json
+candidateRef: ../../extraction/evals/extraction/gs-extraction-019.yaml#0
+researchAnalystRef: ../../analysis/evals/research-analyst/gs-research-analyst-017.yaml
+problemDiscoveryRef: ../../analysis/evals/problem-discovery/gs-problem-discovery-017.yaml
+relevanceRef: ../../analysis/evals/relevance/gs-relevance-017.yaml
+marketAnalysisRef: ../../market/evals/market-analysis/gs-market-analysis-017.yaml
+competitionRef: ../../market/evals/competition/gs-competition-017.yaml
+handoff:
+  relevanceConstraints:
+    - Scoring must stay within the instant-payment time limit
+    - Supervisors need explanations for blocked payments
+  competitionGap: AML tools run in batch or score transactions one by one, too slow or too shallow for ten-second instant payments.
+  competitionDifferentiation: Graph-based AML scoring with explanation inside the instant-payment time limit, with point-in-time features.
+expected:
+  opportunityTypes:
+    - ai-solution
+    - enterprise-software
+  businessModels:
+    - license
+    - usage-based
+    - subscription
+  customerTerms:
+    - payment
+    - payments
+    - PSP
+    - PSPs
+    - bank
+    - banks
+    - provider
+    - providers
+  uspTerms:
+    - instant
+    - real time
+    - seconds
+    - graph
+    - explanation
+    - explained
+  constraintTerms:
+    - time limit
+    - latency
+    - seconds
+    - milliseconds
+    - real time
+    - supervisor
+    - supervisors
+    - explanation
+    - explanations
+  whyNowTerms:
+    - Instant Payments
+    - 2024/886
+    - ten seconds
+    - 10 seconds
+    - instant
+notes: Drafted by Claude on 2026-12-05 from the upstream labels; handoff and term lists pending review by Remco Oostelaar (ADR 0138).

@@ -49,6 +49,7 @@ For triage and extraction the report also gives metrics that do not change the p
 - Its rubric is versioned next to the golden set and gives a pass or fail per criterion, not a free score.
 - Before a judge is used to block merges, it is checked against human labels on at least 20 outputs; its agreement with the humans is stored with the rubric.
 - The judge of the Problem Discovery facts is `claude-haiku-5-5` through the Anthropic route of AI Gateway, with the rubric `agents/analysis/evals/problem-discovery.rubric.md`, paid through the gateway's Unified Billing ([ADR 0094](../decisions/0094-judge-calls-paid-through-unified-billing.md)). Three calibrations stayed below the 90 % agreement with the owner that a deciding judge needs ([ADR 0093](../decisions/0093-analysis-agents-benchmark.md), [ADR 0110](../decisions/0110-fact-judge-round-three-not-calibrated.md)), so its verdicts are reported only and Problem Discovery is decided on the code checks ([ADR 0111](../decisions/0111-problem-discovery-settled-on-the-code-checks.md)).
+- The judge of the Startup Generator is the same model on the same route, with the rubric `agents/startup/evals/startup-generator.rubric.md` (`sg-brief@1`, seven criteria). It has no calibration yet, so its verdicts are reported only and the code checks decide ([ADR 0138](../decisions/0138-startup-generator-evals-on-code-checks.md)).
 
 ## Thresholds
 

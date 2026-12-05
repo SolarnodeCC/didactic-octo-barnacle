@@ -1,0 +1,52 @@
+id: gs-startup-generator-018
+publicationFixture: ../../extraction/evals/fixtures/arxiv/2605.06703.json
+candidateRef: ../../extraction/evals/extraction/gs-extraction-021.yaml#0
+researchAnalystRef: ../../analysis/evals/research-analyst/gs-research-analyst-018.yaml
+problemDiscoveryRef: ../../analysis/evals/problem-discovery/gs-problem-discovery-018.yaml
+relevanceRef: ../../analysis/evals/relevance/gs-relevance-018.yaml
+marketAnalysisRef: ../../market/evals/market-analysis/gs-market-analysis-018.yaml
+competitionRef: ../../market/evals/competition/gs-competition-018.yaml
+handoff:
+  relevanceConstraints:
+    - Adoption depends on management sponsorship and change of routines
+    - Firms already invested in TOGAF, ITIL, and agile frameworks
+  competitionGap: Frameworks such as TOGAF and ITIL describe architecture and service management, not the repeatable routines to plan, check, and hand off a modernization change.
+  competitionDifferentiation: A modernization operating model with routines for planning, validation, and handoff, delivered as a playbook and tooling.
+expected:
+  opportunityTypes:
+    - digital-service
+    - enterprise-software
+  businessModels:
+    - services
+    - subscription
+    - license
+  customerTerms:
+    - enterprise
+    - enterprises
+    - organization
+    - organizations
+    - organisation
+    - organisations
+    - CIO
+    - CIOs
+    - IT
+    - transformation
+    - modernization
+    - modernisation
+  uspTerms:
+    - routine
+    - routines
+    - repeatable
+    - operating model
+    - handoff
+    - hand off
+    - validation
+  constraintTerms:
+    - sponsorship
+    - management
+    - change
+    - adoption
+    - TOGAF
+    - ITIL
+    - existing
+notes: Drafted by Claude on 2026-12-05 from the upstream labels; handoff and term lists pending review by Remco Oostelaar (ADR 0138).

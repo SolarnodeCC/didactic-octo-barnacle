@@ -75,8 +75,8 @@ Generates a startup concept and a short business case for an opportunity.
 
 - Phase: 3
 - Priority: must
-- Status: planned
-- Source: README Multi-Agent Framework, roadmap phase 3 (Startup Generator), and Core Workflow (Business Case Creation)
+- Status: in-progress
+- Source: README Multi-Agent Framework, roadmap phase 3 (Startup Generator), Core Workflow (Business Case Creation), and ADR 0138
 - Depends on: REQ-AGENT-002, REQ-AGENT-003, REQ-AGENT-004, REQ-AGENT-006
 - Acceptance criteria:
   1. The output matches the contract, including StartupName, BusinessModel, Pricing, USP, NextSteps, and BusinessCase.
@@ -229,8 +229,8 @@ The Startup Generator writes a validation brief for each opportunity (ADR 0040).
 
 - Phase: 3
 - Priority: should
-- Status: planned
-- Source: ADR 0036 option B, ADR 0040, and [evidence levels](../evidence-and-readiness.md)
+- Status: in-progress
+- Source: ADR 0036 option B, ADR 0040, ADR 0138, and [evidence levels](../evidence-and-readiness.md)
 - Depends on: REQ-AGENT-005
 - Acceptance criteria:
   1. The Startup Generator contract holds a `ValidationBrief` with one entry for each of problem, customer, market, reason to win, and why now. Each entry has a `KillQuestion` and a `StopCriterion`.

@@ -1,0 +1,45 @@
+id: gs-startup-generator-033
+publicationFixture: ../../extraction/evals/fixtures/arxiv/2606.06089.json
+candidateRef: ../../extraction/evals/extraction/gs-extraction-036.yaml#0
+researchAnalystRef: ../../analysis/evals/research-analyst/gs-research-analyst-033.yaml
+problemDiscoveryRef: ../../analysis/evals/problem-discovery/gs-problem-discovery-033.yaml
+relevanceRef: ../../analysis/evals/relevance/gs-relevance-033.yaml
+marketAnalysisRef: ../../market/evals/market-analysis/gs-market-analysis-033.yaml
+competitionRef: ../../market/evals/competition/gs-competition-033.yaml
+handoff:
+  relevanceConstraints:
+    - Medical records are special-category data under GDPR
+    - Actuarial models need documented, auditable inputs
+  competitionGap: Claims AI tools target fraud and triage; few turn unstructured notes into variables that actuaries can use in reserving and pricing.
+  competitionDifferentiation: Structured actuarial variables extracted from medical records, adjuster notes, and call transcripts, ready for reserving models.
+expected:
+  opportunityTypes:
+    - ai-solution
+    - saas
+  businessModels:
+    - subscription
+    - usage-based
+    - license
+  customerTerms:
+    - actuary
+    - actuaries
+    - insurer
+    - insurers
+    - reserving
+    - pricing
+    - actuarial
+  uspTerms:
+    - actuarial
+    - unstructured
+    - variables
+    - reserving
+    - structured
+  constraintTerms:
+    - GDPR
+    - medical
+    - special category
+    - privacy
+    - auditable
+    - documented
+    - audit
+notes: Drafted by Claude on 2026-12-05 from the upstream labels; handoff and term lists pending review by Remco Oostelaar (ADR 0138).

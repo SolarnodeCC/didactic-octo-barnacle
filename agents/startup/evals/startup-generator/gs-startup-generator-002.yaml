@@ -1,0 +1,53 @@
+id: gs-startup-generator-002
+publicationFixture: ../../extraction/evals/fixtures/arxiv/2610.40164.json
+candidateRef: ../../extraction/evals/extraction/gs-extraction-002.yaml#0
+researchAnalystRef: ../../analysis/evals/research-analyst/gs-research-analyst-002.yaml
+problemDiscoveryRef: ../../analysis/evals/problem-discovery/gs-problem-discovery-002.yaml
+relevanceRef: ../../analysis/evals/relevance/gs-relevance-002.yaml
+marketAnalysisRef: ../../market/evals/market-analysis/gs-market-analysis-002.yaml
+competitionRef: ../../market/evals/competition/gs-competition-002.yaml
+handoff:
+  relevanceConstraints:
+    - Ownership and traffic data come from licensed third-party sources
+    - Regulators need methods they can defend in public proceedings
+  competitionGap: Ownership monitors describe outlets country by country, without harmonised data or indices weighted by audience traffic.
+  competitionDifferentiation: One harmonised ownership dataset across countries with traffic-weighted concentration indices, including AI search.
+expected:
+  opportunityTypes:
+    - digital-service
+    - saas
+  businessModels:
+    - subscription
+    - license
+    - services
+  customerTerms:
+    - regulator
+    - regulators
+    - regulatory
+    - authority
+    - authorities
+  uspTerms:
+    - harmonised
+    - harmonized
+    - traffic weighted
+    - cross country
+    - across countries
+    - comparable
+    - AI search
+  constraintTerms:
+    - licensed
+    - licence
+    - license
+    - licensing
+    - third party
+    - defensible
+    - defend
+    - methodology
+    - data source
+    - data sources
+  whyNowTerms:
+    - AI search
+    - generative
+    - search engines
+    - audience attention
+notes: Drafted by Claude on 2026-12-05 from the upstream labels; handoff and term lists pending review by Remco Oostelaar (ADR 0138).

@@ -97,3 +97,13 @@ export {
   buildCompetitionPrompt,
   type CompetitionInput,
 } from "./competition.js";
+
+export {
+  STARTUP_GENERATOR_CONTRACT,
+  STARTUP_GENERATOR_PROMPT_VERSION,
+  STARTUP_GENERATOR_SAMPLING,
+  STARTUP_GENERATOR_SYSTEM,
+  buildStartupGeneratorPrompt,
+  startupContextLines,
+  type StartupGeneratorInput,
+} from "./startup-generator.js";

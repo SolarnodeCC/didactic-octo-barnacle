@@ -1,0 +1,50 @@
+id: gs-startup-generator-009
+publicationFixture: ../../extraction/evals/fixtures/arxiv/2609.09356.json
+candidateRef: ../../extraction/evals/extraction/gs-extraction-010.yaml#0
+researchAnalystRef: ../../analysis/evals/research-analyst/gs-research-analyst-009.yaml
+problemDiscoveryRef: ../../analysis/evals/problem-discovery/gs-problem-discovery-009.yaml
+relevanceRef: ../../analysis/evals/relevance/gs-relevance-009.yaml
+marketAnalysisRef: ../../market/evals/market-analysis/gs-market-analysis-009.yaml
+competitionRef: ../../market/evals/competition/gs-competition-009.yaml
+handoff:
+  relevanceConstraints:
+    - Patient messages are health data under GDPR and local law
+    - Clinical protocols must be authored and signed off by clinicians
+  competitionGap: Symptom checkers give patients advice but not an auditable triage that a health service can tune and check against its own clinical protocol.
+  competitionDifferentiation: A rule engine over LLM-extracted symptoms that clinicians can read, audit, and change without retraining.
+expected:
+  opportunityTypes:
+    - ai-solution
+    - saas
+  businessModels:
+    - subscription
+    - usage-based
+  customerTerms:
+    - nurse
+    - nurses
+    - health
+    - care
+    - telehealth
+    - triage
+    - clinic
+    - clinics
+    - NGO
+    - NGOs
+  uspTerms:
+    - rule engine
+    - auditable
+    - transparent
+    - explainable
+    - deterministic
+    - protocol
+  constraintTerms:
+    - GDPR
+    - health data
+    - privacy
+    - consent
+    - clinician
+    - clinicians
+    - sign off
+    - medical
+    - clinical
+notes: Drafted by Claude on 2026-12-05 from the upstream labels; handoff and term lists pending review by Remco Oostelaar (ADR 0138).

@@ -1,0 +1,43 @@
+id: gs-startup-generator-006
+publicationFixture: ../../extraction/evals/fixtures/arxiv/2610.17523.json
+candidateRef: ../../extraction/evals/extraction/gs-extraction-007.yaml#0
+researchAnalystRef: ../../analysis/evals/research-analyst/gs-research-analyst-006.yaml
+problemDiscoveryRef: ../../analysis/evals/problem-discovery/gs-problem-discovery-006.yaml
+relevanceRef: ../../analysis/evals/relevance/gs-relevance-006.yaml
+marketAnalysisRef: ../../market/evals/market-analysis/gs-market-analysis-006.yaml
+competitionRef: ../../market/evals/competition/gs-competition-006.yaml
+handoff:
+  relevanceConstraints:
+    - Each bank keeps its data on premises under banking secrecy and GDPR
+    - Members must agree on governance of the shared model
+  competitionGap: Federated fraud platforms share models across banks but leave the shared model open to poisoned updates from a malicious member.
+  competitionDifferentiation: Robust aggregation that detects and discards poisoned updates before they reach the shared fraud model.
+expected:
+  opportunityTypes:
+    - ai-solution
+    - enterprise-software
+  businessModels:
+    - license
+    - subscription
+  customerTerms:
+    - bank
+    - banks
+    - financial
+    - institution
+    - institutions
+    - fraud
+  uspTerms:
+    - poisoning
+    - poisoned
+    - robust
+    - aggregation
+    - malicious
+  constraintTerms:
+    - GDPR
+    - secrecy
+    - privacy
+    - on premises
+    - governance
+    - consortium
+    - agreement
+notes: Drafted by Claude on 2026-12-05 from the upstream labels; handoff and term lists pending review by Remco Oostelaar (ADR 0138).

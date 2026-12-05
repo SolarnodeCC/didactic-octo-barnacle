@@ -1,0 +1,51 @@
+id: gs-startup-generator-005
+publicationFixture: ../../extraction/evals/fixtures/arxiv/2610.04123.json
+candidateRef: ../../extraction/evals/extraction/gs-extraction-005.yaml#0
+researchAnalystRef: ../../analysis/evals/research-analyst/gs-research-analyst-005.yaml
+problemDiscoveryRef: ../../analysis/evals/problem-discovery/gs-problem-discovery-005.yaml
+relevanceRef: ../../analysis/evals/relevance/gs-relevance-005.yaml
+marketAnalysisRef: ../../market/evals/market-analysis/gs-market-analysis-005.yaml
+competitionRef: ../../market/evals/competition/gs-competition-005.yaml
+handoff:
+  relevanceConstraints:
+    - Adoption needs agreement between institutions, vendors, and supervisors
+    - Model risk rules (supervisory guidance) shape what counts as evidence
+  competitionGap: Benchmarks measure models, not the reliability of agents in financial workflows, and there is no shared profile institutions, vendors, and supervisors can use.
+  competitionDifferentiation: A standard Agent Reliability Profile with an evidence schema that institutions, vendors, and supervisors share.
+expected:
+  opportunityTypes:
+    - saas
+    - digital-service
+  businessModels:
+    - subscription
+    - license
+    - services
+  customerTerms:
+    - bank
+    - banks
+    - financial
+    - institution
+    - institutions
+    - vendor
+    - vendors
+    - regulator
+    - regulators
+    - risk
+  uspTerms:
+    - reliability profile
+    - shared
+    - standard
+    - common language
+    - evidence schema
+    - benchmark
+  constraintTerms:
+    - adoption
+    - agreement
+    - supervisor
+    - supervisors
+    - regulator
+    - regulators
+    - model risk
+    - standard
+    - evidence
+notes: Drafted by Claude on 2026-12-05 from the upstream labels; handoff and term lists pending review by Remco Oostelaar (ADR 0138).

@@ -146,6 +146,7 @@ One decision per file, numbered in order: `NNNN-short-title.md`. A decision is n
 | [0135](0135-model-call-limit-in-a-durable-object.md) | The global model-call limit in a Durable Object | Accepted |
 | [0136](0136-candidate-redrive.md) | Re-drive of candidate runs | Accepted |
 | [0137](0137-research-analyst-novelty-calibration.md) | Research Analyst Novelty calibration (`research-analyst@3`) | Accepted |
+| [0138](0138-startup-generator-evals-on-code-checks.md) | Startup Generator evals on code checks, with a report-only judge | Accepted |
 
 ## When an ADR is needed
 

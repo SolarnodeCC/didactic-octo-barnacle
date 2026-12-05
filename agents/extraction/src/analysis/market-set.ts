@@ -80,7 +80,14 @@ type Frozen = {
 export type MarketAnalysisEntry = z.infer<typeof MarketAnalysisEntrySchema> & Frozen;
 export type CompetitionEntry = z.infer<typeof CompetitionEntrySchema> & Frozen;
 
-function context(dir: string, entry: Refs): MarketContext & { Candidate0: Candidate } {
+/**
+ * The frozen candidate, Research Analyst handoff, and Problem Discovery facts that an entry's
+ * refs name; the Startup Generator set builds its context on the same lines (ADR 0138).
+ */
+export function frozenMarketContext(
+  dir: string,
+  entry: Pick<Refs, "candidateRef" | "researchAnalystRef" | "problemDiscoveryRef">,
+): MarketContext & { Candidate0: Candidate } {
   const candidate = resolveCandidate(dir, entry.candidateRef);
   const ra = readYaml(dir, entry.researchAnalystRef, ResearchAnalystEntrySchema).handoff;
   const pd = readYaml(dir, entry.problemDiscoveryRef, ProblemDiscoveryEntrySchema).expected;
@@ -111,7 +118,7 @@ async function freeze<E extends Refs>(
   manifests: ReadonlyMap<string, SearchRecordingManifest>,
   store: RecordingStore,
 ): Promise<E & Frozen> {
-  const { Candidate0, ...ctx } = context(dir, entry);
+  const { Candidate0, ...ctx } = frozenMarketContext(dir, entry);
   const results: SearchResult[] = [];
   for (const id of entry.searches) {
     const manifest = manifests.get(id);

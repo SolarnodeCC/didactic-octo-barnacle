@@ -9,7 +9,8 @@ import { afterEach, describe, expect, it } from "vitest";
 import { type FactJudge } from "../analysis/eval.js";
 import { loadAnalysisThreshold, loadProblemDiscoverySet } from "../analysis/golden-set.js";
 import { loadThreshold, loadTriageSet } from "../golden-set.js";
-import { ANALYSIS_ROUND, parseBenchmarkArgs, runBenchmarkCommand } from "./cli.js";
+import { loadStartupGeneratorSet, loadStartupThreshold } from "../analysis/startup-set.js";
+import { ANALYSIS_ROUND, STARTUP_ROUND, parseBenchmarkArgs, runBenchmarkCommand } from "./cli.js";
 import {
   formatBenchmarkMarkdown,
   parseCandidate,
@@ -613,5 +614,79 @@ describe("REQ-TEST-005: analysis steps in the benchmark round (ADR 0093)", () =>
       "@cf/google/gemma-4-26b-a4b-it+reasoning=off",
       "@cf/deepseek-ai/deepseek-v4.1-flash-1017",
     ]);
+  });
+});
+
+describe("REQ-AGENT-005: the Startup Generator step of the benchmark (ADR 0138)", () => {
+  const dirs: string[] = [];
+  afterEach(() => {
+    for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
+  });
+
+  it("REQ-AGENT-005: a dry run passes every entry on the labels and reports the brief criteria", async () => {
+    const out = mkdtempSync(join(tmpdir(), "roi-bench-"));
+    dirs.push(out);
+    const args = parseBenchmarkArgs([
+      "--dry-run",
+      "--step",
+      "startup-generator",
+      "--runs",
+      "1",
+      "--out",
+      out,
+    ])!;
+    expect(args.Steps).toEqual(["startup-generator"]);
+    const result = await runBenchmarkCommand(
+      args,
+      {},
+      { Now: () => new Date("2026-12-05T12:00:00Z") },
+    );
+    expect(result.Summaries.map((s) => [s.Model, s.MeanPassRate])).toEqual(
+      (STARTUP_ROUND["startup-generator"] ?? []).map((model) => [model, 1]),
+    );
+    expect(STARTUP_ROUND["startup-generator"]).toEqual(ANALYSIS_ROUND["relevance"]);
+    const entries = loadStartupGeneratorSet().length;
+    expect(result.Summaries[0]?.Runs[0]).toMatchObject({
+      CriteriaPassed: entries * 7,
+      CriteriaJudged: entries * 7,
+      JudgeErrors: 0,
+    });
+    const report = readFileSync(join(out, result.BenchmarkId, "report.md"), "utf8");
+    expect(report).toContain("## Startup Generator brief criteria (judge)");
+    expect(report).toContain("the code checks decide pass or fail (ADR 0138)");
+  });
+
+  it("REQ-AGENT-005: the step needs its golden set and the brief judge", async () => {
+    const plan: BenchmarkPlan = {
+      BenchmarkId: "bench-sg",
+      Steps: ["startup-generator"],
+      Models: { "startup-generator": [MODEL] },
+      Runs: 1,
+      OutputMode: "json-schema",
+      BudgetEur: 1,
+    };
+    const deps = {
+      Ai: new FakeWorkersAi([]),
+      GatewayId: "roi-evals",
+      Prices: prices,
+      MaxAttempts: 1,
+      NewId: () => "id",
+      Now: () => new Date("2026-12-05T12:00:00Z"),
+      Sleep: () => Promise.resolve(),
+    };
+    const inputs = {
+      StartupGenerator: {
+        Entries: loadStartupGeneratorSet().slice(0, 1),
+        Threshold: loadStartupThreshold(),
+      },
+    };
+    await expect(runBenchmark(plan, inputs, deps)).rejects.toThrow(/needs a brief judge/);
+    await expect(
+      runBenchmark(
+        plan,
+        {},
+        { ...deps, BriefJudge: () => () => Promise.resolve({ Ok: false, Error: "x" }) },
+      ),
+    ).rejects.toThrow(/no golden set/);
   });
 });

@@ -1,0 +1,48 @@
+id: gs-startup-generator-001
+publicationFixture: ../../extraction/evals/fixtures/arxiv/2610.40641.json
+candidateRef: ../../extraction/evals/extraction/gs-extraction-001.yaml#0
+researchAnalystRef: ../../analysis/evals/research-analyst/gs-research-analyst-001.yaml
+problemDiscoveryRef: ../../analysis/evals/problem-discovery/gs-problem-discovery-001.yaml
+relevanceRef: ../../analysis/evals/relevance/gs-relevance-001.yaml
+marketAnalysisRef: ../../market/evals/market-analysis/gs-market-analysis-001.yaml
+competitionRef: ../../market/evals/competition/gs-competition-001.yaml
+handoff:
+  relevanceConstraints:
+    - Crop, insurance, and weather records sit with many agencies and need data-sharing agreements
+    - Loss estimates guide public spending, so methods must be transparent and auditable
+  competitionGap: Weather-risk tools forecast hazards and yields, but none states the expected crop-loss share per crop group for a forecast event.
+  competitionDifferentiation: Crop-loss shares per crop group for a forecast event, with sourced figures, for disaster response.
+expected:
+  opportunityTypes:
+    - ai-solution
+    - saas
+  businessModels:
+    - subscription
+    - license
+  customerTerms:
+    - government
+    - governments
+    - agency
+    - agencies
+    - grower
+    - growers
+    - ministry
+    - ministries
+    - disaster
+  uspTerms:
+    - crop loss
+    - crop group
+    - loss share
+    - loss shares
+    - sourced
+    - disaster response
+    - per crop
+  constraintTerms:
+    - data sharing
+    - agreement
+    - agreements
+    - auditable
+    - transparent
+    - transparency
+    - records
+notes: Drafted by Claude on 2026-12-05 from the upstream labels; handoff and term lists pending review by Remco Oostelaar (ADR 0138).

@@ -15,11 +15,15 @@ import {
   RESEARCH_ANALYST_CONTRACT,
   RESEARCH_ANALYST_PROMPT_VERSION,
   RESEARCH_ANALYST_SAMPLING,
+  STARTUP_GENERATOR_CONTRACT,
+  STARTUP_GENERATOR_PROMPT_VERSION,
+  STARTUP_GENERATOR_SAMPLING,
   buildCompetitionPrompt,
   buildMarketAnalysisPrompt,
   buildProblemDiscoveryPrompt,
   buildRelevancePrompt,
   buildResearchAnalystPrompt,
+  buildStartupGeneratorPrompt,
   modelConfig,
   type BuiltPrompt,
   type Sampling,
@@ -35,6 +39,7 @@ import {
   type ResearchAnalystEntry,
 } from "./golden-set.js";
 import { type CompetitionEntry, type MarketAnalysisEntry } from "./market-set.js";
+import { type StartupEntry } from "./startup-set.js";
 
 /**
  * `EntryModelFn`s that run the analysis prompts through `callModel` for the benchmark
@@ -182,5 +187,17 @@ export function competitionModelFn(options: CallModelFnOptions): EntryModelFn<Co
     COMPETITION_CONTRACT,
     (entry: CompetitionEntry) =>
       buildCompetitionPrompt({ ...entry.Context, Results: entry.Results }),
+  );
+}
+
+export function startupGeneratorModelFn(options: CallModelFnOptions): EntryModelFn<StartupEntry> {
+  return stepFn(
+    options,
+    "startup_generator",
+    STARTUP_GENERATOR_PROMPT_VERSION,
+    STARTUP_GENERATOR_SAMPLING,
+    STARTUP_GENERATOR_CONTRACT,
+    // The frozen input of the entry, built from the labels of the earlier agents (ADR 0138).
+    (entry: StartupEntry) => buildStartupGeneratorPrompt(entry.Input),
   );
 }

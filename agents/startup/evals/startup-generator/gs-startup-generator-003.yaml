@@ -1,0 +1,59 @@
+id: gs-startup-generator-003
+publicationFixture: ../../extraction/evals/fixtures/arxiv/2610.40071.json
+candidateRef: ../../extraction/evals/extraction/gs-extraction-003.yaml#0
+researchAnalystRef: ../../analysis/evals/research-analyst/gs-research-analyst-003.yaml
+problemDiscoveryRef: ../../analysis/evals/problem-discovery/gs-problem-discovery-003.yaml
+relevanceRef: ../../analysis/evals/relevance/gs-relevance-003.yaml
+marketAnalysisRef: ../../market/evals/market-analysis/gs-market-analysis-003.yaml
+competitionRef: ../../market/evals/competition/gs-competition-003.yaml
+handoff:
+  relevanceConstraints:
+    - Attestations must fit existing CI and audit tooling
+    - Agent session logs can hold source code and secrets, so retention needs care
+  competitionGap: "Supply-chain attestation covers builds and artefacts, not the sessions of AI coding agents: which model, tools, and decisions produced a change."
+  competitionDifferentiation: Signed attestations of each agent session, tied to the commit, checked by policy as code.
+expected:
+  opportunityTypes:
+    - enterprise-software
+    - saas
+  businessModels:
+    - subscription
+    - usage-based
+    - license
+  customerTerms:
+    - engineering
+    - platform
+    - compliance
+    - security
+    - organization
+    - organizations
+    - organisation
+    - organisations
+    - enterprise
+    - enterprises
+    - team
+    - teams
+  uspTerms:
+    - attestation
+    - attestations
+    - signed
+    - agent session
+    - agent sessions
+    - provenance
+    - policy
+  constraintTerms:
+    - CI
+    - pipeline
+    - pipelines
+    - integration
+    - integrate
+    - audit
+    - secrets
+    - retention
+    - sensitive
+  whyNowTerms:
+    - AI agents
+    - coding agents
+    - agents
+    - pull requests
+notes: Drafted by Claude on 2026-12-05 from the upstream labels; handoff and term lists pending review by Remco Oostelaar (ADR 0138).

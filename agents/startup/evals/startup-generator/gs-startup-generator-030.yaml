@@ -1,0 +1,45 @@
+id: gs-startup-generator-030
+publicationFixture: ../../extraction/evals/fixtures/arxiv/2608.22569.json
+candidateRef: ../../extraction/evals/extraction/gs-extraction-033.yaml#0
+researchAnalystRef: ../../analysis/evals/research-analyst/gs-research-analyst-030.yaml
+problemDiscoveryRef: ../../analysis/evals/problem-discovery/gs-problem-discovery-030.yaml
+relevanceRef: ../../analysis/evals/relevance/gs-relevance-030.yaml
+marketAnalysisRef: ../../market/evals/market-analysis/gs-market-analysis-030.yaml
+competitionRef: ../../market/evals/competition/gs-competition-030.yaml
+handoff:
+  relevanceConstraints:
+    - Integration with airline operations and MRO systems
+    - Planners must trust and override the schedule
+  competitionGap: Airline planning suites assign tails and plan maintenance in separate modules, so health forecasts do not shape the schedule.
+  competitionDifferentiation: Joint tail assignment and maintenance planning that uses remaining-useful-life forecasts.
+expected:
+  opportunityTypes:
+    - enterprise-software
+    - ai-solution
+  businessModels:
+    - license
+    - subscription
+  customerTerms:
+    - airline
+    - airlines
+    - operations
+    - planner
+    - planners
+    - carrier
+    - carriers
+  uspTerms:
+    - joint
+    - integrated
+    - together
+    - remaining useful life
+    - RUL
+    - health
+  constraintTerms:
+    - integration
+    - MRO
+    - systems
+    - planner
+    - planners
+    - override
+    - trust
+notes: Drafted by Claude on 2026-12-05 from the upstream labels; handoff and term lists pending review by Remco Oostelaar (ADR 0138).

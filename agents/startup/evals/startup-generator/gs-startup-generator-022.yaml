@@ -1,0 +1,48 @@
+id: gs-startup-generator-022
+publicationFixture: ../../extraction/evals/fixtures/arxiv/2608.26911.json
+candidateRef: ../../extraction/evals/extraction/gs-extraction-025.yaml#0
+researchAnalystRef: ../../analysis/evals/research-analyst/gs-research-analyst-022.yaml
+problemDiscoveryRef: ../../analysis/evals/problem-discovery/gs-problem-discovery-022.yaml
+relevanceRef: ../../analysis/evals/relevance/gs-relevance-022.yaml
+marketAnalysisRef: ../../market/evals/market-analysis/gs-market-analysis-022.yaml
+competitionRef: ../../market/evals/competition/gs-competition-022.yaml
+handoff:
+  relevanceConstraints:
+    - Manufacturers control vehicle data access under type-approval rules
+    - Cybersecurity rules (UNECE R155) govern diagnostic access
+  competitionGap: Independent diagnostic tools cover common faults, while advanced functions stay with manufacturer tools and dealers.
+  competitionDifferentiation: A federated diagnostics hub that gives independent workshops advanced functions through secure data exchange with manufacturers.
+expected:
+  opportunityTypes:
+    - digital-service
+    - saas
+  businessModels:
+    - subscription
+    - marketplace
+    - usage-based
+  customerTerms:
+    - workshop
+    - workshops
+    - garage
+    - garages
+    - independent
+    - repairer
+    - repairers
+    - aftermarket
+  uspTerms:
+    - federated
+    - advanced
+    - independent
+    - secure
+    - hub
+    - access
+  constraintTerms:
+    - manufacturer
+    - manufacturers
+    - access
+    - data access
+    - cybersecurity
+    - security
+    - R155
+    - type approval
+notes: Drafted by Claude on 2026-12-05 from the upstream labels; handoff and term lists pending review by Remco Oostelaar (ADR 0138).

@@ -2,7 +2,8 @@
 """Check the golden sets under agents/*/evals (REQ-TEST-005, REQ-TEST-006).
 
 Paths in analysis entries are relative to agents/analysis/evals; paths in triage and extraction entries are relative to agents/extraction/evals;
-paths in market entries are relative to agents/market/evals, whose searches name manifests in agents/market/evals/recordings (ADR 0129).
+paths in market entries are relative to agents/market/evals, whose searches name manifests in agents/market/evals/recordings (ADR 0129);
+paths in Startup Generator entries are relative to agents/startup/evals (ADR 0138).
 
 Checks references, verbatim extraction quotes, the triage rule, range widths, enums, and the coverage of
 the eight target industries. It reads files only and never calls a model.
@@ -21,6 +22,7 @@ ROOT = Path(__file__).resolve().parent.parent
 EXT = ROOT / "agents/extraction/evals"
 ANA = ROOT / "agents/analysis/evals"
 MKT = ROOT / "agents/market/evals"
+SUP = ROOT / "agents/startup/evals"
 RECORDING_ID = re.compile(r"^rec-\d{4}$")
 INDUSTRIES = [
     "automotive", "aerospace-defense", "consumer-retail", "energy-utilities",
@@ -35,6 +37,15 @@ MIN_ENTRIES = 20
 MIN_EMPTY_EXTRACTIONS = 3
 MAX_SAM_RATIO = 100  # one order of magnitude either way of the estimate (ADR 0129)
 MAX_CAGR_WIDTH = 20
+OPPORTUNITY_TYPES = {"saas", "ai-solution", "enterprise-software", "digital-service"}
+BUSINESS_MODELS = {"subscription", "usage-based", "license", "services", "marketplace"}
+STARTUP_REFS = {
+    "researchAnalystRef": "research-analyst",
+    "problemDiscoveryRef": "problem-discovery",
+    "relevanceRef": "relevance",
+    "marketAnalysisRef": "market-analysis",
+    "competitionRef": "competition",
+}
 
 errors: list[str] = []
 
@@ -379,11 +390,81 @@ def market(candidates: dict[str, tuple[Path, list]]) -> None:
                 err(MKT / kind, f"no entry for industry {industry}")
 
 
+def terms(value, low: int = 1) -> bool:
+    return isinstance(value, list) and len(value) >= low and all(isinstance(t, str) and t.strip() for t in value)
+
+
+def startup(candidates: dict[str, tuple[Path, list]]) -> None:
+    """Startup Generator (ADR 0138): refs of the same number, the handoff, enums, term lists, why-now, and industries."""
+    kind = "startup-generator"
+    files = sorted((SUP / kind).glob(f"gs-{kind}-*.yaml"))
+    industries: set[str] = set()
+    for path in files:
+        entry = load(path)
+        if not isinstance(entry, dict):
+            continue
+        check_id(path, entry)
+        number = path.stem.rsplit("-", 1)[-1]
+        if not (SUP / str(entry.get("publicationFixture", ""))).resolve().is_file():
+            err(path, "publicationFixture not found")
+        ref = str(entry.get("candidateRef", ""))
+        file_part, _, index = ref.partition("#")
+        name = Path(file_part).name
+        if name not in candidates or not index.isdigit() or int(index) >= len(candidates[name][1]):
+            err(path, f"candidateRef {ref!r} does not point to a candidate")
+            candidate = None
+        elif (SUP / file_part).resolve() != candidates[name][0].resolve():
+            err(path, f"candidateRef {ref!r} does not resolve to the extraction entry")
+            candidate = None
+        else:
+            candidate = candidates[name][1][int(index)]
+        for ref_key, upstream in STARTUP_REFS.items():
+            target = SUP / str(entry.get(ref_key, ""))
+            if not target.resolve().is_file():
+                err(path, f"{ref_key} not found")
+            elif target.name != f"gs-{upstream}-{number}.yaml":
+                err(path, f"{ref_key} must name the {upstream} entry {number}")
+            elif str((load(target) or {}).get("candidateRef", "")).split("/")[-1] != ref.split("/")[-1]:
+                err(path, f"{ref_key} reads another candidate")
+        analyst = SUP / str(entry.get("researchAnalystRef", ""))
+        if analyst.resolve().is_file():
+            industries.update((load(analyst) or {}).get("handoff", {}).get("industry", []))
+        handoff = entry.get("handoff") or {}
+        constraints = handoff.get("relevanceConstraints")
+        if not (terms(constraints) and len(constraints) <= 3):
+            err(path, "handoff relevanceConstraints needs 1 to 3 items")
+        for key in ("competitionGap", "competitionDifferentiation"):
+            if not (isinstance(handoff.get(key), str) and handoff[key].strip()):
+                err(path, f"handoff {key} is missing")
+        exp = entry.get("expected") or {}
+        types = exp.get("opportunityTypes")
+        if not (isinstance(types, list) and 1 <= len(types) <= 2 and set(types) <= OPPORTUNITY_TYPES):
+            err(path, "opportunityTypes needs 1 to 2 valid opportunity types")
+        models = exp.get("businessModels")
+        if not (isinstance(models, list) and 1 <= len(models) <= 3 and set(models) <= BUSINESS_MODELS):
+            err(path, "businessModels needs 1 to 3 valid business models")
+        for key in ("customerTerms", "uspTerms", "constraintTerms"):
+            if not terms(exp.get(key)):
+                err(path, f"{key} must be a non-empty list of terms")
+        if candidate is not None:
+            trigger = bool(isinstance(candidate, dict) and candidate.get("whyNow"))
+            if trigger and not terms(exp.get("whyNowTerms")):
+                err(path, "the candidate names a why-now trigger, so whyNowTerms is needed")
+            if not trigger and "whyNowTerms" in exp:
+                err(path, "the candidate names no why-now trigger, so whyNowTerms must be absent")
+    if len(files) < MIN_ENTRIES:
+        err(SUP / kind, f"{len(files)} entries, minimum {MIN_ENTRIES}")
+    for industry in INDUSTRIES:
+        if industry not in industries:
+            err(SUP / kind, f"no entry for industry {industry}")
+
+
 def main() -> int:
     accepted = triage()
     candidates = extraction(accepted)
     analysis(candidates)
     market(candidates)
+    startup(candidates)
     if errors:
         print("\n".join(errors))
         print(f"golden sets: {len(errors)} problem(s)")

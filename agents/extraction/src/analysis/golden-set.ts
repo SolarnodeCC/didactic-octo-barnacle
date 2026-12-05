@@ -63,7 +63,7 @@ export const ProblemDiscoveryEntrySchema = z.object({
   }),
 });
 
-const RelevanceEntrySchema = z.object({
+export const RelevanceEntrySchema = z.object({
   id: z.string(),
   publicationFixture: z.string(),
   candidateRef: z.string(),

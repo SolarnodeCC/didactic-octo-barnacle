@@ -1,0 +1,47 @@
+id: gs-startup-generator-010
+publicationFixture: ../../extraction/evals/fixtures/arxiv/2610.26913.json
+candidateRef: ../../extraction/evals/extraction/gs-extraction-011.yaml#0
+researchAnalystRef: ../../analysis/evals/research-analyst/gs-research-analyst-010.yaml
+problemDiscoveryRef: ../../analysis/evals/problem-discovery/gs-problem-discovery-010.yaml
+relevanceRef: ../../analysis/evals/relevance/gs-relevance-010.yaml
+marketAnalysisRef: ../../market/evals/market-analysis/gs-market-analysis-010.yaml
+competitionRef: ../../market/evals/competition/gs-competition-010.yaml
+handoff:
+  relevanceConstraints:
+    - Clinical use may require CE marking under the Medical Device Regulation
+    - Integration with PACS and hospital IT is slow to procure
+  competitionGap: Report-structuring tools run in the cloud or need GPUs, which privacy-bound and offline radiology departments cannot use.
+  competitionDifferentiation: Structured reports from dictation on a laptop CPU, offline, grounded in SNOMED CT.
+expected:
+  opportunityTypes:
+    - ai-solution
+    - enterprise-software
+  businessModels:
+    - license
+    - subscription
+  customerTerms:
+    - radiologist
+    - radiologists
+    - radiology
+    - hospital
+    - hospitals
+    - department
+    - departments
+  uspTerms:
+    - offline
+    - edge
+    - on device
+    - laptop
+    - CPU
+    - privacy
+    - local
+  constraintTerms:
+    - MDR
+    - medical device
+    - CE
+    - certification
+    - PACS
+    - integration
+    - hospital IT
+    - procurement
+notes: Drafted by Claude on 2026-12-05 from the upstream labels; handoff and term lists pending review by Remco Oostelaar (ADR 0138).

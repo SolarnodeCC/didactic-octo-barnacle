@@ -1,0 +1,49 @@
+id: gs-startup-generator-028
+publicationFixture: ../../extraction/evals/fixtures/arxiv/2604.26150.json
+candidateRef: ../../extraction/evals/extraction/gs-extraction-031.yaml#0
+researchAnalystRef: ../../analysis/evals/research-analyst/gs-research-analyst-028.yaml
+problemDiscoveryRef: ../../analysis/evals/problem-discovery/gs-problem-discovery-028.yaml
+relevanceRef: ../../analysis/evals/relevance/gs-relevance-028.yaml
+marketAnalysisRef: ../../market/evals/market-analysis/gs-market-analysis-028.yaml
+competitionRef: ../../market/evals/competition/gs-competition-028.yaml
+handoff:
+  relevanceConstraints:
+    - Shutoff decisions are regulated and must be explainable to regulators and communities
+    - Needs utility network and weather data
+  competitionGap: Wildfire risk tools map ignition risk, while shutoff planning still rests on optimisation with simple line-failure assumptions.
+  competitionDifferentiation: Shutoff decisions learned against realistic ignition-risk models, weighing wildfire risk against customer outages.
+expected:
+  opportunityTypes:
+    - ai-solution
+    - enterprise-software
+  businessModels:
+    - license
+    - subscription
+  customerTerms:
+    - utility
+    - utilities
+    - grid
+    - operator
+    - operators
+    - wildfire
+  uspTerms:
+    - realistic
+    - reinforcement
+    - learned
+    - risk model
+    - risk models
+    - trade off
+    - outage
+  constraintTerms:
+    - regulated
+    - regulator
+    - regulators
+    - explainable
+    - communities
+    - community
+    - data
+  whyNowTerms:
+    - wildfire
+    - ignition
+    - ignitions
+notes: Drafted by Claude on 2026-12-05 from the upstream labels; handoff and term lists pending review by Remco Oostelaar (ADR 0138).

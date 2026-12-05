@@ -1,0 +1,48 @@
+id: gs-startup-generator-025
+publicationFixture: ../../extraction/evals/fixtures/arxiv/2606.13741.json
+candidateRef: ../../extraction/evals/extraction/gs-extraction-028.yaml#0
+researchAnalystRef: ../../analysis/evals/research-analyst/gs-research-analyst-025.yaml
+problemDiscoveryRef: ../../analysis/evals/problem-discovery/gs-problem-discovery-025.yaml
+relevanceRef: ../../analysis/evals/relevance/gs-relevance-025.yaml
+marketAnalysisRef: ../../market/evals/market-analysis/gs-market-analysis-025.yaml
+competitionRef: ../../market/evals/competition/gs-competition-025.yaml
+handoff:
+  relevanceConstraints:
+    - Needs daily sales, stock, and campaign data
+    - Merchandisers keep final say over prices
+  competitionGap: Pricing tools for fashion work weekly or need manual steps, which makes each campaign pricing decision slow.
+  competitionDifferentiation: Daily forecast-then-optimize campaign pricing that decides in minutes, balancing profit and stock targets.
+expected:
+  opportunityTypes:
+    - saas
+    - ai-solution
+  businessModels:
+    - subscription
+    - usage-based
+    - license
+  customerTerms:
+    - fashion
+    - retailer
+    - retailers
+    - e commerce
+    - ecommerce
+    - online
+    - pricing
+  uspTerms:
+    - daily
+    - minutes
+    - campaign
+    - profit
+    - optimize
+    - optimise
+    - optimization
+    - optimisation
+  constraintTerms:
+    - data
+    - stock
+    - merchandiser
+    - merchandisers
+    - approval
+    - final say
+    - override
+notes: Drafted by Claude on 2026-12-05 from the upstream labels; handoff and term lists pending review by Remco Oostelaar (ADR 0138).

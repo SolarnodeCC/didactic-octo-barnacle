@@ -15,6 +15,7 @@ EXTRACTION = f"{EXT}/extraction/gs-extraction-001.yaml"
 ANALYST = "agents/analysis/evals/research-analyst/gs-research-analyst-001.yaml"
 MARKET = "agents/market/evals/market-analysis/gs-market-analysis-001.yaml"
 COMPETITION = "agents/market/evals/competition/gs-competition-001.yaml"
+STARTUP = "agents/startup/evals/startup-generator/gs-startup-generator-001.yaml"
 
 
 class GoldenSetsTest(ScriptTestCase):
@@ -118,6 +119,22 @@ class GoldenSetsTest(ScriptTestCase):
     def test_req_agent_004_fails_on_a_research_analyst_reference_that_points_nowhere(self) -> None:
         self.replace(COMPETITION, "gs-research-analyst-001.yaml", "gs-research-analyst-999.yaml")
         self.assert_fails_with("gs-competition-001.yaml: researchAnalystRef not found")
+
+    def test_req_agent_005_fails_on_a_startup_reference_to_another_entry(self) -> None:
+        self.replace(STARTUP, "gs-relevance-001.yaml", "gs-relevance-002.yaml")
+        self.assert_fails_with("gs-startup-generator-001.yaml: relevanceRef must name the relevance entry 001")
+
+    def test_req_agent_005_fails_on_an_unknown_opportunity_type(self) -> None:
+        self.replace(STARTUP, "    - ai-solution\n", "    - hardware\n")
+        self.assert_fails_with("gs-startup-generator-001.yaml: opportunityTypes needs 1 to 2 valid opportunity types")
+
+    def test_req_agent_015_fails_on_why_now_terms_for_a_candidate_without_a_trigger(self) -> None:
+        self.replace(STARTUP, "notes:", "  whyNowTerms:\n    - now\nnotes:")
+        self.assert_fails_with("gs-startup-generator-001.yaml: the candidate names no why-now trigger, so whyNowTerms must be absent")
+
+    def test_req_agent_005_fails_on_an_empty_handoff_gap(self) -> None:
+        self.replace(STARTUP, "  competitionGap: Weather-risk", "  competitionGap: ''\n  unused: Weather-risk")
+        self.assert_fails_with("gs-startup-generator-001.yaml: handoff competitionGap is missing")
 
 
 class QuoteNormalisationTest(unittest.TestCase):
