@@ -123,7 +123,7 @@ export type StartupEvalReport = EvalReport & {
  * criterion of the rubric passed by the judge (a judge error then fails the entry). With it off,
  * criterion and judge failures are listed but do not fail.
  */
-export async function runStartupGeneratorEval(
+export async function gradeStartupGenerator(
   entries: readonly StartupEntry[],
   model: EntryModelFn<StartupEntry>,
   judge: BriefJudge,
@@ -236,7 +236,7 @@ const CriteriaSchema = z.object({
 });
 const CRITERIA_FORMAT = zodOutputFormat(CriteriaSchema);
 
-/** The frozen input and the graded parts of one output, as the judge reads them. */
+/** The text the judge reads: the frozen input and the graded parts of one output. */
 export function briefJudgeUserText(
   input: StartupGeneratorInput,
   out: StartupGeneratorOutput,

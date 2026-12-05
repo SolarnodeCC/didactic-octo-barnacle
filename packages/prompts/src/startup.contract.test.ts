@@ -80,7 +80,7 @@ const output = {
   },
   ValidationBrief: {
     Problem: brief("the outage cost"),
-    Customer: brief("the asset manager as buyer"),
+    Customer: brief("the asset manager who buys"),
     Market: brief("the EU SAM"),
     ReasonToWin: brief("prediction over monitoring"),
     WhyNow: brief("the 2027 reporting duty"),

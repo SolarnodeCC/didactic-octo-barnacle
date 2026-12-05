@@ -94,7 +94,7 @@ export const ANALYSIS_ROUND: Partial<Record<BenchmarkStep, string[]>> = {
   relevance: ANALYSIS_CANDIDATES,
 };
 
-/** The Startup Generator round (ADR 0138): the same two candidates as the analysis round. */
+/** The Startup Generator round (ADR 0138): the two candidates of the analysis round. */
 export const STARTUP_ROUND: Partial<Record<BenchmarkStep, string[]>> = {
   "startup-generator": ANALYSIS_CANDIDATES,
 };

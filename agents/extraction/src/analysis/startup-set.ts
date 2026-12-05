@@ -63,7 +63,7 @@ export type StartupEntry = z.infer<typeof StartupEntrySchema> & {
 /** The geometric middle of a range, so a range of two decades gives one decade either side. */
 const geometricMiddle = ([low, high]: readonly [number, number]): number => Math.sqrt(low * high);
 
-/** The frozen input of one entry, as `agents/startup/evals/README.md` describes it. */
+/** The frozen input of one entry; `agents/startup/evals/README.md` describes how it is built. */
 export function frozenStartupInput(
   dir: string,
   entry: z.infer<typeof StartupEntrySchema>,

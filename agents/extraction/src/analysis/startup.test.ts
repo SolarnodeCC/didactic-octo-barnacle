@@ -5,7 +5,7 @@ import {
   BRIEF_CRITERIA,
   claimsValidation,
   labelledStartupOutput,
-  runStartupGeneratorEval,
+  gradeStartupGenerator,
   startupFailures,
   type BriefJudge,
 } from "./startup.js";
@@ -55,7 +55,7 @@ describe("REQ-TEST-005: the Startup Generator golden set (ADR 0138)", () => {
 
 describe("REQ-AGENT-005: the Startup Generator eval on code checks (ADR 0138)", () => {
   it("REQ-AGENT-005: an output built from each entry's own labels passes every entry", async () => {
-    const result = await runStartupGeneratorEval(
+    const result = await gradeStartupGenerator(
       entries,
       (e) => Promise.resolve(labelledStartupOutput(e)),
       allPass,
@@ -142,15 +142,15 @@ describe("REQ-AGENT-005: the Startup Generator eval on code checks (ADR 0138)", 
       Promise.resolve({ Ok: true, Passed: BRIEF_CRITERIA.map((_, i) => i !== 2) });
     const broken: BriefJudge = () => Promise.resolve({ Ok: false, Error: "402" });
     const model = () => Promise.resolve(labelledStartupOutput(e));
-    const graded = await runStartupGeneratorEval([e], model, failing, threshold);
+    const graded = await gradeStartupGenerator([e], model, failing, threshold);
     expect(graded.Entries[0]).toMatchObject({
       Passed: true,
       Failures: ["criterion:brief:problem"],
     });
     expect(graded).toMatchObject({ CriteriaPassed: 6, CriteriaJudged: 7 });
-    const gated = await runStartupGeneratorEval([e], model, failing, threshold, true);
+    const gated = await gradeStartupGenerator([e], model, failing, threshold, true);
     expect(gated.Entries[0]?.Passed).toBe(false);
-    const errored = await runStartupGeneratorEval([e], model, broken, threshold);
+    const errored = await gradeStartupGenerator([e], model, broken, threshold);
     expect(errored).toMatchObject({ JudgeErrors: 1, PassRate: 1 });
   });
 
@@ -161,7 +161,7 @@ describe("REQ-AGENT-005: the Startup Generator eval on code checks (ADR 0138)", 
       judged += 1;
       return allPass({ EntryId: e.id, Input: e.Input, Output: labelledStartupOutput(e) });
     };
-    const result = await runStartupGeneratorEval(
+    const result = await gradeStartupGenerator(
       [e],
       () => Promise.resolve({ ...labelledStartupOutput(e), NextSteps: [] }),
       counting,

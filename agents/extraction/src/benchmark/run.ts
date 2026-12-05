@@ -41,11 +41,7 @@ import {
   researchAnalystModelFn,
   startupGeneratorModelFn,
 } from "../analysis/model-fn.js";
-import {
-  STARTUP_JUDGE_GATE,
-  runStartupGeneratorEval,
-  type BriefJudge,
-} from "../analysis/startup.js";
+import { STARTUP_JUDGE_GATE, gradeStartupGenerator, type BriefJudge } from "../analysis/startup.js";
 import { type StartupEntry } from "../analysis/startup-set.js";
 
 /**
@@ -575,7 +571,7 @@ export async function runBenchmark(
             OnRecord: (record) => usage.JudgeRecords.push(record),
           });
           const set = need(inputs.StartupGenerator, step);
-          const sg = await runStartupGeneratorEval(
+          const sg = await gradeStartupGenerator(
             set.Entries,
             startupGeneratorModelFn(options),
             judge,

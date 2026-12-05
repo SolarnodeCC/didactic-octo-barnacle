@@ -41,7 +41,7 @@ export const STARTUP_GENERATOR_SYSTEM = [
   "StartupName: a working title of at most 40 characters, not checked for trademarks.",
   "OpportunityType: saas, ai-solution, enterprise-software, or digital-service.",
   "ValueProposition: at most 280 characters: what the customer gets and which pain it removes.",
-  "TargetCustomer: at most 120 characters, the customer of Problem Discovery, named as specifically as the inputs allow.",
+  "TargetCustomer: at most 120 characters, the customer of Problem Discovery, named in the most specific terms the inputs allow.",
   "BusinessModel: subscription, usage-based, license, services, or marketplace.",
   'Pricing: {"Model": per-user, per-usage, flat, or tiered, "Price": {"Amount": number, "Currency": "EUR"}, "Unit": at most 40 characters, for example "user per month"}. Prices are in EUR and above zero.',
   "USP: at most 280 characters, built on the Competition gap and differentiation; do not claim an advantage over a named competitor that the inputs do not support.",
@@ -50,7 +50,7 @@ export const STARTUP_GENERATOR_SYSTEM = [
   "BusinessCase: Summary at most 600 characters; KeyAssumptions and KeyRisks, two to five items each, at most 200 characters each.",
   "",
   "Rules:",
-  "- Stay within the research finding. A feature or claim that the finding does not support is listed in KeyAssumptions, not presented as fact.",
+  "- Stay within the research finding. A feature or claim that the finding does not support is listed in KeyAssumptions and never presented in the form of a fact.",
   "- The Relevance constraints and implementation effort shape KeyRisks and NextSteps: name the consent, regulation, data, or specialist-skill constraint that applies.",
   "",
   "ValidationBrief: one entry each for Problem, Customer, Market, ReasonToWin, and WhyNow. Each entry has a KillQuestion (at most 200 characters): the one question whose answer would show the element false; and a StopCriterion (at most 200 characters): the result that means dropping the opportunity.",
@@ -69,7 +69,7 @@ function money(value: Money): string {
   return `${value.Amount.toLocaleString("en-US")} ${value.Currency}`;
 }
 
-/** The later-step outputs as plain lines, after the shared candidate context. */
+/** The later-step outputs in plain lines, after the shared candidate context. */
 export function startupContextLines(input: StartupGeneratorInput): string[] {
   const ma = input.MarketAnalysis;
   const co = input.Competition;
