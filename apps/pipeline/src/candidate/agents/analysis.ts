@@ -104,7 +104,7 @@ async function relatedPublications(
 }
 
 /**
- * Research Analyst (REQ-AGENT-001, `research-analyst@2`): the title, abstract, finding,
+ * Research Analyst (REQ-AGENT-001, `research-analyst@3`): the title, abstract, finding,
  * customer, and the ten nearest publications. `RelatedPublicationIds` must name publications it
  * received; they become `related-publication` evidence for `Novelty`, or a `none-found` item
  * when the list is empty (docs/kt/agents/research-analyst.md).

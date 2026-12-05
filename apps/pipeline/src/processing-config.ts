@@ -189,7 +189,7 @@ export const DEFAULT_PROCESSING_CONFIG: ProcessingConfig = {
   AgentModels: {
     research_analyst: {
       Model: DEEPSEEK,
-      PromptVersion: "research-analyst@2",
+      PromptVersion: "research-analyst@3",
       OutputMode: "json-schema",
     },
     problem_discovery: {

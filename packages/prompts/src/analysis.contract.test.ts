@@ -89,11 +89,23 @@ const relInput: RelevanceInput = {
   },
 };
 
-describe("REQ-AGENT-001: the research-analyst@2 prompt", () => {
+describe("REQ-AGENT-001: the research-analyst@3 prompt", () => {
   it("REQ-AGENT-001: care providers and cross-industry software are other (research-analyst@2, ADR 0100)", () => {
-    expect(RESEARCH_ANALYST_PROMPT_VERSION).toBe("research-analyst@2");
+    expect(RESEARCH_ANALYST_PROMPT_VERSION).toBe("research-analyst@3");
     expect(RESEARCH_ANALYST_SYSTEM).toContain(
       "Care providers (hospitals, clinics, nurses, health systems) and software that serves organizations of every industry alike are other.",
+    );
+  });
+
+  it("REQ-AGENT-001: research-analyst@3 judges Novelty by the method, not by gaps in the related list (ADR 0137)", () => {
+    expect(RESEARCH_ANALYST_SYSTEM).toContain(
+      "Judge Novelty by what is new in the method or the finding, not by a gap in the related publications",
+    );
+    expect(RESEARCH_ANALYST_SYSTEM).toContain(
+      "A system, pipeline, or framework that combines known methods or components is incremental (20-49), even when the combination itself is new",
+    );
+    expect(RESEARCH_ANALYST_SYSTEM).toContain(
+      "Deployment, scale, latency, A/B gains, and other operational results bear on Maturity, not on Novelty.",
     );
   });
 
@@ -143,7 +155,7 @@ describe("REQ-AGENT-001: the research-analyst@2 prompt", () => {
       Contract: RESEARCH_ANALYST_CONTRACT,
       StepName: "research-analyst",
     });
-    expect(ok.Result).toMatchObject({ Ok: true, PromptVersion: "research-analyst@2" });
+    expect(ok.Result).toMatchObject({ Ok: true, PromptVersion: "research-analyst@3" });
     const bad = await runStep({
       Replies: always({ ...output, Score: 3 }),
       Config: config,
