@@ -14,7 +14,7 @@ Where the evidence of the phase 2 exit is collected (WP11 of the [build plan](bu
 
 | Item | Evidence | Where it runs | Status |
 |---|---|---|---|
-| Recall at 10 of at least 0.8 (WP5) | The recall report on the configured embedding model (ADR 0057), `pnpm --filter @roi/agent-extraction run recall` | `evals`, needs a Workers AI token and the `roi-evals` AI Gateway | open: on 2026-11-28 the account token was valid, but the account had no `roi-evals` gateway (only `roi-staging`); create it, then run |
+| Recall at 10 of at least 0.8 (WP5) | The recall report on the configured embedding model (ADR 0057), `pnpm --filter @roi/agent-extraction run recall` | `evals`, needs a Workers AI token and the `roi-evals` AI Gateway | open: `roi-evals` created on 2026-12-05; the first run on 2026-12-05 measured 0.600 for `@cf/baai/bge-base-en-v1.5` (34 queries), not passed. The labels are word-overlap rankings ([AI evals](../test/ai-evals.md)); the owner decides between relabelling the corpus by meaning and the embedding benchmark of ADR 0010 |
 | Triage meets its golden-set threshold (WP6) | Eval rerun on `model.triage` and `triage@2` | `evals` | open |
 | Extraction meets its golden-set threshold (WP7) | Eval rerun on `model.extraction` and `extraction@4` | `evals` | open |
 | Candidates within the daily budget (WP9) | Seven staging days with no budget stop, or a stop that worked as REQ-NFR-005 AC2 says; cost per publication and per opportunity in each daily report | staging | open: day 1 started on 2026-11-28 |
