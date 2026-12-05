@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createAgentSteps, type AgentStepDeps, type NeighbourSearch } from "./index.js";
 import { handleCandidateRun } from "../run-consumer.js";
 import { STUB_OUTPUTS } from "../stub-outputs.js";
+import { redriveCandidates } from "../../recovery/candidate-redrive.js";
 import { DEFAULT_PROCESSING_CONFIG } from "../../processing-config.js";
 import { PRICE_TABLE } from "../../prices.js";
 import { candidateRunEnvelope } from "../../queue/deps.js";
@@ -523,6 +524,53 @@ describe("REQ-AGENT-016: a failed real step is recorded for the re-drive", () =>
     expect(rows(h, "SELECT step, failure_class FROM redrive")).toEqual([
       { step: "relevance", failure_class: "transient" },
     ]);
+  });
+
+  it("REQ-AGENT-016: AC1 the WP2 exit test: a failed real step is re-driven the next day and the candidate is scored", async () => {
+    const down: FakeReply = { Kind: "error", Status: 503 };
+    const {
+      Harness: h,
+      Ai: ai,
+      SearchRequests,
+    } = setup({
+      Replies: { relevance: [down, down, down, output(answer("Relevance"))] },
+    });
+    await handleCandidateRun(h.Deps, candidateRunEnvelope(CANDIDATE, "run_1"));
+    expect(rows(h, "SELECT status FROM pipeline_run")).toEqual([{ status: "incomplete" }]);
+    expect(rows(h, "SELECT pipeline_status FROM opportunity")).toEqual([
+      { pipeline_status: "incomplete" },
+    ]);
+
+    const nextDay = "2026-12-05";
+    h.Clock.Now = `${nextDay}T07:00:00.000Z`;
+    expect(await redriveCandidates(h.Deps, nextDay)).toMatchObject({ Counts: { Redriven: 1 } });
+
+    expect(h.Workflows.map((workflow) => workflow.Id)).toEqual([
+      `pr_${CANDIDATE}`,
+      `pr_${CANDIDATE}-r1`,
+    ]);
+    expect(h.Workflows[1]?.Error).toBeUndefined();
+    expect(rows(h, "SELECT pipeline_status FROM opportunity")).toEqual([
+      { pipeline_status: "complete" },
+    ]);
+    expect(h.Count("score")).toBe(1);
+    // The completed steps were not run again: no second call and no second output (AC1).
+    expect(ai.Remaining).toEqual({
+      research_analyst: 0,
+      problem_discovery: 0,
+      market_analysis: 0,
+      competition: 0,
+      relevance: 0,
+    });
+    for (const step of ["research_analyst", "problem_discovery"]) {
+      expect(ai.callsOf(step)).toHaveLength(1);
+    }
+    expect(ai.callsOf("market_analysis")).toHaveLength(2);
+    expect(SearchRequests).toHaveLength(2);
+    expect(
+      rows(h, "SELECT agent, COUNT(*) AS n FROM agent_output GROUP BY agent HAVING n > 1"),
+    ).toEqual([]);
+    expect(rows(h, "SELECT count FROM redrive")).toEqual([{ count: 1 }]);
   });
 
   it("REQ-AGENT-013: without a search key Market Analysis and Competition fail as provider errors", async () => {

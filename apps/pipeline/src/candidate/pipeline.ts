@@ -145,6 +145,8 @@ function completeStepStatement(
  * a spent budget is transient, an invalid output is a content failure that waits for a model or
  * prompt change. Any other error, such as a failed database write, is transient, so the
  * candidate is never left without a re-drive; `recovery.max_redrives` still bounds it.
+ * The run becomes incomplete, so the re-drive can tell it from one still running
+ * (ADR 0136).
  */
 async function failStep(
   deps: CandidatePipelineDeps,
@@ -181,6 +183,9 @@ async function failStep(
       deps.Now(),
       `rd_${deps.NewId()}`,
     ),
+    deps.Db.prepare(
+      "UPDATE pipeline_run SET status = 'incomplete', ended_at = ? WHERE id = ? AND status = 'running'",
+    ).bind(deps.Now(), run.id),
   ]);
 }
 

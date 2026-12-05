@@ -106,7 +106,7 @@ Daily admission cron (ADR 0055)
 | Provider error, rate limit (429), or timeout | Retry with backoff, honoring `Retry-After`; counts toward the same attempt limit. |
 | Daily budget reached | No new runs start; running steps finish (REQ-NFR-005). |
 | Final failure | Step marked failed with its reason and errors stored; the opportunity is incomplete and not scored (REQ-SCORE-005) until a re-drive succeeds (ADR 0063). A candidate step is not retried by the Workflow (`retries.limit` 0), because `callModel` already made its attempts; its failure is recorded for the re-drive as content (`invalid-output`) or transient (any other reason) (ADR 0134). |
-| Failed or budget-deferred work | Re-driven by the daily cron within limits, from the first failed step (REQ-PROC-010, REQ-AGENT-016, ADR 0063). |
+| Failed or budget-deferred work | Re-driven by the daily cron within limits, from the first failed step (REQ-PROC-010, REQ-AGENT-016, ADR 0063). A candidate run is re-driven as a new Workflow instance `<run>-r<n>` of the same pipeline run; its failed steps count as one item, and a `candidate.run` that arrives with the budget spent is written `budget-deferred` for a later day (ADR 0136). |
 | A step failing for most calls | The step pauses after more than `recovery.breaker_failure_share` provider errors in an hour, sends one `step-paused` alert, and resumes after a successful probe (ADR 0063). |
 
 ## Models and prompts

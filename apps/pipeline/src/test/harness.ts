@@ -31,7 +31,7 @@ import { consumeBatch } from "../queue/consume.js";
 import { createAuthorGuard } from "../privacy/author-guard.js";
 import { createAuthorKeyHasher, type AuthorKeyHasher } from "../privacy/author-key.js";
 import { type ErasureDeps } from "../privacy/erase-author.js";
-import { type PipelineDeps } from "../queue/deps.js";
+import { type PipelineDeps, type StepVersions } from "../queue/deps.js";
 
 const fixtures = join(dirname(fileURLToPath(import.meta.url)), "../fixtures");
 
@@ -185,6 +185,8 @@ export function createHarness(
      */
     Candidate?: {
       Steps?: Partial<CandidateSteps> | ((deps: PipelineDeps) => Partial<CandidateSteps>);
+      /** The current step versions for the re-drive's change check (ADR 0136). */
+      Versions?: StepVersions;
     };
   } = {},
 ): Harness {
@@ -339,6 +341,7 @@ export function createHarness(
       ? {
           Candidate: {
             Steps: steps,
+            ...(overrides.Candidate.Versions ? { Versions: overrides.Candidate.Versions } : {}),
             Workflow: {
               async create(options) {
                 const record: Harness["Workflows"][number] = { Id: options.id, Steps: [] };

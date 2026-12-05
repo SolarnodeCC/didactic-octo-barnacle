@@ -24,6 +24,9 @@ import { type QueueSender } from "./types.js";
  * The slice of a Workflow binding the pipeline uses (`CANDIDATE_WORKFLOW`): creating one
  * instance per pipeline run. The real binding satisfies it structurally.
  */
+/** Per candidate step, its model and every prompt version it calls (ADR 0134). */
+export type StepVersions = Partial<Record<string, { Model: string; PromptVersions: string[] }>>;
+
 export type CandidateWorkflowBinding = {
   create(options: { id: string; params: { PipelineRunId: string } }): Promise<unknown>;
 };
@@ -151,6 +154,12 @@ export type PipelineDeps = {
   Candidate?: {
     Workflow: CandidateWorkflowBinding;
     Steps: CandidateSteps;
+    /**
+     * The current model and prompt versions of each model-backed step. A content failure is
+     * re-driven again only when these changed since it failed (REQ-PROC-010 AC2); without them,
+     * as for the thin-slice steps, a content failure is re-driven once.
+     */
+    Versions?: StepVersions;
   };
   Monitor?: {
     /** `monitor.baseline_days`: days in each metric's median; no alert before that many. */
