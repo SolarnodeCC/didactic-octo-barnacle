@@ -6,7 +6,13 @@ import { normalizePdfLicense } from "../normalize/license.js";
 import { dailyRunId } from "../store/processing-run-repo.js";
 import { type SqlDatabase, type SqlStatement } from "../store/sql.js";
 
-/** D1 allows 100 bound values per query. */
+/**
+ * D1 allows 100 bound values per query. A statement that filters by such an ID list and also by a
+ * status writes the status with a unary `+` (`+status`), so SQLite searches the unique index on
+ * the ID. Without table statistics, and staging D1 has none, it would otherwise search the index
+ * on the status, which matches the whole pool or queue log: on staging that read about 100,000
+ * rows per statement and overloaded D1 (ADR 0139).
+ */
 const CHUNK = 50;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -175,7 +181,7 @@ export async function admitDay(deps: PipelineDeps, day: string): Promise<Admissi
         .prepare(
           `UPDATE triage_decision SET status = 'decided', accepted = 1, reason = 'accepted',
              admitted_on = ?, updated_at = ?
-           WHERE status = 'awaiting-admission' AND publication_id IN (${marks})`,
+           WHERE +status = 'awaiting-admission' AND publication_id IN (${marks})`,
         )
         .bind(day, now, ...ids),
     ),
@@ -183,7 +189,7 @@ export async function admitDay(deps: PipelineDeps, day: string): Promise<Admissi
       db
         .prepare(
           `UPDATE triage_decision SET reason = 'daily-limit', updated_at = ?
-           WHERE status = 'awaiting-admission' AND publication_id IN (${marks})`,
+           WHERE +status = 'awaiting-admission' AND publication_id IN (${marks})`,
         )
         .bind(now, ...ids),
     ),
@@ -270,7 +276,7 @@ async function documentStates(
     const messages = await db
       .prepare(
         `SELECT message_id, status FROM queue_message_log
-         WHERE status IN ('completed', 'failed', 'dead-lettered') AND message_id IN (${marks})`,
+         WHERE +status IN ('completed', 'failed', 'dead-lettered') AND message_id IN (${marks})`,
       )
       .bind(...ids.map((id) => `document:${id}`))
       .all<{ message_id: string; status: string }>();

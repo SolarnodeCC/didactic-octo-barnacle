@@ -5,7 +5,7 @@ import { addRunCountStatements } from "../recovery/redrive-repo.js";
 import { dailyRunId } from "../store/processing-run-repo.js";
 import { type SqlStatement } from "../store/sql.js";
 
-/** D1 allows 100 bound values per query. */
+/** D1 allows 100 bound values per query; `+status` keeps the ID index in use (ADR 0139). */
 const CHUNK = 50;
 
 export type SweepCounts = {
@@ -74,7 +74,7 @@ export async function sweepRetractions(deps: PipelineDeps, day: string): Promise
     const waiting = await db
       .prepare(
         `SELECT COUNT(*) AS n FROM triage_decision
-         WHERE status = 'awaiting-admission' AND publication_id IN (${marks})`,
+         WHERE +status = 'awaiting-admission' AND publication_id IN (${marks})`,
       )
       .bind(...slice)
       .first<{ n: number }>();
@@ -101,7 +101,7 @@ export async function sweepRetractions(deps: PipelineDeps, day: string): Promise
       db
         .prepare(
           `UPDATE triage_decision SET status = 'decided', reason = 'retracted', updated_at = ?
-           WHERE status = 'awaiting-admission' AND publication_id IN (${marks})`,
+           WHERE +status = 'awaiting-admission' AND publication_id IN (${marks})`,
         )
         .bind(now, ...slice),
       db

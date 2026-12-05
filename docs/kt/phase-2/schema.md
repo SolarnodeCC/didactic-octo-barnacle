@@ -24,7 +24,7 @@ It extends the tables planned in schema migration 0001 with the fields that REQ-
 | `triage_decision` | `id`, `publication_id`, `run_id`, `status` (`decided`, `awaiting-admission`), `accepted`, `score`, `reason`, `signal_named_party`, `signal_stated_harm`, `signal_trigger`, `signal_existing_alternative`, `signal_adoptable`, `notes`, `model`, `prompt_version`, `admitted_on`, `created_at`, `updated_at` | UNIQUE `publication_id`; index (`status`, `created_at`) |
 | `extraction_result` | `id`, `publication_id`, `run_id`, `model`, `prompt_version`, `input_mode` (`abstract`, `full-text`), `confidence`, `notes`, `candidate_count`, `created_at` | UNIQUE `publication_id` |
 | `candidate` | `id`, `publication_id`, `extraction_result_id`, `finding`, `evidence_quote`, `customer`, `customer_quote`, `why_now`, `why_now_quote`, `current_alternative`, `alternative_quote`, `hidden_reason`, `created_at` | index `publication_id` |
-| `admission_day` | `day`, `daily_limit`, `admitted`, `deferred`, `ran_at` | PRIMARY `day` |
+| `admission_day` | `day`, `daily_limit`, `admitted`, `deferred`, `ran_at`, `extractions_queued_at` (from migration 0019) | PRIMARY `day` |
 
 Added columns:
 
@@ -149,3 +149,7 @@ The gateway and Vectorize index are already in the bootstrap list (`infrastructu
 ## Migration 0018: model-call wait and concurrency
 
 Migration 0018 is `infrastructure/cloudflare/migrations/0018_model_call_wait.sql` (ADR 0135; REQ-AGENT-012 AC4). It adds `model_call.wait_ms`, the time a call waited for a slot of the global limit (default 0), and `model_call.concurrency`, the calls in flight once it held its slot (null without a limiter). The processing run report reads them for its `Concurrency` section. It is expand-only.
+
+## Migration 0019: extractions queued
+
+Migration 0019 is `infrastructure/cloudflare/migrations/0019_admission_extractions_queued.sql` (ADR 0139; REQ-PROC-005, REQ-PROC-010). It adds `admission_day.extractions_queued_at`, set by the admission cron once the day's admitted extractions are queued; while it is empty, the recovery cron retries the queueing. It sets the column to `ran_at` for days admitted before it. It is expand-only.
