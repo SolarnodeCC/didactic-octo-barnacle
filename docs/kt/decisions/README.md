@@ -145,7 +145,7 @@ One decision per file, numbered in order: `NNNN-short-title.md`. A decision is n
 | [0134](0134-real-candidate-steps.md) | Real agent steps in the candidate Workflow | Accepted |
 | [0135](0135-model-call-limit-in-a-durable-object.md) | The global model-call limit in a Durable Object | Accepted |
 | [0136](0136-candidate-redrive.md) | Re-drive of candidate runs | Accepted |
-| [0137](0137-research-analyst-novelty-calibration.md) | Research Analyst Novelty calibration (`research-analyst@3`) | Proposed |
+| [0137](0137-research-analyst-novelty-calibration.md) | Research Analyst Novelty calibration (`research-analyst@3`) | Accepted |
 
 ## When an ADR is needed
 
