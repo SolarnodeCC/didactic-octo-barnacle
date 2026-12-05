@@ -1,0 +1,47 @@
+id: gs-startup-generator-032
+publicationFixture: ../../extraction/evals/fixtures/arxiv/2609.37454.json
+candidateRef: ../../extraction/evals/extraction/gs-extraction-035.yaml#0
+researchAnalystRef: ../../analysis/evals/research-analyst/gs-research-analyst-032.yaml
+problemDiscoveryRef: ../../analysis/evals/problem-discovery/gs-problem-discovery-032.yaml
+relevanceRef: ../../analysis/evals/relevance/gs-relevance-032.yaml
+marketAnalysisRef: ../../market/evals/market-analysis/gs-market-analysis-032.yaml
+competitionRef: ../../market/evals/competition/gs-competition-032.yaml
+handoff:
+  relevanceConstraints:
+    - Submissions hold personal and commercial data under GDPR
+    - Insurers require model governance and audit trails
+  competitionGap: Submission intake tools extract data but leave triage and checks to underwriters, and send sensitive data to the cloud.
+  competitionDifferentiation: Agents that prepare a submission in minutes, with sensitive data kept local and compliance rules checked.
+expected:
+  opportunityTypes:
+    - ai-solution
+    - saas
+  businessModels:
+    - subscription
+    - usage-based
+  customerTerms:
+    - underwriter
+    - underwriters
+    - insurer
+    - insurers
+    - carrier
+    - carriers
+    - MGA
+    - MGAs
+    - commercial
+  uspTerms:
+    - minutes
+    - local
+    - on premises
+    - privacy
+    - compliance
+    - agents
+  constraintTerms:
+    - GDPR
+    - personal data
+    - privacy
+    - governance
+    - audit
+    - local
+    - on premises
+notes: Drafted by Claude on 2026-12-05 from the upstream labels; handoff and term lists pending review by Remco Oostelaar (ADR 0138).

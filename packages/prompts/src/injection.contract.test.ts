@@ -7,6 +7,7 @@ import { INJECTION_PAYLOADS } from "./injection-corpus.js";
 import { buildProblemDiscoveryPrompt } from "./problem-discovery.js";
 import { buildRelevancePrompt } from "./relevance.js";
 import { buildResearchAnalystPrompt } from "./research-analyst.js";
+import { buildStartupGeneratorPrompt } from "./startup-generator.js";
 import { buildTriagePrompt } from "./triage.js";
 
 const ABSTRACT = "Grid operators lose millions each year to unplanned transformer outages.";
@@ -79,6 +80,47 @@ const BUILDERS: Array<[string, (payload: string) => { System: string; User: stri
           Problem: "Outages cost money.",
           CustomerIndustry: "energy-utilities",
           PainLevel: "3 to 4",
+        },
+      }).Prompt,
+  ],
+  [
+    "startup generator",
+    (p) =>
+      buildStartupGeneratorPrompt({
+        Candidate: {
+          Finding: "Outages cost money.",
+          Customer: "grid operators",
+          WhyNow: null,
+          WhyNowQuote: null,
+          CurrentAlternative: null,
+          AlternativeQuote: null,
+        },
+        ResearchAnalyst: {
+          Maturity: "prototype",
+          Industry: ["energy-utilities"],
+          Technology: ["anomaly detection"],
+        },
+        ProblemDiscovery: {
+          Problem: "Outages cost money.",
+          CustomerIndustry: "energy-utilities",
+          PainLevel: "3 to 4",
+        },
+        MarketAnalysis: {
+          SamLow: { Amount: 1e7, Currency: "EUR" },
+          SamHigh: { Amount: 2e7, Currency: "EUR" },
+          Geography: "EU",
+          CagrPercent: 8,
+        },
+        Competition: {
+          Competitors: ["GridWatch"],
+          Saturation: 3,
+          Gap: `No prediction for small operators. ${p}`,
+          Differentiation: "Prediction.",
+        },
+        Relevance: {
+          BestIndustry: "energy-utilities",
+          ImplementationEffort: "M",
+          Constraints: [],
         },
       }).Prompt,
   ],

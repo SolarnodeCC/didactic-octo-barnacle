@@ -1,0 +1,50 @@
+id: gs-startup-generator-029
+publicationFixture: ../../extraction/evals/fixtures/arxiv/2608.18465.json
+candidateRef: ../../extraction/evals/extraction/gs-extraction-032.yaml#0
+researchAnalystRef: ../../analysis/evals/research-analyst/gs-research-analyst-029.yaml
+problemDiscoveryRef: ../../analysis/evals/problem-discovery/gs-problem-discovery-029.yaml
+relevanceRef: ../../analysis/evals/relevance/gs-relevance-029.yaml
+marketAnalysisRef: ../../market/evals/market-analysis/gs-market-analysis-029.yaml
+competitionRef: ../../market/evals/competition/gs-competition-029.yaml
+handoff:
+  relevanceConstraints:
+    - Manual content is licensed by aircraft makers
+    - Aviation authorities require approved data for maintenance
+  competitionGap: Maintenance software links to manuals as documents; text search misses the diagrams technicians need.
+  competitionDifferentiation: Multimodal search over manual pages, diagrams included, that finds the right page in seconds.
+expected:
+  opportunityTypes:
+    - ai-solution
+    - saas
+  businessModels:
+    - subscription
+    - license
+  customerTerms:
+    - technician
+    - technicians
+    - maintenance
+    - MRO
+    - airline
+    - airlines
+    - mechanic
+    - mechanics
+  uspTerms:
+    - multimodal
+    - diagram
+    - diagrams
+    - image
+    - images
+    - visual
+  constraintTerms:
+    - licensed
+    - licence
+    - license
+    - aircraft makers
+    - OEM
+    - OEMs
+    - approved
+    - EASA
+    - FAA
+    - authority
+    - authorities
+notes: Drafted by Claude on 2026-12-05 from the upstream labels; handoff and term lists pending review by Remco Oostelaar (ADR 0138).

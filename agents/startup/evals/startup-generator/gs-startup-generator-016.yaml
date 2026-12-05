@@ -1,0 +1,48 @@
+id: gs-startup-generator-016
+publicationFixture: ../../extraction/evals/fixtures/arxiv/2606.17555.json
+candidateRef: ../../extraction/evals/extraction/gs-extraction-018.yaml#0
+researchAnalystRef: ../../analysis/evals/research-analyst/gs-research-analyst-016.yaml
+problemDiscoveryRef: ../../analysis/evals/problem-discovery/gs-problem-discovery-016.yaml
+relevanceRef: ../../analysis/evals/relevance/gs-relevance-016.yaml
+marketAnalysisRef: ../../market/evals/market-analysis/gs-market-analysis-016.yaml
+competitionRef: ../../market/evals/competition/gs-competition-016.yaml
+handoff:
+  relevanceConstraints:
+    - Models used in AML need explainability for supervisors
+    - Real-time scoring must fit the bank's payment latency
+  competitionGap: Fraud platforms score single events or use static rules, and miss attacks built to look legitimate across a whole session or account history.
+  competitionDifferentiation: Sequence and graph models with an agent that investigates, to catch payment redirection, session hijacking, and layering.
+expected:
+  opportunityTypes:
+    - ai-solution
+    - enterprise-software
+  businessModels:
+    - license
+    - usage-based
+    - subscription
+  customerTerms:
+    - bank
+    - banks
+    - fraud
+    - financial
+    - institution
+    - institutions
+  uspTerms:
+    - sequence
+    - graph
+    - session
+    - agent
+    - behavior
+    - behaviour
+    - layering
+  constraintTerms:
+    - explainability
+    - explainable
+    - supervisor
+    - supervisors
+    - regulator
+    - regulators
+    - latency
+    - real time
+    - AML
+notes: Drafted by Claude on 2026-12-05 from the upstream labels; handoff and term lists pending review by Remco Oostelaar (ADR 0138).

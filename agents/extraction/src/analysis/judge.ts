@@ -30,11 +30,14 @@ export const JUDGE_PRICE = {
 export type Rubric = { Version: string; Text: string };
 
 /** The rubric next to the golden set; its version is the line `Rubric version: <id>`. */
-export function loadRubric(dir: string = ANALYSIS_EVALS_DIR): Rubric {
-  const text = readFileSync(join(dir, "problem-discovery.rubric.md"), "utf8");
+export function loadRubric(
+  dir: string = ANALYSIS_EVALS_DIR,
+  file: string = "problem-discovery.rubric.md",
+): Rubric {
+  const text = readFileSync(join(dir, file), "utf8");
   const version = /^Rubric version: (\S+)$/mu.exec(text)?.[1];
   if (version === undefined) {
-    throw new Error("problem-discovery.rubric.md names no rubric version");
+    throw new Error(`${file} names no rubric version`);
   }
   // The calibration record is for people; the judge reads the rules above it.
   return { Version: version, Text: text.split("\n## Calibration")[0]!.trim() };
@@ -53,16 +56,17 @@ const VerdictsSchema = z.object({
 /** The JSON schema the judge must answer in (structured output). */
 const VERDICTS_FORMAT = zodOutputFormat(VerdictsSchema);
 
-/** The verdicts in the text blocks of a response, or null when they are not valid. */
-function parseVerdicts(
+/** The text blocks of a response, parsed with `schema`, or null when they are not valid. */
+function parseAnswer<T>(
   content: ReadonlyArray<{ type: string; text?: string }>,
-): z.infer<typeof VerdictsSchema> | null {
+  schema: z.ZodType<T>,
+): T | null {
   const text = content
     .filter((block) => block.type === "text")
     .map((block) => block.text ?? "")
     .join("");
   try {
-    const result = VerdictsSchema.safeParse(JSON.parse(text));
+    const result = schema.safeParse(JSON.parse(text));
     return result.success ? result.data : null;
   } catch {
     return null;
@@ -123,9 +127,95 @@ export function judgeCostEur(inputTokens: number, outputTokens: number, usdPerEu
   return usd / usdPerEur;
 }
 
+/** What one judge call gave: one pass or fail per item, in order, or why it gave none. */
+export type JudgeAnswer = { Ok: true; Values: boolean[] } | { Ok: false; Error: string };
+
+/**
+ * One judge call through the gateway, with its record and its share of the budget. `read` turns
+ * the parsed answer into one value per item, or null when the answer does not fit the items.
+ */
+export async function askJudge<T>(
+  options: JudgeOptions,
+  call: {
+    EntryId: string;
+    System: string;
+    User: string;
+    Schema: z.ZodType<T>;
+    JsonSchema: Record<string, unknown>;
+    Read: (answer: T) => boolean[] | null;
+  },
+): Promise<JudgeAnswer> {
+  const model = options.Model ?? JUDGE_MODEL;
+  if (!options.Budget.allows()) {
+    return { Ok: false, Error: "budget-exhausted" };
+  }
+  const started = options.Now();
+  const record = (
+    outcome: JudgeCallRecord["Outcome"],
+    inputTokens: number,
+    outputTokens: number,
+    logId: string | null,
+  ): void => {
+    const cost = judgeCostEur(inputTokens, outputTokens, options.UsdPerEur);
+    options.Budget.add(cost);
+    options.OnRecord?.({
+      Id: options.NewId(),
+      RunId: options.RunId,
+      EntryId: call.EntryId,
+      Model: model,
+      RubricVersion: options.Rubric.Version,
+      InputTokens: inputTokens,
+      OutputTokens: outputTokens,
+      CostEur: cost,
+      LatencyMs: options.Now().getTime() - started.getTime(),
+      Outcome: outcome,
+      GatewayLogId: logId,
+      CreatedAt: options.Now().toISOString(),
+    });
+  };
+  try {
+    // `create`, not `parse`: only the request's own promise has `withResponse`, which gives the
+    // gateway log ID. The text is validated here against the same schema the model was given.
+    const { data: response, response: raw } = await options.Client.messages
+      .create(
+        {
+          model,
+          max_tokens: 8000,
+          system: call.System,
+          messages: [{ role: "user", content: call.User }],
+          output_config: {
+            effort: "medium",
+            format: { type: "json_schema", schema: call.JsonSchema },
+          },
+        },
+        options.Headers === undefined ? undefined : { headers: options.Headers },
+      )
+      .withResponse();
+    const logId = raw.headers.get("cf-aig-log-id");
+    const { input_tokens: inputTokens, output_tokens: outputTokens } = response.usage;
+    if (response.stop_reason === "refusal") {
+      record("refusal", inputTokens, outputTokens, logId);
+      return { Ok: false, Error: "refusal" };
+    }
+    const parsed = parseAnswer(response.content, call.Schema);
+    const values = parsed === null ? null : call.Read(parsed);
+    if (response.stop_reason !== "end_turn" || values === null) {
+      record("invalid-output", inputTokens, outputTokens, logId);
+      return {
+        Ok: false,
+        Error: `invalid verdicts (stop reason ${String(response.stop_reason)})`,
+      };
+    }
+    record("ok", inputTokens, outputTokens, logId);
+    return { Ok: true, Values: values };
+  } catch (error) {
+    record("provider-error", 0, 0, null);
+    return { Ok: false, Error: error instanceof Error ? error.message : String(error) };
+  }
+}
+
 /** A `FactJudge` that asks a Claude model, one call per output. */
 export function createClaudeJudge(options: JudgeOptions): FactJudge {
-  const model = options.Model ?? JUDGE_MODEL;
   const system = [
     "You grade one output of a Problem Discovery agent against required facts, following this rubric.",
     "",
@@ -135,74 +225,18 @@ export function createClaudeJudge(options: JudgeOptions): FactJudge {
   ].join("\n");
 
   return async ({ EntryId, Facts, Output }): Promise<FactVerdicts> => {
-    if (!options.Budget.allows()) {
-      return { Ok: false, Error: "budget-exhausted" };
-    }
-    const started = options.Now();
-    const record = (
-      outcome: JudgeCallRecord["Outcome"],
-      inputTokens: number,
-      outputTokens: number,
-      logId: string | null,
-    ): void => {
-      const cost = judgeCostEur(inputTokens, outputTokens, options.UsdPerEur);
-      options.Budget.add(cost);
-      options.OnRecord?.({
-        Id: options.NewId(),
-        RunId: options.RunId,
-        EntryId,
-        Model: model,
-        RubricVersion: options.Rubric.Version,
-        InputTokens: inputTokens,
-        OutputTokens: outputTokens,
-        CostEur: cost,
-        LatencyMs: options.Now().getTime() - started.getTime(),
-        Outcome: outcome,
-        GatewayLogId: logId,
-        CreatedAt: options.Now().toISOString(),
-      });
-    };
-    try {
-      // `create`, not `parse`: only the request's own promise has `withResponse`, which gives the
-      // gateway log ID. The text is validated here against the same schema the model was given.
-      const { data: response, response: raw } = await options.Client.messages
-        .create(
-          {
-            model,
-            max_tokens: 8000,
-            system,
-            messages: [{ role: "user", content: judgeUserText(Facts, Output) }],
-            output_config: {
-              effort: "medium",
-              format: { type: "json_schema", schema: VERDICTS_FORMAT.schema },
-            },
-          },
-          options.Headers === undefined ? undefined : { headers: options.Headers },
-        )
-        .withResponse();
-      const logId = raw.headers.get("cf-aig-log-id");
-      const { input_tokens: inputTokens, output_tokens: outputTokens } = response.usage;
-      if (response.stop_reason === "refusal") {
-        record("refusal", inputTokens, outputTokens, logId);
-        return { Ok: false, Error: "refusal" };
-      }
-      const parsed = parseVerdicts(response.content);
-      const verdicts = parsed?.Verdicts ?? [];
-      const ordered =
-        verdicts.length === Facts.length && verdicts.every((v, i) => v.Fact === i + 1);
-      if (response.stop_reason !== "end_turn" || parsed === null || !ordered) {
-        record("invalid-output", inputTokens, outputTokens, logId);
-        return {
-          Ok: false,
-          Error: `invalid verdicts (stop reason ${String(response.stop_reason)})`,
-        };
-      }
-      record("ok", inputTokens, outputTokens, logId);
-      return { Ok: true, Present: verdicts.map((v) => v.Present) };
-    } catch (error) {
-      record("provider-error", 0, 0, null);
-      return { Ok: false, Error: error instanceof Error ? error.message : String(error) };
-    }
+    const answer = await askJudge(options, {
+      EntryId,
+      System: system,
+      User: judgeUserText(Facts, Output),
+      Schema: VerdictsSchema,
+      JsonSchema: VERDICTS_FORMAT.schema,
+      Read: ({ Verdicts: verdicts }) =>
+        verdicts.length === Facts.length && verdicts.every((v, i) => v.Fact === i + 1)
+          ? verdicts.map((v) => v.Present)
+          : null,
+    });
+    return answer.Ok ? { Ok: true, Present: answer.Values } : answer;
   };
 }
 

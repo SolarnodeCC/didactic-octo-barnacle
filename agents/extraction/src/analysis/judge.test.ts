@@ -1,6 +1,8 @@
 import type Anthropic from "@anthropic-ai/sdk";
 import { describe, expect, it } from "vitest";
 
+import { createBriefJudge } from "./startup.js";
+import { STARTUP_EVALS_DIR, loadStartupGeneratorSet } from "./startup-set.js";
 import {
   JUDGE_MODEL,
   createClaudeJudge,
@@ -174,5 +176,101 @@ describe("REQ-TEST-005: the Problem Discovery fact judge", () => {
       Share: 2 / 3,
     });
     expect(() => judgeAgreement([[true]], [[true, false]])).toThrow(/different number/);
+  });
+});
+
+describe("REQ-AGENT-015: the Startup Generator brief judge (ADR 0138)", () => {
+  const [entry] = loadStartupGeneratorSet().slice(1, 2);
+  const startupOutput = {
+    StartupName: "Concept",
+    OpportunityType: "saas" as const,
+    ValueProposition: "v",
+    TargetCustomer: "regulators",
+    BusinessModel: "subscription" as const,
+    Pricing: {
+      Model: "flat" as const,
+      Price: { Amount: 10, Currency: "EUR" as const },
+      Unit: "month",
+    },
+    USP: "u",
+    MvpFeatures: ["a", "b", "c"],
+    NextSteps: ["step one", "step two", "step three"],
+    BusinessCase: { Summary: "s", KeyAssumptions: ["a", "b"], KeyRisks: ["risk one", "r"] },
+    ValidationBrief: {
+      Problem: { KillQuestion: "kq-problem", StopCriterion: "sc-problem" },
+      Customer: { KillQuestion: "kq", StopCriterion: "sc" },
+      Market: { KillQuestion: "kq", StopCriterion: "sc" },
+      ReasonToWin: { KillQuestion: "kq", StopCriterion: "sc" },
+      WhyNow: { KillQuestion: "kq-why-now", StopCriterion: "sc" },
+    },
+    Confidence: 0.5,
+    Notes: null,
+  };
+  const criteriaReply = (passed: boolean[], stop = "end_turn"): Reply => ({
+    stop_reason: stop,
+    content: [
+      {
+        type: "text",
+        text: JSON.stringify({
+          Verdicts: passed.map((p, i) => ({ Criterion: i + 1, Passed: p, Reason: "r" })),
+        }),
+      },
+    ],
+    usage: { input_tokens: 2000, output_tokens: 400 },
+  });
+  function briefJudgeWith(replies: Array<Reply | Error>) {
+    const records: JudgeCallRecord[] = [];
+    const { client, requests } = fakeClient(replies);
+    const judge = createBriefJudge({
+      Client: client,
+      Rubric: loadRubric(STARTUP_EVALS_DIR, "startup-generator.rubric.md"),
+      RunId: "bench-1:startup-generator:m:r1",
+      UsdPerEur: 1.1193,
+      Budget: { allows: () => true, add: () => undefined },
+      NewId: () => "jc_1",
+      Now: () => new Date("2026-12-05T12:00:00Z"),
+      OnRecord: (r) => records.push(r),
+    });
+    return { judge, records, requests };
+  }
+
+  it("REQ-AGENT-015: AC5 the rubric is versioned next to the golden set and has seven criteria", () => {
+    const rubric = loadRubric(STARTUP_EVALS_DIR, "startup-generator.rubric.md");
+    expect(rubric.Version).toBe("sg-brief@1");
+    expect(rubric.Text).toContain("7. **Why-now kill question and stop criterion.**");
+    expect(rubric.Text).not.toContain("## Calibration");
+  });
+
+  it("REQ-AGENT-015: AC5 seven verdicts in order are the criteria passed, and the call is recorded", async () => {
+    if (entry === undefined) {
+      throw new Error("the Startup Generator set is empty");
+    }
+    const passed = [true, true, false, true, true, true, true];
+    const { judge, records, requests } = briefJudgeWith([criteriaReply(passed)]);
+    expect(await judge({ EntryId: entry.id, Input: entry.Input, Output: startupOutput })).toEqual({
+      Ok: true,
+      Passed: passed,
+    });
+    expect(records[0]).toMatchObject({ Outcome: "ok", RubricVersion: "sg-brief@1" });
+    const body = JSON.stringify(requests[0]);
+    expect(body).toContain("Competition: competitors");
+    expect(body).toContain("kq-why-now");
+    expect(body).not.toContain("Confidence: 0.5");
+  });
+
+  it("REQ-AGENT-015: AC5 a wrong number of verdicts or a cut-off answer is an error, not a verdict", async () => {
+    if (entry === undefined) {
+      throw new Error("the Startup Generator set is empty");
+    }
+    const { judge, records } = briefJudgeWith([
+      criteriaReply([true, true]),
+      criteriaReply([true, true, true, true, true, true, true], "max_tokens"),
+    ]);
+    for (let i = 0; i < 2; i += 1) {
+      expect(
+        (await judge({ EntryId: entry.id, Input: entry.Input, Output: startupOutput })).Ok,
+      ).toBe(false);
+    }
+    expect(records.map((r) => r.Outcome)).toEqual(["invalid-output", "invalid-output"]);
   });
 });

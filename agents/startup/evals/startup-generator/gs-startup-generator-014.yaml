@@ -1,0 +1,49 @@
+id: gs-startup-generator-014
+publicationFixture: ../../extraction/evals/fixtures/arxiv/2610.32469.json
+candidateRef: ../../extraction/evals/extraction/gs-extraction-016.yaml#0
+researchAnalystRef: ../../analysis/evals/research-analyst/gs-research-analyst-014.yaml
+problemDiscoveryRef: ../../analysis/evals/problem-discovery/gs-problem-discovery-014.yaml
+relevanceRef: ../../analysis/evals/relevance/gs-relevance-014.yaml
+marketAnalysisRef: ../../market/evals/market-analysis/gs-market-analysis-014.yaml
+competitionRef: ../../market/evals/competition/gs-competition-014.yaml
+handoff:
+  relevanceConstraints:
+    - Triage advice is likely a medical device under the MDR
+    - The guideline content is commercially licensed
+  competitionGap: Triage software follows guidelines through fixed questionnaires, and LLM assistants over-escalate without a traceable standard.
+  competitionDifferentiation: An LLM that walks the licensed triage guideline step by step, so every recommendation cites the rule that led to it.
+expected:
+  opportunityTypes:
+    - ai-solution
+    - saas
+  businessModels:
+    - subscription
+    - license
+  customerTerms:
+    - nurse
+    - nurses
+    - triage
+    - telehealth
+    - health
+    - call center
+    - call centre
+    - provider
+    - providers
+  uspTerms:
+    - guideline
+    - guidelines
+    - traceable
+    - auditable
+    - deterministic
+    - justify
+    - cites
+  constraintTerms:
+    - MDR
+    - medical device
+    - certification
+    - licensed
+    - licence
+    - license
+    - licensing
+    - guideline
+notes: Drafted by Claude on 2026-12-05 from the upstream labels; handoff and term lists pending review by Remco Oostelaar (ADR 0138).

@@ -1,0 +1,48 @@
+id: gs-startup-generator-012
+publicationFixture: ../../extraction/evals/fixtures/arxiv/2609.10421.json
+candidateRef: ../../extraction/evals/extraction/gs-extraction-013.yaml#0
+researchAnalystRef: ../../analysis/evals/research-analyst/gs-research-analyst-012.yaml
+problemDiscoveryRef: ../../analysis/evals/problem-discovery/gs-problem-discovery-012.yaml
+relevanceRef: ../../analysis/evals/relevance/gs-relevance-012.yaml
+marketAnalysisRef: ../../market/evals/market-analysis/gs-market-analysis-012.yaml
+competitionRef: ../../market/evals/competition/gs-competition-012.yaml
+handoff:
+  relevanceConstraints:
+    - Patient records need EHR integration and health-data safeguards
+    - Clinicians must confirm every flagged case
+  competitionGap: Quality tools screen fixed windows of return visits; none screens all revisits for review-worthy cases at low chart-review cost.
+  competitionDifferentiation: LLM screening of every emergency revisit, beyond 72 hours, that sends reviewers only the cases worth a chart review.
+expected:
+  opportunityTypes:
+    - ai-solution
+    - saas
+  businessModels:
+    - subscription
+    - license
+  customerTerms:
+    - hospital
+    - hospitals
+    - health system
+    - health systems
+    - quality
+    - emergency
+  uspTerms:
+    - every revisit
+    - all revisits
+    - screening
+    - screen
+    - beyond
+    - 72 hours
+    - review burden
+  constraintTerms:
+    - EHR
+    - integration
+    - patient
+    - health data
+    - GDPR
+    - privacy
+    - clinician
+    - clinicians
+    - confirm
+    - review
+notes: Drafted by Claude on 2026-12-05 from the upstream labels; handoff and term lists pending review by Remco Oostelaar (ADR 0138).

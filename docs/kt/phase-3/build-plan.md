@@ -66,6 +66,8 @@ Ten work packages. Each one is a pull request or a short series, and names its R
 ## WP5: Startup Generator and validation brief
 
 - Same pattern as WP4. The agent writes the brief of the evidence-level design (ADR 0040).
+- Built on 2026-12-05 ([ADR 0138](../decisions/0138-startup-generator-evals-on-code-checks.md)): the prompt `startup-generator@1`, a golden set of 33 entries on frozen inputs from the analysis and market labels with a handoff drafted by Claude, the eval runner on code checks with a report-only rubric judge, and the benchmark step `startup-generator`.
+- Next: the owner reviews the drafted labels, then a benchmark round on the AI Gateway `roi-evals` picks the model (OQ-036).
 - **Exit:** the agent meets its threshold.
 
 ## WP6: Evidence checks and untrusted input

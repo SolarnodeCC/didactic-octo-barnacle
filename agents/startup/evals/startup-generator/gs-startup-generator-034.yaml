@@ -1,0 +1,49 @@
+id: gs-startup-generator-034
+publicationFixture: ../../extraction/evals/fixtures/arxiv/2606.28364.json
+candidateRef: ../../extraction/evals/extraction/gs-extraction-037.yaml#0
+researchAnalystRef: ../../analysis/evals/research-analyst/gs-research-analyst-034.yaml
+problemDiscoveryRef: ../../analysis/evals/problem-discovery/gs-problem-discovery-034.yaml
+relevanceRef: ../../analysis/evals/relevance/gs-relevance-034.yaml
+marketAnalysisRef: ../../market/evals/market-analysis/gs-market-analysis-034.yaml
+competitionRef: ../../market/evals/competition/gs-competition-034.yaml
+handoff:
+  relevanceConstraints:
+    - Outputs must be checked by regulatory staff before use
+    - Regulations change, so the graph needs upkeep
+  competitionGap: Regulatory tools manage submissions and documents but do not classify a device against the cross-referenced 21 CFR text.
+  competitionDifferentiation: A knowledge graph of 21 CFR that classifies a device and reports its obligations with the clauses cited.
+expected:
+  opportunityTypes:
+    - saas
+    - ai-solution
+  businessModels:
+    - subscription
+    - license
+  customerTerms:
+    - manufacturer
+    - manufacturers
+    - medical device
+    - medical devices
+    - regulatory
+    - RA
+    - compliance
+    - medtech
+  uspTerms:
+    - knowledge graph
+    - classify
+    - classification
+    - 21 CFR
+    - cited
+    - clauses
+  constraintTerms:
+    - regulatory staff
+    - review
+    - checked
+    - expert
+    - experts
+    - change
+    - changes
+    - update
+    - updates
+    - upkeep
+notes: Drafted by Claude on 2026-12-05 from the upstream labels; handoff and term lists pending review by Remco Oostelaar (ADR 0138).

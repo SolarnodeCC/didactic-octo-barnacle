@@ -1,0 +1,49 @@
+id: gs-startup-generator-011
+publicationFixture: ../../extraction/evals/fixtures/arxiv/2610.18679.json
+candidateRef: ../../extraction/evals/extraction/gs-extraction-012.yaml#0
+researchAnalystRef: ../../analysis/evals/research-analyst/gs-research-analyst-011.yaml
+problemDiscoveryRef: ../../analysis/evals/problem-discovery/gs-problem-discovery-011.yaml
+relevanceRef: ../../analysis/evals/relevance/gs-relevance-011.yaml
+marketAnalysisRef: ../../market/evals/market-analysis/gs-market-analysis-011.yaml
+competitionRef: ../../market/evals/competition/gs-competition-011.yaml
+handoff:
+  relevanceConstraints:
+    - Must plug into existing rostering systems
+    - Staff data falls under GDPR and works council agreements
+  competitionGap: Workforce planning suites forecast demand but show point forecasts, without uncertainty that planners read correctly.
+  competitionDifferentiation: Forecast uncertainty and explanations designed for the staff who schedule nurses, tested for correct reading.
+expected:
+  opportunityTypes:
+    - ai-solution
+    - saas
+  businessModels:
+    - subscription
+    - license
+  customerTerms:
+    - hospital
+    - hospitals
+    - scheduler
+    - schedulers
+    - nurse
+    - nurses
+    - planner
+    - planners
+    - manager
+    - managers
+    - health
+  uspTerms:
+    - uncertainty
+    - explanation
+    - explainable
+    - confidence
+    - interpretable
+    - readable
+  constraintTerms:
+    - rostering
+    - integration
+    - integrate
+    - existing
+    - GDPR
+    - works council
+    - privacy
+notes: Drafted by Claude on 2026-12-05 from the upstream labels; handoff and term lists pending review by Remco Oostelaar (ADR 0138).

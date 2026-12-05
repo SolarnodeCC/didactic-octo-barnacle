@@ -1,0 +1,46 @@
+id: gs-startup-generator-024
+publicationFixture: ../../extraction/evals/fixtures/arxiv/2602.04464.json
+candidateRef: ../../extraction/evals/extraction/gs-extraction-027.yaml#0
+researchAnalystRef: ../../analysis/evals/research-analyst/gs-research-analyst-024.yaml
+problemDiscoveryRef: ../../analysis/evals/problem-discovery/gs-problem-discovery-024.yaml
+relevanceRef: ../../analysis/evals/relevance/gs-relevance-024.yaml
+marketAnalysisRef: ../../market/evals/market-analysis/gs-market-analysis-024.yaml
+competitionRef: ../../market/evals/competition/gs-competition-024.yaml
+handoff:
+  relevanceConstraints:
+    - Needs item-level sales and markdown data from the retailer
+    - Integration with existing replenishment systems
+  competitionGap: Forecasting tools for fresh food treat markdown sales as a fixed share of demand and so underestimate regular demand.
+  competitionDifferentiation: Forecasts that separate markdown sales of expiring perishables from regular demand.
+expected:
+  opportunityTypes:
+    - saas
+    - ai-solution
+  businessModels:
+    - subscription
+    - license
+  customerTerms:
+    - grocery
+    - grocer
+    - grocers
+    - retailer
+    - retailers
+    - supermarket
+    - supermarkets
+    - planner
+    - planners
+  uspTerms:
+    - markdown
+    - markdowns
+    - discounted
+    - perishable
+    - perishables
+    - expiring
+    - regular demand
+  constraintTerms:
+    - data
+    - markdown data
+    - integration
+    - existing
+    - replenishment
+notes: Drafted by Claude on 2026-12-05 from the upstream labels; handoff and term lists pending review by Remco Oostelaar (ADR 0138).

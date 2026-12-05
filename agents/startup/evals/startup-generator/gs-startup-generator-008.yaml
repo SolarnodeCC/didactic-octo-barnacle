@@ -1,0 +1,55 @@
+id: gs-startup-generator-008
+publicationFixture: ../../extraction/evals/fixtures/arxiv/2609.39537.json
+candidateRef: ../../extraction/evals/extraction/gs-extraction-009.yaml#0
+researchAnalystRef: ../../analysis/evals/research-analyst/gs-research-analyst-008.yaml
+problemDiscoveryRef: ../../analysis/evals/problem-discovery/gs-problem-discovery-008.yaml
+relevanceRef: ../../analysis/evals/relevance/gs-relevance-008.yaml
+marketAnalysisRef: ../../market/evals/market-analysis/gs-market-analysis-008.yaml
+competitionRef: ../../market/evals/competition/gs-competition-008.yaml
+handoff:
+  relevanceConstraints:
+    - Assessments carry legal weight, so the output must be reviewable by legal staff
+    - Incident repositories have different licences and update cycles
+  competitionGap: AI governance tools track models and policies but do not assemble the incident and legal evidence a fundamental rights impact assessment needs.
+  competitionDifferentiation: One knowledge graph linking incidents, risk vocabularies, and legal texts into the evidence of an Article 27 assessment.
+expected:
+  opportunityTypes:
+    - saas
+    - enterprise-software
+  businessModels:
+    - subscription
+    - license
+  customerTerms:
+    - deployer
+    - deployers
+    - high risk
+    - compliance
+    - organization
+    - organizations
+    - organisation
+    - organisations
+    - public
+  uspTerms:
+    - fundamental rights
+    - impact assessment
+    - FRIA
+    - knowledge graph
+    - evidence
+    - Article 27
+  constraintTerms:
+    - legal
+    - lawyer
+    - lawyers
+    - review
+    - reviewable
+    - licence
+    - licences
+    - license
+    - licenses
+    - update
+  whyNowTerms:
+    - AI Act
+    - Article 27
+    - Art 27
+    - fundamental rights
+notes: Drafted by Claude on 2026-12-05 from the upstream labels; handoff and term lists pending review by Remco Oostelaar (ADR 0138).

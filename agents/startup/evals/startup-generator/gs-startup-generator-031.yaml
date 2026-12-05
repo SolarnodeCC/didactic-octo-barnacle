@@ -1,0 +1,52 @@
+id: gs-startup-generator-031
+publicationFixture: ../../extraction/evals/fixtures/arxiv/2609.20080.json
+candidateRef: ../../extraction/evals/extraction/gs-extraction-034.yaml#0
+researchAnalystRef: ../../analysis/evals/research-analyst/gs-research-analyst-031.yaml
+problemDiscoveryRef: ../../analysis/evals/problem-discovery/gs-problem-discovery-031.yaml
+relevanceRef: ../../analysis/evals/relevance/gs-relevance-031.yaml
+marketAnalysisRef: ../../market/evals/market-analysis/gs-market-analysis-031.yaml
+competitionRef: ../../market/evals/competition/gs-competition-031.yaml
+handoff:
+  relevanceConstraints:
+    - Defence procurement, security clearance, and classified networks
+    - Export controls and national sovereignty over software
+  competitionGap: Command-and-control systems integrate data for display, while AI tools stay reactive and separate, leaving integration to operators.
+  competitionDifferentiation: Tool-using agents that integrate multi-domain data proactively within the decision cycle, under operator control.
+expected:
+  opportunityTypes:
+    - enterprise-software
+    - ai-solution
+  businessModels:
+    - license
+    - services
+  customerTerms:
+    - armed forces
+    - military
+    - defence
+    - defense
+    - command
+    - operators
+    - ministry
+  uspTerms:
+    - proactive
+    - agents
+    - agentic
+    - integrate
+    - integrated
+    - decision cycle
+    - multi domain
+  constraintTerms:
+    - procurement
+    - clearance
+    - classified
+    - accreditation
+    - security
+    - export
+    - sovereignty
+    - sovereign
+  whyNowTerms:
+    - multi domain
+    - data volume
+    - volume
+    - velocity
+notes: Drafted by Claude on 2026-12-05 from the upstream labels; handoff and term lists pending review by Remco Oostelaar (ADR 0138).

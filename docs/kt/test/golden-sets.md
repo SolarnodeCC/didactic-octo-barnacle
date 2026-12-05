@@ -51,7 +51,7 @@ The first values are the owner's decision of 2026-11-01 and count as approved wh
 |---|---|---|---|---|
 | 1 | Triage, opportunity extraction, Relevance | 0.85 | 16 | Mostly mechanical checks: accept or reject, verbatim quotes, enums, and ranges. Evidence errors weigh on the explainability target (at least 95 %, [overview](../overview.md)). |
 | 2 | Research Analyst, Problem Discovery, Market Analysis, Competition | 0.75 | 14 | Judgment checked against acceptable ranges and required facts. |
-| 3 | Startup Generator | 0.7 | 13 | Free text graded by a model judge with a rubric. |
+| 3 | Startup Generator | 0.7 | 13 | Free text graded by a model judge with a rubric. Until the judge is calibrated, code checks on terms, enums, the price, and claims of validation decide, and the judge reports ([ADR 0138](../decisions/0138-startup-generator-evals-on-code-checks.md)). |
 
 The tiers follow the kind of check, not measured model quality. They serve the provisional targets of the overview (explainability and precision of High and Exceptional opportunities). After the first eval runs the thresholds are reviewed once with data ([AI evals](ai-evals.md)); until then they are not tuned to first results. Each file has the same `tolerance` of 0.05, so grow a golden set before tightening a threshold in steps smaller than one entry.
 

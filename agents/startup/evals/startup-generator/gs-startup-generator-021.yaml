@@ -1,0 +1,53 @@
+id: gs-startup-generator-021
+publicationFixture: ../../extraction/evals/fixtures/arxiv/2607.06170.json
+candidateRef: ../../extraction/evals/extraction/gs-extraction-024.yaml#0
+researchAnalystRef: ../../analysis/evals/research-analyst/gs-research-analyst-021.yaml
+problemDiscoveryRef: ../../analysis/evals/problem-discovery/gs-problem-discovery-021.yaml
+relevanceRef: ../../analysis/evals/relevance/gs-relevance-021.yaml
+marketAnalysisRef: ../../market/evals/market-analysis/gs-market-analysis-021.yaml
+competitionRef: ../../market/evals/competition/gs-competition-021.yaml
+handoff:
+  relevanceConstraints:
+    - Indian homologation rules (AIS, CMVR) shape the evidence model
+    - Integration with existing PLM and quality systems
+  competitionGap: Quality and PLM tools manage documents in general, but none maps the type-approval and battery-safety evidence an Indian EV maker must keep for a decade.
+  competitionDifferentiation: A compliance evidence system built around Indian type approval and battery safety, with long-term retention.
+expected:
+  opportunityTypes:
+    - enterprise-software
+    - saas
+  businessModels:
+    - subscription
+    - license
+  customerTerms:
+    - OEM
+    - OEMs
+    - EV
+    - manufacturer
+    - manufacturers
+    - automaker
+    - automakers
+    - compliance
+    - quality
+  uspTerms:
+    - type approval
+    - battery
+    - evidence
+    - retention
+    - India
+    - Indian
+    - traceability
+  constraintTerms:
+    - AIS
+    - CMVR
+    - homologation
+    - type approval
+    - PLM
+    - integration
+    - existing
+  whyNowTerms:
+    - EV
+    - electric vehicle
+    - electric
+    - transition
+notes: Drafted by Claude on 2026-12-05 from the upstream labels; handoff and term lists pending review by Remco Oostelaar (ADR 0138).

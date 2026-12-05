@@ -18,6 +18,7 @@ const BenchmarkStepSchema = z.enum([
   "research-analyst",
   "problem-discovery",
   "relevance",
+  "startup-generator",
 ]);
 
 const ratio = z.number().min(0).max(1);
@@ -85,6 +86,8 @@ const RunSummarySchema = z.object({
   FactsPresent: count.exactOptional(),
   FactsJudged: count.exactOptional(),
   JudgeErrors: count.exactOptional(),
+  CriteriaPassed: count.exactOptional(),
+  CriteriaJudged: count.exactOptional(),
 });
 
 const JudgeCallRecordSchema: z.ZodType<JudgeCallRecord> = z.object({

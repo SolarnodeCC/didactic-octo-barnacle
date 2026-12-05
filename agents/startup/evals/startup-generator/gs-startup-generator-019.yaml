@@ -1,0 +1,54 @@
+id: gs-startup-generator-019
+publicationFixture: ../../extraction/evals/fixtures/arxiv/2605.15165.json
+candidateRef: ../../extraction/evals/extraction/gs-extraction-023.yaml#0
+researchAnalystRef: ../../analysis/evals/research-analyst/gs-research-analyst-019.yaml
+problemDiscoveryRef: ../../analysis/evals/problem-discovery/gs-problem-discovery-019.yaml
+relevanceRef: ../../analysis/evals/relevance/gs-relevance-019.yaml
+marketAnalysisRef: ../../market/evals/market-analysis/gs-market-analysis-019.yaml
+competitionRef: ../../market/evals/competition/gs-competition-019.yaml
+handoff:
+  relevanceConstraints:
+    - Public procurement and budget cycles govern staffing tools
+    - Agencies must show they meet due-process obligations
+  competitionGap: Contact-center suites staff with Erlang models that ignore redials and abandonment, which understaffs benefit lines.
+  competitionDifferentiation: Staffing that models redials and abandonment, to keep interview completion and due process in benefit programs.
+expected:
+  opportunityTypes:
+    - saas
+    - digital-service
+  businessModels:
+    - subscription
+    - services
+  customerTerms:
+    - agency
+    - agencies
+    - state
+    - states
+    - SNAP
+    - public
+    - call center
+    - call centers
+    - call centre
+    - call centres
+  uspTerms:
+    - redial
+    - redials
+    - abandonment
+    - Erlang
+    - understaff
+    - understaffing
+    - staffing model
+  constraintTerms:
+    - procurement
+    - budget
+    - budgets
+    - due process
+    - court
+    - legal
+    - obligations
+  whyNowTerms:
+    - court
+    - due process
+    - ruled
+    - ruling
+notes: Drafted by Claude on 2026-12-05 from the upstream labels; handoff and term lists pending review by Remco Oostelaar (ADR 0138).

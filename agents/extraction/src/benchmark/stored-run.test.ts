@@ -31,7 +31,7 @@ async function dryRound(step: string): Promise<string> {
 }
 
 describe("REQ-NFR-021: the files of a benchmark round are read back through schemas (AC15)", () => {
-  it.each(["all", "analysis"])(
+  it.each(["all", "analysis", "startup-generator"])(
     "REQ-NFR-021: every checkpoint and plan of a %s round reads back unchanged",
     async (step) => {
       const dir = await dryRound(step);

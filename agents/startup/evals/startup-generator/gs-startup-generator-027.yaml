@@ -1,0 +1,53 @@
+id: gs-startup-generator-027
+publicationFixture: ../../extraction/evals/fixtures/arxiv/2608.18611.json
+candidateRef: ../../extraction/evals/extraction/gs-extraction-030.yaml#0
+researchAnalystRef: ../../analysis/evals/research-analyst/gs-research-analyst-027.yaml
+problemDiscoveryRef: ../../analysis/evals/problem-discovery/gs-problem-discovery-027.yaml
+relevanceRef: ../../analysis/evals/relevance/gs-relevance-027.yaml
+marketAnalysisRef: ../../market/evals/market-analysis/gs-market-analysis-027.yaml
+competitionRef: ../../market/evals/competition/gs-competition-027.yaml
+handoff:
+  relevanceConstraints:
+    - Asset records and outage histories sit in legacy utility systems
+    - Regulators review how risk models drive investment
+  competitionGap: Vegetation and asset-risk tools model one hazard at a time and are hard to extend as data sources change.
+  competitionDifferentiation: A modular asset-level failure model that adds hazards and data sources without a rebuild.
+expected:
+  opportunityTypes:
+    - ai-solution
+    - saas
+  businessModels:
+    - subscription
+    - license
+  customerTerms:
+    - utility
+    - utilities
+    - grid
+    - network
+    - operator
+    - operators
+    - DSO
+    - DSOs
+    - TSO
+    - TSOs
+  uspTerms:
+    - modular
+    - asset level
+    - per asset
+    - multi hazard
+    - hazards
+    - extend
+    - maintainable
+  constraintTerms:
+    - legacy
+    - records
+    - integration
+    - regulator
+    - regulators
+    - regulatory
+    - investment
+  whyNowTerms:
+    - climate
+    - hazards
+    - weather
+notes: Drafted by Claude on 2026-12-05 from the upstream labels; handoff and term lists pending review by Remco Oostelaar (ADR 0138).

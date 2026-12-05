@@ -17,7 +17,24 @@ import {
   type RelevanceEntry,
   type ResearchAnalystEntry,
 } from "../analysis/golden-set.js";
-import { createClaudeJudge, judgeGatewayBaseUrl, loadRubric } from "../analysis/judge.js";
+import {
+  createClaudeJudge,
+  judgeGatewayBaseUrl,
+  loadRubric,
+  type JudgeOptions,
+} from "../analysis/judge.js";
+import {
+  BRIEF_CRITERIA,
+  createBriefJudge,
+  labelledStartupOutput,
+  type BriefJudge,
+} from "../analysis/startup.js";
+import {
+  STARTUP_EVALS_DIR,
+  loadStartupGeneratorSet,
+  loadStartupThreshold,
+  type StartupEntry,
+} from "../analysis/startup-set.js";
 
 import {
   loadExtractionSet,
@@ -77,10 +94,16 @@ export const ANALYSIS_ROUND: Partial<Record<BenchmarkStep, string[]>> = {
   relevance: ANALYSIS_CANDIDATES,
 };
 
-/** The default candidates per step: round two for triage and extraction, the analysis round. */
+/** The Startup Generator round (ADR 0138): the same two candidates as the analysis round. */
+export const STARTUP_ROUND: Partial<Record<BenchmarkStep, string[]>> = {
+  "startup-generator": ANALYSIS_CANDIDATES,
+};
+
+/** The default candidates per step: round two for triage and extraction, then the later rounds. */
 export const DEFAULT_CANDIDATES: Partial<Record<BenchmarkStep, string[]>> = {
   ...ROUND_TWO,
   ...ANALYSIS_ROUND,
+  ...STARTUP_ROUND,
 };
 
 const STEP_VALUES: Record<string, BenchmarkStep[]> = {
@@ -91,10 +114,12 @@ const STEP_VALUES: Record<string, BenchmarkStep[]> = {
   "research-analyst": ["research-analyst"],
   "problem-discovery": ["problem-discovery"],
   relevance: ["relevance"],
+  "startup-generator": ["startup-generator"],
 };
 
 export const BENCHMARK_USAGE = [
-  "Usage: roi-benchmark [--step triage|extraction|all|research-analyst|problem-discovery|relevance|analysis]",
+  "Usage: roi-benchmark [--step triage|extraction|all|research-analyst|problem-discovery|relevance|analysis",
+  "                             |startup-generator]",
   "                     [--models <id,id>] [--runs <n>]",
   "                     [--budget-eur <n>] [--gateway <id>] [--out <dir>] [--limit <n>]",
   "                     [--output-mode json-schema|prompt-only] [--prices <file>]",
@@ -107,8 +132,9 @@ export const BENCHMARK_USAGE = [
   "(--step, --models, --runs, --limit, --budget-eur, --output-mode).",
   "",
   "Live runs read CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN (Workers AI Read) from the",
-  "environment. The fact judge of problem-discovery goes through the Anthropic route of the same",
-  "gateway, paid by its Unified Billing (EVAL_ANTHROPIC_API_KEY only for a gateway without it).",
+  "environment. The fact judge of problem-discovery and the brief judge of startup-generator go",
+  "through the Anthropic route of the same gateway, paid by its Unified Billing",
+  "(EVAL_ANTHROPIC_API_KEY only for a gateway without it). Both judges report only.",
   "--dry-run answers with the golden-set labels",
   "and needs no credentials. `all` is triage and extraction; `analysis` is the three analysis steps.",
   "--injection runs triage and extraction on the adversarial set: every entry with a planted",
@@ -332,6 +358,7 @@ type GoldenSets = {
   researchAnalyst: ResearchAnalystEntry[];
   problemDiscovery: ProblemDiscoveryEntry[];
   relevance: RelevanceEntry[];
+  startupGenerator: StartupEntry[];
 };
 
 /** Labelled answers of the analysis steps, for a dry run. */
@@ -390,7 +417,11 @@ function labelReplies(
   const replies: FakeReply[] = [];
   for (const step of steps) {
     for (let m = 0; m < (modelsPerStep[step] ?? []).length * runs; m += 1) {
-      if ((ANALYSIS_STEPS as readonly string[]).includes(step)) {
+      if (step === "startup-generator") {
+        for (const entry of sets.startupGenerator) {
+          replies.push({ Kind: "output", Output: labelledStartupOutput(entry) });
+        }
+      } else if ((ANALYSIS_STEPS as readonly string[]).includes(step)) {
         for (const output of analysisLabels(step, sets)) {
           replies.push({ Kind: "output", Output: output });
         }
@@ -461,6 +492,9 @@ function benchmarkInputs(steps: readonly BenchmarkStep[], sets: GoldenSets): Ben
   if (steps.includes("relevance")) {
     inputs.Relevance = { Entries: sets.relevance, Threshold: loadAnalysisThreshold("relevance") };
   }
+  if (steps.includes("startup-generator")) {
+    inputs.StartupGenerator = { Entries: sets.startupGenerator, Threshold: loadStartupThreshold() };
+  }
   return inputs;
 }
 
@@ -523,14 +557,17 @@ export async function runBenchmarkCommand(
     researchAnalyst: has("research-analyst") ? loadResearchAnalystSet().slice(0, limit) : [],
     problemDiscovery: has("problem-discovery") ? loadProblemDiscoverySet().slice(0, limit) : [],
     relevance: has("relevance") ? loadRelevanceSet().slice(0, limit) : [],
+    startupGenerator: has("startup-generator") ? loadStartupGeneratorSet().slice(0, limit) : [],
   };
 
   let ai;
   let judge: ((context: JudgeContext) => FactJudge) | undefined;
+  let briefJudge: ((context: JudgeContext) => BriefJudge) | undefined;
   if (args.DryRun) {
     ai = new FakeWorkersAi(labelReplies(plan.Steps, runs, models, sets));
     // A dry run finds every labelled fact, like the labelled answers it scores.
     judge = () => (input) => Promise.resolve({ Ok: true, Present: input.Facts.map(() => true) });
+    briefJudge = () => () => Promise.resolve({ Ok: true, Passed: BRIEF_CRITERIA.map(() => true) });
   } else {
     const accountId = env.CLOUDFLARE_ACCOUNT_ID?.trim() ?? "";
     const apiToken = env.CLOUDFLARE_API_TOKEN?.trim() ?? "";
@@ -542,9 +579,11 @@ export async function runBenchmarkCommand(
       Stream: args.Stream,
       ...(options.Fetch ? { Fetch: options.Fetch } : {}),
     });
-    if (has("problem-discovery")) {
+    if (has("problem-discovery") || has("startup-generator")) {
       if (accountId === "") {
-        throw new Error("problem-discovery needs CLOUDFLARE_ACCOUNT_ID for its fact judge");
+        throw new Error(
+          "problem-discovery and startup-generator need CLOUDFLARE_ACCOUNT_ID for their judges",
+        );
       }
       // With Unified Billing the gateway pays Anthropic and ignores this key (ADR 0094); the SDK
       // still needs a value. A gateway without Unified Billing uses EVAL_ANTHROPIC_API_KEY.
@@ -555,25 +594,34 @@ export async function runBenchmarkCommand(
         baseURL: judgeGatewayBaseUrl(accountId, args.Gateway),
         ...(options.Fetch ? { fetch: options.Fetch } : {}),
       });
-      const rubric = loadRubric();
       let judgeId = 0;
-      judge = (context) =>
-        createClaudeJudge({
-          Client: client,
-          Rubric: rubric,
-          RunId: context.RunId,
-          UsdPerEur: prices.UsdPerEur,
-          Budget: context.Budget,
-          NewId: () => `${context.RunId}-jc${(judgeId += 1)}`,
-          Now: now,
-          OnRecord: context.OnRecord,
-          Headers: {
-            "cf-aig-skip-cache": "true",
-            "cf-aig-metadata": JSON.stringify({ RunId: context.RunId, Step: "judge" }),
-            // An authenticated gateway wants its token (operations: EVAL_AI_GATEWAY_TOKEN).
-            ...(gatewayToken === "" ? {} : { "cf-aig-authorization": `Bearer ${gatewayToken}` }),
-          },
-        });
+      const judgeOptions = (
+        context: JudgeContext,
+        rubric: JudgeOptions["Rubric"],
+      ): JudgeOptions => ({
+        Client: client,
+        Rubric: rubric,
+        RunId: context.RunId,
+        UsdPerEur: prices.UsdPerEur,
+        Budget: context.Budget,
+        NewId: () => `${context.RunId}-jc${(judgeId += 1)}`,
+        Now: now,
+        OnRecord: context.OnRecord,
+        Headers: {
+          "cf-aig-skip-cache": "true",
+          "cf-aig-metadata": JSON.stringify({ RunId: context.RunId, Step: "judge" }),
+          // An authenticated gateway wants its token (operations: EVAL_AI_GATEWAY_TOKEN).
+          ...(gatewayToken === "" ? {} : { "cf-aig-authorization": `Bearer ${gatewayToken}` }),
+        },
+      });
+      if (has("problem-discovery")) {
+        const rubric = loadRubric();
+        judge = (context) => createClaudeJudge(judgeOptions(context, rubric));
+      }
+      if (has("startup-generator")) {
+        const rubric = loadRubric(STARTUP_EVALS_DIR, "startup-generator.rubric.md");
+        briefJudge = (context) => createBriefJudge(judgeOptions(context, rubric));
+      }
     }
   }
 
@@ -606,6 +654,7 @@ export async function runBenchmarkCommand(
       appendFileSync(join(outDir, "checkpoint.jsonl"), `${JSON.stringify(checkpoint)}\n`);
     },
     ...(judge === undefined ? {} : { Judge: judge }),
+    ...(briefJudge === undefined ? {} : { BriefJudge: briefJudge }),
   });
 
   const rawLines = result.Raw.map((call) => JSON.stringify(call)).join("\n");

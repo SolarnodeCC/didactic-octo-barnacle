@@ -39,7 +39,14 @@ import {
   problemDiscoveryModelFn,
   relevanceModelFn,
   researchAnalystModelFn,
+  startupGeneratorModelFn,
 } from "../analysis/model-fn.js";
+import {
+  STARTUP_JUDGE_GATE,
+  runStartupGeneratorEval,
+  type BriefJudge,
+} from "../analysis/startup.js";
+import { type StartupEntry } from "../analysis/startup-set.js";
 
 /**
  * One benchmark round (docs/kt/test/model-benchmark-plan.md): every candidate of a step runs
@@ -49,7 +56,12 @@ import {
  */
 
 export type BenchmarkStep =
-  "triage" | "extraction" | "research-analyst" | "problem-discovery" | "relevance";
+  | "triage"
+  | "extraction"
+  | "research-analyst"
+  | "problem-discovery"
+  | "relevance"
+  | "startup-generator";
 
 /** The analysis agents benchmarked before phase 3 (ADR 0093). */
 export const ANALYSIS_STEPS = ["research-analyst", "problem-discovery", "relevance"] as const;
@@ -104,6 +116,7 @@ export type BenchmarkInputs = {
   ResearchAnalyst?: { Entries: ResearchAnalystEntry[]; Threshold: Threshold };
   ProblemDiscovery?: { Entries: ProblemDiscoveryEntry[]; Threshold: Threshold };
   Relevance?: { Entries: RelevanceEntry[]; Threshold: Threshold };
+  StartupGenerator?: { Entries: StartupEntry[]; Threshold: Threshold };
 };
 
 /** What a judge of one run needs from the round: its run ID, the shared budget, a record sink. */
@@ -129,6 +142,8 @@ export type BenchmarkDeps = {
   OnRunComplete?: (checkpoint: RunCheckpoint) => void | Promise<void>;
   /** The fact judge of Problem Discovery (ADR 0093); its calls share the round's budget. */
   Judge?: (context: JudgeContext) => FactJudge;
+  /** The rubric judge of the Startup Generator (ADR 0138); report-only, same budget. */
+  BriefJudge?: (context: JudgeContext) => BriefJudge;
 };
 
 /** One raw provider response, with the publication and attempt it belongs to. */
@@ -171,6 +186,9 @@ export type RunSummary = {
   FactsPresent?: number;
   FactsJudged?: number;
   JudgeErrors?: number;
+  /** Startup Generator: rubric criteria the judge passed, of those it judged (ADR 0138). */
+  CriteriaPassed?: number;
+  CriteriaJudged?: number;
 };
 
 /** How one item of a run ended in `callModel`, without its output. */
@@ -547,6 +565,31 @@ export async function runBenchmark(
             FactsJudged: pd.FactsJudged,
             JudgeErrors: pd.JudgeErrors,
           };
+        } else if (step === "startup-generator") {
+          if (deps.BriefJudge === undefined) {
+            throw new Error("startup-generator needs a brief judge");
+          }
+          const judge = deps.BriefJudge({
+            RunId: runId,
+            Budget: usage.Judge,
+            OnRecord: (record) => usage.JudgeRecords.push(record),
+          });
+          const set = need(inputs.StartupGenerator, step);
+          const sg = await runStartupGeneratorEval(
+            set.Entries,
+            startupGeneratorModelFn(options),
+            judge,
+            set.Threshold,
+          );
+          report = sg;
+          summary = {
+            Run: run,
+            PassRate: sg.PassRate,
+            ThresholdPassed: sg.Passed,
+            CriteriaPassed: sg.CriteriaPassed,
+            CriteriaJudged: sg.CriteriaJudged,
+            JudgeErrors: sg.JudgeErrors,
+          };
         } else {
           let extraction: RunSummary["Extraction"];
           if (step === "extraction") {
@@ -726,12 +769,13 @@ export function formatBenchmarkMarkdown(result: BenchmarkResult, plan: Benchmark
   }
   const pd = result.Summaries.filter((s) => s.Step === "problem-discovery");
   if (pd.length > 0) {
-    const judgeCost = result.JudgeRecords.reduce((sum, r) => sum + r.CostEur, 0);
+    const factCalls = result.JudgeRecords.filter((r) => !r.RubricVersion.startsWith("sg-"));
+    const judgeCost = factCalls.reduce((sum, r) => sum + r.CostEur, 0);
     lines.push(
       "",
       "## Problem Discovery required facts (judge)",
       "",
-      `Judge calls: ${result.JudgeRecords.length}, EUR ${judgeCost.toFixed(4)}, rubric ${result.JudgeRecords[0]?.RubricVersion ?? "none"}.`,
+      `Judge calls: ${factCalls.length}, EUR ${judgeCost.toFixed(4)}, rubric ${factCalls[0]?.RubricVersion ?? "none"}.`,
       FACTS_GATE
         ? "The judge's verdicts decide pass or fail."
         : "The judge is not calibrated, so its verdicts are reported only and do not decide pass or fail (ADR 0095).",
@@ -741,6 +785,26 @@ export function formatBenchmarkMarkdown(result: BenchmarkResult, plan: Benchmark
       ...pd.map(
         (s) =>
           `| \`${s.Model}\` | ${s.Runs.map((r) => `${r.FactsPresent ?? 0}/${r.FactsJudged ?? 0}`).join(", ")} | ${s.Runs.reduce((sum, r) => sum + (r.JudgeErrors ?? 0), 0)} |`,
+      ),
+    );
+  }
+  const sg = result.Summaries.filter((s) => s.Step === "startup-generator");
+  if (sg.length > 0) {
+    const briefCalls = result.JudgeRecords.filter((r) => r.RubricVersion.startsWith("sg-"));
+    lines.push(
+      "",
+      "## Startup Generator brief criteria (judge)",
+      "",
+      `Judge calls: ${briefCalls.length}, EUR ${briefCalls.reduce((sum, r) => sum + r.CostEur, 0).toFixed(4)}, rubric ${briefCalls[0]?.RubricVersion ?? "none"}.`,
+      STARTUP_JUDGE_GATE
+        ? "The judge's verdicts decide pass or fail."
+        : "The judge is not calibrated, so its verdicts are reported only; the code checks decide pass or fail (ADR 0138).",
+      "",
+      "| Model | Criteria passed per run | Judge errors |",
+      "|---|---|---|",
+      ...sg.map(
+        (s) =>
+          `| \`${s.Model}\` | ${s.Runs.map((r) => `${r.CriteriaPassed ?? 0}/${r.CriteriaJudged ?? 0}`).join(", ")} | ${s.Runs.reduce((sum, r) => sum + (r.JudgeErrors ?? 0), 0)} |`,
       ),
     );
   }

@@ -1,0 +1,49 @@
+id: gs-startup-generator-013
+publicationFixture: ../../extraction/evals/fixtures/arxiv/2609.21149.json
+candidateRef: ../../extraction/evals/extraction/gs-extraction-014.yaml#0
+researchAnalystRef: ../../analysis/evals/research-analyst/gs-research-analyst-013.yaml
+problemDiscoveryRef: ../../analysis/evals/problem-discovery/gs-problem-discovery-013.yaml
+relevanceRef: ../../analysis/evals/relevance/gs-relevance-013.yaml
+marketAnalysisRef: ../../market/evals/market-analysis/gs-market-analysis-013.yaml
+competitionRef: ../../market/evals/competition/gs-competition-013.yaml
+handoff:
+  relevanceConstraints:
+    - Clinical standards differ per health system and need clinician input
+    - Evaluation results may be read as clinical claims, which regulators watch
+  competitionGap: Testing tools for conversational AI check generic quality, not psychiatric intake against a health system's own clinical standards.
+  competitionDifferentiation: Simulated patients that test AI intake interviewers against the clinic's own standards, without clinician time.
+expected:
+  opportunityTypes:
+    - saas
+    - ai-solution
+  businessModels:
+    - subscription
+    - usage-based
+  customerTerms:
+    - health system
+    - health systems
+    - hospital
+    - hospitals
+    - clinic
+    - clinics
+    - provider
+    - providers
+    - psychiatry
+    - psychiatric
+  uspTerms:
+    - simulated
+    - simulator
+    - simulation
+    - own standards
+    - clinical standards
+    - psychiatric
+  constraintTerms:
+    - clinician
+    - clinicians
+    - standard
+    - standards
+    - regulator
+    - regulators
+    - regulatory
+    - claims
+notes: Drafted by Claude on 2026-12-05 from the upstream labels; handoff and term lists pending review by Remco Oostelaar (ADR 0138).

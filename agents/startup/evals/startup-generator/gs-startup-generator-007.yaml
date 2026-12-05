@@ -1,0 +1,47 @@
+id: gs-startup-generator-007
+publicationFixture: ../../extraction/evals/fixtures/arxiv/2610.05947.json
+candidateRef: ../../extraction/evals/extraction/gs-extraction-008.yaml#0
+researchAnalystRef: ../../analysis/evals/research-analyst/gs-research-analyst-007.yaml
+problemDiscoveryRef: ../../analysis/evals/problem-discovery/gs-problem-discovery-007.yaml
+relevanceRef: ../../analysis/evals/relevance/gs-relevance-007.yaml
+marketAnalysisRef: ../../market/evals/market-analysis/gs-market-analysis-007.yaml
+competitionRef: ../../market/evals/competition/gs-competition-007.yaml
+handoff:
+  relevanceConstraints:
+    - Procurement rules govern public-sector software purchases
+    - Teams have little time for contributions, so adoption needs management support
+  competitionGap: Developer portals catalogue services for software companies but do not support the culture change and reuse routines of public bodies adopting InnerSource.
+  competitionDifferentiation: "InnerSource adoption for public bodies: a catalogue of reusable assets plus contribution routines that fit limited time."
+expected:
+  opportunityTypes:
+    - saas
+    - digital-service
+  businessModels:
+    - subscription
+    - services
+  customerTerms:
+    - public sector
+    - government
+    - agency
+    - agencies
+    - organization
+    - organizations
+    - organisation
+    - organisations
+    - municipality
+    - municipalities
+  uspTerms:
+    - InnerSource
+    - inner source
+    - public
+    - reuse
+    - reusable
+    - culture
+  constraintTerms:
+    - procurement
+    - tender
+    - management
+    - time
+    - culture
+    - adoption
+notes: Drafted by Claude on 2026-12-05 from the upstream labels; handoff and term lists pending review by Remco Oostelaar (ADR 0138).
