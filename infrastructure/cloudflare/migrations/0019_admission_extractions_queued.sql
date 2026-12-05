@@ -5,4 +5,4 @@
 -- is empty. Days admitted before this migration are marked as queued, so nothing is sent twice.
 -- Additive (expand only): a new nullable column (REQ-NFR-020).
 ALTER TABLE admission_day ADD COLUMN extractions_queued_at TEXT;
-UPDATE admission_day SET extractions_queued_at = ran_at;
+UPDATE admission_day SET extractions_queued_at = ran_at WHERE extractions_queued_at IS NULL;
