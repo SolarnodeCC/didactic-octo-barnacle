@@ -115,6 +115,7 @@ Read by `loadProcessingConfig` in `apps/pipeline/src/processing-config.ts`. Only
 | `model.problem_discovery` | `@cf/google/gemma-4-26b-a4b-it`, thinking off, prompt `problem-discovery@1`, `json-schema` output | Chosen on the code checks (ADR 0096); final, the fact judge stays report-only (ADR 0111) |
 | `model.extraction` | `@cf/deepseek-ai/deepseek-v4.1-flash-1017` at its default reasoning, prompt `extraction@4`, `json-schema` output | Chosen by benchmark round three (ADR 0091); temperature 0 and at most 8192 output tokens come with the prompt version |
 | `model.relevance` | `@cf/deepseek-ai/deepseek-v4.1-flash-1017` at its default reasoning, prompt `relevance@5`, `json-schema` output | Chosen by analysis round five (ADR 0106); temperature 0 and at most 8192 output tokens come with the prompt version |
+| `model.startup_generator` | `@cf/deepseek-ai/deepseek-v4.1-flash-1017` at its default reasoning, prompt `startup-generator@1`, `json-schema` output | Provisional until the WP5 benchmark round, which follows the owner's review of the labels (ADR 0138); temperature 0 and at most 8192 output tokens come with the prompt version |
 
 ## Quality monitoring (phase 2)
 

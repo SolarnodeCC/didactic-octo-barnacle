@@ -205,6 +205,12 @@ export const DEFAULT_PROCESSING_CONFIG: ProcessingConfig = {
     },
     competition: { Model: DEEPSEEK, PromptVersion: "competition@1", OutputMode: "json-schema" },
     relevance: { Model: DEEPSEEK, PromptVersion: "relevance@5", OutputMode: "json-schema" },
+    // Provisional until the benchmark round of WP5 picks the model (ADR 0138, OQ-036).
+    startup_generator: {
+      Model: DEEPSEEK,
+      PromptVersion: "startup-generator@1",
+      OutputMode: "json-schema",
+    },
   },
 };
 

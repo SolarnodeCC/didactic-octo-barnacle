@@ -130,6 +130,11 @@ describe("REQ-NFR-005: processing configuration", () => {
           PromptVersion: "relevance@5",
           OutputMode: "json-schema",
         },
+        startup_generator: {
+          Model: "@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+          PromptVersion: "startup-generator@1",
+          OutputMode: "json-schema",
+        },
       },
     });
   });

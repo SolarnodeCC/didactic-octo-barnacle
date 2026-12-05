@@ -1,6 +1,7 @@
 import { DEFAULT_SEARCH_CONFIG } from "@roi/agent-market";
 import { type CallModelDeps, type FakeReply } from "@roi/models";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { z } from "zod";
 
 import { createAgentSteps, type AgentStepDeps, type NeighbourSearch } from "./index.js";
 import { handleCandidateRun } from "../run-consumer.js";
@@ -64,6 +65,7 @@ function replies(change: Partial<Record<string, FakeReply[]>> = {}): Record<stri
     market_analysis: [output({ Queries: ["focus planning software market size"] }), output(MARKET)],
     competition: [output({ Queries: ["focus time planner vendors"] }), output(COMPETITION)],
     relevance: [output(answer("Relevance"))],
+    startup_generator: [output(answer("StartupGenerator"))],
     ...change,
   };
 }
@@ -219,6 +221,7 @@ describe("REQ-AGENT-007: the candidate pipeline with real agent steps", () => {
       market_analysis: 0,
       competition: 0,
       relevance: 0,
+      startup_generator: 0,
     });
     expect(rows(h, "SELECT pipeline_status FROM opportunity")).toEqual([
       { pipeline_status: "complete" },
@@ -246,6 +249,7 @@ describe("REQ-AGENT-007: the candidate pipeline with real agent steps", () => {
       ["MarketAnalysis", "@cf/deepseek-ai/deepseek-v4.1-flash-1017", "market-analysis@1"],
       ["Competition", "@cf/deepseek-ai/deepseek-v4.1-flash-1017", "competition@1"],
       ["Relevance", "@cf/deepseek-ai/deepseek-v4.1-flash-1017", "relevance@5"],
+      ["StartupGenerator", "@cf/deepseek-ai/deepseek-v4.1-flash-1017", "startup-generator@1"],
     ];
     for (const [agent, model, version] of expected) {
       expect(envelope(h, agent)).toMatchObject({
@@ -257,8 +261,10 @@ describe("REQ-AGENT-007: the candidate pipeline with real agent steps", () => {
         InputMode: "abstract",
       });
     }
-    // The Startup Generator stays the stub until WP5.
-    expect(envelope(h, "StartupGenerator")).toMatchObject({ Model: "stub" });
+    // Every step is real since WP5 (ADR 0138): no envelope comes from the stub.
+    expect(
+      rows(h, 'SELECT agent FROM agent_output WHERE envelope_json LIKE \'%"Model":"stub"%\''),
+    ).toEqual([]);
   });
 
   it("REQ-AGENT-009: AC1 every model call goes through callModel with the pinned model and records its usage", async () => {
@@ -279,7 +285,7 @@ describe("REQ-AGENT-007: the candidate pipeline with real agent steps", () => {
       prompt_version: "search-queries@1",
       run_kind: "pipeline",
     });
-    expect(usage).toHaveLength(7);
+    expect(usage).toHaveLength(8);
     // The two searches are recorded with their run and agent (REQ-AGENT-013 AC3).
     expect(
       rows(h, "SELECT agent, run_kind FROM model_call WHERE call_kind = 'search' ORDER BY agent"),
@@ -460,6 +466,29 @@ describe("REQ-AGENT-007: the candidate pipeline with real agent steps", () => {
   });
 });
 
+describe("REQ-AGENT-005: the Startup Generator step (ADR 0138)", () => {
+  it("REQ-AGENT-005: AC2 it reads the five earlier outputs, not the publication, and stores no evidence (REQ-AGENT-015 AC2)", async () => {
+    const { Harness: h, Ai: ai } = setup();
+    await handleCandidateRun(h.Deps, candidateRunEnvelope(CANDIDATE));
+
+    const calls = ai.callsOf("startup_generator");
+    expect(calls.map((call) => call.Model)).toEqual(["@cf/deepseek-ai/deepseek-v4.1-flash-1017"]);
+    const messages = z.array(z.object({ content: z.string() })).parse(calls[0]?.Inputs.messages);
+    const user = messages[1]?.content ?? "";
+    expect(user).toContain("Problem Discovery: problem:");
+    expect(user).toContain("Market Analysis: SAM");
+    expect(user).toContain("Competition: competitors Motion, Todoist; saturation");
+    expect(user).toContain("Gap: Existing tools schedule tasks");
+    expect(user).toContain("Relevance: best industry public-sector; implementation effort M.");
+    expect(user).toContain("Constraints: Calendar and activity data need employee consent.");
+    expect(user).not.toContain(QUOTE);
+    expect(evidence(h, "StartupGenerator")).toEqual([]);
+    expect(envelope(h, "StartupGenerator")).toMatchObject({
+      Output: { ValidationBrief: { WhyNow: { KillQuestion: expect.any(String) } } },
+    });
+  });
+});
+
 describe("REQ-AGENT-016: a failed real step is recorded for the re-drive", () => {
   it("REQ-AGENT-016: an invalid output fails the step as a content failure with its model and prompt", async () => {
     const broken = output({ TAM: "large" });
@@ -561,6 +590,7 @@ describe("REQ-AGENT-016: a failed real step is recorded for the re-drive", () =>
       market_analysis: 0,
       competition: 0,
       relevance: 0,
+      startup_generator: 0,
     });
     for (const step of ["research_analyst", "problem_discovery"]) {
       expect(ai.callsOf(step)).toHaveLength(1);
