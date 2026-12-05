@@ -241,7 +241,7 @@ describe("REQ-AGENT-007: the candidate pipeline with real agent steps", () => {
     await handleCandidateRun(h.Deps, candidateRunEnvelope(CANDIDATE));
 
     const expected: Array<[string, string, string]> = [
-      ["ResearchAnalyst", "@cf/deepseek-ai/deepseek-v4.1-flash-1017", "research-analyst@2"],
+      ["ResearchAnalyst", "@cf/deepseek-ai/deepseek-v4.1-flash-1017", "research-analyst@3"],
       ["ProblemDiscovery", "@cf/google/gemma-4-26b-a4b-it", "problem-discovery@1"],
       ["MarketAnalysis", "@cf/deepseek-ai/deepseek-v4.1-flash-1017", "market-analysis@1"],
       ["Competition", "@cf/deepseek-ai/deepseek-v4.1-flash-1017", "competition@1"],

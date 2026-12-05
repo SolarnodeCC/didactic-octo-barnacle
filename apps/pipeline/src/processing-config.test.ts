@@ -106,7 +106,7 @@ describe("REQ-NFR-005: processing configuration", () => {
       AgentModels: {
         research_analyst: {
           Model: "@cf/deepseek-ai/deepseek-v4.1-flash-1017",
-          PromptVersion: "research-analyst@2",
+          PromptVersion: "research-analyst@3",
           OutputMode: "json-schema",
         },
         problem_discovery: {

@@ -2,7 +2,7 @@
 title: Research Analyst Agent
 owner: "@SolarnodeCC"
 status: draft
-last_reviewed: 2026-11-13
+last_reviewed: 2026-12-05
 related: [REQ-AGENT-001]
 ---
 
@@ -47,6 +47,9 @@ Notes: string(max 400)?
 | 50-79 | A new method or a clearly new finding for this field. |
 | 80-100 | A new direction with few or no comparable publications. |
 
+- Novelty is judged by what is new in the method or the finding, not by a gap in the related publications. That none of them reports the same combination, domain, scale, or deployment does not by itself make the work new; with few or unrelated related publications the agent judges from the abstract and says so ([ADR 0137](../decisions/0137-research-analyst-novelty-calibration.md)).
+- A system, pipeline, or framework that combines known methods or components is incremental (20-49), even when the combination is new, in the upper half when it is non-trivial. 50-79 needs a new technique among its parts or a finding not known before.
+- Deployment, scale, latency, A/B gains, and other operational results bear on Maturity, not on Novelty.
 - Novelty evidence cites at least one related publication, or is a `none-found` item stating that none were found.
 - Industry uses `other` only when none of the eight target industries applies. Care providers (hospitals, clinics, nurses, health systems) and software that serves organizations of every industry alike are `other` ([ADR 0100](../decisions/0100-analysis-rerun-and-industry-rules-in-the-prompts.md)).
 - `RelatedPublicationIds` lists the related publications the agent compared against, each one of those it received; the pipeline turns them into `related-publication` evidence for `Novelty`, or a `none-found` item when the list is empty.
@@ -60,7 +63,7 @@ Notes: string(max 400)?
 
 ## Prompt
 
-`research-analyst@2` in `packages/prompts/src/research-analyst.ts` carries the rules above, the eight industries with their focus areas, and the candidate. It sends the title, the abstract, and each related publication with its ID, date, title, and abstract, without LaTeX markup, inside the `<publication>` delimiters ([ADR 0093](../decisions/0093-analysis-agents-benchmark.md)).
+`research-analyst@3` in `packages/prompts/src/research-analyst.ts` carries the rules above, the eight industries with their focus areas, and the candidate. It sends the title, the abstract, and each related publication with its ID, date, title, and abstract, without LaTeX markup, inside the `<publication>` delimiters ([ADR 0093](../decisions/0093-analysis-agents-benchmark.md)).
 
 ## Evals
 

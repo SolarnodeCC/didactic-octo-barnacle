@@ -12,9 +12,13 @@ import { type BuiltPrompt, type Sampling } from "./prompt.js";
  *
  * `research-analyst@2` adds the owner's rule that care providers and cross-industry software are
  * `other` (ADR 0100).
+ *
+ * `research-analyst@3` adds three Novelty rules: judge the method or finding, not a gap in the
+ * related list; a combination of known parts is incremental; operational results bear on
+ * Maturity, not Novelty (ADR 0137).
  */
 
-export const RESEARCH_ANALYST_PROMPT_VERSION = "research-analyst@2";
+export const RESEARCH_ANALYST_PROMPT_VERSION = "research-analyst@3";
 
 export const RESEARCH_ANALYST_SAMPLING: Sampling = { Temperature: 0, MaxTokens: 8192 };
 
@@ -40,6 +44,9 @@ export const RESEARCH_ANALYST_SYSTEM = [
   "- 20-49: incremental; a known method applied to a new setting or with better numbers.",
   "- 50-79: a new method or a clearly new finding for this field.",
   "- 80-100: a new direction with few or no comparable publications.",
+  "Judge Novelty by what is new in the method or the finding, not by a gap in the related publications: that none of them reports this exact combination, domain, scale, or deployment does not by itself make the work new. When the related publications are few or unrelated, judge from the abstract and say so in NoveltyRationale.",
+  "A system, pipeline, or framework that combines known methods or components is incremental (20-49), even when the combination itself is new; use the upper half of that band when the combination is non-trivial. Use 50-79 only when one part is itself a new technique, or the work reports a finding not known before.",
+  "Deployment, scale, latency, A/B gains, and other operational results bear on Maturity, not on Novelty.",
   "NoveltyRationale: at most 600 characters, naming what is new or what repeats.",
   "RelatedPublicationIds: the IDs of the related publications you compared against, copied exactly from the input; at most 10. Leave it empty only when none of them is comparable, and say so in Notes.",
   "",
