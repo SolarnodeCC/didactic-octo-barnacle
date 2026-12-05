@@ -51,7 +51,7 @@ Ten work packages. Each one is a pull request or a short series, and names its R
 
 - Prompts and models from the analysis benchmark rounds: Problem Discovery (ADR 0111), Relevance (ADR 0106), and Research Analyst, which is provisional (ADR 0107) and is rerun to confirm it.
 - The golden sets in `agents/analysis/evals` (33 entries each) and their thresholds are already in place.
-- First run in `evals` on 2026-12-05, through the AI Gateway `roi-evals` ([results](../test/analysis-evals-wp3-results.md)). Problem Discovery and Relevance meet their thresholds. Research Analyst is one entry short in one run of three, on the Novelty ranges that ADR 0099 kept. The owner decides between reviewing those ranges and a new prompt version.
+- First run in `evals` on 2026-12-05, through the AI Gateway `roi-evals` ([results](../test/analysis-evals-wp3-results.md)). Problem Discovery and Relevance meet their thresholds. Research Analyst was one entry short in one run of three on `research-analyst@2`. On `research-analyst@3`, with three Novelty rules, it passes 81.8 / 90.9 / 78.8 % ([ADR 0137](../decisions/0137-research-analyst-novelty-calibration.md)). Every analysis agent meets its threshold, so the WP3 exit is met.
 - **Exit:** each agent meets its threshold in the `evals` environment.
 
 ## WP4: Market Analysis and Competition

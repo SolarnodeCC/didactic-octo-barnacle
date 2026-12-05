@@ -57,10 +57,21 @@ The failures over the three runs, where one entry can fail more than one check: 
 - **Relevance** is less stable. Entry 018 fails in all three runs, and 007, 014, 016, and 028 in two.
 - **The fact judge of Problem Discovery** stays report-only (ADR 0095, ADR 0111). All 99 judge calls ended in a provider error through `roi-evals`, so no verdicts were reported. The pass rates do not depend on the judge.
 
+## `research-analyst@3`
+
+Research Analyst ran again on 2026-12-05 on `research-analyst@3`, which adds three Novelty rules ([ADR 0137](../decisions/0137-research-analyst-novelty-calibration.md)). The setup was the same: `bench-2026-12-05T09-17-26-456Z`, 09:17 to 09:44 UTC, EUR 0.245.
+
+| Prompt | Pass rate per run | Meets threshold | Stability | p50 latency | Cost |
+|---|---|---|---|---|---|
+| `research-analyst@3` | 81.8 / 90.9 / 78.8 % | yes | 81.8 % | 15.3 s | EUR 0.245 |
+
+The failures over the three runs: Novelty 10, Maturity 6, industries 1.
+
+- Novelty now misses below the range: 001, 021, and 031 in every run, and 005 once.
+- The entries that `@2` scored above the range all pass Novelty.
+
 ## What follows
 
-- **Problem Discovery and Relevance** meet the WP3 exit.
-- **Research Analyst** does not meet it yet, and stays provisional. Its misses fall on the Novelty ranges that the label review of ADR 0099 kept although two model families disagreed. The owner can choose:
-  1. Review the ranges of 009, 017, 018, 023, and 025 again, then rerun.
-  2. Write a new prompt version that anchors Novelty to the neighbours, then rerun.
+- Every analysis agent meets its threshold, so the WP3 exit is met. Research Analyst is on `research-analyst@3`, chosen by ADR 0137.
+- The live review that ADR 0107 asks for stays, and it watches the entries that `@3` now scores below the range.
 - **The judge errors** need either Unified Billing credit on `roi-evals` or `EVAL_AI_GATEWAY_TOKEN` for it before a judged round ([ADR 0094](../decisions/0094-judge-calls-paid-through-unified-billing.md)).

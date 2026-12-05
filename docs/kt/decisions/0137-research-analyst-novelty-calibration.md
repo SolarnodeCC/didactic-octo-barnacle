@@ -1,16 +1,17 @@
 ---
 title: "0137: Research Analyst Novelty calibration (research-analyst@3)"
 owner: "@SolarnodeCC"
-status: draft
+status: approved
 last_reviewed: 2026-12-05
 related: [REQ-AGENT-001, REQ-TEST-005]
 ---
 
 # 0137: Research Analyst Novelty calibration (`research-analyst@3`)
 
-- Decision status: Proposed
+- Decision status: Accepted
 - Date: 2026-12-05
-- Changes: the prompt `research-analyst@3`; the Rules of the [Research Analyst Agent](../agents/research-analyst.md). No label, threshold, or requirement changes.
+- Answers: OQ-036 for Research Analyst; ends the provisional status of [ADR 0107](0107-analysis-round-six-research-analyst-provisional.md)
+- Changes: the prompt `research-analyst@3`; the Rules of the [Research Analyst Agent](../agents/research-analyst.md); `model.research_analyst` in [defaults](../architecture/defaults.md). No label, threshold, or requirement changes.
 
 ## Context
 
@@ -47,8 +48,22 @@ The rule for adopting it was fixed before the run:
 
 ## Results
 
-Pending the run of 2026-12-05.
+The rule was applied as fixed. The eval ran on 2026-12-05 as `bench-2026-12-05T09-17-26-456Z`: DeepSeek on `research-analyst@3`, 33 entries, three runs, through `roi-evals`, for EUR 0.245.
+
+| Prompt | Pass rate per run | Mean | Lowest run | Every run at 0.70 | Stability | p50 latency |
+|---|---|---|---|---|---|---|
+| `research-analyst@2` | 69.7 / 72.7 / 72.7 % | 71.7 % | 69.7 % | no | 75.8 % | 11.9 s |
+| `research-analyst@3` | 81.8 / 90.9 / 78.8 % | 83.8 % | 78.8 % | yes | 81.8 % | 15.3 s |
+
+`@3` is adopted.
+
+- **Novelty failures fell from 27 to 10.** None of the entries that scored above the range under `@2` (009, 017, 018, 023, 025, 027) fails Novelty under `@3`.
+- **Some entries are now scored too low.** 001 (45 against [50, 80]) and 031 (32 to 35 against [40, 70]) fail Novelty in every run. 021 (35 to 38 against [40, 70]) fails in every run, against one run under `@2`. 005 fails once.
+  - These three are where the combination rule pulls a score below a range that starts at 40 or 50.
+  - They are watched in the live review; they are not a reason to change the labels.
+- **Maturity fails 6 times, against 4 under `@2`.** The failures are on boundary entries (007, 008, 017, 029, 035). Industries fail once (001).
 
 ## Consequences
 
+- Research Analyst meets the WP3 exit on DeepSeek. `model.research_analyst` is no longer provisional.
 - The rules are tuned on the same golden set that scores them. This is accepted because they are general, not tied to an entry, and were written before the run. The review on live output that ADR 0107 asks for stays.
