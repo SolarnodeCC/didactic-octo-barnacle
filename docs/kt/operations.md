@@ -95,7 +95,7 @@ Settings outside the repository cannot be checked by `scripts/check-hardening.py
 | Cloudflare API token | Least permissions for the environment (see the secrets table); one token per environment (ADR 0046, ADR 0074) |
 | Repository visibility | Private while alert issues are opened here: they hold run IDs, failure reasons, and host names (REQ-NFR-019). Move `ALERT_GITHUB_REPO` to a private operations repository before this one is made public |
 | Workers Builds on `roi-pipeline-staging` | Preview Builds off; no automatic deploy that replaces Staging deploy |
-| Authenticated Gateway on `roi-staging` and `roi-production` | On; the bootstrap drift check fails when it is off (ADR 0120), so a failed `Staging deploy` names the gateway to fix |
+| Authenticated Gateway on `roi-staging`, `roi-production`, and `roi-evals` | On; the bootstrap drift check fails when it is off (ADR 0120), so a failed `Staging deploy` names the gateway to fix. `roi-evals`, for evals and benchmarks, was created by hand on 2026-12-05 and is not in bootstrap |
 | Who can read `ERASURE_HASH_KEY` and the erasure list | Admins of the GitHub environments, holders of the offline copy, and Cloudflare account members with D1 read: list them and remove anyone who no longer needs it (ADR 0123) |
 
 Set these in the GitHub environment `staging` before the first run:
