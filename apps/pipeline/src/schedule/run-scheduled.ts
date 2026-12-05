@@ -102,7 +102,7 @@ export async function runAdmissionCron(deps: PipelineDeps, day: string): Promise
   if (admitted !== undefined) {
     // Admitted extractions are paced after the re-driven ones (ADR 0118).
     await step("queue-extractions", () =>
-      queueAdmittedExtractions(
+      queueExtractionsOfDay(
         deps,
         day,
         redriven?.Outcome === "redriven" ? redriven.Counts.Redriven : 0,
@@ -121,13 +121,34 @@ export async function runAdmissionCron(deps: PipelineDeps, day: string): Promise
 export const ADMISSION_RETRY_FROM = "11:15";
 
 /**
+ * Queues the extractions admitted so far and marks the day's admission as queued, so the
+ * recovery cron knows the queueing is done (ADR 0139). Without an `admission_day` row for the
+ * day, for example after a repeated trigger of a day already admitted, the update marks nothing.
+ */
+async function queueExtractionsOfDay(
+  deps: PipelineDeps,
+  day: string,
+  alreadyPaced = 0,
+): Promise<number> {
+  const queued = await queueAdmittedExtractions(deps, day, alreadyPaced);
+  await deps.Db.prepare(
+    "UPDATE admission_day SET extractions_queued_at = ? WHERE day = ? AND extractions_queued_at IS NULL",
+  )
+    .bind(deps.Now(), day)
+    .run();
+  return queued;
+}
+
+/**
  * Admits the day on a recovery trigger when the 11:00 admission did not complete, for example
  * because D1 failed during the cron (ADR 0128, REQ-PROC-005). It runs from 11:15 UTC, so it never
  * races the 11:00 trigger, and only while the day has no `admission_day` row; that row is written
  * by the admission, so the retry stops once one succeeds. Only the admission and the queueing of
  * its extractions run again: the report, the retraction sweep, and the re-drives catch up on the
- * next day. A failure is logged and alerted like a failed admission step, and never thrown, so
- * the other recovery work is not reported as failed.
+ * next day. When the admission completed but queueing its extractions failed, the row has no
+ * `extractions_queued_at`, and only the queueing runs again (ADR 0139, REQ-PROC-010). A failure is
+ * logged and alerted like a failed admission step, and never thrown, so the other recovery work
+ * is not reported as failed.
  */
 export async function retryMissedAdmission(deps: PipelineDeps, now: string): Promise<boolean> {
   if (!deps.Triage || now.slice(11, 16) < ADMISSION_RETRY_FROM) {
@@ -135,16 +156,23 @@ export async function retryMissedAdmission(deps: PipelineDeps, now: string): Pro
   }
   const day = now.slice(0, 10);
   try {
-    const ran = await deps.Db.prepare("SELECT 1 AS found FROM admission_day WHERE day = ?")
+    const ran = await deps.Db.prepare(
+      "SELECT extractions_queued_at AS queued FROM admission_day WHERE day = ?",
+    )
       .bind(day)
-      .first<{ found: number }>();
-    if (ran) {
+      .first<{ queued: string | null }>();
+    if (ran?.queued) {
       return false;
+    }
+    if (ran) {
+      deps.Log?.("admission.retry_queue", { day });
+      await queueExtractionsOfDay(deps, day);
+      return true;
     }
     deps.Log?.("admission.retry", { day });
     const outcome = await admitDay(deps, day);
     if (outcome.Outcome === "admitted") {
-      await queueAdmittedExtractions(deps, day);
+      await queueExtractionsOfDay(deps, day);
     }
     return true;
   } catch (error) {

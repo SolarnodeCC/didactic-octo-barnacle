@@ -29,7 +29,7 @@ type Seed = { Score?: number; PublishedAt?: string; CreatedAt?: string };
 /** Stores `count` publications and gives each a passing triage decision awaiting admission. */
 async function setup(
   count: number,
-  options: { DailyLimit?: number; BudgetEur?: number; Seeds?: Seed[] } = {},
+  options: { DailyLimit?: number; BudgetEur?: number; Seeds?: Seed[]; Extraction?: boolean } = {},
 ): Promise<{ h: Harness; ids: string[] }> {
   const h = createHarness(
     {},
@@ -40,6 +40,7 @@ async function setup(
         ...(options.DailyLimit === undefined ? {} : { DailyLimit: options.DailyLimit }),
         ...(options.BudgetEur === undefined ? {} : { BudgetEur: options.BudgetEur }),
       },
+      ...(options.Extraction ? { Extraction: { Ai: new FakeWorkersAi([]) } } : {}),
     },
   );
   h.SetOpenAlexPages([
@@ -320,13 +321,21 @@ describe("REQ-PROC-011: admission waits for full text", () => {
 
 /** The same deps, with alerts collected and the retraction sweep's query failing like D1 did. */
 function withFailingSweep(h: Harness): { deps: PipelineDeps; alerts: AlertEvent[] } {
+  return withFailingQuery(h, "retraction_handled_at IS NULL ORDER BY id");
+}
+
+/** The same deps, with alerts collected and each query that contains `fragment` failing like D1 did. */
+function withFailingQuery(
+  h: Harness,
+  fragment: string,
+): { deps: PipelineDeps; alerts: AlertEvent[] } {
   const alerts: AlertEvent[] = [];
   const db = h.Deps.Db;
   const failing = new Proxy(db, {
     get(target, property) {
       if (property === "prepare") {
         return (sql: string) => {
-          if (sql.includes("retraction_handled_at IS NULL ORDER BY id")) {
+          if (sql.includes(fragment)) {
             throw new Error("D1_ERROR: D1 DB is overloaded.");
           }
           return target.prepare(sql);
@@ -427,5 +436,120 @@ describe("REQ-PROC-005: a day whose 11:00 admission did not complete is admitted
 
     expect(admissionRows(h)).toBe(0);
     expect(admittedIds(h)).toEqual([]);
+  });
+});
+
+describe("REQ-PROC-010: a day whose extractions were not queued is queued again the same day (ADR 0139)", () => {
+  const RECOVERY_CRON = "*/30 * * * *";
+  /** The query of `queueAdmittedExtractions` that found the admitted publications. */
+  const QUEUE_QUERY = "WHERE td.accepted = 1 AND p.retracted = 0";
+
+  function extractMessages(h: Harness): string[] {
+    return h.Queue.sent
+      .map((message) => (message.body as { MessageId: string }).MessageId)
+      .filter((id) => id.startsWith("extract:"))
+      .sort();
+  }
+
+  function queuedAt(h: Harness): string | null {
+    const row = h.Database.Raw.prepare(
+      "SELECT extractions_queued_at AS queued FROM admission_day WHERE day = ?",
+    ).get(DAY) as { queued: string | null } | undefined;
+    return row?.queued ?? null;
+  }
+
+  it("REQ-PROC-010: the admission cron marks the day as queued once its extractions are sent", async () => {
+    const { h } = await setup(2, { Extraction: true });
+    h.Queue.sent.length = 0;
+
+    await runScheduled(h.Deps, ADMISSION_CRON);
+
+    expect(extractMessages(h)).toHaveLength(2);
+    expect(queuedAt(h)).toBe(ADMISSION_AT);
+  });
+
+  it("REQ-PROC-010: when queueing failed after the admission, a recovery trigger after 11:15 queues the admitted extractions once", async () => {
+    const { h } = await setup(3, { DailyLimit: 2, Extraction: true });
+    const { deps, alerts } = withFailingQuery(h, QUEUE_QUERY);
+    h.Queue.sent.length = 0;
+
+    await expect(runScheduled(deps, ADMISSION_CRON)).rejects.toThrow(/overloaded/);
+
+    expect(admittedIds(h)).toHaveLength(2);
+    expect(extractMessages(h)).toEqual([]);
+    expect(queuedAt(h)).toBeNull();
+    expect(alerts).toEqual([
+      expect.objectContaining({ Type: "failed-run", Source: "admission:queue-extractions" }),
+    ]);
+
+    h.Clock.Now = `${DAY}T11:30:00.000Z`;
+    await runScheduled(h.Deps, RECOVERY_CRON);
+
+    expect(extractMessages(h)).toEqual(admittedIds(h).map((id) => `extract:${id}`));
+    expect(queuedAt(h)).toBe(`${DAY}T11:30:00.000Z`);
+    expect(admittedIds(h)).toHaveLength(2);
+
+    h.Clock.Now = `${DAY}T12:00:00.000Z`;
+    await runScheduled(h.Deps, RECOVERY_CRON);
+
+    expect(extractMessages(h)).toHaveLength(2);
+  });
+});
+
+describe("REQ-PROC-005: statements of the admission cron that filter by an ID list search by the ID's index (ADR 0139)", () => {
+  /** Indexes on a status, which match the whole pool or queue log instead of a few IDs. */
+  const STATUS_INDEXES =
+    /INDEX (queue_message_log_status_idx|triage_decision_status_created_idx)\b/u;
+
+  /** The SQL of every statement the deps prepare. */
+  function recordingSql(h: Harness): { deps: PipelineDeps; sql: Set<string> } {
+    const sql = new Set<string>();
+    const db = h.Deps.Db;
+    const recording = new Proxy(db, {
+      get(target, property) {
+        if (property === "prepare") {
+          return (text: string) => {
+            sql.add(text);
+            return target.prepare(text);
+          };
+        }
+        const value: unknown = Reflect.get(target, property);
+        return typeof value === "function"
+          ? (value as (...args: unknown[]) => unknown).bind(target)
+          : value;
+      },
+    });
+    return { deps: { ...h.Deps, Db: recording }, sql };
+  }
+
+  it("REQ-PROC-005: no statement with an ID list searches an index on a status, as SQLite without table statistics would", async () => {
+    const { h, ids } = await setup(5, { DailyLimit: 2, Extraction: true });
+    // One publication of each kind the admission cron handles by ID list: retracted, with a
+    // storable PDF and a finished PDF message, admitted, and deferred by the daily limit.
+    h.Database.Raw.prepare("UPDATE publication SET retracted = 1 WHERE id = ?").run(ids[4]);
+    withStorablePdf(h, ids[0] as string);
+    withPdfMessage(h, ids[0] as string, "completed");
+    const { deps, sql } = recordingSql(h);
+
+    await runScheduled(deps, ADMISSION_CRON);
+
+    expect(admittedIds(h)).toHaveLength(2);
+    const withIdList = [...sql].filter((text) => /\bIN \(\?/u.test(text));
+    expect(withIdList.length).toBeGreaterThanOrEqual(6);
+    // SQLite picks the status index only for long ID lists, so each list is planned at the 50 IDs
+    // the cron binds per statement on staging, not at the few IDs of this test.
+    const fullList = `IN (${Array.from({ length: 50 }, () => "?").join(", ")})`;
+    for (const text of withIdList) {
+      const planned = text.replace(/IN \(\?(, \?)*\)/gu, fullList);
+      const parameters = (planned.match(/\?/gu) ?? []).map(() => "x");
+      const plan = (
+        h.Database.Raw.prepare(`EXPLAIN QUERY PLAN ${planned}`).all(...parameters) as Array<{
+          detail: string;
+        }>
+      )
+        .map((row) => row.detail)
+        .join("; ");
+      expect(plan, text).not.toMatch(STATUS_INDEXES);
+    }
   });
 });

@@ -273,7 +273,7 @@ export const EXPECTED_PHASE2_TABLES: ExpectedTable[] = [
   },
   {
     name: "admission_day",
-    columns: ["day", "daily_limit", "admitted", "deferred", "ran_at"],
+    columns: ["day", "daily_limit", "admitted", "deferred", "ran_at", "extractions_queued_at"],
   },
   {
     name: "redrive",
