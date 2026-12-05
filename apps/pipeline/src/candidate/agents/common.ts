@@ -12,12 +12,10 @@ import { type z } from "zod";
 import { StepFailure, type AgentStepInput } from "../steps.js";
 import { type SqlDatabase } from "../../store/sql.js";
 
-/** The agent steps with a real agent; the Startup Generator stays a stub until WP5. */
-export type ModelBackedStep = Exclude<AgentStepName, "startup_generator">;
+/** The agent steps with a real agent: every step since WP5 (ADR 0138). */
+export type ModelBackedStep = AgentStepName;
 
-export const MODEL_BACKED_STEPS = AGENT_STEPS.filter(
-  (step): step is ModelBackedStep => step !== "startup_generator",
-);
+export const MODEL_BACKED_STEPS: readonly ModelBackedStep[] = AGENT_STEPS;
 
 /** `model.<agent>` of each model-backed step (docs/kt/architecture/defaults.md, REQ-AGENT-014). */
 export type AgentModels = Record<ModelBackedStep, ModelConfig>;
@@ -139,5 +137,6 @@ export function stepVersions(
     market_analysis: versions("market_analysis", [SEARCH_QUERIES_PROMPT_VERSION]),
     competition: versions("competition", [SEARCH_QUERIES_PROMPT_VERSION]),
     relevance: versions("relevance"),
+    startup_generator: versions("startup_generator"),
   };
 }

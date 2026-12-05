@@ -67,6 +67,7 @@ Ten work packages. Each one is a pull request or a short series, and names its R
 
 - Same pattern as WP4. The agent writes the brief of the evidence-level design (ADR 0040).
 - Built on 2026-12-05 ([ADR 0138](../decisions/0138-startup-generator-evals-on-code-checks.md)): the prompt `startup-generator@1`, a golden set of 33 entries on frozen inputs from the analysis and market labels with a handoff drafted by Claude, the eval runner on code checks with a report-only rubric judge, and the benchmark step `startup-generator`.
+- The candidate pipeline runs the real `startup_generator` step since 2026-12-05, on DeepSeek, provisional until the round as for WP4 ([defaults](../architecture/defaults.md)). The step reads the five earlier outputs and stores no evidence for the brief (REQ-AGENT-015 AC2).
 - Next: the owner reviews the drafted labels, then a benchmark round on the AI Gateway `roi-evals` picks the model (OQ-036).
 - **Exit:** the agent meets its threshold.
 

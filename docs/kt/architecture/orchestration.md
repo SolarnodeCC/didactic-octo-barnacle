@@ -115,7 +115,7 @@ Daily admission cron (ADR 0055)
 - Prompts live in `packages/prompts`, one versioned prompt per agent. The version is stored in the output envelope (see [contract conventions](../agents/contract-conventions.md)).
 - Changing a prompt or a model triggers the evals for that agent (REQ-TEST-004).
 - Temperature and other sampling settings are part of the model configuration and are versioned with it.
-- The candidate Workflow runs the real agents where Workers AI is bound and the stubs of the thin slice otherwise; the Startup Generator stays a stub until its prompt exists (ADR 0134). A configuration check rejects a model that is not an exact, priced model ID (REQ-AGENT-014 AC1).
+- The candidate Workflow runs the real agents where Workers AI is bound and the stubs of the thin slice otherwise; every agent, the Startup Generator included, is real since WP5 (ADR 0134, ADR 0138). A configuration check rejects a model that is not an exact, priced model ID (REQ-AGENT-014 AC1).
 
 ## Recovery
 
