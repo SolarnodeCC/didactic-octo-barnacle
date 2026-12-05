@@ -20,7 +20,7 @@ import { type AgentStep, type AgentStepInput } from "../steps.js";
 
 export type StartupStepDeps = { Call: CallModelDeps; Models: AgentModels };
 
-/** The outputs of the five earlier agents, as the prompt reads them (docs/kt/agents/startup-generator.md). */
+/** The prompt input: the outputs of the five earlier agents (docs/kt/agents/startup-generator.md). */
 export function startupInput(input: AgentStepInput): StartupGeneratorInput {
   const market = previous(input, "market_analysis", MarketAnalysisOutputSchema);
   const competition = previous(input, "competition", CompetitionOutputSchema);
