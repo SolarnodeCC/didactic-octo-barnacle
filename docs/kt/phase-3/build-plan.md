@@ -51,6 +51,7 @@ Ten work packages. Each one is a pull request or a short series, and names its R
 
 - Prompts and models from the analysis benchmark rounds: Problem Discovery (ADR 0111), Relevance (ADR 0106), and Research Analyst, which is provisional (ADR 0107) and is rerun to confirm it.
 - The golden sets in `agents/analysis/evals` (33 entries each) and their thresholds are already in place.
+- First run in `evals` on 2026-12-05, through the AI Gateway `roi-evals` ([results](../test/analysis-evals-wp3-results.md)). Problem Discovery and Relevance meet their thresholds. Research Analyst is one entry short in one run of three, on the Novelty ranges that ADR 0099 kept. The owner decides between reviewing those ranges and a new prompt version.
 - **Exit:** each agent meets its threshold in the `evals` environment.
 
 ## WP4: Market Analysis and Competition
@@ -59,7 +60,7 @@ Ten work packages. Each one is a pull request or a short series, and names its R
 - Both agents use the search tool of WP1 for sourced figures and verified competitors (ADR 0013).
 - Built on 2026-12-03 ([ADR 0129](../decisions/0129-market-and-competition-search-in-two-steps.md)): the two-step search flow and its prompts, the `Source` field and its contract rules, 132 recorded searches, golden sets of 33 entries each with labels drafted by Claude, and the eval runner on code checks only, which answers OQ-020 for both agents. REQ-AGENT-013 AC4 is checked by both evals.
 - Labels cross-checked blind on 2026-12-04, and the owner decided the SAM, Saturation, and competitor readings ([ADR 0130](../decisions/0130-market-golden-set-blind-cross-check.md)).
-- Next: the owner confirms the entries, the `roi-evals` AI Gateway is created, and a benchmark round picks each agent's model (OQ-036).
+- Next: the owner confirms the entries, then a benchmark round on the AI Gateway `roi-evals` (created on 2026-12-05) picks each agent's model (OQ-036).
 - **Exit:** each agent meets its threshold.
 
 ## WP5: Startup Generator and validation brief
