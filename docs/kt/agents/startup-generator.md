@@ -1,8 +1,8 @@
 ---
 title: Startup Generator Agent
 owner: "@SolarnodeCC"
-status: draft
-last_reviewed: 2026-12-05
+status: approved
+last_reviewed: 2026-12-06
 related: [REQ-AGENT-005, REQ-AGENT-015]
 ---
 
