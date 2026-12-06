@@ -70,7 +70,7 @@ Each of the six analysis agents has a reviewed golden set. The golden sets of tr
 
 - Phase: 3
 - Priority: must
-- Status: planned
+- Status: in-progress
 - Source: test strategy, ADR 0060, ADR 0072
 - Acceptance criteria:
   1. The golden set holds at least 20 entries per agent and covers all eight target industries (at least one entry per industry).
