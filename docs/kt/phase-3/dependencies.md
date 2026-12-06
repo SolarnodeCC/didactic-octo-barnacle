@@ -1,7 +1,7 @@
 ---
 title: Phase 3 dependencies
 owner: "@SolarnodeCC"
-status: draft
+status: approved
 last_reviewed: 2026-12-06
 related: [REQ-AGENT-013, REQ-TEST-005]
 ---
