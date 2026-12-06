@@ -2,7 +2,7 @@
 title: AI evals
 owner: "@SolarnodeCC"
 status: approved
-last_reviewed: 2026-12-03
+last_reviewed: 2026-12-06
 related: [REQ-TEST-004, REQ-TEST-005, REQ-NFR-003, REQ-NFR-006, REQ-AGENT-008, REQ-SCORE-006]
 ---
 
@@ -95,5 +95,5 @@ pnpm --filter @roi/agent-extraction run build && pnpm --filter @roi/agent-extrac
 
 The same command measures a candidate for the embedding benchmark of ADR 0010 with `--model`.
 
-The first live recall, on 2026-12-05, measured **0.600** for `@cf/baai/bge-base-en-v1.5` (34 queries, EUR 0.0098), below the minimum of 0.8. The relevant publications of the corpus are arXiv search results ranked by word overlap (`agents/analysis/evals/README.md`), not by meaning, so the miss can come from the labels as well as from the model. The [exit evidence](../phase-2/exit-evidence.md) keeps the item open.
+The first live recall, on 2026-12-05, measured **0.600** for `@cf/baai/bge-base-en-v1.5` (34 queries, EUR 0.0098), below the minimum of 0.8. The relevant publications of the corpus are arXiv search results ranked by word overlap (`agents/analysis/evals/README.md`), not by meaning, so the miss can come from the labels as well as from the model. The [exit evidence](../phase-2/exit-evidence.md) keeps the item open. The [embedding benchmark of 2026-12-06](embedding-benchmark-round-one-results.md) measured four other models between 0.517 and 0.600: the labels limit recall, not the model.
 

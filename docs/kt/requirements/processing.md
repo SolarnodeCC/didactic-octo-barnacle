@@ -2,7 +2,7 @@
 title: Processing requirements
 owner: "@SolarnodeCC"
 status: approved
-last_reviewed: 2026-11-28
+last_reviewed: 2026-12-06
 ---
 
 # Processing requirements
@@ -102,7 +102,7 @@ One publication runs through every layer with stubbed agents, so the value of th
 
 - Phase: 2
 - Priority: must
-- Status: in-progress
+- Status: done
 - Source: OQ-016
 - Depends on: REQ-PROC-004, REQ-PROC-005
 - Acceptance criteria:
@@ -155,7 +155,7 @@ Triage, embedding, and extraction steps that end without a stored result are re-
 
 - Phase: 2
 - Priority: must
-- Status: in-progress
+- Status: done
 - Source: ADR 0063
 - Depends on: REQ-PROC-008, REQ-TEST-002, REQ-NFR-005
 - Acceptance criteria:
@@ -174,7 +174,7 @@ A passing publication is admitted to extraction only when its full text is store
 
 - Phase: 2
 - Priority: must
-- Status: in-progress
+- Status: done
 - Source: ADR 0065
 - Depends on: REQ-PROC-008, REQ-DATA-006
 - Acceptance criteria:

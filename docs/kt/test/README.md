@@ -2,7 +2,7 @@
 title: Test strategy
 owner: "@SolarnodeCC"
 status: approved
-last_reviewed: 2026-11-14
+last_reviewed: 2026-12-06
 related: [REQ-TEST-001, REQ-TEST-002, REQ-TEST-003, REQ-TEST-004, REQ-TEST-005, REQ-TEST-006]
 ---
 
@@ -32,6 +32,7 @@ related: [REQ-TEST-001, REQ-TEST-002, REQ-TEST-003, REQ-TEST-004, REQ-TEST-005, 
 - [Benchmark round one results](benchmark-round-one-results.md): pass rates, failure patterns, and cost of round one (ADR 0082).
 - [Benchmark round two results](benchmark-round-two-results.md): pass rates, failure patterns, and cost of round two (ADR 0088).
 - [Benchmark round three results](benchmark-round-three-results.md): pass rates, failure patterns, and cost of round three (ADR 0091).
+- [Embedding benchmark round one results](embedding-benchmark-round-one-results.md): recall at 10 of five embedding models; the labels, not the model, limit recall (ADR 0010).
 - [Analysis benchmark round one results](analysis-benchmark-round-one-results.md): Research Analyst, Problem Discovery, and Relevance on two candidates (ADR 0096).
 - [Analysis benchmark round two results](analysis-benchmark-round-two-results.md): Research Analyst and Relevance after the label review (ADR 0100).
 - [Analysis benchmark round three results](analysis-benchmark-round-three-results.md): Research Analyst and Relevance on `research-analyst@2` and `relevance@3` (ADR 0101).

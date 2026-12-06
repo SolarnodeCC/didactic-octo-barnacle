@@ -2,7 +2,7 @@
 title: Test requirements
 owner: "@SolarnodeCC"
 status: approved
-last_reviewed: 2026-12-04
+last_reviewed: 2026-12-06
 ---
 
 # Test requirements
@@ -28,7 +28,7 @@ Every model-backed step that exists in the current phase has a contract test for
 
 - Phase: 2
 - Priority: must
-- Status: in-progress
+- Status: done
 - Source: test strategy
 - Acceptance criteria:
   1. The test fails when a field is missing, has the wrong type, or is outside its range.
