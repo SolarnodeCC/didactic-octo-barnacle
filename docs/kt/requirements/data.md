@@ -2,7 +2,7 @@
 title: Data requirements
 owner: "@SolarnodeCC"
 status: approved
-last_reviewed: 2026-11-28
+last_reviewed: 2026-12-06
 ---
 
 # Data requirements
@@ -125,7 +125,7 @@ Text is extracted from stored PDFs so agents can read more than the abstract.
 
 - Phase: 2
 - Priority: should
-- Status: in-progress
+- Status: done
 - Source: KT review of agent inputs
 - Depends on: REQ-DATA-004
 - Acceptance criteria:
@@ -140,7 +140,7 @@ Retracted or withdrawn publications do not produce or keep active opportunities.
 
 - Phase: 2
 - Priority: should
-- Status: in-progress
+- Status: done
 - Source: overview principle Reliability
 - Acceptance criteria:
   1. A publication that OpenAlex marks as retracted, or that arXiv marks as withdrawn, is flagged on the next run.
@@ -188,7 +188,7 @@ Dead-lettered messages are replayed without a person, a limited number of times 
 
 - Phase: 2
 - Priority: must
-- Status: in-progress
+- Status: done
 - Source: ADR 0063
 - Depends on: REQ-DATA-011
 - Acceptance criteria:

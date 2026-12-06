@@ -127,3 +127,16 @@ The arXiv run is the first run of any source that finished its window. OpenAlex 
 
 **Queue:** 3,748 `document.ingest` messages completed and 16 were dead-lettered. Five of them are new today, between 06:13 and 06:38 UTC, and ended on HTTP 503, 429, 429, 530, and 429 from the PDF hosts (alert issue 91). The 4 dead-lettered `source.fetch_page` messages are from 31 October to 4 November. In all, 20 messages are dead-lettered (15 on 6 November). The document queue retries a 429 and a 5xx, and has no limit per host.
 
+
+### Measured cost in phase 2
+
+Eight staging days, 2026-11-28 to 2026-12-05, from the `model_call` records (ADR 0059). The records hold the cost estimated from the price table, and agree with the AI Gateway logs of the same days within 0.01 % ([phase 2 exit evidence](../phase-2/exit-evidence.md)).
+
+| Step | Publications | Cost (EUR) | Per publication (EUR) |
+| --- | --- | --- | --- |
+| Triage | 25,754 | 1.8417 | 0.0000715 |
+| Extraction | 700 | 1.9360 | 0.00277 |
+| Embedding | 25,754 | 0.7702 | 0.00003 |
+| Total | | 4.5480 | |
+
+The 624 candidates of these days cost EUR 0.0073 each. With the largest measured day of 4,634 publications, a daily extraction limit of 400 stays within a daily budget of about EUR 2.9; ADR 0142 sets the limit of 400 from these figures. All 16 ingestion runs of these days (8 per source) ended `partial` at the page cap of 50 pages, 5,000 items, so the volumes are lower bounds. Most arXiv items were already stored: an arXiv run created 0 to 1,185 publications and skipped 3,629 to 4,999.

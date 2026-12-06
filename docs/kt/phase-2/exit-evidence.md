@@ -14,30 +14,35 @@ Where the evidence of the phase 2 exit is collected (WP11 of the [build plan](bu
 
 | Item | Evidence | Where it runs | Status |
 |---|---|---|---|
-| Recall at 10 of at least 0.8 (WP5) | The recall report on the configured embedding model (ADR 0057), `pnpm --filter @roi/agent-extraction run recall` | `evals`, needs a Workers AI token and the `roi-evals` AI Gateway | open: `roi-evals` created on 2026-12-05; the first run on 2026-12-05 measured 0.600 for `@cf/baai/bge-base-en-v1.5` (34 queries), not passed. The labels are word-overlap rankings ([AI evals](../test/ai-evals.md)); the owner decides between relabelling the corpus by meaning and the embedding benchmark of ADR 0010 |
+| Recall at 10 of at least 0.8 (WP5) | The recall report on the configured embedding model (ADR 0057), `pnpm --filter @roi/agent-extraction run recall` | `evals`, needs a Workers AI token and the `roi-evals` AI Gateway | open: `roi-evals` created on 2026-12-05; the first run on 2026-12-05 measured 0.600 for `@cf/baai/bge-base-en-v1.5` (34 queries), not passed. The labels are word-overlap rankings ([AI evals](../test/ai-evals.md)). The embedding benchmark of ADR 0010 on 2026-12-06 measured four other models at 0.517 to 0.600 ([results](../test/embedding-benchmark-round-one-results.md)): the labels limit recall, not the model. Open until the corpus is relabelled by meaning |
 | Triage meets its golden-set threshold (WP6) | Eval rerun on `model.triage` and `triage@2` | `evals` | open |
 | Extraction meets its golden-set threshold (WP7) | Eval rerun on `model.extraction` and `extraction@4` | `evals` | open |
-| Candidates within the daily budget (WP9) | Seven staging days with no budget stop, or a stop that worked as REQ-NFR-005 AC2 says; cost per publication and per opportunity in each daily report | staging | open: day 1 started on 2026-11-28 |
-| Measured cost replaces the estimate (WP9) | The first staging day's report, copied into [ingestion scope](../data-sources/ingestion-scope.md) | staging | open |
-| Throughput (WP11) | The load test of ADR 0118 passes at 4,634 publications in CI; the staging days confirm the times | CI, staging | load test passing; staging open |
-| Text extraction without memory dead letters (WP4) | Staging days with no text dead letter for memory | staging | open |
-| First weekly retraction check (WP8) | The `rc_<day>` run report of the first Sunday at 08:00 UTC (ADR 0140) | staging | done: `rc_2026-11-29` succeeded at 08:38 UTC, 10,616 preprints checked, one OpenAlex and one arXiv flag |
-| Thin slice end to end (WP10) | The slice test in CI, and one run of `pnpm --filter @roi/pipeline slice` in the development environment with its report | CI, development | CI passing; development run open |
-| Seven staging days (WP11) | One row per day below | staging | open |
+| Candidates within the daily budget (WP9) | Seven staging days with no budget stop, or a stop that worked as REQ-NFR-005 AC2 says; cost per publication and per opportunity in each daily report | staging | done: eight days, 2026-11-28 to 12-05, below; no budget stop, and every report holds the cost per publication and per opportunity. The highest share spent was EUR 1.093 of 1.123 on 2026-12-05, when the extractions of 12-04 were re-driven |
+| Measured cost replaces the estimate (WP9) | The first staging day's report, copied into [ingestion scope](../data-sources/ingestion-scope.md) | staging | done: the measured cost of the eight days is in [ingestion scope](../data-sources/ingestion-scope.md#measured-cost-in-phase-2); the budget uses it from the eighth day (EUR 1.12 against the estimate of 1.25), and [ADR 0142](../decisions/0142-daily-extraction-limit-400.md) sets the limit from it |
+| Throughput (WP11) | The load test of ADR 0118 passes at 4,634 publications in CI; the staging days confirm the times | CI, staging | load test passing (at the limit of 400 since ADR 0142). Staging: triage was done by 08:43 UTC on six of the eight days, at up to 5,330 publications, and each day's extractions took 5 to 10 minutes after the admission. Not met on 2026-12-02 (the 11:00 admission failed; the day was admitted at 21:00 by the retry of ADR 0128, deployed that evening) and 2026-12-04 (queueing failed; extracted the next day). The staging part stays open for the days after ADR 0141 |
+| Text extraction without memory dead letters (WP4) | Staging days with no text dead letter for memory | staging | done: 12,160 `document.extract_text` messages completed and none failed or was dead-lettered. The 35 documents marked `text-failed` hit the configured guards (13 over 20 MiB, 21 over 100 pages, one unreadable PDF), none for memory |
+| First weekly retraction check (WP8) | The `rc_<day>` run report of the first Sunday at 08:00 UTC (ADR 0140) | staging | done: `rc_2026-11-29` succeeded at 08:38 UTC, 10,616 preprints checked, one OpenAlex and one arXiv flag; `rc_2026-12-06` succeeded with 11,637 preprints and no new flag. The daily sweep had handled all 67 flagged publications by 2026-12-05 (REQ-DATA-008 AC2, AC3): vectors deleted first, and none of them had a candidate to hide |
+| Recovery without a person (WP6) | Dead-letter replays and re-drives in the staging reports and the `queue_message_log` and `redrive` tables (REQ-DATA-012, REQ-PROC-010) | staging | done: both dead letters since 2026-11-28 were replayed and completed, two arXiv `source.fetch_page` messages, one after one replay and one after two (#200); the 84 older dead letters, 2026-10-31 to 11-26, have no `dead_lettered_at` and are not replayed. Six extractions were re-driven after a transient failure, five once and one twice; none reached `failed-final`, and each re-drive counted toward the daily limit (`RedrivenExtractionsCounted`) |
+| Extraction waits for full text (WP6) | The admission counts `NotReady` and `AdmittedOnAbstractAfterWait` in the daily reports (REQ-PROC-011) | staging | done: on every day each ranked publication was ready at 11:00 UTC (`NotReady` 0), so none waited or was admitted on the abstract after the wait. Extractions on full text were 3 to 13 a day; the rest had no storable PDF, the normal case of ADR 0014 |
+| Thin slice end to end (WP10) | The slice test in CI, and one run of `pnpm --filter @roi/pipeline slice` in the development environment with its report | CI, development | done: CI passing; run on 2026-12-06 in the `local` environment (a Cloud Agent, ADR 0117): run `slice_20261124060000` succeeded with one publication ingested, triaged, extracted, one candidate, one opportunity scored, no failure, and `GET /api/v1/opportunities/opp_slc13` answered 200 |
+| Seven staging days (WP11) | One row per day below | staging | open: eight days recorded below. The admission cron hit an overloaded D1 on 2026-12-03 to 12-06 (alerts below); ADR 0139, 0140, and 0141 fix the causes, merged on 2026-12-05 and 12-06. The count of seven clean days starts with the first day after their deploy |
+| AI Gateway agrees with the usage records (WP9) | `model_call` totals per run and step against the `roi-staging` gateway logs (REQ-NFR-003 AC2, REQ-NFR-011 AC4) | staging | done: for the nine daily runs from 2026-11-28 to 12-06, 29,023 records against 29,022 gateway calls; input and output tokens identical (37,030,510 and 3,401,996); cost EUR 4.9790 recorded against EUR 4.9794 in the gateway at the price table's rate, under 0.01 % apart. The one extra record is an extraction attempt that failed before it reached the gateway, with no tokens |
+| Review tool in use (WP12) | The review tool deployed to staging behind Access and used on staging output | staging | in use: 62 verdicts on 2026-12-02 by the owner (60 triage decisions, one marked incorrect with the tag `should-accept`, and 2 candidates), from the daily review queue of that day. Corrections and undo (REQ-REV-008) and the export (REQ-REV-004) have not been used on staging yet |
 
 ## Staging days
 
-Processing runs in staging from 2026-11-28: the first daily processing run started at 06:01 UTC. By 07:05 UTC, triage (`gemma-4-26b-a4b-it`, `triage@2`) had decided on 2,660 publications and accepted 303, with EUR 0.27 of the EUR 1.25 daily budget spent, and nothing admitted to extraction yet. A day's row is filled once the admission cron has closed that day's run and stored its report (REQ-NFR-008 AC2).
+Processing runs in staging from 2026-11-28: the first daily processing run started at 06:01 UTC. The rows come from each run's stored report (`processing_run.report_json`), the ingestion runs of that day (publications created), and the `alert` issues opened that day. By 07:05 UTC, triage (`gemma-4-26b-a4b-it`, `triage@2`) had decided on 2,660 publications and accepted 303, with EUR 0.27 of the EUR 1.25 daily budget spent, and nothing admitted to extraction yet. A day's row is filled once the admission cron has closed that day's run and stored its report (REQ-NFR-008 AC2).
 
 | Day | Ingested | Triaged | Extracted | Candidates | Cost (EUR) | Cost per opportunity | Budget stop | Alerts |
 |---|---|---|---|---|---|---|---|---|
-| 1 | | | | | | | | |
-| 2 | | | | | | | | |
-| 3 | | | | | | | | |
-| 4 | | | | | | | | |
-| 5 | | | | | | | | |
-| 6 | | | | | | | | |
-| 7 | | | | | | | | |
+| 1 (2026-11-28) | 2,660 | 2,660 | 0 (first admission on 11-29) | 0 | 0.270 | none | no (limit 1.250) | none |
+| 2 (2026-11-29) | 2,435 | 2,435 | 99 | 92 | 0.556 | 0.0060 | no (limit 1.246) | none |
+| 3 (2026-11-30) | 2,946 | 2,945 | 97 | 93 | 0.591 | 0.0064 | no (limit 1.168) | none |
+| 4 (2026-12-01) | 2,981 | 2,980 | 100 | 93 | 0.608 | 0.0065 | no (limit 1.158) | none |
+| 5 (2026-12-02) | 3,837 | 3,835 | 100 | 86 | 0.655 | 0.0076 | no (limit 1.164) | #200: arXiv page dead-lettered, replayed and completed |
+| 6 (2026-12-03) | 1,821 | 1,821 | 100 | 87 | 0.395 | 0.0045 | no (limit 1.149) | #208: D1 overloaded in the admission cron |
+| 7 (2026-12-04) | 3,749 | 3,749 | 0 (queueing failed) | 0 | 0.380 | none | no (limit 1.123) | #210: arXiv dead letter; #217, #218: D1 overloaded |
+| 8 (2026-12-05) | 5,330 | 5,329 | 197 (100 re-driven from 12-04) | 173 | 1.093 | 0.0063 | no (limit 1.123) | #232: D1 overloaded |
 
 ## Phase 2 requirements
 
