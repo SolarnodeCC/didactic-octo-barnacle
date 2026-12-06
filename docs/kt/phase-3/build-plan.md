@@ -2,7 +2,7 @@
 title: Phase 3 build plan
 owner: "@SolarnodeCC"
 status: draft
-last_reviewed: 2026-12-04
+last_reviewed: 2026-12-06
 related: [REQ-AGENT-001, REQ-AGENT-002, REQ-AGENT-003, REQ-AGENT-004, REQ-AGENT-005, REQ-AGENT-006, REQ-AGENT-007, REQ-AGENT-008, REQ-AGENT-009, REQ-AGENT-010, REQ-AGENT-011, REQ-AGENT-012, REQ-AGENT-013, REQ-AGENT-014, REQ-AGENT-015, REQ-AGENT-016, REQ-NFR-006, REQ-NFR-008, REQ-TEST-002, REQ-TEST-004, REQ-TEST-005, REQ-REV-009, REQ-REV-010, REQ-REV-011]
 ---
 
@@ -26,8 +26,8 @@ Ten work packages. Each one is a pull request or a short series, and names its R
 ## WP0: Readiness
 
 - Write the missing plan files (solution, design, schema, exit evidence), then approve this plan.
-- Re-review `requirements/agents.md`, `requirements/testing.md`, and the six agent documents in `agents/` against the models chosen since 2026-11-07 (ADR 0096 to ADR 0111).
-- Split `requirements/agents.md` into a directory before it grows further (258 lines; the check warns above 250).
+- Re-review the [agent requirements](../requirements/agents/README.md), `requirements/testing.md`, and the six agent documents in `agents/` against the models chosen since 2026-11-07 (ADR 0096 to ADR 0111).
+- Split the agent requirements into a directory by topic: done on 2026-12-06.
 - **Exit:** every phase 3 document is `approved`, and the gates in [dependencies](dependencies.md) have an owner and a date.
 
 ## WP1: Search tool on Tavily

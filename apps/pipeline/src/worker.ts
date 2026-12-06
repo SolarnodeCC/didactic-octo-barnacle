@@ -362,8 +362,8 @@ function buildDeps(env: Env): PipelineDeps {
  */
 /**
  * The candidate Workflow (ADR 0003, REQ-PROC-007): one instance per pipeline run, one durable
- * step per agent, then scoring. The agents are real where Workers AI is bound; the Startup
- * Generator stays a stub until WP5 (ADR 0134).
+ * step per agent, then scoring. The six agents are real where Workers AI is bound, and the stubs
+ * of the thin slice otherwise (ADR 0134, ADR 0138).
  */
 export class CandidateWorkflow extends WorkflowEntrypoint<Env, CandidateRunParams> {
   async run(
