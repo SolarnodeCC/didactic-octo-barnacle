@@ -149,6 +149,7 @@ One decision per file, numbered in order: `NNNN-short-title.md`. A decision is n
 | [0138](0138-startup-generator-evals-on-code-checks.md) | Startup Generator evals on code checks, with a report-only judge | Accepted |
 | [0139](0139-id-list-queries-and-queueing-retry.md) | ID-list queries search by the ID index, and the queueing of extractions is retried | Accepted |
 | [0140](0140-retraction-check-pages-by-key.md) | The retraction check pages arXiv records by key, and arXiv requests may take 60 seconds | Accepted |
+| [0141](0141-extraction-queueing-reads-admitted-by-index.md) | Queueing the admitted extractions reads the admitted decisions by index | Accepted |
 
 ## When an ADR is needed
 
