@@ -56,8 +56,8 @@ A change to prompts or to the model configuration runs the evals.
 
 - Phase: 3
 - Priority: must
-- Status: planned
-- Source: test strategy and ADR 0006
+- Status: in-progress
+- Source: test strategy, ADR 0006, and ADR 0143
 - Acceptance criteria:
   1. A pull request from a branch in this repository that changes prompts, model configuration, or an agent runs the evals for the affected agents.
   2. The pull request cannot merge when an agent falls below its eval threshold.

@@ -1,0 +1,112 @@
+#!/usr/bin/env bash
+# Lane `evals`: the live eval job of .github/workflows/evals.yml (REQ-TEST-004, ADR 0006, ADR 0143).
+# It is not a lane of scripts/ci-local.sh, because `run` calls Workers AI through AI Gateway and
+# needs CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN.
+#
+#   ops/ci/evals.sh plan <base commit> <plan file>        # no network, no secret
+#   ops/ci/evals.sh step <plan file> <step> <out dir>     # one step, gated
+#
+# `plan` writes the affected steps and their configured models as JSON, and, when
+# $GITHUB_OUTPUT is set, `runnable=true|false` and `steps=<JSON list>` for the job matrix. `step`
+# runs one runnable step on its configured model with `--gate --no-judge`, and fails when a run
+# falls below the step's threshold minus its tolerance. EVAL_RUNS (3), EVAL_GATEWAY (roi-evals),
+# and EVAL_BUDGET_EUR (3, per step) override the defaults.
+# shellcheck source=ops/ci/lib.sh
+. "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
+
+summary() {
+  if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+    printf '%s\n' "$*" >>"$GITHUB_STEP_SUMMARY"
+  else
+    printf '%s\n' "$*"
+  fi
+}
+
+# Reads a JSON plan with Node, which the lane has anyway.
+plan_field() {
+  node -e '
+    const plan = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"));
+    const field = process.argv[2];
+    if (field === "price-table") console.log(plan.PriceTable);
+    const runnable = plan.Evals.filter((e) => e.Runnable);
+    if (field === "steps") console.log(JSON.stringify(runnable.map((e) => e.Step)));
+    if (field === "model") console.log(runnable.find((e) => e.Step === process.argv[3])?.Model ?? "");
+    if (field === "table") for (const e of plan.Evals) console.log(`| ${e.Step} | ${e.Model === null ? "no runner yet (WP4)" : "`" + e.Model + "`"} | ${e.PromptVersion ?? ""} |`);
+  ' "$@"
+}
+
+plan() {
+  local base="$1" out="$2" paths
+  paths="$(mktemp)"
+  step "Changed files since $base"
+  git diff --name-only "$base" HEAD >"$paths"
+  wc -l <"$paths"
+  step "Build the eval planner"
+  pnpm --filter "@roi/pipeline..." run build >/dev/null
+  step "Plan the evals"
+  pnpm --silent --filter @roi/pipeline run eval-plan "$paths" >"$out"
+  cat "$out"
+  finish
+  local steps runnable=false
+  steps="$(plan_field "$out" steps)"
+  if [ "$steps" != "[]" ]; then
+    runnable=true
+  fi
+  if [ -n "${GITHUB_OUTPUT:-}" ]; then
+    echo "runnable=$runnable" >>"$GITHUB_OUTPUT"
+    echo "steps=$steps" >>"$GITHUB_OUTPUT"
+  fi
+  summary "## Evals for this pull request"
+  summary ""
+  if [ "$(node -e 'console.log(JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")).Evals.length)' "$out")" = 0 ]; then
+    summary "No prompt, model configuration, golden set, or agent changed: no eval runs."
+    return
+  fi
+  summary "| Step | Configured model | Prompt |"
+  summary "|---|---|---|"
+  summary "$(plan_field "$out" table)"
+}
+
+eval_step() {
+  local plan_file="$1" name="$2" out="$3" model prices report
+  model="$(plan_field "$plan_file" model "$name")"
+  if [ -z "$model" ]; then
+    echo "$name is not a runnable step of $plan_file" >&2
+    return 2
+  fi
+  prices="$(plan_field "$plan_file" price-table)"
+  mkdir -p "$out"
+  step "Build the benchmark command"
+  pnpm --filter "@roi/agent-extraction..." run build >/dev/null
+  step "Eval $name on $model"
+  local status=0
+  node agents/extraction/dist/benchmark/cli.js \
+    --step "$name" --models "$model" --runs "${EVAL_RUNS:-3}" \
+    --gateway "${EVAL_GATEWAY:-roi-evals}" --budget-eur "${EVAL_BUDGET_EUR:-3}" \
+    --prices "$prices" --out "$out" --gate --no-judge || status=$?
+  finish
+  summary "## Eval of $name"
+  summary ""
+  if [ "$status" = 0 ]; then
+    summary "**Passed** on \`$model\`: every run reached the threshold minus its tolerance ([golden sets](docs/kt/test/golden-sets.md)). Report-only judges are skipped."
+  else
+    summary "**Failed** on \`$model\`: a run fell below the threshold minus its tolerance, or the round did not finish. See the log and the \`evals-$name\` artifact."
+  fi
+  for report in "$out"/bench-*/report.md; do
+    [ -f "$report" ] || continue
+    summary ""
+    summary "$(sed -n '3,8p' "$report")"
+  done
+  summary ""
+  summary "Golden-set entries confirmed by the owner (REQ-TEST-005); a step with unconfirmed entries is provisional: $(python3 scripts/check-golden-sets.py | tail -n 1 | sed 's/^confirmed by the owner: //')"
+  return "$status"
+}
+
+case "${1:-}" in
+  plan) plan "${2:?base commit}" "${3:?plan file}" ;;
+  step) eval_step "${2:?plan file}" "${3:?step}" "${4:?out dir}" ;;
+  *)
+    echo "usage: ops/ci/evals.sh plan <base commit> <plan file> | step <plan file> <step> <out dir>" >&2
+    exit 2
+    ;;
+esac
