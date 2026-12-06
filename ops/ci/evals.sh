@@ -74,6 +74,13 @@ eval_step() {
     echo "$name is not a runnable step of $plan_file" >&2
     return 2
   fi
+  if [ -z "${CLOUDFLARE_ACCOUNT_ID:-}" ] || [ -z "${CLOUDFLARE_API_TOKEN:-}" ]; then
+    echo "::error::CLOUDFLARE_ACCOUNT_ID or CLOUDFLARE_API_TOKEN is empty: the owner adds both to the evals environment, with a required reviewer (ADR 0143)."
+    summary "## Eval of $name"
+    summary ""
+    summary "**Not run:** the \`evals\` environment has no Cloudflare secrets yet (ADR 0143)."
+    return 1
+  fi
   prices="$(plan_field "$plan_file" price-table)"
   mkdir -p "$out"
   step "Build the benchmark command"
