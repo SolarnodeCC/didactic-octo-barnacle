@@ -2,7 +2,7 @@
 title: "0115: The daily quality section: metrics, stored values, and the drift rule as built"
 owner: "@SolarnodeCC"
 status: approved
-last_reviewed: 2026-11-23
+last_reviewed: 2026-12-06
 related: [REQ-NFR-023, REQ-NFR-019]
 ---
 
@@ -44,3 +44,7 @@ ADR 0071 lists what the daily quality section shows and when a drift alerts, but
 - Each report adds a few D1 queries and up to 200 Vectorize reads, and no model call.
 - A metric added later starts with no baseline and cannot alert for its first day.
 - The bands stay first guesses; the stored values make tuning them from the first weeks a query, not a backfill.
+
+## Later changes
+
+- 2026-12-06: [ADR 0142](0142-daily-extraction-limit-400.md) replaces `triage.accept_rate`, which counted admissions under the daily limit, with `triage.pass_rate`, the model decisions that passed the score cut.

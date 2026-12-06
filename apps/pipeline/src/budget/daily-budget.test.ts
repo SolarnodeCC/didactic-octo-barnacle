@@ -104,10 +104,10 @@ describe("REQ-NFR-005: the daily budget from the formula of ADR 0059", () => {
   });
 
   it.each([
-    ["local", 0.5557],
-    ["preview", 0.5557],
-    ["staging", 1.2498],
-    ["production", 1.2498],
+    ["local", 2.1767],
+    ["preview", 2.1767],
+    ["staging", 2.8708],
+    ["production", 2.8708],
   ])("REQ-NFR-005: %s has its own budget from its wrangler.toml volumes", (environment, euro) => {
     expect(budgetOf(environment)).toBeCloseTo(euro, 3);
   });

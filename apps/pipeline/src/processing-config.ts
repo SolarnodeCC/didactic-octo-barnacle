@@ -96,8 +96,9 @@ export type ProcessingConfig = {
    */
   BreakerMinCalls: number;
   /**
-   * `model.extraction_requests_per_minute`: the request limit of `model.extraction` on Workers AI
-   * (20 for a paid model). Extraction messages are sent spaced to it (REQ-NFR-010, ADR 0118).
+   * `model.extraction_requests_per_minute`: the pace of extraction messages, 18 a minute, below
+   * the request limit of `model.extraction` on Workers AI (20 for a paid model), so retries after
+   * a 429 fit too (REQ-NFR-010, ADR 0118, ADR 0142).
    */
   ExtractionRequestsPerMinute: number;
   /** `model.max_attempts`: attempts per step, including retries (REQ-AGENT-009). */
@@ -148,7 +149,7 @@ export const DEFAULT_PROCESSING_CONFIG: ProcessingConfig = {
   TextMinChars: 200,
   TextBackfillPerRun: 500,
   AcceptScoreCut: 0.55,
-  DailyExtractionLimit: 100,
+  DailyExtractionLimit: 400,
   FullTextWaitHours: 24,
   ExpectedDailyTriaged: 100,
   ExpectedDailyEmbeddings: 100,
@@ -171,7 +172,7 @@ export const DEFAULT_PROCESSING_CONFIG: ProcessingConfig = {
   DeadLetterReplayHours: 6,
   BreakerFailureShare: 0.5,
   BreakerMinCalls: 10,
-  ExtractionRequestsPerMinute: 20,
+  ExtractionRequestsPerMinute: 18,
   ModelMaxAttempts: 3,
   ModelSemaphoreMax: 8,
   ModelSemaphoreLeaseMs: 300_000,

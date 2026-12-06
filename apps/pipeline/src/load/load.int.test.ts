@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 
+import { DEFAULT_PROCESSING_CONFIG } from "../processing-config.js";
+
 import { LARGEST_MEASURED_DAY, runLoad } from "./run-load.js";
 
 describe("REQ-NFR-010: load test at the largest measured day (ADR 0118)", () => {
@@ -10,8 +12,8 @@ describe("REQ-NFR-010: load test at the largest measured day (ADR 0118)", () => 
       Ingested: LARGEST_MEASURED_DAY,
       Triaged: LARGEST_MEASURED_DAY,
       Embedded: LARGEST_MEASURED_DAY,
-      Admitted: 100,
-      Extracted: 100,
+      Admitted: 400,
+      Extracted: 400,
       RedriveRows: 0,
     });
     // Triage is done before the 11:00 admission run (5 hours after 06:00).
@@ -27,6 +29,11 @@ describe("REQ-NFR-010: load test at the largest measured day (ADR 0118)", () => 
     const models = report.Queues.find((queue) => queue.Name === "roi-models-load");
     expect(models?.PeakConcurrency).toBe(8);
     expect(report.Models.every((model) => model.PeakBusy <= 8)).toBe(true);
+    // Paced below the model's limit, the daily limit of 400 meets no 429 (ADR 0142).
+    const extraction = report.Models.find(
+      (model) => model.Model === DEFAULT_PROCESSING_CONFIG.ExtractionModel.Model,
+    );
+    expect(extraction).toMatchObject({ Calls: 400, RateLimited: 0 });
   }, 120_000);
 
   it("REQ-NFR-010: AC2 without pacing, extraction runs into the model's request limit and misses the day", async () => {

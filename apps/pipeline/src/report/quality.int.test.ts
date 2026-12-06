@@ -70,21 +70,33 @@ function publication(h: Harness, id: string, topics: string[] = ["cs.RO"]): void
   );
 }
 
-function triage(h: Harness, publicationId: string, accepted: boolean, trigger = 0): void {
+/** Where a model decision stands: admitted, passed but deferred or still waiting, or failed. */
+type TriageOutcome = "accepted" | "daily-limit" | "awaiting-admission" | "low-score";
+
+function triage(h: Harness, publicationId: string, outcome: TriageOutcome, trigger = 0): void {
   sql(
     h,
     `INSERT INTO triage_decision (id, publication_id, run_id, status, accepted, score, reason,
        signal_named_party, signal_stated_harm, signal_trigger, signal_existing_alternative,
        signal_adoptable, model, prompt_version, created_at, updated_at)
-     VALUES (?, ?, ?, 'decided', ?, 0.6, ?, 1, 1, ?, 0, 1, '@cf/example/model', 'triage@2',
+     VALUES (?, ?, ?, ?, ?, 0.6, ?, 1, 1, ?, 0, 1, '@cf/example/model', 'triage@2',
        '2026-11-20T07:00:00.000Z', '2026-11-20T07:00:00.000Z')`,
     `td_${publicationId}`,
     publicationId,
     RUN,
-    accepted ? 1 : 0,
-    accepted ? "accepted" : "low-score",
+    outcome === "awaiting-admission" ? "awaiting-admission" : "decided",
+    outcome === "accepted" ? 1 : 0,
+    outcome === "awaiting-admission" ? null : outcome,
     trigger,
   );
+}
+
+/** Of the 20: four admitted, eight deferred by the daily limit, four waiting, four failed. */
+function outcomeOf(i: number): TriageOutcome {
+  if (i < 4) return "accepted";
+  if (i < 12) return "daily-limit";
+  if (i < 16) return "awaiting-admission";
+  return "low-score";
 }
 
 function extraction(
@@ -131,7 +143,7 @@ function vector(index: FakeVectorize, id: string, values: number[]): void {
 }
 
 /**
- * A day with 20 model-triaged publications, 16 accepted; three extracted, two of them near
+ * A day with 20 model-triaged publications, 16 passed and 4 of them admitted; three extracted, two of them near
  * neighbours with the same customer, and one neighbour with another customer.
  */
 function seedDay(s: Setup): void {
@@ -140,7 +152,7 @@ function seedDay(s: Setup): void {
   for (let i = 0; i < 20; i += 1) {
     const id = `pub_${String(i).padStart(2, "0")}`;
     publication(h, id, i === 2 ? ["Transportation"] : ["cs.RO"]);
-    triage(h, id, i < 16, i === 0 ? 1 : 0);
+    triage(h, id, outcomeOf(i), i === 0 ? 1 : 0);
   }
   extraction(h, "pub_00", [{ customer: "The hospital IT administrators", whyNow: true }]);
   extraction(h, "pub_01", [{ customer: "hospital IT administrators" }], {
@@ -202,7 +214,7 @@ describe("REQ-NFR-023: the quality section of the daily report", () => {
       Counts: { CandidatesStored: 3, CandidatesDropped: 1, DroppedQuote: 1 },
     });
 
-    expect(metric(section, "triage.accept_rate")).toMatchObject({ Value: 0.8, Items: 20 });
+    expect(metric(section, "triage.pass_rate")).toMatchObject({ Value: 0.8, Items: 20 });
     expect(metric(section, "triage.signal.trigger")).toMatchObject({ Value: 0.05, Items: 20 });
     expect(metric(section, "triage.signal.named_party")).toMatchObject({ Value: 1 });
     expect(metric(section, "extraction.empty_share")).toMatchObject({ Value: 0.25, Items: 4 });
@@ -233,6 +245,15 @@ describe("REQ-NFR-023: the quality section of the daily report", () => {
     expect(section?.StartUp).toBe(true);
   });
 
+  it("REQ-NFR-023: AC1 the triage pass rate counts decisions that passed the score cut, not those the daily limit admitted (ADR 0142)", async () => {
+    const s = setup();
+    seedDay(s);
+    const section = await qualitySection(s.h.Deps, { RunId: RUN, Day: DAY, Counts: {} });
+    // 16 of 20 passed; the admission took 4 of them, which the rate must not reflect.
+    expect(metric(section, "triage.pass_rate")).toMatchObject({ Value: 0.8, Items: 20 });
+    expect(section?.Metrics.map((item) => item.Metric)).not.toContain("triage.accept_rate");
+  });
+
   it("REQ-NFR-023: AC2 counts near-duplicates by vector neighbour and shared customer, with no embedding call", async () => {
     const s = setup();
     seedDay(s);
@@ -249,11 +270,11 @@ describe("REQ-NFR-023: the quality section of the daily report", () => {
   it("REQ-NFR-023: AC3 a rate far from its 14-day median raises one quality-drift alert per metric and day", async () => {
     const s = setup();
     seedDay(s);
-    seedBaseline(s.h, "triage.accept_rate", 0.2);
+    seedBaseline(s.h, "triage.pass_rate", 0.2);
     seedBaseline(s.h, "extraction.empty_share", 0.01);
     const section = await qualitySection(s.h.Deps, { RunId: RUN, Day: DAY, Counts: {} });
 
-    expect(metric(section, "triage.accept_rate")).toMatchObject({
+    expect(metric(section, "triage.pass_rate")).toMatchObject({
       Value: 0.8,
       Baseline: 0.2,
       Drift: true,
@@ -262,7 +283,7 @@ describe("REQ-NFR-023: the quality section of the daily report", () => {
     expect(metric(section, "extraction.empty_share")).toMatchObject({ Drift: false });
     const drifts = s.alerts.filter((alert) => alert.Type === "quality-drift");
     expect(drifts).toHaveLength(1);
-    expect(drifts[0]).toMatchObject({ Source: "triage.accept_rate", RunId: RUN });
+    expect(drifts[0]).toMatchObject({ Source: "triage.pass_rate", RunId: RUN });
     expect(drifts[0]?.Summary).toContain("0.8 on 20 items, against a median of 0.2");
     expect(section?.StartUp).toBe(false);
   });
@@ -270,13 +291,13 @@ describe("REQ-NFR-023: the quality section of the daily report", () => {
   it("REQ-NFR-023: AC3 a rate within the band does not alert, and the day's rates join the baseline", async () => {
     const s = setup();
     seedDay(s);
-    seedBaseline(s.h, "triage.accept_rate", 0.7);
+    seedBaseline(s.h, "triage.pass_rate", 0.7);
     const section = await qualitySection(s.h.Deps, { RunId: RUN, Day: DAY, Counts: {} });
-    expect(metric(section, "triage.accept_rate")).toMatchObject({ Baseline: 0.7, Drift: false });
+    expect(metric(section, "triage.pass_rate")).toMatchObject({ Baseline: 0.7, Drift: false });
     expect(s.alerts).toEqual([]);
     expect(
       s.h.Database.Raw.prepare(
-        "SELECT value, items FROM quality_metric WHERE day = ? AND metric = 'triage.accept_rate'",
+        "SELECT value, items FROM quality_metric WHERE day = ? AND metric = 'triage.pass_rate'",
       ).get(DAY),
     ).toEqual({ value: 0.8, items: 20 });
   });
@@ -284,14 +305,14 @@ describe("REQ-NFR-023: the quality section of the daily report", () => {
   it("REQ-NFR-023: AC4 sends no alert during the first baseline days after processing starts", async () => {
     const s = setup();
     seedDay(s);
-    seedBaseline(s.h, "triage.accept_rate", 0.2);
+    seedBaseline(s.h, "triage.pass_rate", 0.2);
     // Processing started 10 days ago, inside monitor.baseline_days.
     s.h.Database.Raw.prepare(
       "UPDATE processing_run SET day = '2026-11-10' WHERE id = 'prun_first'",
     ).run();
     const section = await qualitySection(s.h.Deps, { RunId: RUN, Day: DAY, Counts: {} });
     expect(section?.StartUp).toBe(true);
-    expect(metric(section, "triage.accept_rate")).toMatchObject({ Baseline: 0.2, Drift: false });
+    expect(metric(section, "triage.pass_rate")).toMatchObject({ Baseline: 0.2, Drift: false });
     expect(s.alerts).toEqual([]);
   });
 
