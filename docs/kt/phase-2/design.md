@@ -2,7 +2,7 @@
 title: Phase 2 design
 owner: "@SolarnodeCC"
 status: approved
-last_reviewed: 2026-11-11
+last_reviewed: 2026-12-06
 related: [REQ-DATA-006, REQ-DATA-008, REQ-PROC-001, REQ-PROC-002, REQ-PROC-003, REQ-PROC-004, REQ-PROC-005, REQ-PROC-006, REQ-PROC-007, REQ-PROC-008, REQ-PROC-009, REQ-NFR-003, REQ-NFR-005, REQ-NFR-010, REQ-NFR-011]
 ---
 
@@ -153,7 +153,7 @@ Memory grows with about twice the file size and with the amount of text. `text.m
 ## Retractions
 
 - Ingestion already sets `publication.retracted` and never clears it.
-- The weekly retraction check (`0 8 * * 1`) asks OpenAlex for retracted works, and arXiv for withdrawals, among the stored publications of the last `retraction.lookback_days` (30 days, ADR 0061), and sets the flag (REQ-DATA-008 AC1).
+- The weekly retraction check (`0 8 * * 1`, Sunday 08:00 UTC) asks OpenAlex for retracted works, and arXiv for withdrawals, among the stored publications of the last `retraction.lookback_days` (30 days, ADR 0061), and sets the flag (REQ-DATA-008 AC1). The arXiv pages follow the record ID, not an offset (ADR 0140).
 - **Check as built (WP8, ADR 0112):** `startRetractionCheck` and `handleRetractionCheckPage` are in `apps/pipeline/src/retraction/check.ts`.
   - OpenAlex list endpoints leave retracted works out unless the filter asks for them, so ingestion seldom sees a retraction. The check asks OpenAlex for the retracted works of the window, with the ingestion scope and `is_retracted:true`, paged by number, and flags the stored ones.
   - It looks up the stored arXiv preprints of the window by `id_list`, 100 a page.

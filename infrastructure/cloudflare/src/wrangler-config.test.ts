@@ -132,7 +132,7 @@ describe("REQ-PROC-001: embeddings have their own queue and the publication vect
 
 describe("REQ-PROC-005: the daily admission runs in the deployed environments", () => {
   it.each(["staging", "production"])(
-    "REQ-PROC-005: %s triggers the admission at 11:00 UTC, after both ingestion crons, the recovery check every 30 minutes (REQ-DATA-012), and the retraction check on Monday 08:00 (REQ-DATA-008)",
+    "REQ-PROC-005: %s triggers the admission at 11:00 UTC, after both ingestion crons, the recovery check every 30 minutes (REQ-DATA-012), and the retraction check on Sunday 08:00 (REQ-DATA-008, ADR 0140)",
     (environment) => {
       const section = wrangler.slice(wrangler.indexOf(`[env.${environment}.triggers]`));
       expect(section).toMatch(

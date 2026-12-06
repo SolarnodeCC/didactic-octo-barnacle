@@ -496,31 +496,31 @@ describe("REQ-PROC-010: a day whose extractions were not queued is queued again 
   });
 });
 
+/** The SQL of every statement the deps prepare. */
+function recordingSql(h: Harness): { deps: PipelineDeps; sql: Set<string> } {
+  const sql = new Set<string>();
+  const db = h.Deps.Db;
+  const recording = new Proxy(db, {
+    get(target, property) {
+      if (property === "prepare") {
+        return (text: string) => {
+          sql.add(text);
+          return target.prepare(text);
+        };
+      }
+      const value: unknown = Reflect.get(target, property);
+      return typeof value === "function"
+        ? (value as (...args: unknown[]) => unknown).bind(target)
+        : value;
+    },
+  });
+  return { deps: { ...h.Deps, Db: recording }, sql };
+}
+
 describe("REQ-PROC-005: statements of the admission cron that filter by an ID list search by the ID's index (ADR 0139)", () => {
   /** Indexes on a status, which match the whole pool or queue log instead of a few IDs. */
   const STATUS_INDEXES =
     /INDEX (queue_message_log_status_idx|triage_decision_status_created_idx)\b/u;
-
-  /** The SQL of every statement the deps prepare. */
-  function recordingSql(h: Harness): { deps: PipelineDeps; sql: Set<string> } {
-    const sql = new Set<string>();
-    const db = h.Deps.Db;
-    const recording = new Proxy(db, {
-      get(target, property) {
-        if (property === "prepare") {
-          return (text: string) => {
-            sql.add(text);
-            return target.prepare(text);
-          };
-        }
-        const value: unknown = Reflect.get(target, property);
-        return typeof value === "function"
-          ? (value as (...args: unknown[]) => unknown).bind(target)
-          : value;
-      },
-    });
-    return { deps: { ...h.Deps, Db: recording }, sql };
-  }
 
   it("REQ-PROC-005: no statement with an ID list searches an index on a status, as SQLite without table statistics would", async () => {
     const { h, ids } = await setup(5, { DailyLimit: 2, Extraction: true });
@@ -551,5 +551,29 @@ describe("REQ-PROC-005: statements of the admission cron that filter by an ID li
         .join("; ");
       expect(plan, text).not.toMatch(STATUS_INDEXES);
     }
+  });
+});
+
+describe("REQ-PROC-010: queueing the admitted extractions reads the admitted decisions by index (ADR 0141)", () => {
+  it("REQ-PROC-010: the select of admitted publications to queue neither scans publication nor sorts, as SQLite without table statistics would", async () => {
+    const { h } = await setup(3, { DailyLimit: 2, Extraction: true });
+    const { deps, sql } = recordingSql(h);
+
+    await runScheduled(deps, ADMISSION_CRON);
+
+    expect(admittedIds(h)).toHaveLength(2);
+    const select = [...sql].find((text) => text.includes("'extract:' || td.publication_id"));
+    expect(select).toBeDefined();
+    const parameters = (select?.match(/\?/gu) ?? []).map(() => 1000);
+    const plan = (
+      h.Database.Raw.prepare(`EXPLAIN QUERY PLAN ${select ?? ""}`).all(...parameters) as Array<{
+        detail: string;
+      }>
+    )
+      .map((row) => row.detail)
+      .join("; ");
+    expect(plan).toMatch(/SCAN td USING COVERING INDEX triage_decision_admitted_idx/u);
+    expect(plan).not.toMatch(/SCAN p\b/u);
+    expect(plan).not.toMatch(/TEMP B-TREE/u);
   });
 });

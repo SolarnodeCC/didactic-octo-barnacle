@@ -2,7 +2,7 @@
 title: Phase 2 exit evidence
 owner: "@SolarnodeCC"
 status: approved
-last_reviewed: 2026-11-28
+last_reviewed: 2026-12-06
 related: [REQ-NFR-010, REQ-NFR-005, REQ-PROC-003, REQ-PROC-007]
 ---
 
@@ -21,7 +21,7 @@ Where the evidence of the phase 2 exit is collected (WP11 of the [build plan](bu
 | Measured cost replaces the estimate (WP9) | The first staging day's report, copied into [ingestion scope](../data-sources/ingestion-scope.md) | staging | open |
 | Throughput (WP11) | The load test of ADR 0118 passes at 4,634 publications in CI; the staging days confirm the times | CI, staging | load test passing; staging open |
 | Text extraction without memory dead letters (WP4) | Staging days with no text dead letter for memory | staging | open |
-| First weekly retraction check (WP8) | The `rc_<day>` run report of the first Monday at 08:00 UTC | staging | open: first due on 2026-11-30 |
+| First weekly retraction check (WP8) | The `rc_<day>` run report of the first Sunday at 08:00 UTC (ADR 0140) | staging | done: `rc_2026-11-29` succeeded at 08:38 UTC, 10,616 preprints checked, one OpenAlex and one arXiv flag |
 | Thin slice end to end (WP10) | The slice test in CI, and one run of `pnpm --filter @roi/pipeline slice` in the development environment with its report | CI, development | CI passing; development run open |
 | Seven staging days (WP11) | One row per day below | staging | open |
 

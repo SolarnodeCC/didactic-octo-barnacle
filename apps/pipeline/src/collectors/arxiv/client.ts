@@ -29,6 +29,19 @@ export type ArxivPage = {
 
 const ARXIV_API_URL = "https://export.arxiv.org/api/query";
 
+/**
+ * Time one arXiv request may take. The query over every category of the topic map is slow to
+ * answer: on staging the first page timed out three times at the default 15 s about twice a week,
+ * and its message was dead-lettered (ADR 0140). A Queue consumer may run for minutes, so three
+ * tries of 60 s still end well within it.
+ */
+export const ARXIV_REQUEST_TIMEOUT_MS = 60_000;
+
+/** The backoff of an arXiv request: the arXiv timeout unless the caller sets its own. */
+export function arxivBackoff(backoff: BackoffOptions): BackoffOptions {
+  return { RequestTimeoutMs: ARXIV_REQUEST_TIMEOUT_MS, ...backoff };
+}
+
 /** `2026-08-07` becomes `202608070000` (or `202608072359` for the end of the day), in GMT. */
 function arxivDateTime(day: string, endOfDay: boolean): string {
   return `${day.replaceAll("-", "")}${endOfDay ? "2359" : "0000"}`;
@@ -74,7 +87,7 @@ export async function fetchArxivPage(
     rateLimitedFetch,
     buildArxivUrl(request),
     { headers: { accept: "application/atom+xml" } },
-    deps.Backoff,
+    arxivBackoff(deps.Backoff),
   );
   const returned = parseArxivFeed(
     await readTextCapped(response, deps.MaxResponseBytes ?? DEFAULT_MAX_RESPONSE_BYTES),
@@ -123,7 +136,7 @@ export async function fetchArxivByIds(
     rateLimitedFetch,
     buildArxivIdListUrl(ids),
     { headers: { accept: "application/atom+xml" } },
-    deps.Backoff,
+    arxivBackoff(deps.Backoff),
   );
   return parseArxivFeed(
     await readTextCapped(response, deps.MaxResponseBytes ?? DEFAULT_MAX_RESPONSE_BYTES),
