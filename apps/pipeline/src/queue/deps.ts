@@ -265,12 +265,18 @@ export function retractionCheckEnvelope(
   runId: string,
   source: RunSource,
   page: number,
+  after?: string,
 ): QueueMessageEnvelope {
   return {
     MessageId: `retraction:${runId}:${source}:${page}`,
     Type: "retraction.check_page",
     SchemaVersion: QUEUE_SCHEMA_VERSION,
-    Ids: { RunId: runId, Source: source, Page: page },
+    Ids: {
+      RunId: runId,
+      Source: source,
+      Page: page,
+      ...(after === undefined ? {} : { After: after }),
+    },
     Attempt: 0,
   };
 }

@@ -15,6 +15,9 @@ export const MAX_EXTRACTIONS_QUEUED_PER_RUN = 1_000;
  * The messages are spaced to `model.extraction_requests_per_minute`, after the `alreadyPaced`
  * re-driven extractions of the same run, so the model queue stays under the model's request
  * limit and no extraction uses up its attempts on 429s (REQ-NFR-010 AC2, ADR 0118).
+ *
+ * The select walks the partial index `triage_decision_admitted_idx` (migration 0020, ADR 0141), so
+ * it reads the admitted decisions only, in queueing order, and not every publication.
  */
 export async function queueAdmittedExtractions(
   deps: PipelineDeps,

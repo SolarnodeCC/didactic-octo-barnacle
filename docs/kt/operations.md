@@ -2,7 +2,7 @@
 title: Operations
 owner: "@SolarnodeCC"
 status: approved
-last_reviewed: 2026-12-04
+last_reviewed: 2026-12-06
 related: [REQ-NFR-001, REQ-NFR-005, REQ-NFR-008, REQ-NFR-015, REQ-NFR-017, REQ-ADM-001, REQ-ADM-002, REQ-REV-005, REQ-TEST-009]
 ---
 
@@ -120,7 +120,7 @@ Cron expressions (UTC) are in [defaults](architecture/defaults.md).
 |---|---|---|
 | OpenAlex ingestion | daily 06:00 (cron in `wrangler.toml` for staging and production; the Worker is not deployed yet) | REQ-DATA-009 |
 | arXiv ingestion | daily 07:30 | REQ-DATA-009 |
-| Retraction check | weekly Monday 08:00 | REQ-DATA-008 |
+| Retraction check | weekly Sunday 08:00 (ADR 0140) | REQ-DATA-008 |
 | Retention job | daily 03:00 | REQ-NFR-015 |
 | Nightly evals | daily 02:00 | REQ-TEST-004 |
 | Staging scheduled checks (drift, measure) | weekly Monday 05:17 | REQ-NFR-020 |
