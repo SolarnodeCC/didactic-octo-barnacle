@@ -2,7 +2,7 @@
 title: Runtime defaults
 owner: "@SolarnodeCC"
 status: approved
-last_reviewed: 2026-12-04
+last_reviewed: 2026-12-06
 related: [REQ-PROC-005, REQ-PROC-006, REQ-AGENT-007, REQ-AGENT-012, REQ-AGENT-013, REQ-DATA-011, REQ-NFR-005]
 ---
 
@@ -50,7 +50,7 @@ Starter configuration values. Stored as versioned config in `infrastructure/clou
 | `publication.embed` | `1` | Page consumer, when a publication is created and `processing.enabled` is on, once per index of the registry; the embedding re-drive (ADR 0053, ADR 0056) | Embedding consumer (`roi-embeddings-<env>`, binding `EMBEDDING_QUEUE`, batches of 50, at most 2 at once, one model call per batch); message ID `embed:<publicationId>:<indexId>` |
 | `publication.triage` | `1` | Page consumer, when a publication is created and `processing.enabled` is on; runs in parallel with embedding (ADR 0053) | Triage consumer (`roi-models-<env>`, binding `MODEL_QUEUE`, one message per invocation and at most 8 at once); message ID `triage:<publicationId>` |
 | `publication.extract` | `1` | Daily admission cron, for admitted and re-driven publications, only where `processing.enabled` is on (ADR 0055, ADR 0063, ADR 0065) | Extraction consumer (`roi-models-<env>`, binding `MODEL_QUEUE`); message ID `extract:<publicationId>` |
-| `retraction.check_page` | `1` | Weekly retraction check (`0 8 * * 1`), one message per page and source (ADR 0112) | Retraction check on the page queue (`roi-publications-<env>`); message ID `retraction:<runId>:<source>:<page>` |
+| `retraction.check_page` | `1` | Weekly retraction check (`0 8 * * 1`, Sunday), one message per page and source (ADR 0112); an arXiv page carries the last record ID of the one before in `Ids.After` (ADR 0140) | Retraction check on the page queue (`roi-publications-<env>`); message ID `retraction:<runId>:<source>:<page>` |
 | `candidate.run` | `1` | The `slice` command in phase 2 (ADR 0117); extraction (0..N) from phase 3 | Starts one candidate Workflow; message ID `candidate:<candidateId>` |
 | `queue.dead_letter` | `1` | Any consumer after max attempts | Automatic replay after `recovery.dead_letter_replay_hours`, at most twice (REQ-DATA-012); admin replay (REQ-DATA-011) |
 
@@ -155,6 +155,6 @@ Read by `apps/review` from the Worker variable `REVIEW_DAILY_SAMPLE` (ADR 0124).
 | arXiv ingestion | `30 7 * * *` |
 | Daily re-drive and admission to extraction | `0 11 * * *` (ADR 0063, ADR 0055) |
 | Recovery check: dead-letter replay and breaker probe | `*/30 * * * *` (REQ-DATA-012, REQ-PROC-010) |
-| Retraction check | `0 8 * * 1` |
+| Retraction check | `0 8 * * 1` (Sunday 08:00; Cloudflare counts 1 as Sunday, ADR 0140) |
 | Retention job | `0 3 * * *` |
 | Nightly evals | `0 2 * * *` |

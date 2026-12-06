@@ -2,7 +2,7 @@
 title: Phase 2 schema, configuration, and bindings
 owner: "@SolarnodeCC"
 status: approved
-last_reviewed: 2026-12-04
+last_reviewed: 2026-12-06
 related: [REQ-NFR-020, REQ-NFR-011, REQ-PROC-001, REQ-PROC-006, REQ-PROC-009, REQ-DATA-006, REQ-DATA-008, REQ-PROC-007, REQ-REV-003, REQ-REV-006]
 ---
 
@@ -131,7 +131,7 @@ New keys for [defaults](../architecture/defaults.md). They are added there in th
 | `monitor.min_daily_items` | `20` | Fewest items behind a rate before it can alert (ADR 0071) |
 | `monitor.near_duplicate_cosine` | `0.92` | Publication-vector cosine for counting possible near-duplicate opportunities (ADR 0071) |
 
-Schedules: admission at `0 11 * * *` UTC, after both ingestion crons, with the re-drive before it; the recovery check (dead-letter replay and breaker probe) every 30 minutes, `*/30 * * * *`. The retraction check stays `0 8 * * 1`. The thin slice has no cron: it runs from `pnpm --filter @roi/pipeline slice` (ADR 0117).
+Schedules: admission at `0 11 * * *` UTC, after both ingestion crons, with the re-drive before it; the recovery check (dead-letter replay and breaker probe) every 30 minutes, `*/30 * * * *`. The retraction check stays `0 8 * * 1`, which Cloudflare runs on Sunday (ADR 0140). The thin slice has no cron: it runs from `pnpm --filter @roi/pipeline slice` (ADR 0117).
 
 ## Bindings
 

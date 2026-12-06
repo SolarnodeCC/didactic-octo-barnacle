@@ -4,12 +4,18 @@ import { fileURLToPath } from "node:url";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { ARXIV_IDS_PER_PAGE, retractionRunId, startRetractionCheck } from "./check.js";
+import {
+  ARXIV_IDS_PER_PAGE,
+  handleRetractionCheckPage,
+  retractionRunId,
+  startRetractionCheck,
+} from "./check.js";
 import { mapArxivEntry } from "../collectors/arxiv/map-entry.js";
 import { type ArxivEntry } from "../collectors/arxiv/types.js";
 import { mapOpenAlexWork } from "../collectors/openalex/map-work.js";
 import { type OpenAlexWork } from "../collectors/openalex/types.js";
 import { ADMISSION_CRON, RETRACTION_CRON } from "../config.js";
+import { type PipelineDeps, retractionCheckEnvelope } from "../queue/deps.js";
 import { runScheduled } from "../schedule/run-scheduled.js";
 import { upsertMappedRecord } from "../store/publication-repo.js";
 import { createHarness, openAlexPage, type Harness } from "../test/harness.js";
@@ -204,5 +210,103 @@ describe("REQ-DATA-008: the weekly retraction check", () => {
       Outcome: "already-ran",
     });
     expect(h.Queue.sent).toHaveLength(2);
+  });
+
+  it("REQ-DATA-008: each arXiv page starts after the last record of the one before (ADR 0140)", async () => {
+    const h = createHarness();
+    const count = ARXIV_IDS_PER_PAGE * 2 + 5;
+    await store(
+      h,
+      "2026-09-13T06:00:00.000Z",
+      Array.from({ length: count }, (_, i) =>
+        mapArxivEntry(arxivEntry(i + 1), "2026-09-13T06:00:00.000Z"),
+      ),
+    );
+    h.SetArxivEntries([arxivEntry(1, { withdrawn: true })]);
+    h.SetOpenAlexPages([openAlexPage([], null)]);
+
+    h.Clock.Now = "2026-09-14T08:00:00.000Z";
+    await runScheduled(h.Deps, RETRACTION_CRON);
+    await h.Drain();
+
+    const pages = h.Queue.sent
+      .map(
+        (message) =>
+          message.body as { Type: string; Ids: { Source: string; Page: number; After?: string } },
+      )
+      .filter(
+        (body) =>
+          body.Type === "retraction.check_page" && body.Ids.Source === "arxiv" && body.Ids.Page > 0,
+      );
+    expect(pages.map((body) => body.Ids.Page)).toEqual([1, 2]);
+    expect(pages.every((body) => typeof body.Ids.After === "string")).toBe(true);
+    // Every stored preprint is asked for exactly once, though the first page flagged one.
+    const asked = h.ArxivIdRequests.flat();
+    expect(asked).toHaveLength(count);
+    expect(new Set(asked).size).toBe(count);
+    expect(run(h, "2026-09-14")).toMatchObject({ status: "succeeded" });
+  });
+
+  it("REQ-DATA-008: a page queued before the cursor existed is found by its offset (ADR 0140)", async () => {
+    const h = createHarness();
+    const count = ARXIV_IDS_PER_PAGE + 3;
+    await store(
+      h,
+      "2026-09-13T06:00:00.000Z",
+      Array.from({ length: count }, (_, i) =>
+        mapArxivEntry(arxivEntry(i + 1), "2026-09-13T06:00:00.000Z"),
+      ),
+    );
+    h.SetArxivEntries([]);
+    h.Clock.Now = "2026-09-14T08:00:00.000Z";
+    await startRetractionCheck(h.Deps, "2026-09-14");
+
+    await handleRetractionCheckPage(
+      h.Deps,
+      retractionCheckEnvelope(retractionRunId("2026-09-14"), "arxiv", 1),
+    );
+
+    const rest = (
+      h.Database.Raw.prepare(
+        "SELECT source_work_id FROM source_record WHERE source = 'arxiv' ORDER BY id LIMIT -1 OFFSET ?",
+      ).all(ARXIV_IDS_PER_PAGE) as Array<{ source_work_id: string }>
+    ).map((row) => row.source_work_id);
+    expect(rest).toHaveLength(3);
+    expect(h.ArxivIdRequests).toEqual([rest]);
+  });
+
+  it("REQ-DATA-008: an arXiv page reads the primary-key range after its cursor, not every arXiv row (ADR 0140)", async () => {
+    const h = createHarness();
+    await store(h, "2026-09-13T06:00:00.000Z", [
+      mapArxivEntry(arxivEntry(1), "2026-09-13T06:00:00.000Z"),
+    ]);
+    h.SetArxivEntries([]);
+    h.Clock.Now = "2026-09-14T08:00:00.000Z";
+    await startRetractionCheck(h.Deps, "2026-09-14");
+    const sql: string[] = [];
+    const db = h.Deps.Db;
+    const recording: PipelineDeps["Db"] = {
+      prepare: (text) => {
+        sql.push(text);
+        return db.prepare(text);
+      },
+      batch: (statements) => db.batch(statements),
+    };
+
+    await handleRetractionCheckPage(
+      { ...h.Deps, Db: recording },
+      retractionCheckEnvelope(retractionRunId("2026-09-14"), "arxiv", 1, "src_0"),
+    );
+
+    const page = sql.find((text) => text.includes("FROM source_record sr"));
+    expect(page).toBeDefined();
+    const parameters = (page?.match(/\?/gu) ?? []).map(() => "x");
+    const plan = (
+      h.Database.Raw.prepare(`EXPLAIN QUERY PLAN ${page ?? ""}`).all(...parameters) as Array<{
+        detail: string;
+      }>
+    ).map((row) => row.detail);
+    expect(plan[0]).toMatch(/^SEARCH sr USING INDEX sqlite_autoindex_source_record_\d \(id>\?\)$/u);
+    expect(plan.join("; ")).not.toMatch(/TEMP B-TREE FOR ORDER BY/u);
   });
 });

@@ -40,6 +40,11 @@ export const QueueMessageIdsSchema = z
     CandidateId: z.string().min(1).optional(),
     /** The `embedding_index` row a `publication.embed` message writes to (ADR 0056). */
     IndexId: z.string().min(1).optional(),
+    /**
+     * The last `source_record.id` of the previous arXiv page of a retraction check: the next
+     * page starts after it, so no page reads the rows before it again (ADR 0140).
+     */
+    After: z.string().min(1).optional(),
   })
   .strict();
 

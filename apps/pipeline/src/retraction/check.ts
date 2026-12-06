@@ -26,12 +26,13 @@ export function retractionRunId(day: string): string {
 }
 
 /**
- * The weekly retraction check (REQ-DATA-008 AC1, ADR 0061, ADR 0112), Monday 08:00 UTC. It looks
+ * The weekly retraction check (REQ-DATA-008 AC1, ADR 0061, ADR 0112), Sunday 08:00 UTC. It looks
  * back `retraction.lookback_days` from the run day:
  *
  * - OpenAlex: retracted works of the window, with the ingestion scope and `is_retracted:true`.
  *   OpenAlex list endpoints leave retracted works out otherwise, so ingestion seldom sees one.
- * - arXiv: the stored preprints of the window by ID, 100 a page, read for withdrawal.
+ * - arXiv: the stored preprints of the window by ID, 100 a page, read for withdrawal. Each page
+ *   starts after the last record of the one before (ADR 0140).
  *
  * Each page is a queue message on the page queue, so the arXiv interval holds and one invocation
  * stays short. A stored publication that a source marks is flagged; the next admission sweep
@@ -74,7 +75,7 @@ export async function handleRetractionCheckPage(
     return claim;
   }
   try {
-    const { RunId: runId, Source: source, Page: page } = envelope.Ids;
+    const { RunId: runId, Source: source, Page: page, After: after } = envelope.Ids;
     if (
       envelope.Type !== "retraction.check_page" ||
       runId === undefined ||
@@ -96,7 +97,7 @@ export async function handleRetractionCheckPage(
     const checked =
       source === "openalex"
         ? await checkOpenAlexPage(deps, run, from, page)
-        : await checkArxivPage(deps, run, from, page);
+        : await checkArxivPage(deps, run, from, page, after);
     const counts: Record<string, number> = { ...checked.Counts };
     if (!checked.HasMore) {
       counts[source === "openalex" ? "OpenAlexDone" : "ArxivDone"] = 1;
@@ -107,7 +108,7 @@ export async function handleRetractionCheckPage(
       completeStatement(deps.Db, envelope.MessageId, deps.Now()),
     ]);
     if (checked.HasMore) {
-      await deps.Queue.send(retractionCheckEnvelope(runId, source, page + 1), {
+      await deps.Queue.send(retractionCheckEnvelope(runId, source, page + 1, checked.After), {
         delaySeconds: source === "arxiv" ? deps.Config.ArxivPageDelaySeconds : 0,
       });
     } else {
@@ -129,6 +130,8 @@ type CheckedPage = {
   Statements: SqlStatement[];
   Counts: Record<string, number>;
   HasMore: boolean;
+  /** Where the next arXiv page starts: the last `source_record.id` of this one (ADR 0140). */
+  After?: string;
 };
 
 async function checkOpenAlexPage(
@@ -161,26 +164,43 @@ async function checkArxivPage(
   run: RunRow,
   from: string,
   page: number,
+  after: string | undefined,
 ): Promise<CheckedPage> {
-  // Every stored preprint of the window, flagged or not, so the offsets stay stable while
-  // earlier pages flag rows; created before the check, so new rows do not shift them.
-  const { results } = await deps.Db.prepare(
-    `SELECT sr.source_work_id FROM source_record sr JOIN publication p ON p.id = sr.publication_id
-     WHERE sr.source = 'arxiv' AND p.published_at >= ? AND p.created_at < ?
-     ORDER BY sr.id LIMIT ? OFFSET ?`,
-  )
-    .bind(from, run.started_at, ARXIV_IDS_PER_PAGE, page * ARXIV_IDS_PER_PAGE)
-    .all<{ source_work_id: string }>();
+  // Every stored preprint of the window, flagged or not, in `source_record.id` order; created
+  // before the check, so new rows do not shift the pages. Each page starts after the last ID of
+  // the one before (ADR 0140). The unary `+` keeps SQLite on the primary-key range instead of the
+  // index on `source`, which would read and sort every arXiv row for each page. A page queued
+  // before the cursor existed has no `After`, and is found by its offset once.
+  const { results } =
+    after === undefined && page > 0
+      ? await deps.Db.prepare(
+          `SELECT sr.id, sr.source_work_id FROM source_record sr
+           JOIN publication p ON p.id = sr.publication_id
+           WHERE +sr.source = 'arxiv' AND p.published_at >= ? AND p.created_at < ?
+           ORDER BY sr.id LIMIT ? OFFSET ?`,
+        )
+          .bind(from, run.started_at, ARXIV_IDS_PER_PAGE, page * ARXIV_IDS_PER_PAGE)
+          .all<{ id: string; source_work_id: string }>()
+      : await deps.Db.prepare(
+          `SELECT sr.id, sr.source_work_id FROM source_record sr
+           JOIN publication p ON p.id = sr.publication_id
+           WHERE +sr.source = 'arxiv' AND sr.id > ? AND p.published_at >= ? AND p.created_at < ?
+           ORDER BY sr.id LIMIT ?`,
+        )
+          .bind(after ?? "", from, run.started_at, ARXIV_IDS_PER_PAGE)
+          .all<{ id: string; source_work_id: string }>();
   const stored = results.map((row) => row.source_work_id);
   const entries = await deps.Sources.FetchArxivByIds(stored);
   const withdrawn = entries
     .filter((entry) => entry.withdrawn === true)
     .map((entry) => stripArxivVersion(parseArxivId(entry.id)));
   const flagged = await flagStored(deps, "arxiv", withdrawn);
+  const last = results.at(-1)?.id;
   return {
     Statements: flagged.Statements,
     Counts: { ArxivChecked: stored.length, ArxivFlagged: flagged.Count },
     HasMore: stored.length === ARXIV_IDS_PER_PAGE,
+    ...(last === undefined ? {} : { After: last }),
   };
 }
 
