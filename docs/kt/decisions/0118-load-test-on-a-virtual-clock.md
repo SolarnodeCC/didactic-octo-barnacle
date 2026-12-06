@@ -2,7 +2,7 @@
 title: "0118: The throughput load test runs the real consumers on a virtual clock, and extraction is paced"
 owner: "@SolarnodeCC"
 status: approved
-last_reviewed: 2026-11-24
+last_reviewed: 2026-12-06
 related: [REQ-NFR-010, REQ-PROC-005, REQ-PROC-004, REQ-AGENT-012]
 ---
 
@@ -54,3 +54,7 @@ The in-memory queue of the tests delivers serially and has no time, and the fake
   - no item is re-driven and nothing is dead-lettered.
 - Paced at exactly 20 a minute, about a third of extraction calls still get a 429, which a retry absorbs. If the staging days show re-drives from 429s, the key is lowered.
 - The model figures are benchmark figures, not measurements under load. REQ-NFR-010 is `done` only after the staging days confirm the times; REQ-AGENT-012 measures concurrency in phase 3.
+
+## Later changes
+
+- 2026-12-06: [ADR 0142](0142-daily-extraction-limit-400.md) raises the daily limit to 400 and lowers `model.extraction_requests_per_minute` to 18. At 400 and 20 a minute, the load test re-drove 7 extractions after 429s; at 18, none.

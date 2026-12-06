@@ -43,18 +43,25 @@ function dayOffset(day: string, days: number): string {
   return date.toISOString().slice(0, 10);
 }
 
+/**
+ * Rates of the run's model decisions. `triage.pass_rate` is the share that passed the score cut:
+ * every decision but `low-score`, whether the admission then admitted it, deferred it by the daily
+ * limit, or a retraction decided it. It does not read `accepted`, which the admission sets under
+ * the daily limit, so the rate does not move with the limit (ADR 0142).
+ */
 async function triageRates(db: SqlDatabase, runId: string): Promise<Rate[]> {
   const sums = SIGNALS.map(([column]) => `COALESCE(SUM(${column}), 0) AS ${column}`).join(", ");
   const row = await db
     .prepare(
-      `SELECT COUNT(*) AS n, COALESCE(SUM(accepted), 0) AS accepted, ${sums}
+      `SELECT COUNT(*) AS n, COALESCE(SUM(COALESCE(reason, '') <> 'low-score'), 0) AS passed,
+         ${sums}
        FROM triage_decision WHERE run_id = ? AND model IS NOT NULL`,
     )
     .bind(runId)
     .first<Record<string, number>>();
   const n = row?.n ?? 0;
   return [
-    rate("triage.accept_rate", row?.accepted ?? 0, n),
+    rate("triage.pass_rate", row?.passed ?? 0, n),
     ...SIGNALS.map(([column, name]) => rate(`triage.signal.${name}`, row?.[column] ?? 0, n)),
   ].filter((item): item is Rate => item !== null);
 }

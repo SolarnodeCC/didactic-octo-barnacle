@@ -2,7 +2,7 @@
 title: Runtime defaults
 owner: "@SolarnodeCC"
 status: approved
-last_reviewed: 2026-12-04
+last_reviewed: 2026-12-06
 related: [REQ-PROC-005, REQ-PROC-006, REQ-AGENT-007, REQ-AGENT-012, REQ-AGENT-013, REQ-DATA-011, REQ-NFR-005]
 ---
 
@@ -14,7 +14,7 @@ Starter configuration values. Stored as versioned config in `infrastructure/clou
 
 | Key | Default | Notes |
 |---|---|---|
-| `ingestion.daily_extraction_limit` | `100` | Provisional; see [ingestion scope](../data-sources/ingestion-scope.md) |
+| `ingestion.daily_extraction_limit` | `400` | From the measured staging volume and cost (ADR 0142); see [ingestion scope](../data-sources/ingestion-scope.md) |
 | `triage.accept_score_cut` | `0.55` | Inclusive; publications at or above are accepted (REQ-PROC-005). `TriageScore` is true signals divided by five, so three signals give 0.6 and pass, and two give 0.4 (REQ-PROC-008) |
 | `triage.required_signals` | `NamedParty`, `StatedHarm` | Both must be true for a publication to be accepted (REQ-PROC-008) |
 | `extraction.max_candidates_per_publication` | `3` | Hard cap (REQ-PROC-004) |
@@ -33,7 +33,7 @@ Starter configuration values. Stored as versioned config in `infrastructure/clou
 | `model.semaphore_max` | `8` | Workers AI calls in flight across the platform, held by the `ModelLimiter` Durable Object (REQ-AGENT-012, ADR 0017, ADR 0135) |
 | `model.semaphore_lease_ms` | `300000` | Longest a slot is held; longer than any one model call, so only a crashed holder's slot expires (ADR 0135) |
 | `model.max_attempts` | `3` | Contract validation retries (REQ-AGENT-009) |
-| `model.extraction_requests_per_minute` | `20` | The request limit of `model.extraction` on Workers AI; extraction messages are sent spaced to it (REQ-NFR-010, ADR 0118) |
+| `model.extraction_requests_per_minute` | `18` | The pace of extraction messages, below the request limit of 20 of `model.extraction` on Workers AI, so retries after a 429 fit too (REQ-NFR-010, ADR 0118, ADR 0142) |
 | `search.max_calls_per_agent_run` | `5` | Per Market Analysis or Competition run (REQ-AGENT-013) |
 | `search.timeout_ms` | `8000` | Per search call |
 | `search.provider` | `tavily` | The only provider (ADR 0126) |
@@ -142,7 +142,7 @@ Read by `apps/review` from the Worker variable `REVIEW_DAILY_SAMPLE` (ADR 0124).
 |---|---|---|
 | `budget.phase2_multiplier` | `1.5` | Margin on the phase 2 budget: (expected daily triage calls × triage cost + daily limit × extraction cost + expected daily embeddings × embedding cost) × multiplier (ADR 0059) |
 | `budget.cost_per_opportunity_ceiling_eur` | `2.0` | Until ADR 0023 lock |
-| `budget.daily_eur` | computed | Not configured: the ADR 0059 formula, computed per environment on the first use of each day and stored in `budget_day.limit_amount` (ADR 0113). About EUR 1.25 in staging and production and EUR 0.56 in local and preview with the benchmark costs. The ADR 0023 formula replaces it before phase 4 scoring |
+| `budget.daily_eur` | computed | Not configured: the ADR 0059 formula, computed per environment on the first use of each day and stored in `budget_day.limit_amount` (ADR 0113). About EUR 2.87 in staging and production and EUR 2.18 in local and preview with the benchmark costs and a limit of 400; about EUR 2.37 in staging with the measured costs (ADR 0142). The ADR 0023 formula replaces it before phase 4 scoring |
 | `budget.expected_daily_triaged`, `budget.expected_daily_embeddings` | `4634` in staging and production, `100` in local and preview | Worker variables `BUDGET_EXPECTED_DAILY_TRIAGED` and `BUDGET_EXPECTED_DAILY_EMBEDDINGS` in `wrangler.toml`; the largest measured day until a steady state is known (ADR 0059) |
 | `budget.measured_cost_days` | `7` | Complete days of `model_call` rows behind a step's measured cost per item (ADR 0113) |
 | `budget.measured_cost_min_items` | `20` | Items a step needs in that window before its measured cost replaces the estimate (ADR 0032, ADR 0113) |

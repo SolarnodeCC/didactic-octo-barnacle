@@ -2,7 +2,7 @@
 title: "0113: The phase 2 budget is priced from the benchmark cost, then from the measured cost"
 owner: "@SolarnodeCC"
 status: approved
-last_reviewed: 2026-11-23
+last_reviewed: 2026-12-06
 related: [REQ-NFR-005, REQ-NFR-019]
 ---
 
@@ -41,3 +41,7 @@ ADR 0059 computes the daily budget from the expected daily volumes and a cost pe
 - With these costs, staging and production start at about EUR 1.25 a day: triage EUR 0.36, extraction EUR 0.36 with full text priced in, and embeddings EUR 0.11, times 1.5. That is above the provisional EUR 1.01, because the full-text input is now priced in. Local and preview start at about EUR 0.56, most of it the extraction limit.
 - From the eighth day of processing, the budget follows what the steps actually cost, without a pull request. A change of model or prompt shows in the budget within a week.
 - `budget.daily_eur` is no longer a configured number. The ADR 0023 formula still replaces this one before phase 4 scoring.
+
+## Later changes
+
+- 2026-12-06: [ADR 0142](0142-daily-extraction-limit-400.md) raises `ingestion.daily_extraction_limit` to 400. The estimate becomes about EUR 2.87 in staging and production and EUR 2.18 in local and preview; with the measured costs, staging is about EUR 2.37.
