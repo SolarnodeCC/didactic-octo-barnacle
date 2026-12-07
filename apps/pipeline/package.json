@@ -14,7 +14,8 @@
     "scope-sync": "node ./dist/scope/sync-cli.js",
     "measure:pdf-text": "node ./dist/documents/measure-pdf-text.js",
     "slice": "node ./dist/slice/cli.js",
-    "load": "node ./dist/load/cli.js"
+    "load": "node ./dist/load/cli.js",
+    "eval-plan": "node ./dist/evals/cli.js"
   },
   "dependencies": {
     "@roi/agent-market": "workspace:*",

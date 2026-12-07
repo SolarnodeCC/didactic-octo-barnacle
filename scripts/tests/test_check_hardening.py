@@ -8,6 +8,7 @@ import unittest
 from support import ScriptTestCase
 
 CI = ".github/workflows/ci.yml"
+EVALS = ".github/workflows/evals.yml"
 
 
 class HardeningTest(ScriptTestCase):
@@ -78,6 +79,30 @@ class HardeningTest(ScriptTestCase):
             "    env:\n      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}\n    steps:\n",
         )
         self.assert_fails_with("job measure uses an environment; move secrets from the job `env`")
+
+    def test_req_test_004_fails_when_the_eval_job_drops_its_same_repository_guard(self) -> None:
+        self.replace(
+            EVALS,
+            " && github.event.pull_request.head.repo.full_name == github.repository\n    runs-on",
+            "\n    runs-on",
+        )
+        self.assert_fails_with(
+            "evals.yml: job evals uses an environment; add `if: github.event.pull_request"
+        )
+
+    def test_req_test_004_fails_when_the_eval_job_reads_secrets_outside_its_environment(
+        self,
+    ) -> None:
+        self.replace(EVALS, "    environment: evals\n", "")
+        self.assert_fails_with("evals.yml: job evals reads secrets or an environment")
+
+    def test_req_test_004_fails_when_the_plan_job_reads_a_secret(self) -> None:
+        self.replace(
+            EVALS,
+            "          BASE_SHA: ${{ github.event.pull_request.base.sha }}\n        run: bash ops/ci/evals.sh plan \"$BASE_SHA\" eval-plan.json",
+            "          BASE_SHA: ${{ github.event.pull_request.base.sha }}\n          TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}\n        run: bash ops/ci/evals.sh plan \"$BASE_SHA\" eval-plan.json",
+        )
+        self.assert_fails_with("evals.yml: job plan reads secrets or an environment")
 
     def test_req_nfr_021_fails_when_dependabot_drops_an_ecosystem(self) -> None:
         self.replace(".github/dependabot.yml", "package-ecosystem: npm", "package-ecosystem: cargo")
