@@ -2,7 +2,7 @@
 title: CI gates
 owner: "@SolarnodeCC"
 status: draft
-last_reviewed: 2026-12-06
+last_reviewed: 2026-12-07
 related: [REQ-TEST-001, REQ-TEST-002, REQ-TEST-003, REQ-TEST-004, REQ-TEST-008, REQ-TEST-009, REQ-NFR-021]
 ---
 
@@ -26,7 +26,7 @@ When a gate is added, record the name of its status check here and add it to the
 |---|---|
 | `parse` | Configuration check, KT check, hardening check (REQ-NFR-021), workspace install |
 | `toolchain` | Dependency audit (REQ-NFR-021), lint, format check, typecheck, build, unit tests, integration tests, tests of the check scripts, traceability (REQ-TEST-001); also prints a coverage report that does not gate |
-| `eval-gate` | Evals of the steps a pull request affects (REQ-TEST-004, ADR 0143): passes when none is affected, fails when an eval falls below threshold, did not run, or the pull request comes from a fork; the owner adds it to the branch protection once the `evals` environment exists |
+| `eval-gate` | Evals of the steps a pull request affects (REQ-TEST-004, ADR 0143): passes when none is affected, fails when an eval falls below threshold, did not run, or the pull request comes from a fork; a required check of `main` since 2026-12-07 |
 | `jankurai` | Jankurai repository audit with a ratchet gate (REQ-TEST-008, ADR 0133): fails only on a regression against `agent/baselines/main.repo-score.json`; the owner adds it to the branch protection once ADR 0133 is accepted |
 
 Dependency review is covered by `pnpm audit:ci` and Dependabot (ADR 0033); GitHub's dependency review action is added when the repository's dependency graph is on.

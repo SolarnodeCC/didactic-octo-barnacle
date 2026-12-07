@@ -2,7 +2,7 @@
 title: Test requirements
 owner: "@SolarnodeCC"
 status: approved
-last_reviewed: 2026-12-06
+last_reviewed: 2026-12-07
 ---
 
 # Test requirements
@@ -56,7 +56,7 @@ A change to prompts or to the model configuration runs the evals.
 
 - Phase: 3
 - Priority: must
-- Status: in-progress
+- Status: done
 - Source: test strategy, ADR 0006, and ADR 0143
 - Acceptance criteria:
   1. A pull request from a branch in this repository that changes prompts, model configuration, or an agent runs the evals for the affected agents.
