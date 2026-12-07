@@ -183,6 +183,130 @@ describe("REQ-REV-006: daily review queue", () => {
     ]);
   });
 
+  it("REQ-REV-006: the sample pool and the first-seen prompt versions read by index (ADR 0144)", async () => {
+    const recorded = recordStatements(fixture.Deps.Db);
+    const response = await handleApi(get("/api/review/queue?day=2026-11-22"), {
+      ...fixture.Deps,
+      Db: recorded.Db,
+    });
+    expect(response.status).toBe(200);
+    const pool = recorded.Sql.find((text) => text.includes("AS VisibleCandidates"));
+    const firstSeen = recorded.Sql.find((text) => text.includes("triage_versions"));
+    expect(pool).toBeDefined();
+    expect(firstSeen).toBeDefined();
+
+    const poolPlan = queryPlan(fixture.Raw, pool ?? "");
+    expect(poolPlan).toContain(
+      "SEARCH t USING INDEX triage_decision_created_idx (created_at>? AND created_at<?)",
+    );
+    const firstSeenPlan = queryPlan(fixture.Raw, firstSeen ?? "");
+    expect(firstSeenPlan.join("; ")).toMatch(
+      /USING COVERING INDEX triage_decision_prompt_created_idx/u,
+    );
+    expect(firstSeenPlan.join("; ")).toMatch(
+      /USING COVERING INDEX extraction_result_prompt_created_idx/u,
+    );
+    for (const plan of [poolPlan, firstSeenPlan]) {
+      expect(plan.join("; ")).not.toMatch(/TEMP B-TREE/u);
+      // A scan of the recursive tables `triage_versions` and `extraction_versions` reads one row
+      // per version; only a scan of a stored table reads the decisions.
+      expect(
+        plan.filter(
+          (line) =>
+            FULL_SCAN.test(line) && /\b(t|e|triage_decision|extraction_result)$/u.test(line),
+        ),
+      ).toEqual([]);
+    }
+  });
+
+  it("REQ-REV-006: finds the same first day of every prompt version as grouping both tables", async () => {
+    const versions: [number, string | null, string][] = [
+      [20, "triage-v0", "2026-10-01T12:00:00.000Z"],
+      [21, "triage-v0", "2026-09-30T23:59:59.999Z"],
+      [22, "triage-v2", "2026-11-20T00:00:00.000Z"],
+      [23, null, "2026-08-01T00:00:00.000Z"],
+    ];
+    for (const [n, version, at] of versions) {
+      const id = insertPublication(fixture.Raw, n);
+      insertTriage(fixture.Raw, id, { Accepted: true, CreatedAt: at });
+      fixture.Raw.prepare(
+        "UPDATE triage_decision SET prompt_version = ?, model = ? WHERE publication_id = ?",
+      ).run(version, version === null ? null : "model-a", id);
+      insertExtraction(fixture.Raw, id, [], { CreatedAt: at });
+      fixture.Raw.prepare(
+        "UPDATE extraction_result SET prompt_version = ? WHERE publication_id = ?",
+      ).run(`extraction-${n % 2 ? "v2" : "v0"}`, id);
+    }
+    const recorded = recordStatements(fixture.Deps.Db);
+    await handleApi(get("/api/review/queue?day=2026-11-22"), { ...fixture.Deps, Db: recorded.Db });
+    const firstSeen = recorded.Sql.find((text) => text.includes("triage_versions")) ?? "";
+    const grouped = `
+      SELECT prompt_version AS Version, MIN(substr(created_at, 1, 10)) AS FirstDay
+      FROM triage_decision WHERE prompt_version IS NOT NULL GROUP BY prompt_version
+      UNION ALL
+      SELECT prompt_version, MIN(substr(created_at, 1, 10))
+      FROM extraction_result GROUP BY prompt_version`;
+    const sorted = (rows: unknown[]): string[] => rows.map((row) => JSON.stringify(row)).sort();
+    const expected = sorted(fixture.Raw.prepare(grouped).all());
+    expect(expected).toHaveLength(6);
+    expect(sorted(fixture.Raw.prepare(firstSeen).all())).toEqual(expected);
+  });
+
+  it("REQ-REV-006: marks a prompt version new only when its first decision is within three days", async () => {
+    const fresh = setup(20);
+    const decisions: [number, string, string][] = [
+      [1, "triage-v2", "2026-11-20T00:00:00.000Z"],
+      [2, "triage-v2", "2026-11-22T08:00:00.000Z"],
+      [3, "triage-v3", "2026-11-19T23:59:59.999Z"],
+      [4, "triage-v3", "2026-11-22T08:00:00.000Z"],
+      [5, "triage-v0", "2026-11-10T08:00:00.000Z"],
+      [6, "triage-v0", "2026-11-22T08:00:00.000Z"],
+    ];
+    for (const [n, version, at] of decisions) {
+      insertTriage(fresh.Raw, insertPublication(fresh.Raw, n), {
+        Accepted: false,
+        CreatedAt: at,
+        PromptVersion: version,
+      });
+    }
+    const body = await queue(fresh, "2026-11-22");
+    expect(new Map(body.Items.map((item) => [item.PublicationId, item.Stratum]))).toEqual(
+      new Map([
+        ["pub-2", "new-prompt"],
+        ["pub-4", "model-rejection"],
+        ["pub-6", "model-rejection"],
+      ]),
+    );
+  });
+
+  it("REQ-REV-006: the sample pool holds the whole UTC day and nothing of the next or previous day", async () => {
+    const fresh = setup(20);
+    const times = [
+      "2026-11-23T23:59:59.999Z",
+      "2026-11-24T00:00:00.000Z",
+      "2026-11-24T23:59:59.999Z",
+      "2026-11-25T00:00:00.000Z",
+    ];
+    times.forEach((at, index) => {
+      insertTriage(fresh.Raw, insertPublication(fresh.Raw, 1 + index), {
+        Accepted: false,
+        CreatedAt: at,
+      });
+    });
+    const body = await queue(fresh, "2026-11-24");
+    expect(body.Items.map((item) => item.PublicationId).sort()).toEqual(["pub-2", "pub-3"]);
+  });
+
+  it("REQ-REV-006: a day that is not a calendar date has an empty sample", async () => {
+    const fresh = setup(20);
+    insertTriage(fresh.Raw, insertPublication(fresh.Raw, 1), {
+      Accepted: false,
+      CreatedAt: "2026-03-01T08:00:00.000Z",
+    });
+    const body = await queue(fresh, "2026-02-30");
+    expect(body).toMatchObject({ Day: "2026-02-30", Items: [], Done: 0 });
+  });
+
   it("REQ-REV-006: answers an empty queue before any decision exists", async () => {
     const empty = setup();
     expect(await queue(empty)).toEqual({ Day: null, Items: [], Done: 0, Days: [] });

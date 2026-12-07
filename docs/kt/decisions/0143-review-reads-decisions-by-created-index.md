@@ -63,4 +63,4 @@ Integration tests in `apps/review` record the statements of a real queue and det
 - The day list reads about one index entry per day, and each neighbour lookup reads one index entry and one row, however many decisions the table holds.
 - The index grows with every decision. Writes to `triage_decision` maintain one more index, which is small next to the model call that produces each decision.
 - Migration 0021 is expand-only (REQ-NFR-020). The review worker's statements work before it is applied, but they scan until it is, so apply it with or before the review worker deploy.
-- The list's cursor and its day filter, the day filter of the sample pool, and the first-seen prompt versions still read the table by expression or by an `OR` keyset. They run only on list pages and when a day's sample is drawn or topped up, and are left for a later change.
+- The list's cursor and its day filter, the day filter of the sample pool, and the first-seen prompt versions still read the table by expression or by an `OR` keyset. [ADR 0144](0144-review-list-and-pool-read-by-index.md) moves them onto `triage_decision_created_idx` and the prompt version indexes of migration 0022.

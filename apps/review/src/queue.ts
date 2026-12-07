@@ -7,7 +7,7 @@ import {
 } from "@roi/models";
 
 import { type SqlDatabase } from "./sql.js";
-import { CURRENT_REVIEW, VISIBLE_CANDIDATE } from "./store.js";
+import { CURRENT_REVIEW, VISIBLE_CANDIDATE, dayRange } from "./store.js";
 
 /**
  * The daily review queue (REQ-REV-006, ADR 0124): a small sample of one decision day, drawn so
@@ -142,6 +142,41 @@ type PoolRow = {
   VisibleCandidates: number;
 };
 
+/**
+ * The first decision day of every triage and extraction prompt version. Each step of a walk seeks
+ * the next version in `triage_decision_prompt_created_idx` or `extraction_result_prompt_created_idx`
+ * (migration 0022, ADR 0144), and `MIN(created_at)` of a version is the first entry of its range,
+ * so it reads about two index entries per version. `GROUP BY prompt_version` read every decision and
+ * extraction. A prefix keeps the order of ISO-8601 times, so `substr(MIN(created_at), 1, 10)` is
+ * the earliest day. Triage rule decisions have no prompt version and are left out.
+ */
+const FIRST_SEEN = `
+  WITH RECURSIVE
+    triage_versions(version) AS (
+      SELECT (SELECT prompt_version FROM triage_decision
+              WHERE prompt_version IS NOT NULL ORDER BY prompt_version LIMIT 1)
+      UNION ALL
+      SELECT (SELECT t.prompt_version FROM triage_decision t
+              WHERE t.prompt_version > triage_versions.version ORDER BY t.prompt_version LIMIT 1)
+      FROM triage_versions WHERE triage_versions.version IS NOT NULL
+    ),
+    extraction_versions(version) AS (
+      SELECT (SELECT prompt_version FROM extraction_result ORDER BY prompt_version LIMIT 1)
+      UNION ALL
+      SELECT (SELECT e.prompt_version FROM extraction_result e
+              WHERE e.prompt_version > extraction_versions.version ORDER BY e.prompt_version LIMIT 1)
+      FROM extraction_versions WHERE extraction_versions.version IS NOT NULL
+    )
+  SELECT v.version AS Version,
+    (SELECT substr(MIN(t.created_at), 1, 10) FROM triage_decision t
+     WHERE t.prompt_version = v.version) AS FirstDay
+  FROM triage_versions v WHERE v.version IS NOT NULL
+  UNION ALL
+  SELECT v.version,
+    (SELECT substr(MIN(e.created_at), 1, 10) FROM extraction_result e
+     WHERE e.prompt_version = v.version)
+  FROM extraction_versions v WHERE v.version IS NOT NULL`;
+
 async function loadPool(db: SqlDatabase, day: string): Promise<PoolItem[]> {
   const [rows, firstSeen] = await Promise.all([
     db
@@ -154,19 +189,11 @@ async function loadPool(db: SqlDatabase, day: string): Promise<PoolItem[]> {
              AS VisibleCandidates
          FROM triage_decision t
          LEFT JOIN extraction_result e ON e.publication_id = t.publication_id
-         WHERE substr(t.created_at, 1, 10) = ?`,
+         WHERE t.created_at >= ? AND t.created_at < ?`,
       )
-      .bind(day)
+      .bind(...dayRange(day))
       .all<PoolRow>(),
-    db
-      .prepare(
-        `SELECT prompt_version AS Version, MIN(substr(created_at, 1, 10)) AS FirstDay
-         FROM triage_decision WHERE prompt_version IS NOT NULL GROUP BY prompt_version
-         UNION ALL
-         SELECT prompt_version, MIN(substr(created_at, 1, 10))
-         FROM extraction_result GROUP BY prompt_version`,
-      )
-      .all<{ Version: string; FirstDay: string }>(),
+    db.prepare(FIRST_SEEN).all<{ Version: string; FirstDay: string }>(),
   ]);
   const recent = daysBefore(day, NEW_PROMPT_DAYS - 1);
   const newVersions = new Set(

@@ -43,6 +43,7 @@ describe("REQ-NFR-020: migrations hold columns required by packages/models", () 
       "0019_admission_extractions_queued.sql",
       "0020_triage_admitted_index.sql",
       "0021_triage_created_index.sql",
+      "0022_prompt_version_created_index.sql",
     ]);
   });
 
@@ -73,6 +74,7 @@ describe("REQ-NFR-020: migrations hold columns required by packages/models", () 
       "0019_admission_extractions_queued.sql",
       "0020_triage_admitted_index.sql",
       "0021_triage_created_index.sql",
+      "0022_prompt_version_created_index.sql",
     ]);
 
     for (const table of [...EXPECTED_PHASE1_TABLES, ...EXPECTED_PHASE2_TABLES]) {

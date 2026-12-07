@@ -152,6 +152,7 @@ One decision per file, numbered in order: `NNNN-short-title.md`. A decision is n
 | [0141](0141-extraction-queueing-reads-admitted-by-index.md) | Queueing the admitted extractions reads the admitted decisions by index | Accepted |
 | [0142](0142-daily-extraction-limit-400.md) | Daily extraction limit of 400 from the measured cost, and a triage pass rate that does not follow it | Accepted |
 | [0143](0143-review-reads-decisions-by-created-index.md) | The review tool reads triage decisions in time order by index | Accepted |
+| [0144](0144-review-list-and-pool-read-by-index.md) | The review list and the daily sample pool read triage decisions and prompt versions by index | Accepted |
 
 ## When an ADR is needed
 

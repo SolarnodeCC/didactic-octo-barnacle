@@ -186,6 +186,127 @@ describe("REQ-REV-001: review list", () => {
     const tooMany = await handleApi(get("/api/review/publications?limit=51"), fixture.Deps);
     expect(tooMany.status).toBe(400);
   });
+
+  /** Every list page, one by one with `limit=1`, as publication IDs. */
+  async function pageByPage(filter: string): Promise<string[]> {
+    const ids: string[] = [];
+    let cursor: string | null = null;
+    do {
+      const page = await list(`?limit=1${filter}${cursor ? `&cursor=${cursor}` : ""}`);
+      ids.push(...page.Items.map((item) => item.PublicationId));
+      cursor = page.NextCursor;
+    } while (cursor !== null && ids.length < 20);
+    return ids;
+  }
+
+  it("REQ-REV-001: every list page seeks triage_decision_created_idx without a temp B-tree (ADR 0144)", async () => {
+    const { NextCursor } = await list("?limit=1");
+    expect(NextCursor).not.toBeNull();
+    const cursor = `&cursor=${NextCursor ?? ""}`;
+    // A page without a day or cursor walks the index from the newest decision and stops when the
+    // page is full; a day or a cursor starts the walk with a seek, so no row before it is read.
+    const walk = /^SCAN t USING INDEX triage_decision_created_idx$/u;
+    const day =
+      /^SEARCH t USING INDEX triage_decision_created_idx \(created_at>\? AND created_at<\?\)$/u;
+    const keyset =
+      /^SEARCH t USING INDEX triage_decision_created_idx \(\(created_at,id\)<\(\?,\?\)\)$/u;
+    const seek = /^SEARCH t USING INDEX triage_decision_created_idx \(/u;
+    const cases: [string, RegExp][] = [
+      ["", walk],
+      ["?accepted=no&reason=low-score", walk],
+      ["?promptVersion=triage-v2", walk],
+      ["?reviewed=yes", walk],
+      ["?reviewed=no", walk],
+      ["?day=2026-11-21", day],
+      ["?day=2026-11-21&reviewed=no", day],
+      [`?limit=1${cursor}`, keyset],
+      [`?reviewed=yes&limit=1${cursor}`, keyset],
+      [`?day=2026-11-21&limit=1${cursor}`, seek],
+    ];
+    for (const [filter, access] of cases) {
+      const recorded = recordStatements(fixture.Deps.Db);
+      const response = await handleApi(get(`/api/review/publications${filter}`), {
+        ...fixture.Deps,
+        Db: recorded.Db,
+      });
+      expect(response.status, filter).toBe(200);
+      expect(recorded.Sql, filter).toHaveLength(1);
+      const plan = queryPlan(fixture.Raw, recorded.Sql[0] ?? "");
+      expect(
+        plan.filter((line) => /^(SCAN|SEARCH) t\b/u.test(line)),
+        filter,
+      ).toEqual([expect.stringMatching(access)]);
+      expect(plan.join("; "), filter).not.toMatch(/TEMP B-TREE/u);
+      expect(
+        plan.filter((line) => FULL_SCAN.test(line) && /\b(t|triage_decision)$/u.test(line)),
+        filter,
+      ).toEqual([]);
+      // Without the reviewed filter, the page is cut before the per-row counts are read.
+      if (!filter.includes("reviewed")) {
+        expect(plan[0], filter).toBe("CO-ROUTINE page");
+      }
+    }
+  });
+
+  it("REQ-REV-001: pages one by one in list order, breaking ties on equal decision times by triage ID", async () => {
+    const at = "2026-11-21T08:00:00.000Z";
+    for (const n of [4, 5]) {
+      insertTriage(fixture.Raw, insertPublication(fixture.Raw, n), {
+        Accepted: false,
+        CreatedAt: at,
+      });
+    }
+    await handleApi(
+      post("/api/review/verdicts", {
+        TargetKind: "triage",
+        TargetId: "triage-pub-5",
+        Verdict: "correct",
+      }),
+      fixture.Deps,
+    );
+    const all = ["pub-1", "pub-5", "pub-4", "pub-2", "pub-3"];
+    expect((await list()).Items.map((item) => item.PublicationId)).toEqual(all);
+    expect(await pageByPage("")).toEqual(all);
+    expect(await pageByPage("&reviewed=no")).toEqual(all.filter((id) => id !== "pub-5"));
+    expect(await pageByPage("&reviewed=yes")).toEqual(["pub-5"]);
+    expect(await pageByPage("&day=2026-11-21")).toEqual(["pub-5", "pub-4", "pub-2"]);
+    expect(await pageByPage("&accepted=no&day=2026-11-21&reviewed=no")).toEqual(["pub-4", "pub-2"]);
+  });
+
+  it("REQ-REV-001: the day filter covers the whole UTC day and nothing of the next or previous day", async () => {
+    const times = [
+      "2026-11-23T23:59:59.999Z",
+      "2026-11-24T00:00:00.000Z",
+      "2026-11-24T23:59:59.999Z",
+      "2026-11-25T00:00:00.000Z",
+    ];
+    times.forEach((at, index) => {
+      insertTriage(fixture.Raw, insertPublication(fixture.Raw, 10 + index), {
+        Accepted: false,
+        CreatedAt: at,
+      });
+    });
+    expect((await list("?day=2026-11-24")).Items.map((item) => item.PublicationId)).toEqual([
+      "pub-12",
+      "pub-11",
+    ]);
+    expect((await list("?day=2026-11-25")).Items.map((item) => item.PublicationId)).toEqual([
+      "pub-13",
+    ]);
+  });
+
+  it("REQ-REV-001: a day that is not a calendar date lists nothing", async () => {
+    // A next day taken from `new Date("2026-02-30")` would be 2026-03-03 and match these.
+    ["2026-03-01T08:00:00.000Z", "2026-03-02T08:00:00.000Z"].forEach((at, index) => {
+      insertTriage(fixture.Raw, insertPublication(fixture.Raw, 20 + index), {
+        Accepted: false,
+        CreatedAt: at,
+      });
+    });
+    for (const day of ["2026-02-30", "2026-13-01", "2026-00-00"]) {
+      expect(await list(`?day=${day}`), day).toEqual({ Items: [], NextCursor: null });
+    }
+  });
 });
 
 describe("REQ-REV-002: review detail", () => {

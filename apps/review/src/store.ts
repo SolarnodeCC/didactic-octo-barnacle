@@ -86,80 +86,127 @@ export function decodeCursor(cursor: string): [string, string] | null {
 
 export class CursorError extends Error {}
 
-/** The review list, newest triage decision first (REQ-REV-001). */
+/**
+ * The bounds of a UTC day as `[day, next day)`, for `created_at >= ? AND created_at < ?`, which
+ * SQLite answers from `triage_decision_created_idx` (ADR 0144); `substr(created_at, 1, 10) = ?`
+ * read every decision. `created_at` is an ISO-8601 UTC time. The query schemas only check the
+ * shape `YYYY-MM-DD`, so a day that is not a calendar date (`2026-02-30`) gets the empty range
+ * `[day, day)`: it matches no decision, as the `substr` comparison did.
+ */
+export function dayRange(day: string): [string, string] {
+  const date = new Date(`${day}T00:00:00Z`);
+  if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== day) {
+    return [day, day];
+  }
+  date.setUTCDate(date.getUTCDate() + 1);
+  return [day, date.toISOString().slice(0, 10)];
+}
+
+/** The list columns of one decision: `t` is its triage decision and `p` its publication. */
+const LIST_COLUMNS = `
+  p.id AS PublicationId,
+  p.title AS Title,
+  p.published_at AS PublishedAt,
+  t.id AS TriageId,
+  t.accepted AS TriageAccepted,
+  t.reason AS TriageReason,
+  t.prompt_version AS TriagePromptVersion,
+  t.created_at AS DecidedAt`;
+
+/** The counts of one list row, from the row's publication and triage IDs. */
+function countColumns(publicationId: string, triageId: string): string {
+  return `
+  (SELECT COUNT(*) FROM candidate c WHERE c.publication_id = ${publicationId} AND ${VISIBLE_CANDIDATE})
+    AS CandidateCount,
+  (SELECT COUNT(*) FROM current_review cr
+    WHERE cr.publication_id = ${publicationId}
+      AND (cr.target_kind = 'triage' AND cr.target_id = ${triageId}
+        OR cr.target_kind = 'candidate' AND EXISTS (
+          SELECT 1 FROM candidate c WHERE c.id = cr.target_id AND ${VISIBLE_CANDIDATE})))
+    AS ReviewedTargets`;
+}
+
+/**
+ * The review list, newest triage decision first (REQ-REV-001). The day filter and the cursor
+ * apply to `triage_decision` itself, as a range and a row-value keyset, so SQLite walks
+ * `triage_decision_created_idx` from the cursor in list order and stops at the page size
+ * (ADR 0143, ADR 0144).
+ */
 export async function listPublications(
   db: SqlDatabase,
   query: ReviewListQuery,
 ): Promise<ReviewListResponse> {
-  const inner: string[] = [];
-  const innerValues: SqlValue[] = [];
+  const where: string[] = [];
+  const values: SqlValue[] = [];
   if (query.Accepted) {
-    inner.push("t.accepted = ?");
-    innerValues.push(query.Accepted === "yes" ? 1 : 0);
+    where.push("t.accepted = ?");
+    values.push(query.Accepted === "yes" ? 1 : 0);
   }
   if (query.Reason) {
-    inner.push("t.reason = ?");
-    innerValues.push(query.Reason);
+    where.push("t.reason = ?");
+    values.push(query.Reason);
   }
   if (query.PromptVersion) {
-    inner.push(
+    where.push(
       "(t.prompt_version = ? OR EXISTS (SELECT 1 FROM extraction_result e WHERE e.publication_id = p.id AND e.prompt_version = ?))",
     );
-    innerValues.push(query.PromptVersion, query.PromptVersion);
+    values.push(query.PromptVersion, query.PromptVersion);
   }
   if (query.Day) {
-    inner.push("substr(t.created_at, 1, 10) = ?");
-    innerValues.push(query.Day);
-  }
-
-  const outer: string[] = [];
-  const outerValues: SqlValue[] = [];
-  if (query.Reviewed === "yes") {
-    outer.push("ReviewedTargets >= CandidateCount + 1");
-  } else if (query.Reviewed === "no") {
-    outer.push("ReviewedTargets < CandidateCount + 1");
+    where.push("t.created_at >= ? AND t.created_at < ?");
+    values.push(...dayRange(query.Day));
   }
   if (query.Cursor) {
     const position = decodeCursor(query.Cursor);
     if (!position) {
       throw new CursorError("the cursor is not valid");
     }
-    outer.push("(DecidedAt < ? OR (DecidedAt = ? AND TriageId < ?))");
-    outerValues.push(position[0], position[0], position[1]);
+    where.push("(t.created_at, t.id) < (?, ?)");
+    values.push(position[0], position[1]);
   }
+  const filter = where.length ? `WHERE ${where.join(" AND ")}` : "";
 
-  const sql = `
-    WITH ${CURRENT_REVIEW},
-    rows AS (
-      SELECT
-        p.id AS PublicationId,
-        p.title AS Title,
-        p.published_at AS PublishedAt,
-        t.id AS TriageId,
-        t.accepted AS TriageAccepted,
-        t.reason AS TriageReason,
-        t.prompt_version AS TriagePromptVersion,
-        t.created_at AS DecidedAt,
-        (SELECT COUNT(*) FROM candidate c WHERE c.publication_id = p.id AND ${VISIBLE_CANDIDATE})
-          AS CandidateCount,
-        (SELECT COUNT(*) FROM current_review cr
-          WHERE cr.publication_id = p.id
-            AND (cr.target_kind = 'triage' AND cr.target_id = t.id
-              OR cr.target_kind = 'candidate' AND EXISTS (
-                SELECT 1 FROM candidate c WHERE c.id = cr.target_id AND ${VISIBLE_CANDIDATE})))
-          AS ReviewedTargets
+  const reviewed =
+    query.Reviewed === "yes"
+      ? "ReviewedTargets >= CandidateCount + 1"
+      : query.Reviewed === "no"
+        ? "ReviewedTargets < CandidateCount + 1"
+        : null;
+
+  // Without the reviewed filter, the page is cut first and the counts are read for its rows
+  // only. The reviewed filter needs the counts of every decision it walks past, so they stay in
+  // the walk; SQLite still reads in index order and stops once the page is full.
+  const sql =
+    reviewed === null
+      ? `
+    WITH page AS (
+      SELECT ${LIST_COLUMNS}
       FROM triage_decision t
       JOIN publication p ON p.id = t.publication_id
-      ${inner.length ? `WHERE ${inner.join(" AND ")}` : ""}
+      ${filter}
+      ORDER BY t.created_at DESC, t.id DESC
+      LIMIT ?
+    ),
+    ${CURRENT_REVIEW}
+    SELECT page.*, ${countColumns("page.PublicationId", "page.TriageId")}
+    FROM page
+    ORDER BY DecidedAt DESC, TriageId DESC`
+      : `
+    WITH ${CURRENT_REVIEW},
+    rows AS (
+      SELECT ${LIST_COLUMNS}, ${countColumns("p.id", "t.id")}
+      FROM triage_decision t
+      JOIN publication p ON p.id = t.publication_id
+      ${filter}
     )
     SELECT * FROM rows
-    ${outer.length ? `WHERE ${outer.join(" AND ")}` : ""}
+    WHERE ${reviewed}
     ORDER BY DecidedAt DESC, TriageId DESC
     LIMIT ?`;
 
   const { results } = await db
     .prepare(sql)
-    .bind(...innerValues, ...outerValues, query.Limit + 1)
+    .bind(...values, query.Limit + 1)
     .all<ListRow>();
 
   const page = results.slice(0, query.Limit);
