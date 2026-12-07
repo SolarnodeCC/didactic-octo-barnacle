@@ -1,12 +1,12 @@
 ---
-title: "0143: The review tool reads triage decisions in time order by index"
+title: "0144: The review tool reads triage decisions in time order by index"
 owner: "@SolarnodeCC"
 status: approved
 last_reviewed: 2026-12-07
 related: [REQ-REV-002, REQ-REV-006, REQ-NFR-020]
 ---
 
-# 0143: The review tool reads triage decisions in time order by index
+# 0144: The review tool reads triage decisions in time order by index
 
 - Decision status: Accepted
 - Date: 2026-12-07

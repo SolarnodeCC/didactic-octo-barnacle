@@ -34,6 +34,10 @@ here, in CI, on every pull request. Rules (see docs/kt/decisions/0033-repository
     and the ADR of the authentication in front of it. The phase 4 authentication pull request
     adds the dashboard and API there after its security review (REQ-NFR-007, ADR 0058,
     ADR 0123).
+16. Rules 4 and 12 have one exception: the pull-request eval workflow of ADR 0006 may use
+    secrets on `pull_request`, but only in a job that uses the `evals` environment and whose
+    `if` contains SAME_REPO_GUARD, so code from a fork never reads them, and the environment's
+    required reviewer approves each run (REQ-TEST-004, ADR 0143). Its other jobs use no secret.
 """
 
 from __future__ import annotations
@@ -54,6 +58,10 @@ UNTRUSTED = re.compile(
 )
 
 MAIN_GUARD = "github.ref == 'refs/heads/main'"
+
+# Rule 16: the one workflow that may read secrets on `pull_request`, in this environment only.
+PR_EVAL_WORKFLOWS = {"evals.yml": "evals"}
+SAME_REPO_GUARD = "github.event.pull_request.head.repo.full_name == github.repository"
 
 # Rule 14: the workflows that upload the erasure-list key as a Worker secret.
 ERASURE_KEY_WORKFLOWS = {"staging-deploy.yml", "production-deploy.yml"}
@@ -99,14 +107,17 @@ def check_workflows() -> None:
         events = triggers(workflow)
         if "pull_request_target" in events:
             fail(f"{name}: pull_request_target is not allowed")
-        if "pull_request" in events and re.search(r"\bsecrets\.", text):
+        pr_eval = name in PR_EVAL_WORKFLOWS
+        if "pull_request" in events and not pr_eval and re.search(r"\bsecrets\.", text):
             fail(f"{name}: a workflow that runs on pull_request must not use secrets")
         run_trigger = (workflow.get("on", workflow.get(True, {})) or {})
         if "workflow_run" in events:
             if not isinstance(run_trigger, dict) or run_trigger["workflow_run"].get("branches") != ["main"]:
                 fail(f"{name}: limit `workflow_run` to `branches: [main]`")
         for job_name, job in (workflow.get("jobs") or {}).items():
-            if "environment" in job:
+            if pr_eval:
+                check_pr_eval_job(name, job_name, job)
+            elif "environment" in job:
                 if MAIN_GUARD not in str(job.get("if", "")):
                     fail(f"{name}: job {job_name} uses an environment; add `if: {MAIN_GUARD}`")
                 if any("secrets." in str(value) for value in (job.get("env") or {}).values()):
@@ -142,6 +153,23 @@ def check_workflows() -> None:
                 run = step.get("run")
                 if run and UNTRUSTED.search(run):
                     fail(f"{where}: pass event data or inputs through `env`, not into `run`")
+
+
+def check_pr_eval_job(name: str, job_name: str, job: dict) -> None:
+    """Rule 16: in the pull-request eval workflow, only the guarded `evals` job reads secrets."""
+    environment = PR_EVAL_WORKFLOWS[name]
+    uses_secrets = "secrets." in json.dumps(job)
+    if "environment" not in job and not uses_secrets:
+        return
+    if job.get("environment") != environment:
+        fail(f"{name}: job {job_name} reads secrets or an environment; use `environment: {environment}`")
+    if SAME_REPO_GUARD not in str(job.get("if", "")):
+        fail(f"{name}: job {job_name} uses an environment; add `if: {SAME_REPO_GUARD}`")
+    if any("secrets." in str(value) for value in (job.get("env") or {}).values()):
+        fail(
+            f"{name}: job {job_name} uses an environment; move secrets from the job "
+            "`env` to the steps that need them"
+        )
 
 
 def check_dependabot() -> None:

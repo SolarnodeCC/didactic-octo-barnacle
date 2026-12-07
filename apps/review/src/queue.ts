@@ -234,7 +234,7 @@ const RECENT_DAY_COUNT = 14;
 
 /**
  * The newest decision days, newest first. Each step seeks the newest decision before the previous
- * day in `triage_decision_created_idx` (migration 0021, ADR 0143), so it reads about one index
+ * day in `triage_decision_created_idx` (migration 0021, ADR 0144), so it reads about one index
  * entry per day. `SELECT DISTINCT substr(created_at, 1, 10)` read every decision, because no index
  * holds the expression. `created_at` is an ISO-8601 time, so `created_at < day` is every earlier day.
  */

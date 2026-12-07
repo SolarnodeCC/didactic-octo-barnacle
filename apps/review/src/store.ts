@@ -337,7 +337,7 @@ export async function getPublication(
       .all<ReviewRow>(),
     // The neighbours in the newest-first list: previous is the next newer decision, next the next
     // older one. The row-value keyset lets SQLite seek `triage_decision_created_idx` (migration
-    // 0021, ADR 0143); `created_at < ? OR (created_at = ? AND id < ?)` read every row past it.
+    // 0021, ADR 0144); `created_at < ? OR (created_at = ? AND id < ?)` read every row past it.
     db
       .prepare(
         "SELECT publication_id FROM triage_decision WHERE (created_at, id) > (?, ?) ORDER BY created_at ASC, id ASC LIMIT 1",
