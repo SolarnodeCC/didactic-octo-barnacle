@@ -64,6 +64,42 @@ export function createTestDatabase(): { Db: SqlDatabase; Raw: Database.Database 
   return { Db: db, Raw: raw };
 }
 
+/** Wraps a database so every statement it prepares is recorded, to plan the real SQL later. */
+export function recordStatements(db: SqlDatabase): { Db: SqlDatabase; Sql: string[] } {
+  const sql: string[] = [];
+  return {
+    Db: {
+      prepare: (text) => {
+        sql.push(text);
+        return db.prepare(text);
+      },
+      batch: (statements) => db.batch(statements),
+    },
+    Sql: sql,
+  };
+}
+
+/**
+ * The `EXPLAIN QUERY PLAN` lines of a statement on the migrated schema, without table statistics,
+ * as on a fresh D1 database. Every parameter is bound to the same text value.
+ */
+export function queryPlan(raw: Database.Database, sql: string): string[] {
+  const parameters = (sql.match(/\?/gu) ?? []).map(() => "2026-11-22T08:00:00.000Z");
+  return raw
+    .prepare(`EXPLAIN QUERY PLAN ${sql}`)
+    .all(...parameters)
+    .map((row) => {
+      const detail = typeof row === "object" && row !== null && "detail" in row ? row.detail : null;
+      if (typeof detail !== "string") {
+        throw new Error("an EXPLAIN QUERY PLAN row has no detail");
+      }
+      return detail;
+    });
+}
+
+/** A plan line that reads a whole table without an index. */
+export const FULL_SCAN = /^SCAN \w+$/u;
+
 const NOW = "2026-11-20T10:00:00.000Z";
 
 /** A publication with an abstract; `n` keeps IDs apart. */

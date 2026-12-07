@@ -12,6 +12,9 @@ import {
   insertExtraction,
   insertPublication,
   insertTriage,
+  FULL_SCAN,
+  queryPlan,
+  recordStatements,
 } from "./test/sqlite-d1.js";
 
 const ORIGIN = "https://review.wispel.cc";
@@ -147,6 +150,37 @@ describe("REQ-REV-006: daily review queue", () => {
   it("REQ-REV-006: refuses a malformed day", async () => {
     const response = await handleApi(get("/api/review/queue?day=yesterday"), fixture.Deps);
     expect(response.status).toBe(400);
+  });
+
+  it("REQ-REV-006: the list of recent decision days walks triage_decision_created_idx instead of scanning the table (ADR 0144)", async () => {
+    const recorded = recordStatements(fixture.Deps.Db);
+    const response = await handleApi(get("/api/review/queue"), {
+      ...fixture.Deps,
+      Db: recorded.Db,
+    });
+    expect(response.status).toBe(200);
+    const days = recorded.Sql.find((text) => text.includes("WITH RECURSIVE days"));
+    expect(days).toBeDefined();
+    const plan = queryPlan(fixture.Raw, days ?? "");
+    expect(plan.join("; ")).toMatch(/USING COVERING INDEX triage_decision_created_idx/u);
+    expect(plan.join("; ")).not.toMatch(/TEMP B-TREE/u);
+    expect(
+      plan.filter((line) => /triage_decision|\bt\b/u.test(line) && FULL_SCAN.test(line)),
+    ).toEqual([]);
+  });
+
+  it("REQ-REV-006: lists at most the 14 most recent decision days, newest first", async () => {
+    for (let n = 0; n < 16; n += 1) {
+      const id = insertPublication(fixture.Raw, 100 + n);
+      const day = String(1 + n).padStart(2, "0");
+      insertTriage(fixture.Raw, id, { Accepted: false, CreatedAt: `2026-10-${day}T23:59:59.999Z` });
+    }
+    const body = await queue(fixture);
+    expect(body.Days).toEqual([
+      "2026-11-23",
+      "2026-11-22",
+      ...Array.from({ length: 12 }, (_, i) => `2026-10-${String(16 - i).padStart(2, "0")}`),
+    ]);
   });
 
   it("REQ-REV-006: answers an empty queue before any decision exists", async () => {
