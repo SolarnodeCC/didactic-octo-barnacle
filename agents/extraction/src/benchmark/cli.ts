@@ -124,7 +124,7 @@ export const BENCHMARK_USAGE = [
   "                     [--budget-eur <n>] [--gateway <id>] [--out <dir>] [--limit <n>]",
   "                     [--output-mode json-schema|prompt-only] [--prices <file>]",
   "                     [--r2-bucket <name>] [--min-interval-ms <n>] [--timeout-ms <n>]",
-  "                     [--no-stream] [--dry-run] [--injection]",
+  "                     [--no-stream] [--dry-run] [--injection] [--gate] [--no-judge]",
   "       roi-benchmark --resume <benchmark id> [--out <dir>] [--gateway <id>] [--prices <file>] ...",
   "",
   "Every finished run is appended to <out>/<benchmark id>/checkpoint.jsonl. --resume continues",
@@ -139,6 +139,10 @@ export const BENCHMARK_USAGE = [
   "and needs no credentials. `all` is triage and extraction; `analysis` is the three analysis steps.",
   "--injection runs triage and extraction on the adversarial set: every entry with a planted",
   "instruction appended to its abstract and its labels unchanged (REQ-NFR-006, ADR 0122).",
+  "",
+  "--gate exits 1 when any run of a step falls below its threshold minus the tolerance, or the",
+  "budget stops the round (REQ-TEST-004, ADR 0143). --no-judge skips the report-only judges, so",
+  "the round needs no judge credentials; their verdicts are reported as skipped.",
 ].join("\n");
 
 export type BenchmarkArgs = {
@@ -162,6 +166,10 @@ export type BenchmarkArgs = {
   Injection: boolean;
   /** The benchmark ID of a stopped round to continue, or null for a new round. */
   Resume: string | null;
+  /** Exit 1 when a run is below its threshold or the budget stops the round (ADR 0143). */
+  Gate: boolean;
+  /** Skip the report-only judges of problem-discovery and startup-generator (ADR 0143). */
+  NoJudge: boolean;
 };
 
 function schemaIssues(error: z.ZodError): string {
@@ -204,6 +212,9 @@ export function readCheckpoints(lines: readonly string[]): RunCheckpoint[] {
   });
 }
 
+/** The verdict of a judge that `--no-judge` skipped (ADR 0143). */
+const JUDGE_SKIPPED = "judge skipped (--no-judge)";
+
 const PLAN_FLAGS = new Set([
   "--step",
   "--models",
@@ -244,6 +255,8 @@ export function parseBenchmarkArgs(args: readonly string[]): BenchmarkArgs | nul
     DryRun: false,
     Injection: false,
     Resume: null,
+    Gate: false,
+    NoJudge: false,
   };
   let planFlags = false;
   for (let i = 0; i < args.length; i += 1) {
@@ -254,6 +267,14 @@ export function parseBenchmarkArgs(args: readonly string[]): BenchmarkArgs | nul
     }
     if (flag === "--no-stream") {
       parsed.Stream = false;
+      continue;
+    }
+    if (flag === "--gate") {
+      parsed.Gate = true;
+      continue;
+    }
+    if (flag === "--no-judge") {
+      parsed.NoJudge = true;
       continue;
     }
     if (flag === "--injection") {
@@ -579,7 +600,7 @@ export async function runBenchmarkCommand(
       Stream: args.Stream,
       ...(options.Fetch ? { Fetch: options.Fetch } : {}),
     });
-    if (has("problem-discovery") || has("startup-generator")) {
+    if (!args.NoJudge && (has("problem-discovery") || has("startup-generator"))) {
       if (accountId === "") {
         throw new Error(
           "problem-discovery and startup-generator need CLOUDFLARE_ACCOUNT_ID for their judges",
@@ -623,6 +644,13 @@ export async function runBenchmarkCommand(
         briefJudge = (context) => createBriefJudge(judgeOptions(context, rubric));
       }
     }
+  }
+
+  if (args.NoJudge) {
+    // The judges only report (FACTS_GATE, STARTUP_JUDGE_GATE), so skipping them leaves every
+    // pass unchanged; their verdicts show as judge errors in the report (ADR 0143).
+    judge = () => () => Promise.resolve({ Ok: false, Error: JUDGE_SKIPPED });
+    briefJudge = () => () => Promise.resolve({ Ok: false, Error: JUDGE_SKIPPED });
   }
 
   // The round's folder is created only once the binding accepted the credentials, so a run
@@ -706,6 +734,37 @@ export async function runBenchmarkCommand(
   return result;
 }
 
+/**
+ * Why a round fails the gate of an eval job (REQ-TEST-004 AC2, ADR 0143): a run below its
+ * threshold minus the tolerance (`ThresholdPassed`, the rule of the golden sets), a step without
+ * a finished run, or a budget that stopped the round. Empty when the round passes.
+ */
+export function gateFailures(
+  result: Pick<BenchmarkResult, "Summaries" | "BudgetReached">,
+  steps: readonly BenchmarkStep[],
+): string[] {
+  const failures: string[] = [];
+  for (const step of steps) {
+    const summaries = result.Summaries.filter((summary) => summary.Step === step);
+    if (summaries.every((summary) => summary.Runs.length === 0)) {
+      failures.push(`${step}: no finished run`);
+    }
+    for (const summary of summaries) {
+      for (const run of summary.Runs) {
+        if (!run.ThresholdPassed) {
+          failures.push(
+            `${step} on ${summary.Model}: run ${run.Run} passed ${(run.PassRate * 100).toFixed(1)} %, below its threshold`,
+          );
+        }
+      }
+    }
+  }
+  if (result.BudgetReached) {
+    failures.push("the budget stopped the round before it finished");
+  }
+  return failures;
+}
+
 async function main(): Promise<void> {
   const args = parseBenchmarkArgs(process.argv.slice(2));
   if (args === null) {
@@ -723,6 +782,20 @@ async function main(): Promise<void> {
     if (result.BudgetReached) {
       console.error("The budget was reached before the round finished; the report is incomplete.");
       process.exitCode = 1;
+    }
+    if (args.Gate) {
+      // A resumed round keeps its stored steps, which the flags do not name.
+      const steps =
+        args.Resume === null ? args.Steps : [...new Set(result.Summaries.map((s) => s.Step))];
+      const failures = gateFailures(result, steps);
+      for (const failure of failures) {
+        console.error(`Gate: ${failure}`);
+      }
+      if (failures.length > 0) {
+        process.exitCode = 1;
+      } else {
+        console.log("Gate: every run of every step met its threshold.");
+      }
     }
   } catch (error) {
     console.error(error instanceof Error ? error.message : String(error));

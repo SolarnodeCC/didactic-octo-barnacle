@@ -10,7 +10,13 @@ import { type FactJudge } from "../analysis/eval.js";
 import { loadAnalysisThreshold, loadProblemDiscoverySet } from "../analysis/golden-set.js";
 import { loadThreshold, loadTriageSet } from "../golden-set.js";
 import { loadStartupGeneratorSet, loadStartupThreshold } from "../analysis/startup-set.js";
-import { ANALYSIS_ROUND, STARTUP_ROUND, parseBenchmarkArgs, runBenchmarkCommand } from "./cli.js";
+import {
+  ANALYSIS_ROUND,
+  STARTUP_ROUND,
+  gateFailures,
+  parseBenchmarkArgs,
+  runBenchmarkCommand,
+} from "./cli.js";
 import {
   formatBenchmarkMarkdown,
   parseCandidate,
@@ -688,5 +694,91 @@ describe("REQ-AGENT-005: the Startup Generator step of the benchmark (ADR 0138)"
         { ...deps, BriefJudge: () => () => Promise.resolve({ Ok: false, Error: "x" }) },
       ),
     ).rejects.toThrow(/no golden set/);
+  });
+});
+
+describe("REQ-TEST-004: the gate of the pull-request eval job (ADR 0143)", () => {
+  const dirs: string[] = [];
+  afterEach(() => {
+    for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
+  });
+
+  it("REQ-TEST-004: AC2 --gate and --no-judge parse and default off", () => {
+    expect(parseBenchmarkArgs([])).toMatchObject({ Gate: false, NoJudge: false });
+    expect(parseBenchmarkArgs(["--gate", "--no-judge"])).toMatchObject({
+      Gate: true,
+      NoJudge: true,
+    });
+    // Neither changes the plan, so a resumed round may take them.
+    expect(parseBenchmarkArgs(["--resume", "bench-1", "--gate"])).toMatchObject({ Gate: true });
+  });
+
+  it("REQ-TEST-004: AC2 a run below its threshold, a step without a run, or a spent budget fails the gate", () => {
+    const run = (Run: number, PassRate: number, ThresholdPassed: boolean) => ({
+      Run,
+      PassRate,
+      ThresholdPassed,
+      LatencyMsP95: 0,
+      CostEur: 0,
+      CostPerStepEur: 0,
+    });
+    const summary = (Step: "triage" | "extraction", runs: ReturnType<typeof run>[]) => ({
+      Step,
+      Model: "@cf/a/b",
+      Runs: runs,
+      MeanPassRate: 0,
+      MinPassRate: 0,
+      Stability: 1,
+      Steps: 0,
+      FirstAttemptValid: 1,
+      RepairRate: 0,
+      FailedAfterMaxAttempts: 0,
+      BudgetRefused: 0,
+      ProviderErrors: 0,
+      LatencyMsP50: 0,
+      LatencyMsP95: 0,
+      CostEur: 0,
+      CostPerStepEur: 0,
+    });
+    const passing = [summary("triage", [run(1, 0.879, true), run(2, 0.879, true)])];
+    expect(gateFailures({ Summaries: passing, BudgetReached: false }, ["triage"])).toEqual([]);
+
+    const below = [summary("extraction", [run(1, 0.846, true), run(2, 0.79, false)])];
+    expect(gateFailures({ Summaries: below, BudgetReached: false }, ["extraction"])).toEqual([
+      "extraction on @cf/a/b: run 2 passed 79.0 %, below its threshold",
+    ]);
+    expect(
+      gateFailures({ Summaries: passing, BudgetReached: false }, ["triage", "extraction"]),
+    ).toEqual(["extraction: no finished run"]);
+    expect(gateFailures({ Summaries: passing, BudgetReached: true }, ["triage"])).toEqual([
+      "the budget stopped the round before it finished",
+    ]);
+  });
+
+  it("REQ-TEST-004: --no-judge skips the report-only judges and leaves every pass unchanged", async () => {
+    const out = mkdtempSync(join(tmpdir(), "roi-bench-"));
+    dirs.push(out);
+    const args = parseBenchmarkArgs([
+      "--dry-run",
+      "--no-judge",
+      "--step",
+      "startup-generator",
+      "--models",
+      "@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+      "--runs",
+      "1",
+      "--out",
+      out,
+    ])!;
+    const result = await runBenchmarkCommand(
+      args,
+      {},
+      { Now: () => new Date("2026-12-06T12:00:00Z") },
+    );
+    const entries = loadStartupGeneratorSet().length;
+    expect(result.Summaries.map((s) => s.MeanPassRate)).toEqual([1]);
+    expect(result.Summaries[0]?.Runs[0]).toMatchObject({ CriteriaJudged: 0, JudgeErrors: entries });
+    expect(result.JudgeRecords).toEqual([]);
+    expect(gateFailures(result, args.Steps)).toEqual([]);
   });
 });

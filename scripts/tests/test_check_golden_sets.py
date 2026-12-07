@@ -26,6 +26,31 @@ class GoldenSetsTest(ScriptTestCase):
         result = self.assert_passes()
         self.assertIn("golden sets ok", result.stdout)
 
+    def test_req_test_005_counts_an_entry_the_owner_confirmed(self) -> None:
+        self.replace(
+            ANALYST,
+            "id: gs-research-analyst-001",
+            "id: gs-research-analyst-001\nconfirmedBy: \"@SolarnodeCC\"\nconfirmedOn: 2026-12-06",
+        )
+        result = self.assert_passes()
+        self.assertIn("research-analyst 1/33", result.stdout)
+
+    def test_req_test_005_fails_on_a_confirmation_by_someone_else(self) -> None:
+        self.replace(
+            ANALYST,
+            "id: gs-research-analyst-001",
+            "id: gs-research-analyst-001\nconfirmedBy: claude\nconfirmedOn: 2026-12-06",
+        )
+        self.assert_fails_with("confirmedBy must be @SolarnodeCC (ADR 0072)")
+
+    def test_req_test_005_fails_on_a_confirmation_without_a_date(self) -> None:
+        self.replace(
+            ANALYST,
+            "id: gs-research-analyst-001",
+            "id: gs-research-analyst-001\nconfirmedBy: \"@SolarnodeCC\"\nconfirmedOn: soon",
+        )
+        self.assert_fails_with("confirmedOn must be an ISO date")
+
     def test_req_test_005_fails_on_an_id_that_differs_from_the_file_name(self) -> None:
         self.replace(TRIAGE_REJECTED, "id: gs-triage-001", "id: gs-triage-901")
         self.assert_fails_with("gs-triage-001.yaml: id 'gs-triage-901' does not match the file name")

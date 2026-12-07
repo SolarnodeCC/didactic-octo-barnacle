@@ -1,20 +1,20 @@
 ---
-title: "0144: The review list and the daily sample pool read by index"
+title: "0145: The review list and the daily sample pool read by index"
 owner: "@SolarnodeCC"
 status: approved
 last_reviewed: 2026-12-07
 related: [REQ-REV-001, REQ-REV-006, REQ-NFR-020]
 ---
 
-# 0144: The review list and the daily sample pool read by index
+# 0145: The review list and the daily sample pool read by index
 
 - Decision status: Accepted
 - Date: 2026-12-07
-- Builds on: [ADR 0116](0116-owner-review-frontend.md), [ADR 0124](0124-review-queue-tags-and-corrections.md), [ADR 0143](0143-review-reads-decisions-by-created-index.md)
+- Builds on: [ADR 0116](0116-owner-review-frontend.md), [ADR 0124](0124-review-queue-tags-and-corrections.md), [ADR 0144](0144-review-reads-decisions-by-created-index.md)
 
 ## Context
 
-ADR 0143 added `triage_decision_created_idx` on `triage_decision (created_at, id)` (migration 0021) and moved the queue's day list and the detail's previous and next lookups onto it. It left three statements of the owner review tool (`apps/review`) that still read the whole `triage_decision` table, about 64,000 rows on staging:
+ADR 0144 added `triage_decision_created_idx` on `triage_decision (created_at, id)` (migration 0021) and moved the queue's day list and the detail's previous and next lookups onto it. It left three statements of the owner review tool (`apps/review`) that still read the whole `triage_decision` table, about 64,000 rows on staging:
 
 | Statement | Where | Why it reads every row |
 | --- | --- | --- |

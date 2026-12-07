@@ -1,14 +1,14 @@
 ---
 title: "0132: CI lanes in ops/ci and the triage of the first Jankurai audit"
 owner: "@SolarnodeCC"
-status: draft
-last_reviewed: 2026-12-04
+status: approved
+last_reviewed: 2026-12-07
 related: [REQ-TEST-008, REQ-TEST-009, REQ-NFR-021]
 ---
 
 # 0132: CI lanes in ops/ci and the triage of the first Jankurai audit
 
-- Decision status: Proposed
+- Decision status: Accepted
 - Date: 2026-12-04
 - Builds on: [ADR 0131](0131-jankurai-advisory-audit.md), [ADR 0033](0033-repository-hardening-guardrails.md)
 - Changes: `ops/ci/`, `scripts/ci-local.sh`, `scripts/ci-doctor.sh`, `ops/git-hooks/pre-push`, `Makefile`, `agent/owner-map.json`, `agent/test-map.json`, the workflows `Configuration` and `CI`, REQ-TEST-009, [CI gates](../test/ci-gates.md), [operations](../operations.md), `README.md`, `CONTRIBUTING.md`, and `AGENTS.md`.

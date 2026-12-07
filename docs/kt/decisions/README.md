@@ -139,9 +139,9 @@ One decision per file, numbered in order: `NNNN-short-title.md`. A decision is n
 | [0128](0128-admission-retry-and-alerts-without-d1.md) | Same-day admission retry and alerts without D1 | Accepted |
 | [0129](0129-market-and-competition-search-in-two-steps.md) | Market Analysis and Competition search in two steps | Accepted |
 | [0130](0130-market-golden-set-blind-cross-check.md) | Blind cross-check of the market golden sets | Accepted |
-| [0131](0131-jankurai-advisory-audit.md) | Advisory Jankurai repository audit | Proposed |
-| [0132](0132-ci-lanes-and-jankurai-triage.md) | CI lanes in ops/ci and the triage of the first Jankurai audit | Proposed |
-| [0133](0133-jankurai-ratchet-gate.md) | Jankurai ratchet gate against an accepted baseline | Proposed |
+| [0131](0131-jankurai-advisory-audit.md) | Advisory Jankurai repository audit | Accepted |
+| [0132](0132-ci-lanes-and-jankurai-triage.md) | CI lanes in ops/ci and the triage of the first Jankurai audit | Accepted |
+| [0133](0133-jankurai-ratchet-gate.md) | Jankurai ratchet gate against an accepted baseline | Accepted |
 | [0134](0134-real-candidate-steps.md) | Real agent steps in the candidate Workflow | Accepted |
 | [0135](0135-model-call-limit-in-a-durable-object.md) | The global model-call limit in a Durable Object | Accepted |
 | [0136](0136-candidate-redrive.md) | Re-drive of candidate runs | Accepted |
@@ -151,8 +151,9 @@ One decision per file, numbered in order: `NNNN-short-title.md`. A decision is n
 | [0140](0140-retraction-check-pages-by-key.md) | The retraction check pages arXiv records by key, and arXiv requests may take 60 seconds | Accepted |
 | [0141](0141-extraction-queueing-reads-admitted-by-index.md) | Queueing the admitted extractions reads the admitted decisions by index | Accepted |
 | [0142](0142-daily-extraction-limit-400.md) | Daily extraction limit of 400 from the measured cost, and a triage pass rate that does not follow it | Accepted |
-| [0143](0143-review-reads-decisions-by-created-index.md) | The review tool reads triage decisions in time order by index | Accepted |
-| [0144](0144-review-list-and-pool-read-by-index.md) | The review list and the daily sample pool read triage decisions and prompt versions by index | Accepted |
+| [0143](0143-eval-job-on-pull-requests.md) | The eval job on pull requests | Proposed |
+| [0144](0144-review-reads-decisions-by-created-index.md) | The review tool reads triage decisions in time order by index | Accepted |
+| [0145](0145-review-list-and-pool-read-by-index.md) | The review list and the daily sample pool read triage decisions and prompt versions by index | Accepted |
 
 ## When an ADR is needed
 

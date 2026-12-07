@@ -2,7 +2,7 @@
 title: Test requirements
 owner: "@SolarnodeCC"
 status: approved
-last_reviewed: 2026-12-06
+last_reviewed: 2026-12-07
 ---
 
 # Test requirements
@@ -56,8 +56,8 @@ A change to prompts or to the model configuration runs the evals.
 
 - Phase: 3
 - Priority: must
-- Status: planned
-- Source: test strategy and ADR 0006
+- Status: done
+- Source: test strategy, ADR 0006, and ADR 0143
 - Acceptance criteria:
   1. A pull request from a branch in this repository that changes prompts, model configuration, or an agent runs the evals for the affected agents.
   2. The pull request cannot merge when an agent falls below its eval threshold.
@@ -119,7 +119,7 @@ An external static audit (Jankurai) scores the repository on every change, repor
 
 - Phase: 2
 - Priority: should
-- Status: in-progress
+- Status: done
 - Source: ADR 0131, ADR 0133
 - Acceptance criteria:
   1. The `Jankurai` workflow runs on every pull request and on every push to `main`.

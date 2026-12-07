@@ -199,7 +199,7 @@ describe("REQ-REV-001: review list", () => {
     return ids;
   }
 
-  it("REQ-REV-001: every list page seeks triage_decision_created_idx without a temp B-tree (ADR 0144)", async () => {
+  it("REQ-REV-001: every list page seeks triage_decision_created_idx without a temp B-tree (ADR 0145)", async () => {
     const { NextCursor } = await list("?limit=1");
     expect(NextCursor).not.toBeNull();
     const cursor = `&cursor=${NextCursor ?? ""}`;
@@ -367,7 +367,7 @@ describe("REQ-REV-002: review detail", () => {
     ]);
   });
 
-  it("REQ-REV-002: the previous and next lookups of the detail seek triage_decision_created_idx (ADR 0143)", async () => {
+  it("REQ-REV-002: the previous and next lookups of the detail seek triage_decision_created_idx (ADR 0144)", async () => {
     const recorded = recordStatements(fixture.Deps.Db);
     const response = await handleApi(get("/api/review/publications/pub-2"), {
       ...fixture.Deps,

@@ -33,4 +33,4 @@ The candidate re-drive (ADR 0136) and the real agent steps (ADR 0134) needed no 
 - **WP2 rollout:** a daily limit of candidate runs is a configuration key, not a column; it needs no migration.
 - **WP9:** the opportunity ID in log lines (REQ-NFR-008 AC1) needs no migration.
 
-The next free migration number is 0023 (0021 and 0022 are review-tool indexes, ADR 0143 and ADR 0144). Organization-scoped tables arrive with phase 4 (ADR 0019).
+The next free migration number is 0023 (0021 and 0022 are review-tool indexes, ADR 0144 and ADR 0145). Organization-scoped tables arrive with phase 4 (ADR 0019).

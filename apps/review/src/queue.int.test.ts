@@ -152,7 +152,7 @@ describe("REQ-REV-006: daily review queue", () => {
     expect(response.status).toBe(400);
   });
 
-  it("REQ-REV-006: the list of recent decision days walks triage_decision_created_idx instead of scanning the table (ADR 0143)", async () => {
+  it("REQ-REV-006: the list of recent decision days walks triage_decision_created_idx instead of scanning the table (ADR 0144)", async () => {
     const recorded = recordStatements(fixture.Deps.Db);
     const response = await handleApi(get("/api/review/queue"), {
       ...fixture.Deps,
@@ -183,7 +183,7 @@ describe("REQ-REV-006: daily review queue", () => {
     ]);
   });
 
-  it("REQ-REV-006: the sample pool and the first-seen prompt versions read by index (ADR 0144)", async () => {
+  it("REQ-REV-006: the sample pool and the first-seen prompt versions read by index (ADR 0145)", async () => {
     const recorded = recordStatements(fixture.Deps.Db);
     const response = await handleApi(get("/api/review/queue?day=2026-11-22"), {
       ...fixture.Deps,

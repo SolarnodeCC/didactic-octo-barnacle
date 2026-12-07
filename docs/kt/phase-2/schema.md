@@ -160,8 +160,8 @@ Migration 0020 is `infrastructure/cloudflare/migrations/0020_triage_admitted_ind
 
 ## Migration 0021: decisions by time index
 
-Migration 0021 is `infrastructure/cloudflare/migrations/0021_triage_created_index.sql` (ADR 0143; REQ-REV-002, REQ-REV-006). It adds the index `triage_decision_created_idx` on `triage_decision (created_at, id)`, so the review tool's list of recent decision days and the previous and next lookups of its detail read a few index entries instead of every decision. It is expand-only.
+Migration 0021 is `infrastructure/cloudflare/migrations/0021_triage_created_index.sql` (ADR 0144; REQ-REV-002, REQ-REV-006). It adds the index `triage_decision_created_idx` on `triage_decision (created_at, id)`, so the review tool's list of recent decision days and the previous and next lookups of its detail read a few index entries instead of every decision. It is expand-only.
 
 ## Migration 0022: prompt version by time indexes
 
-Migration 0022 is `infrastructure/cloudflare/migrations/0022_prompt_version_created_index.sql` (ADR 0144; REQ-REV-006). It adds the indexes `triage_decision_prompt_created_idx` on `triage_decision (prompt_version, created_at)` and `extraction_result_prompt_created_idx` on `extraction_result (prompt_version, created_at)`, so the review queue finds the first day of every prompt version by reading about two index entries per version instead of grouping every decision and extraction. It is expand-only.
+Migration 0022 is `infrastructure/cloudflare/migrations/0022_prompt_version_created_index.sql` (ADR 0145; REQ-REV-006). It adds the indexes `triage_decision_prompt_created_idx` on `triage_decision (prompt_version, created_at)` and `extraction_result_prompt_created_idx` on `extraction_result (prompt_version, created_at)`, so the review queue finds the first day of every prompt version by reading about two index entries per version instead of grouping every decision and extraction. It is expand-only.

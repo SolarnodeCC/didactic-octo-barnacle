@@ -88,7 +88,7 @@ export class CursorError extends Error {}
 
 /**
  * The bounds of a UTC day as `[day, next day)`, for `created_at >= ? AND created_at < ?`, which
- * SQLite answers from `triage_decision_created_idx` (ADR 0144); `substr(created_at, 1, 10) = ?`
+ * SQLite answers from `triage_decision_created_idx` (ADR 0145); `substr(created_at, 1, 10) = ?`
  * read every decision. `created_at` is an ISO-8601 UTC time. The query schemas only check the
  * shape `YYYY-MM-DD`, so a day that is not a calendar date (`2026-02-30`) gets the empty range
  * `[day, day)`: it matches no decision, as the `substr` comparison did.
@@ -130,7 +130,7 @@ function countColumns(publicationId: string, triageId: string): string {
  * The review list, newest triage decision first (REQ-REV-001). The day filter and the cursor
  * apply to `triage_decision` itself, as a range and a row-value keyset, so SQLite walks
  * `triage_decision_created_idx` from the cursor in list order and stops at the page size
- * (ADR 0143, ADR 0144).
+ * (ADR 0144, ADR 0145).
  */
 export async function listPublications(
   db: SqlDatabase,
@@ -384,7 +384,7 @@ export async function getPublication(
       .all<ReviewRow>(),
     // The neighbours in the newest-first list: previous is the next newer decision, next the next
     // older one. The row-value keyset lets SQLite seek `triage_decision_created_idx` (migration
-    // 0021, ADR 0143); `created_at < ? OR (created_at = ? AND id < ?)` read every row past it.
+    // 0021, ADR 0144); `created_at < ? OR (created_at = ? AND id < ?)` read every row past it.
     db
       .prepare(
         "SELECT publication_id FROM triage_decision WHERE (created_at, id) > (?, ?) ORDER BY created_at ASC, id ASC LIMIT 1",

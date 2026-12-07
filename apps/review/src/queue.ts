@@ -145,7 +145,7 @@ type PoolRow = {
 /**
  * The first decision day of every triage and extraction prompt version. Each step of a walk seeks
  * the next version in `triage_decision_prompt_created_idx` or `extraction_result_prompt_created_idx`
- * (migration 0022, ADR 0144), and `MIN(created_at)` of a version is the first entry of its range,
+ * (migration 0022, ADR 0145), and `MIN(created_at)` of a version is the first entry of its range,
  * so it reads about two index entries per version. `GROUP BY prompt_version` read every decision and
  * extraction. A prefix keeps the order of ISO-8601 times, so `substr(MIN(created_at), 1, 10)` is
  * the earliest day. Triage rule decisions have no prompt version and are left out.
@@ -261,7 +261,7 @@ const RECENT_DAY_COUNT = 14;
 
 /**
  * The newest decision days, newest first. Each step seeks the newest decision before the previous
- * day in `triage_decision_created_idx` (migration 0021, ADR 0143), so it reads about one index
+ * day in `triage_decision_created_idx` (migration 0021, ADR 0144), so it reads about one index
  * entry per day. `SELECT DISTINCT substr(created_at, 1, 10)` read every decision, because no index
  * holds the expression. `created_at` is an ISO-8601 time, so `created_at < day` is every earlier day.
  */

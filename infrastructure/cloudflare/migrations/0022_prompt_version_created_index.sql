@@ -1,5 +1,5 @@
 -- Migration 0022: indexes for the owner review tool's first-seen prompt versions (REQ-REV-006,
--- ADR 0144). The daily queue marks the decisions of prompt versions first seen within three days.
+-- ADR 0145). The daily queue marks the decisions of prompt versions first seen within three days.
 -- Without these indexes, finding the first day of every version groups every triage decision and
 -- every extraction result; with them, it walks the distinct versions and reads the first entry of
 -- each.
