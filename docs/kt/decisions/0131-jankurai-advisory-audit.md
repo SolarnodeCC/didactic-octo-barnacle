@@ -1,14 +1,14 @@
 ---
 title: "0131: Advisory Jankurai repository audit"
 owner: "@SolarnodeCC"
-status: draft
-last_reviewed: 2026-12-04
+status: approved
+last_reviewed: 2026-12-07
 related: [REQ-TEST-008, REQ-NFR-021]
 ---
 
 # 0131: Advisory Jankurai repository audit
 
-- Decision status: Proposed
+- Decision status: Accepted
 - Date: 2026-12-04
 - Builds on: [ADR 0033](0033-repository-hardening-guardrails.md)
 - Changes: a new workflow `.github/workflows/jankurai.yml`, REQ-TEST-008, [CI gates](../test/ci-gates.md), and [operations](../operations.md).

@@ -119,7 +119,7 @@ An external static audit (Jankurai) scores the repository on every change, repor
 
 - Phase: 2
 - Priority: should
-- Status: in-progress
+- Status: done
 - Source: ADR 0131, ADR 0133
 - Acceptance criteria:
   1. The `Jankurai` workflow runs on every pull request and on every push to `main`.
