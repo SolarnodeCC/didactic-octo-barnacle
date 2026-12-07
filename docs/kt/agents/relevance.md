@@ -1,8 +1,8 @@
 ---
 title: Relevance Agent
 owner: "@SolarnodeCC"
-status: draft
-last_reviewed: 2026-11-13
+status: approved
+last_reviewed: 2026-12-06
 related: [REQ-AGENT-006]
 ---
 

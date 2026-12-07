@@ -2,7 +2,7 @@
 title: MVP roadmap
 owner: "@SolarnodeCC"
 status: approved
-last_reviewed: 2026-12-04
+last_reviewed: 2026-12-06
 ---
 
 # MVP roadmap
@@ -28,7 +28,7 @@ The `Phase` field of each requirement refers to these phases. `later` means afte
 
 The Research Analyst, Problem Discovery, and Relevance agents are in phase 3 because the phase 3 agents need their output and the phase 4 scoring engine needs Scientific Novelty, Technical Feasibility, and Strategic Relevance. Semantic Scholar stays `later`: OpenAlex already provides citation counts, and Semantic Scholar adds citation graphs and recommendations on top.
 
-How phase 2 is delivered (solution, approach, design, build order, and dependencies) is in the [phase 2 delivery plan](phase-2/README.md). The [phase 3 delivery plan](phase-3/README.md) is a draft: its work packages and gates, to be approved before phase 3 starts.
+How phase 2 is delivered (solution, approach, design, build order, and dependencies) is in the [phase 2 delivery plan](phase-2/README.md). The [phase 3 delivery plan](phase-3/README.md) holds its solution, design, schema, work packages, gates, and exit evidence; work after WP0, WP1, and WP7 waits for its gates.
 
 The Requirements per phase table is checked against the `Phase` field of every requirement by `scripts/check-kt.py`, which also fails on a requirement that depends on a requirement in a later phase (ADR 0125).
 

@@ -2,7 +2,7 @@
 title: Requirements index
 owner: "@SolarnodeCC"
 status: approved
-last_reviewed: 2026-11-24
+last_reviewed: 2026-12-06
 ---
 
 # Requirements
@@ -13,7 +13,7 @@ Every requirement has a unique ID and testable acceptance criteria. Pull request
 |---|---|---|
 | DATA | [data.md](data.md) | Research ingestion and document storage |
 | PROC | [processing.md](processing.md) | Embeddings, vector search, opportunity extraction |
-| AGENT | [agents.md](agents.md) | Multi-agent engine and output contracts |
+| AGENT | [agents/](agents/README.md) | Multi-agent engine and output contracts |
 | SCORE | [scoring.md](scoring.md) | Opportunity scoring |
 | DASH | [dashboard.md](dashboard.md) | Dashboard, ranking, and trends |
 | API | [api.md](api.md) | Read API for the dashboard |

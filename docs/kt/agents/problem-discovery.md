@@ -1,8 +1,8 @@
 ---
 title: Problem Discovery Agent
 owner: "@SolarnodeCC"
-status: draft
-last_reviewed: 2026-11-21
+status: approved
+last_reviewed: 2026-12-06
 related: [REQ-AGENT-002]
 ---
 
