@@ -3,7 +3,7 @@ title: Phase 2 schema, configuration, and bindings
 owner: "@SolarnodeCC"
 status: approved
 last_reviewed: 2026-12-07
-related: [REQ-NFR-020, REQ-NFR-011, REQ-PROC-001, REQ-PROC-006, REQ-PROC-009, REQ-DATA-006, REQ-DATA-008, REQ-PROC-007, REQ-REV-002, REQ-REV-003, REQ-REV-006]
+related: [REQ-NFR-020, REQ-NFR-011, REQ-PROC-001, REQ-PROC-006, REQ-PROC-009, REQ-DATA-006, REQ-DATA-008, REQ-PROC-007, REQ-REV-001, REQ-REV-002, REQ-REV-003, REQ-REV-006]
 ---
 
 # Phase 2 schema, configuration, and bindings
@@ -21,8 +21,8 @@ It extends the tables planned in schema migration 0001 with the fields that REQ-
 | `budget_day` | `day`, `limit_amount`, `spent_amount`, `currency`, `stopped_at`, `alerted_at` | PRIMARY `day` |
 | `embedding_index` | `id`, `binding`, `vectorize_name`, `model_name`, `model_version`, `dimensions`, `metric`, `current`, `backfill_started_at`, `backfill_done_at` | UNIQUE `vectorize_name`; at most one row with `current = 1` |
 | `embedding` | `id`, `publication_id`, `embedding_index_id`, `vectorize_id`, `model_name`, `model_version`, `input_kind` (`title-abstract`, `title-only`), `created_at` | UNIQUE (`publication_id`, `embedding_index_id`) |
-| `triage_decision` | `id`, `publication_id`, `run_id`, `status` (`decided`, `awaiting-admission`), `accepted`, `score`, `reason`, `signal_named_party`, `signal_stated_harm`, `signal_trigger`, `signal_existing_alternative`, `signal_adoptable`, `notes`, `model`, `prompt_version`, `admitted_on`, `created_at`, `updated_at` | UNIQUE `publication_id`; index (`status`, `created_at`); partial index (`admitted_on`, `publication_id`) where `accepted = 1` (from migration 0020); index (`created_at`, `id`) (from migration 0021) |
-| `extraction_result` | `id`, `publication_id`, `run_id`, `model`, `prompt_version`, `input_mode` (`abstract`, `full-text`), `confidence`, `notes`, `candidate_count`, `created_at` | UNIQUE `publication_id` |
+| `triage_decision` | `id`, `publication_id`, `run_id`, `status` (`decided`, `awaiting-admission`), `accepted`, `score`, `reason`, `signal_named_party`, `signal_stated_harm`, `signal_trigger`, `signal_existing_alternative`, `signal_adoptable`, `notes`, `model`, `prompt_version`, `admitted_on`, `created_at`, `updated_at` | UNIQUE `publication_id`; index (`status`, `created_at`); partial index (`admitted_on`, `publication_id`) where `accepted = 1` (from migration 0020); index (`created_at`, `id`) (from migration 0021); index (`prompt_version`, `created_at`) (from migration 0022) |
+| `extraction_result` | `id`, `publication_id`, `run_id`, `model`, `prompt_version`, `input_mode` (`abstract`, `full-text`), `confidence`, `notes`, `candidate_count`, `created_at` | UNIQUE `publication_id`; index (`prompt_version`, `created_at`) (from migration 0022) |
 | `candidate` | `id`, `publication_id`, `extraction_result_id`, `finding`, `evidence_quote`, `customer`, `customer_quote`, `why_now`, `why_now_quote`, `current_alternative`, `alternative_quote`, `hidden_reason`, `created_at` | index `publication_id` |
 | `admission_day` | `day`, `daily_limit`, `admitted`, `deferred`, `ran_at`, `extractions_queued_at` (from migration 0019) | PRIMARY `day` |
 
@@ -161,3 +161,7 @@ Migration 0020 is `infrastructure/cloudflare/migrations/0020_triage_admitted_ind
 ## Migration 0021: decisions by time index
 
 Migration 0021 is `infrastructure/cloudflare/migrations/0021_triage_created_index.sql` (ADR 0144; REQ-REV-002, REQ-REV-006). It adds the index `triage_decision_created_idx` on `triage_decision (created_at, id)`, so the review tool's list of recent decision days and the previous and next lookups of its detail read a few index entries instead of every decision. It is expand-only.
+
+## Migration 0022: prompt version by time indexes
+
+Migration 0022 is `infrastructure/cloudflare/migrations/0022_prompt_version_created_index.sql` (ADR 0145; REQ-REV-006). It adds the indexes `triage_decision_prompt_created_idx` on `triage_decision (prompt_version, created_at)` and `extraction_result_prompt_created_idx` on `extraction_result (prompt_version, created_at)`, so the review queue finds the first day of every prompt version by reading about two index entries per version instead of grouping every decision and extraction. It is expand-only.

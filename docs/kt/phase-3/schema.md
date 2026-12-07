@@ -2,7 +2,7 @@
 title: Phase 3 schema
 owner: "@SolarnodeCC"
 status: approved
-last_reviewed: 2026-12-06
+last_reviewed: 2026-12-07
 related: [REQ-AGENT-007, REQ-AGENT-012, REQ-AGENT-016, REQ-REV-009, REQ-REV-010, REQ-REV-011]
 ---
 
@@ -33,4 +33,4 @@ The candidate re-drive (ADR 0136) and the real agent steps (ADR 0134) needed no 
 - **WP2 rollout:** a daily limit of candidate runs is a configuration key, not a column; it needs no migration.
 - **WP9:** the opportunity ID in log lines (REQ-NFR-008 AC1) needs no migration.
 
-The next free migration number is 0021. Organization-scoped tables arrive with phase 4 (ADR 0019).
+The next free migration number is 0023 (0021 and 0022 are review-tool indexes, ADR 0144 and ADR 0145). Organization-scoped tables arrive with phase 4 (ADR 0019).
