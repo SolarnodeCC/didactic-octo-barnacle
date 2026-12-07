@@ -13,6 +13,9 @@ import {
   insertExtraction,
   insertPublication,
   insertTriage,
+  FULL_SCAN,
+  queryPlan,
+  recordStatements,
 } from "./test/sqlite-d1.js";
 
 const ORIGIN = "https://review.wispel.cc";
@@ -241,6 +244,40 @@ describe("REQ-REV-002: review detail", () => {
       { Text: "Hospital pharmacists", Field: "CustomerQuote" },
       { Text: "spend “hours” every week reconciling drug lists", Field: "EvidenceQuote" },
     ]);
+  });
+
+  it("REQ-REV-002: the previous and next lookups of the detail seek triage_decision_created_idx (ADR 0143)", async () => {
+    const recorded = recordStatements(fixture.Deps.Db);
+    const response = await handleApi(get("/api/review/publications/pub-2"), {
+      ...fixture.Deps,
+      Db: recorded.Db,
+    });
+    expect(response.status).toBe(200);
+    const neighbours = recorded.Sql.filter((text) => text.includes("(created_at, id)"));
+    expect(neighbours).toHaveLength(2);
+    for (const text of neighbours) {
+      const plan = queryPlan(fixture.Raw, text);
+      expect(plan, text).toEqual([
+        expect.stringMatching(/^SEARCH triage_decision USING INDEX triage_decision_created_idx /u),
+      ]);
+      expect(plan.filter((line) => FULL_SCAN.test(line))).toEqual([]);
+    }
+  });
+
+  it("REQ-REV-002: previous and next break ties on equal decision times by triage ID", async () => {
+    const at = "2026-11-21T08:00:00.000Z";
+    for (const n of [4, 5]) {
+      insertTriage(fixture.Raw, insertPublication(fixture.Raw, n), {
+        Accepted: false,
+        CreatedAt: at,
+      });
+    }
+    // Newest first: pub-1, then pub-5, pub-4, pub-2 at the same time (by triage ID), then pub-3.
+    const middle = await detail("pub-4");
+    expect(middle.PreviousId).toBe("pub-5");
+    expect(middle.NextId).toBe("pub-2");
+    expect((await detail("pub-5")).PreviousId).toBe("pub-1");
+    expect((await detail("pub-2")).NextId).toBe("pub-3");
   });
 
   it("REQ-REV-002: answers not-found for a publication without a triage decision", async () => {

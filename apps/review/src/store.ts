@@ -335,17 +335,20 @@ export async function getPublication(
       .prepare(`WITH ${CURRENT_REVIEW} SELECT * FROM current_review WHERE publication_id = ?`)
       .bind(publicationId)
       .all<ReviewRow>(),
+    // The neighbours in the newest-first list: previous is the next newer decision, next the next
+    // older one. The row-value keyset lets SQLite seek `triage_decision_created_idx` (migration
+    // 0021, ADR 0143); `created_at < ? OR (created_at = ? AND id < ?)` read every row past it.
     db
       .prepare(
-        "SELECT publication_id FROM triage_decision WHERE created_at > ? OR (created_at = ? AND id > ?) ORDER BY created_at ASC, id ASC LIMIT 1",
+        "SELECT publication_id FROM triage_decision WHERE (created_at, id) > (?, ?) ORDER BY created_at ASC, id ASC LIMIT 1",
       )
-      .bind(triage.created_at, triage.created_at, triage.id)
+      .bind(triage.created_at, triage.id)
       .first<{ publication_id: string }>(),
     db
       .prepare(
-        "SELECT publication_id FROM triage_decision WHERE created_at < ? OR (created_at = ? AND id < ?) ORDER BY created_at DESC, id DESC LIMIT 1",
+        "SELECT publication_id FROM triage_decision WHERE (created_at, id) < (?, ?) ORDER BY created_at DESC, id DESC LIMIT 1",
       )
-      .bind(triage.created_at, triage.created_at, triage.id)
+      .bind(triage.created_at, triage.id)
       .first<{ publication_id: string }>(),
   ]);
 

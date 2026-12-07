@@ -229,18 +229,34 @@ async function ensureSample(
   );
 }
 
+/** How many recent decision days the queue offers (REQ-REV-006 AC4). */
+const RECENT_DAY_COUNT = 14;
+
+/**
+ * The newest decision days, newest first. Each step seeks the newest decision before the previous
+ * day in `triage_decision_created_idx` (migration 0021, ADR 0143), so it reads about one index
+ * entry per day. `SELECT DISTINCT substr(created_at, 1, 10)` read every decision, because no index
+ * holds the expression. `created_at` is an ISO-8601 time, so `created_at < day` is every earlier day.
+ */
+const RECENT_DAYS = `
+  WITH RECURSIVE days(day) AS (
+    SELECT (SELECT substr(created_at, 1, 10) FROM triage_decision ORDER BY created_at DESC LIMIT 1)
+    UNION ALL
+    SELECT (
+      SELECT substr(t.created_at, 1, 10) FROM triage_decision t
+      WHERE t.created_at < days.day ORDER BY t.created_at DESC LIMIT 1
+    )
+    FROM days WHERE days.day IS NOT NULL
+    LIMIT ${RECENT_DAY_COUNT}
+  )
+  SELECT day FROM days WHERE day IS NOT NULL`;
+
 /** The queue of a day, or of the newest decision day when none is given (REQ-REV-006). */
 export async function getQueue(
   db: SqlDatabase,
   options: { Day?: string | undefined; Size: number; Now: string },
 ): Promise<ReviewQueueResponse> {
-  const days = (
-    await db
-      .prepare(
-        "SELECT DISTINCT substr(created_at, 1, 10) AS day FROM triage_decision ORDER BY day DESC LIMIT 14",
-      )
-      .all<{ day: string }>()
-  ).results.map((row) => row.day);
+  const days = (await db.prepare(RECENT_DAYS).all<{ day: string }>()).results.map((row) => row.day);
   const day = options.Day ?? days[0] ?? null;
   if (day === null) {
     return { Day: null, Items: [], Done: 0, Days: [] };
