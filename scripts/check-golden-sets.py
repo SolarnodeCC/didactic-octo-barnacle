@@ -7,9 +7,14 @@ paths in Startup Generator entries are relative to agents/startup/evals (ADR 013
 
 Checks references, verbatim extraction quotes, the triage rule, range widths, enums, and the coverage of
 the eight target industries. It reads files only and never calls a model.
+
+An entry the owner has confirmed carries `confirmedBy` (the owner's handle) and `confirmedOn` (an
+ISO date), REQ-TEST-005 AC2 and ADR 0072. The fields are optional; the script checks their form and
+prints, per step, how many entries are confirmed (ADR 0143). An unconfirmed entry is not an error.
 """
 from __future__ import annotations
 
+import datetime
 import json
 import re
 import sys
@@ -47,7 +52,10 @@ STARTUP_REFS = {
     "competitionRef": "competition",
 }
 
+OWNER = "@SolarnodeCC"  # the owner who confirms entries (ADR 0072, .github/CODEOWNERS)
+
 errors: list[str] = []
+confirmed: dict[str, list[int]] = {}  # step -> [confirmed entries, entries]
 
 
 def err(path: Path, message: str) -> None:
@@ -144,6 +152,28 @@ def clean_latex(text: str) -> str:
 def check_id(path: Path, entry: dict) -> None:
     if entry.get("id") != path.stem:
         err(path, f"id {entry.get('id')!r} does not match the file name")
+    check_confirmed(path, entry)
+
+
+def check_confirmed(path: Path, entry: dict) -> None:
+    """Counts the entry per step and checks `confirmedBy` and `confirmedOn` when present."""
+    counts = confirmed.setdefault(path.parent.name, [0, 0])
+    counts[1] += 1
+    by, on = entry.get("confirmedBy"), entry.get("confirmedOn")
+    if by is None and on is None:
+        return
+    if by != OWNER:
+        err(path, f"confirmedBy must be {OWNER} (ADR 0072), not {by!r}")
+        return
+    if isinstance(on, str):
+        try:
+            on = datetime.date.fromisoformat(on)
+        except ValueError:
+            on = None
+    if not isinstance(on, datetime.date):
+        err(path, "confirmedOn must be an ISO date such as 2026-12-06")
+        return
+    counts[0] += 1
 
 
 def check_range(path: Path, name: str, value, low: int, high: int, width: int) -> None:
@@ -470,6 +500,9 @@ def main() -> int:
         print(f"golden sets: {len(errors)} problem(s)")
         return 1
     print(f"golden sets ok: {len(accepted)} accepted publications, {len(candidates)} extraction entries")
+    print("confirmed by the owner: " + ", ".join(
+        f"{step} {done}/{total}" for step, (done, total) in sorted(confirmed.items())
+    ))
     return 0
 
 

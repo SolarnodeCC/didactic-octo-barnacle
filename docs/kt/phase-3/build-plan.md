@@ -83,6 +83,7 @@ Ten work packages. Each one is a pull request or a short series, and names its R
 - A golden set of at least 20 entries per analysis agent, covering the eight industries, with each entry confirmed by the owner (ADR 0072). Extend `scripts/check-golden-sets.py` to cover them.
 - An evals CI job for pull requests from this repository that change prompts, model configuration, or an agent, in the `evals` environment (ADR 0006). The job blocks a merge below threshold.
 - Contract tests for every analysis agent (REQ-TEST-002 AC3).
+- Built on 2026-12-06 ([ADR 0143](../decisions/0143-eval-job-on-pull-requests.md)): `.github/workflows/evals.yml` runs the affected steps on their configured models with `roi-benchmark --gate --no-judge`, and the `eval-gate` check blocks a merge below threshold. Golden entries take `confirmedBy` and `confirmedOn`, which `scripts/check-golden-sets.py` checks and counts. The owner creates the `evals` environment and makes `eval-gate` required.
 - **Exit:** a pull request that changes a prompt runs the evals of the affected agents.
 
 ## WP8: Review tool extensions

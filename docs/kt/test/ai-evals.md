@@ -67,8 +67,10 @@ Agent evals check each agent alone. The calibration set (REQ-SCORE-006, at least
 |---|---|---|
 | Pull request from a branch in this repository that changes `packages/prompts`, model configuration, or an agent | live model through AI Gateway | blocks merge below threshold (REQ-TEST-004) |
 | Pull request from a fork with such changes | none until a maintainer runs it from a branch in this repository | merge waits for that run |
-| Nightly | live model through AI Gateway | reports regressions, does not block |
+| Nightly | live model through AI Gateway | reports regressions, does not block; not built yet (ADR 0143) |
 | Other pull requests | none | no eval run |
+
+The pull-request job is `.github/workflows/evals.yml` ([ADR 0143](../decisions/0143-eval-job-on-pull-requests.md)). Its `plan` job maps the changed paths to the affected steps (`apps/pipeline/src/evals/eval-plan.ts`); each affected step then runs on its configured model with `roi-benchmark --gate --no-judge`, three runs through the AI Gateway `roi-evals` and at most EUR 3 per step, and fails when any run falls below the threshold minus its tolerance. The report-only judges are skipped. Market Analysis and Competition have no benchmark step until WP4, so the job lists them and does not run them. Locally: `bash ops/ci/evals.sh plan origin/main /tmp/plan.json`, then `bash ops/ci/evals.sh step /tmp/plan.json <step> /tmp/out` with the two Cloudflare secrets set.
 
 Eval runs that call live models use the secrets of the `evals` GitHub environment, which requires approval by a reviewer before a job starts, and never run on code from forks (ADR 0006). Search results for the Market Analysis and Competition evals are recorded fixtures (REQ-AGENT-013): each entry freezes its searches, so every model answers the same results, and the query step is not graded ([ADR 0129](../decisions/0129-market-and-competition-search-in-two-steps.md)). Sampling settings are fixed in the model configuration for eval runs.
 
