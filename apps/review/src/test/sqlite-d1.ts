@@ -85,9 +85,16 @@ export function recordStatements(db: SqlDatabase): { Db: SqlDatabase; Sql: strin
  */
 export function queryPlan(raw: Database.Database, sql: string): string[] {
   const parameters = (sql.match(/\?/gu) ?? []).map(() => "2026-11-22T08:00:00.000Z");
-  return (
-    raw.prepare(`EXPLAIN QUERY PLAN ${sql}`).all(...parameters) as Array<{ detail: string }>
-  ).map((row) => row.detail);
+  return raw
+    .prepare(`EXPLAIN QUERY PLAN ${sql}`)
+    .all(...parameters)
+    .map((row) => {
+      const detail = typeof row === "object" && row !== null && "detail" in row ? row.detail : null;
+      if (typeof detail !== "string") {
+        throw new Error("an EXPLAIN QUERY PLAN row has no detail");
+      }
+      return detail;
+    });
 }
 
 /** A plan line that reads a whole table without an index. */
