@@ -27,7 +27,7 @@ When a gate is added, record the name of its status check here and add it to the
 | `parse` | Configuration check, KT check, hardening check (REQ-NFR-021), workspace install |
 | `toolchain` | Dependency audit (REQ-NFR-021), lint, format check, typecheck, build, unit tests, integration tests, tests of the check scripts, traceability (REQ-TEST-001); also prints a coverage report that does not gate |
 | `eval-gate` | Evals of the steps a pull request affects (REQ-TEST-004, ADR 0143): passes when none is affected, fails when an eval falls below threshold, did not run, or the pull request comes from a fork; a required check of `main` since 2026-12-07 |
-| `jankurai` | Jankurai repository audit with a ratchet gate (REQ-TEST-008, ADR 0133): fails only on a regression against `agent/baselines/main.repo-score.json`; the owner adds it to the branch protection once ADR 0133 is accepted |
+| `jankurai` | Jankurai repository audit with a ratchet gate (REQ-TEST-008, ADR 0133): fails only on a regression against `agent/baselines/main.repo-score.json` |
 
 Dependency review is covered by `pnpm audit:ci` and Dependabot (ADR 0033); GitHub's dependency review action is added when the repository's dependency graph is on.
 
@@ -85,6 +85,18 @@ bash ops/ci/evals.sh step <plan file> <step> <out dir>   # job evals: one step, 
 ```
 
 `.github/workflows/jankurai.yml` runs the Jankurai audit with `neverhuman/jankurai-action` in `mode: ratchet` against `agent/baselines/main.repo-score.json`, pinned to a commit and to auditor release `v1.7.1`, the newest release that this Action commit can verify (ADR 0131). The Action's own gate also fails on every existing hard finding, so its step may fail; `scripts/check-jankurai-ratchet.py` then reads the ratchet decision from the fresh report and fails the job only on a regression: a lower score, a new cap, a changed audit policy, or a file with more hard findings of a rule than the baseline has; a finding that only moved within its file does not count (ADR 0133). The job also fails when the audit produced no report. It uses no secrets, and its `run:` steps read no event data. To accept a new baseline, replace the file with `repo-score.json` from the `jankurai-report` artifact of a `Jankurai` run, in a pull request that says why.
+
+### Jankurai baseline
+
+Each baseline is the `repo-score.json` of the `Jankurai` run named here (auditor v1.7.1, ADR 0133). The score is out of 100; hard findings are the auditor's count.
+
+| Run | Score | Hard findings | Why |
+|---|---|---|---|
+| `main` at `e21bff7` (#216) | 50 | 92 | First baseline, after the triage of ADR 0132 |
+| `main` at `c951291` (#219) | 56 | 90 | The secret-like test values are gone, so a new one fails the gate |
+| #221 | 56 | 80 | The casts of `apps/pipeline` are fixed (REQ-NFR-021 AC15). `HLT-031` fell under the auditor's limit of 50 listed findings, and 8 hidden findings in `packages/` entered the report |
+| #222 | 56 | 78 | The casts of `agents/extraction` are fixed |
+| `main` at `03e5ac7` | 56 | 74 | The casts of `packages/vector-store` are fixed (#223) |
 
 `pnpm typecheck` builds `@roi/models` first so workspace packages can resolve its declaration files, and also typechecks `test-support/`.
 
