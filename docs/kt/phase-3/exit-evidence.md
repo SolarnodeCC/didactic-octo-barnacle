@@ -2,7 +2,7 @@
 title: Phase 3 exit evidence
 owner: "@SolarnodeCC"
 status: approved
-last_reviewed: 2026-12-06
+last_reviewed: 2026-12-07
 related: [REQ-AGENT-001, REQ-AGENT-002, REQ-AGENT-003, REQ-AGENT-004, REQ-AGENT-005, REQ-AGENT-006, REQ-AGENT-007, REQ-AGENT-008, REQ-AGENT-012, REQ-AGENT-013, REQ-AGENT-016, REQ-NFR-006, REQ-NFR-008, REQ-TEST-004, REQ-TEST-005]
 ---
 
@@ -20,7 +20,7 @@ Where the evidence of the phase 3 exit is collected (WP9 of the [build plan](bui
 | Market Analysis and Competition at threshold (WP4) | Benchmark round on the confirmed golden sets; the chosen models (OQ-036) | `evals` | open: waits for the owner's label review (ADR 0129, ADR 0130) |
 | Startup Generator at threshold (WP5) | Benchmark round on the confirmed golden set (OQ-036) | `evals` | open: waits for the owner's label review (ADR 0138) |
 | Evidence and adversarial set on every agent (WP6) | The evidence check of REQ-AGENT-008 AC1 and the adversarial set for the six agents | CI, `evals` | open ([design](design.md#evidence-and-untrusted-input)) |
-| Evals on pull requests (WP7) | A pull request that changes a prompt runs the evals of the affected agents (REQ-TEST-004) | CI, `evals` | open |
+| Evals on pull requests (WP7) | A pull request that changes a prompt runs the evals of the affected agents (REQ-TEST-004) | CI, `evals` | in progress: on 2026-12-07 the pull request of ADR 0143 ran six steps on their configured models after the owner approved the `evals` deployment ([AI evals](../test/ai-evals.md#when-evals-run)); REQ-TEST-004 AC2 holds once `eval-gate` is a required check of `main` |
 | Golden sets confirmed by the owner (WP7) | Each entry of the six sets confirmed (REQ-TEST-005 AC2) | repository | open: Research Analyst, Problem Discovery, and Relevance confirmed; Market Analysis, Competition, and Startup Generator drafted by Claude |
 | Review of agent output (WP8) | A corrected review exports a draft entry that passes `scripts/check-golden-sets.py` | staging | open |
 | Opportunity ID in log lines (WP9) | Log lines of the candidate pipeline carry the opportunity ID (REQ-NFR-008 AC1) | staging | open |
