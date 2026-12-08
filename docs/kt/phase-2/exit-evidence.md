@@ -2,7 +2,7 @@
 title: Phase 2 exit evidence
 owner: "@SolarnodeCC"
 status: approved
-last_reviewed: 2026-12-06
+last_reviewed: 2026-12-08
 related: [REQ-NFR-010, REQ-NFR-005, REQ-PROC-003, REQ-PROC-007]
 ---
 
@@ -25,7 +25,7 @@ Where the evidence of the phase 2 exit is collected (WP11 of the [build plan](bu
 | Recovery without a person (WP6) | Dead-letter replays and re-drives in the staging reports and the `queue_message_log` and `redrive` tables (REQ-DATA-012, REQ-PROC-010) | staging | done: both dead letters since 2026-11-28 were replayed and completed, two arXiv `source.fetch_page` messages, one after one replay and one after two (#200); the 84 older dead letters, 2026-10-31 to 11-26, have no `dead_lettered_at` and are not replayed. Six extractions were re-driven after a transient failure, five once and one twice; none reached `failed-final`, and each re-drive counted toward the daily limit (`RedrivenExtractionsCounted`) |
 | Extraction waits for full text (WP6) | The admission counts `NotReady` and `AdmittedOnAbstractAfterWait` in the daily reports (REQ-PROC-011) | staging | done: on every day each ranked publication was ready at 11:00 UTC (`NotReady` 0), so none waited or was admitted on the abstract after the wait. Extractions on full text were 3 to 13 a day; the rest had no storable PDF, the normal case of ADR 0014 |
 | Thin slice end to end (WP10) | The slice test in CI, and one run of `pnpm --filter @roi/pipeline slice` in the development environment with its report | CI, development | done: CI passing; run on 2026-12-06 in the `local` environment (a Cloud Agent, ADR 0117): run `slice_20261124060000` succeeded with one publication ingested, triaged, extracted, one candidate, one opportunity scored, no failure, and `GET /api/v1/opportunities/opp_slc13` answered 200 |
-| Seven staging days (WP11) | One row per day below | staging | open: eight days recorded below. The admission cron hit an overloaded D1 on 2026-12-03 to 12-06 (alerts below); ADR 0139, 0140, and 0141 fix the causes, merged on 2026-12-05 and 12-06. The count of seven clean days starts with the first day after their deploy |
+| Seven staging days (WP11) | One row per day below | staging | open: nine days recorded below. The admission cron hit an overloaded D1 on 2026-12-03 to 12-06 (alerts below); ADR 0139, 0140, and 0141 fix the causes, merged on 2026-12-05 and 12-06. The last of them reached staging on 2026-12-06 at 11:58 UTC (migration 0020), after that day's admission, so the count of seven clean days starts with 2026-12-07. A clean day has no budget stop and no alert, and its admission queued the extractions |
 | AI Gateway agrees with the usage records (WP9) | `model_call` totals per run and step against the `roi-staging` gateway logs (REQ-NFR-003 AC2, REQ-NFR-011 AC4) | staging | done: for the nine daily runs from 2026-11-28 to 12-06, 29,023 records against 29,022 gateway calls; input and output tokens identical (37,030,510 and 3,401,996); cost EUR 4.9790 recorded against EUR 4.9794 in the gateway at the price table's rate, under 0.01 % apart. The one extra record is an extraction attempt that failed before it reached the gateway, with no tokens |
 | Review tool in use (WP12) | The review tool deployed to staging behind Access and used on staging output | staging | in use: 62 verdicts on 2026-12-02 by the owner (60 triage decisions, one marked incorrect with the tag `should-accept`, and 2 candidates), from the daily review queue of that day. Corrections and undo (REQ-REV-008) and the export (REQ-REV-004) have not been used on staging yet |
 
@@ -43,6 +43,7 @@ Processing runs in staging from 2026-11-28: the first daily processing run start
 | 6 (2026-12-03) | 1,821 | 1,821 | 100 | 87 | 0.395 | 0.0045 | no (limit 1.149) | #208: D1 overloaded in the admission cron |
 | 7 (2026-12-04) | 3,749 | 3,749 | 0 (queueing failed) | 0 | 0.380 | none | no (limit 1.123) | #210: arXiv dead letter; #217, #218: D1 overloaded |
 | 8 (2026-12-05) | 5,330 | 5,329 | 197 (100 re-driven from 12-04) | 173 | 1.093 | 0.0063 | no (limit 1.123) | #232: D1 overloaded |
+| 9 (2026-12-06) | 1,572 | 1,572 | 100 (3 re-driven) | 96 | 0.431 | 0.0045 | no (limit 1.122) | #234, #235: D1 overloaded in the admission cron; #236: the 11:30 retry hit it too, and the 12:00 retry queued the extractions. Not a clean day |
 
 ## Phase 2 requirements
 
