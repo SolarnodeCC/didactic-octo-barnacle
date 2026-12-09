@@ -24,7 +24,7 @@
     "@roi/prompts": "workspace:*",
     "@roi/vector-store": "workspace:*",
     "fast-xml-parser": "^5.12.1",
-    "unpdf": "2.2.1",
+    "unpdf": "2.2.3",
     "zod": "^4.1.12"
   },
   "devDependencies": {
