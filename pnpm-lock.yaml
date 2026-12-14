@@ -130,6 +130,9 @@ importers:
       '@roi/prompts':
         specifier: workspace:*
         version: link:../../packages/prompts
+      '@roi/scoring':
+        specifier: workspace:*
+        version: link:../../packages/scoring
       '@roi/vector-store':
         specifier: workspace:*
         version: link:../../packages/vector-store

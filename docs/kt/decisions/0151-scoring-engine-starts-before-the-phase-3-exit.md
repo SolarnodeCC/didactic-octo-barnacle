@@ -3,7 +3,7 @@ title: "0151: The scoring engine starts before the phase 3 exit, with score mode
 owner: "@SolarnodeCC"
 status: draft
 last_reviewed: 2026-12-14
-related: [REQ-SCORE-001, REQ-SCORE-002, REQ-SCORE-003, REQ-SCORE-004, REQ-SCORE-005, REQ-SCORE-008]
+related: [REQ-SCORE-001, REQ-SCORE-002, REQ-SCORE-003, REQ-SCORE-004, REQ-SCORE-005, REQ-SCORE-008, REQ-NFR-020]
 ---
 
 # 0151: The scoring engine starts before the phase 3 exit, with score model version 1
@@ -26,7 +26,13 @@ The [phase 4 dependencies](../phase-4/dependencies.md) propose that WP1 (scoring
 ## Decision
 
 - **Start.** WP1 starts before the phase 3 exit. WP2 (calibration) and the phase 4 exit still wait for it, because they need scored outputs of real agents.
-- **Package.** `packages/scoring` holds the engine as plain code: `scoreOpportunity(input, model)` derives the five categories, weighs them, bands the result, explains it, and derives the evidence levels and the readiness label. A second pull request replaces the placeholder score model of the thin slice (ADR 0117) in the scoring step with it, with a migration that adds score model `v1`.
+- **Package.** `packages/scoring` holds the engine as plain code: `scoreOpportunity(input, model)` derives the five categories, weighs them, bands the result, explains it, and derives the evidence levels and the readiness label.
+- **Wiring.** The scoring step of the candidate Workflow replaces the placeholder score model of the thin slice (ADR 0117) with the engine and the active score model.
+  - Migration 0024 adds score model `v1` as the active model, and `score.readiness_json`.
+  - The step reads the run's candidate, agent outputs, and evidence, and stores the categories, the explanation, the `estimate-based` flag, and the readiness with the score (REQ-SCORE-008 AC5).
+  - An incomplete opportunity's `scoring` step records every missing category in its note.
+  - The step refuses an active model whose rule version the engine does not implement.
+  - `placeholder-0` stays in `score_model`, inactive, so its stored scores keep their version.
 - **Score model version 1.**
   - Weights of scoring.md: 20, 25, 20, 15, and 20 percent.
   - Derivation rules of ADR 0005, rule version `adr-0005-v1`.
@@ -49,7 +55,7 @@ So the market is E2 exactly when the score is not `estimate-based` and the sourc
 
 ## Consequences
 
-- REQ-SCORE-001 to REQ-SCORE-005 and REQ-SCORE-008 are `in-progress`. The engine is unit-tested; the pipeline still scores with `placeholder-0` until the second pull request.
-- The thin-slice example scores 71 (High, `estimate-based`) under v1 as under `placeholder-0`, with Market Potential 76.11 instead of 76.1. Its readiness is `assumed`: problem and customer E2, market and reason to win E1, why now E0.
+- REQ-SCORE-001 to REQ-SCORE-005 and REQ-SCORE-008 are `in-progress`. The engine is unit-tested, and the candidate pipeline and the thin slice score with `v1`. The data API and the dashboard show the explanation and the readiness in WP4 and WP6.
+- The thin-slice example scores 71 (High, `estimate-based`) under v1 as under `placeholder-0`, with Market Potential 76.11 instead of 76.1 and a weighted sum of 71.0275 instead of 71.22. Its readiness is `assumed`: problem and customer E2, market and reason to win E1, why now E0.
 - The currency table and the constants are tuned with the calibration set (REQ-SCORE-006); each change is a new score model version (REQ-SCORE-003 AC3).
 - Category values use `Math.log10` and `Math.sqrt`, which are not integer arithmetic. They are rounded to hundredths before the exact weighted sum, so only a value on a rounding boundary can differ between runtimes; Workers and Node use the same engine.

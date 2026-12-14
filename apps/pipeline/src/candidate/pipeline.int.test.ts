@@ -1,4 +1,5 @@
-import { OpportunityScoreSchema } from "@roi/models";
+import { MarketAnalysisOutputSchema, OpportunityScoreSchema } from "@roi/models";
+import { z } from "zod";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { handleCandidateRun } from "./run-consumer.js";
@@ -135,25 +136,99 @@ describe("REQ-PROC-007: the candidate pipeline with stub steps", () => {
       id: opportunity?.current_score_id,
       final_score: 71,
       band: "High",
-      weighted_sum: 71.22,
+      weighted_sum: 71.0275,
       estimate_based: 1,
-      version: "placeholder-0",
+      version: "v1",
     });
     expect(rows(h, "SELECT status, processing_run_id FROM pipeline_run")).toEqual([
       { status: "complete", processing_run_id: "slice_1" },
     ]);
     expect(
       OpportunityScoreSchema.parse({
-        ModelVersion: "placeholder-0",
+        ModelVersion: "v1",
         Categories: JSON.parse(
           String(rows(h, "SELECT categories_json FROM score")[0]?.categories_json),
         ) as unknown,
-        WeightedSum: 71.22,
+        WeightedSum: 71.0275,
         OpportunityScore: 71,
         Band: "High",
         Labels: ["estimate-based"],
       }),
     ).toBeTruthy();
+  });
+
+  it("REQ-SCORE-004: AC1 REQ-SCORE-008: AC5 the score keeps the fields and evidence it read and the readiness of its outputs", async () => {
+    const h = setup();
+    await handleCandidateRun(h.Deps, candidateRunEnvelope(CANDIDATE));
+
+    const [score] = rows(h, "SELECT explanation_json, readiness_json FROM score");
+    const explanation = z
+      .record(
+        z.string(),
+        z.object({
+          Value: z.number(),
+          Fields: z.array(z.object({ Field: z.string(), Evidence: z.array(z.unknown()) })),
+        }),
+      )
+      .parse(JSON.parse(String(score?.explanation_json)));
+    expect(explanation.MarketPotential?.Value).toBe(76.11);
+    expect(explanation.MarketPotential?.Fields.map((field) => field.Field)).toEqual([
+      "SAM",
+      "GrowthRate",
+      "PainLevel",
+    ]);
+    const competitors = explanation.CompetitiveGap?.Fields.find(
+      (field) => field.Field === "Competitors",
+    );
+    expect(competitors?.Evidence).toEqual([
+      expect.objectContaining({ Field: "Competitors", Kind: "none-found" }),
+    ]);
+    expect(JSON.parse(String(score?.readiness_json))).toEqual({
+      Levels: { Problem: "E2", Customer: "E2", Market: "E1", ReasonToWin: "E1", WhyNow: "E0" },
+      Label: "assumed",
+    });
+  });
+
+  it("REQ-SCORE-005: AC1 an opportunity whose category cannot be derived stays incomplete and the step names the category", async () => {
+    const stub = stubStep("market_analysis");
+    const zeroSam: AgentStep = {
+      ...stub,
+      async run(input) {
+        const result = await stub.run(input);
+        const output = MarketAnalysisOutputSchema.parse(result.Output);
+        return {
+          ...result,
+          Output: {
+            ...output,
+            SAM: {
+              ...output.SAM,
+              Low: { Amount: 0, Currency: "EUR" },
+              High: { Amount: 0, Currency: "EUR" },
+            },
+          },
+        };
+      },
+    };
+    const h = setup({ market_analysis: zeroSam });
+    await handleCandidateRun(h.Deps, candidateRunEnvelope(CANDIDATE));
+
+    expect(h.Count("score")).toBe(0);
+    expect(
+      rows(
+        h,
+        "SELECT pipeline_status, current_score_id FROM opportunity WHERE candidate_id = ?",
+        CANDIDATE,
+      ),
+    ).toEqual([{ pipeline_status: "incomplete", current_score_id: null }]);
+    const [step] = rows(
+      h,
+      "SELECT status, error_json FROM pipeline_step WHERE step_name = 'scoring'",
+    );
+    expect(step?.status).toBe("complete");
+    expect(JSON.parse(String(step?.error_json))).toEqual({
+      Note: "incomplete: MarketPotential: the SAM cannot be converted to a positive amount in EUR (EUR)",
+    });
+    expect(rows(h, "SELECT status FROM pipeline_run")).toEqual([{ status: "incomplete" }]);
   });
 
   it("REQ-PROC-007: AC1 a repeated run repeats no step and adds no output", async () => {
@@ -201,9 +276,10 @@ describe("REQ-PROC-007: the candidate pipeline with stub steps", () => {
       Model: "@cf/example/relevance-model",
       PromptVersion: "relevance@5",
     });
-    // (60 + 76.1 + 50 + 30 + 90) / 5 = 61.22, so the score follows the replaced output.
+    // 60 x 20 + 76.11 x 25 + 50 x 20 + 30 x 15 + 90 x 20 = 6352.75, so the score follows the
+    // replaced output: 63.5275 rounds to 64.
     expect(rows(h, "SELECT final_score, band FROM score")).toEqual([
-      { final_score: 61, band: "Medium" },
+      { final_score: 64, band: "Medium" },
     ]);
   });
 
