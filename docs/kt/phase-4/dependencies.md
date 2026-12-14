@@ -12,7 +12,7 @@ related: [REQ-SCORE-006, REQ-ACC-007, REQ-NFR-022]
 
 Phase 4 starts when every gate below is closed ([Definition of Ready](../roadmap.md#definition-of-ready-for-a-phase)). WP0 may run before then, because the gates need it.
 
-Proposal for the owner: WP1, WP3, and WP5 depend on no phase 3 result except the shape of the agent outputs, which the contracts in `packages/models` fix. They may start before the phase 3 exit once the owner records that in an ADR, as phase 3 started WP2 to WP5 before the phase 2 exit. WP2 and the exit always wait for the phase 3 exit, because they need scored outputs of real agents.
+Proposal for the owner: WP1, WP3, and WP5 depend on no phase 3 result except the shape of the agent outputs, which the contracts in `packages/models` fix. They may start before the phase 3 exit once the owner records that in an ADR, as phase 3 started WP2 to WP5 before the phase 2 exit. WP1 started on 2026-12-14 at the owner's request ([ADR 0151](../decisions/0151-scoring-engine-starts-before-the-phase-3-exit.md)). WP2 and the exit always wait for the phase 3 exit, because they need scored outputs of real agents.
 
 | Gate | State on 2026-12-14 | Owner | Target | Evidence that closes it |
 | --- | --- | --- | --- | --- |

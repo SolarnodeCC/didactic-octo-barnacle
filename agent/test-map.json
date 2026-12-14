@@ -54,6 +54,10 @@
       "command": "pnpm --filter @roi/vector-store run test:unit",
       "purpose": "vector writes, deletes, and search"
     },
+    "packages/scoring/": {
+      "command": "pnpm --filter @roi/scoring run test:unit",
+      "purpose": "the scoring engine: score model v1, evidence levels, and the readiness label"
+    },
     "infrastructure/": {
       "command": "pnpm --filter @roi/cloudflare-infra run test:unit && pnpm --filter @roi/cloudflare-infra run test:integration",
       "purpose": "bootstrap, migrations, measurement, and release planning"
