@@ -93,6 +93,12 @@ export function apiListPath(filters: ListFilters): string {
   return search === "" ? path : `${path}?${search}`;
 }
 
+/** The data API path of the priority matrix: the list filters, without a query or a page. */
+export function apiMatrixPath(filters: ListFilters): string {
+  const search = query({ ...filters, Query: null }, null, true).toString();
+  return search === "" ? "/api/v1/matrix" : `/api/v1/matrix?${search}`;
+}
+
 /** The dashboard URL of the same view at another page (REQ-DASH-002 AC3). */
 export function pageHref(filters: ListFilters, cursor: string | null): string {
   const search = query(filters, cursor, false).toString();

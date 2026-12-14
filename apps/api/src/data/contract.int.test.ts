@@ -3,6 +3,7 @@ import {
   CalibrationExportLineSchema,
   DATA_API_VERSION,
   DecisionViewSchema,
+  MatrixResponseSchema,
   OpportunityDetailViewSchema,
   OpportunityListResponseSchema,
   OpportunitySearchResponseSchema,
@@ -37,6 +38,7 @@ const CONTRACT: Record<string, Check> = {
     Body: { Status: "pursued", Note: "Pilot." },
     Schema: DecisionViewSchema,
   },
+  "GET /api/v1/matrix": { Schema: MatrixResponseSchema },
   "GET /api/v1/calibration/export": { Lines: CalibrationExportLineSchema },
 };
 
