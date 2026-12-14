@@ -91,8 +91,6 @@ type InvitationRow = {
   created_at: string;
 };
 
-const INVITATION_COLUMNS = "id, email, role, status, delivery_state, expires_at, created_at";
-
 /**
  * Sends an invitation email and records the provider's ID and `sent`, or `failed`, on the
  * invitation; the Resend webhook later records a bounce or a complaint (REQ-ACC-007 AC3).
@@ -508,7 +506,7 @@ async function admin(
 
   if (path === "/admin/invitations" && method === "GET") {
     const rows = await scope.all<InvitationRow>(
-      `SELECT ${INVITATION_COLUMNS} FROM invitation
+      `SELECT id, email, role, status, delivery_state, expires_at, created_at FROM invitation
        WHERE organization_id = :org ORDER BY created_at DESC LIMIT 500`,
     );
     return json({ Invitations: rows.map((row) => invitationView(row, now)) });
@@ -552,7 +550,7 @@ async function admin(
       ),
     );
     const row = await scope.first<InvitationRow>(
-      `SELECT ${INVITATION_COLUMNS} FROM invitation WHERE organization_id = :org AND id = ?`,
+      `SELECT id, email, role, status, delivery_state, expires_at, created_at FROM invitation WHERE organization_id = :org AND id = ?`,
       created.Id,
     );
     return row === null
@@ -564,7 +562,7 @@ async function admin(
   if (action !== null && method === "POST") {
     const id = action[1] ?? "";
     const row = await scope.first<InvitationRow>(
-      `SELECT ${INVITATION_COLUMNS} FROM invitation WHERE organization_id = :org AND id = ?`,
+      `SELECT id, email, role, status, delivery_state, expires_at, created_at FROM invitation WHERE organization_id = :org AND id = ?`,
       id,
     );
     if (row === null) return fail("not_found", "no such invitation");
@@ -603,7 +601,7 @@ async function admin(
       );
     }
     const updated = await scope.first<InvitationRow>(
-      `SELECT ${INVITATION_COLUMNS} FROM invitation WHERE organization_id = :org AND id = ?`,
+      `SELECT id, email, role, status, delivery_state, expires_at, created_at FROM invitation WHERE organization_id = :org AND id = ?`,
       id,
     );
     return updated === null

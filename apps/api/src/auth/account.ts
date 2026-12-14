@@ -103,8 +103,6 @@ export async function deleteMe(
       return fail("conflict", "The last active administrator cannot delete their account.");
     }
   }
-  const ownInvitations = `SELECT id FROM invitation
-    WHERE organization_id = :org AND (accepted_user_id = ? OR email = ?)`;
   await scope.batch([
     scope.prepare(
       "UPDATE invitation SET invited_by = NULL WHERE organization_id = :org AND invited_by = ?",
@@ -112,14 +110,16 @@ export async function deleteMe(
     ),
     scope.prepare(
       `DELETE FROM user_session WHERE organization_id = :org
-       AND (user_id = ? OR invitation_id IN (${ownInvitations}))`,
+       AND (user_id = ? OR invitation_id IN (SELECT id FROM invitation
+         WHERE organization_id = :org AND (accepted_user_id = ? OR email = ?)))`,
       user.UserId,
       user.UserId,
       user.Email,
     ),
     scope.prepare(
       `DELETE FROM sign_in_link WHERE organization_id = :org
-       AND (user_id = ? OR invitation_id IN (${ownInvitations}))`,
+       AND (user_id = ? OR invitation_id IN (SELECT id FROM invitation
+         WHERE organization_id = :org AND (accepted_user_id = ? OR email = ?)))`,
       user.UserId,
       user.UserId,
       user.Email,
