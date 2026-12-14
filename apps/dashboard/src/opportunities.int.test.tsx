@@ -166,7 +166,7 @@ describe("REQ-DASH-001: the opportunity detail page", () => {
     const text = document.body.textContent ?? "";
     expect(text).toContain("Estimate");
     // The example's three competitors are all unverified.
-    expect(document.body.innerHTML.match(/Not verified/gu)).toHaveLength(3);
+    expect(text.match(/Not verified/gu)).toHaveLength(3);
   });
 
   it("REQ-NFR-013 AC4: hostile agent text in the detail stays text", async () => {
