@@ -2,7 +2,7 @@
 title: Runtime defaults
 owner: "@SolarnodeCC"
 status: approved
-last_reviewed: 2026-12-06
+last_reviewed: 2026-12-14
 related: [REQ-PROC-005, REQ-PROC-006, REQ-AGENT-007, REQ-AGENT-012, REQ-AGENT-013, REQ-DATA-011, REQ-NFR-005]
 ---
 
@@ -126,6 +126,7 @@ Read by `loadProcessingConfig` into `PipelineDeps.Monitor` (WP9, ADR 0071, ADR 0
 | `monitor.baseline_days` | `14` | Days in the rolling median of each quality rate; no drift alert before that many days after processing starts |
 | `monitor.drift_band` | `0.5` | Relative move from the median that counts as drift; a median of 0 never alerts |
 | `monitor.min_daily_items` | `20` | Fewest items behind a rate before it can alert |
+| `monitor.min_expected_events` | `5` | Fewest events a rate stands for on the day's items, at the day's value or at the median, before it can alert (ADR 0147) |
 | `monitor.near_duplicate_cosine` | `0.92` | Publication-vector cosine for counting possible near-duplicate opportunities |
 
 ## Owner review tool (phase 2)

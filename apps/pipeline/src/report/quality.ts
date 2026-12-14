@@ -300,8 +300,11 @@ function median(values: number[]): number | null {
  * and compared with its median over the previous `monitor.baseline_days`. A relative move of
  * more than `monitor.drift_band`, on at least `monitor.min_daily_items` items, is a drift and
  * raises one `quality-drift` alert per metric and day (REQ-NFR-019). A median of 0 is reported
- * without alerting, because a relative move from 0 is undefined. During the first
- * `monitor.baseline_days` after processing starts, nothing alerts (AC4).
+ * without alerting, because a relative move from 0 is undefined. A rare rate is reported without
+ * alerting too while it stands for fewer than `monitor.min_expected_events` events on the day's
+ * items, both at the day's value and at the median: a drop rate of about one in 730 is 0 on most
+ * days of 355 candidates (ADR 0147). During the first `monitor.baseline_days` after processing
+ * starts, nothing alerts (AC4).
  */
 export async function qualitySection(
   deps: PipelineDeps,
@@ -341,6 +344,7 @@ export async function qualitySection(
       baseline !== null &&
       baseline > 0 &&
       item.Items >= monitor.MinDailyItems &&
+      Math.max(item.Value, baseline) * item.Items >= monitor.MinExpectedEvents &&
       Math.abs(item.Value - baseline) / baseline > monitor.DriftBand;
     metrics.push({
       Metric: item.Metric,
