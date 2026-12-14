@@ -1,0 +1,311 @@
+import {
+  type AgentOutputView,
+  CompetitionOutputSchema,
+  type MarketFigure,
+  MarketAnalysisOutputSchema,
+  type Money,
+  type OpportunityDetailView,
+  StartupGeneratorOutputSchema,
+} from "@roi/models";
+import { type ReactNode } from "react";
+import {
+  CATEGORY_KEYS,
+  CATEGORY_LABEL,
+  DECISION_LABEL,
+  REVIEW_LABEL,
+  formatDate,
+} from "../lib/labels";
+import { ExternalLink, ScoreBadge, SourceText } from "./primitives";
+
+/**
+ * The opportunity detail (REQ-DASH-001, screens.md). Every value that a model or a source wrote
+ * renders as text, and a URL becomes a link only when it is https (REQ-NFR-013).
+ */
+
+function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+  return (
+    <section aria-labelledby={id} className="space-y-3 rounded border border-line bg-white p-5">
+      <h2 id={id} className="font-display text-xl">
+        {title}
+      </h2>
+      {children}
+    </section>
+  );
+}
+
+function Label({ children }: { children: ReactNode }) {
+  return (
+    <span className="inline-block rounded border border-line px-2 py-0.5 text-sm text-muted">
+      {children}
+    </span>
+  );
+}
+
+function outputOf(detail: OpportunityDetailView, step: AgentOutputView["Step"]): unknown {
+  return detail.AgentOutputs.find((output) => output.Step === step)?.Output;
+}
+
+function money(value: Money): string {
+  return `${value.Currency} ${new Intl.NumberFormat("en-GB", { notation: "compact" }).format(value.Amount)}`;
+}
+
+function Figure({ name, figure }: { name: string; figure: MarketFigure }) {
+  return (
+    <div>
+      <dt className="font-semibold">{name}</dt>
+      <dd>
+        {money(figure.Low)} to {money(figure.High)} ({figure.Year},{" "}
+        <SourceText text={figure.Geography} />){" "}
+        {figure.Basis === "estimated" ? <Label>Estimate</Label> : <Label>Sourced</Label>}
+      </dd>
+    </div>
+  );
+}
+
+/** A value of the explanation as text: a string as it is, anything else as compact JSON. */
+function asText(value: unknown): string {
+  if (typeof value === "string") return value;
+  return JSON.stringify(value) ?? "—";
+}
+
+export function OpportunityDetailBody({ detail }: { detail: OpportunityDetailView }) {
+  const concept = StartupGeneratorOutputSchema.safeParse(outputOf(detail, "startup_generator"));
+  const market = MarketAnalysisOutputSchema.safeParse(outputOf(detail, "market_analysis"));
+  const competition = CompetitionOutputSchema.safeParse(outputOf(detail, "competition"));
+  const score = detail.Score;
+  const incomplete = detail.PipelineStatus !== "complete";
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center gap-3" aria-label="Score">
+        {score === null ? (
+          <Label>Not scored</Label>
+        ) : (
+          <>
+            <ScoreBadge band={score.Band} score={score.OpportunityScore} />
+            {score.Labels.includes("estimate-based") ? <Label>Estimate-based</Label> : null}
+            <span className="text-sm text-muted">Score model {score.ModelVersion}</span>
+          </>
+        )}
+        {incomplete ? <Label>Incomplete: not ranked</Label> : null}
+        {detail.Readiness === null ? null : <Label>Readiness: {detail.Readiness.Label}</Label>}
+      </div>
+
+      <Section id="finding" title="Research finding">
+        <SourceText text={detail.Candidate.Finding} element="p" />
+        <blockquote className="border-l-4 border-line pl-4 text-muted">
+          <SourceText text={detail.Candidate.EvidenceQuote} element="p" />
+        </blockquote>
+        <p>
+          <span className="font-semibold">Customer:</span>{" "}
+          <SourceText text={detail.Candidate.Customer} />
+        </p>
+      </Section>
+
+      {score === null ? null : (
+        <Section id="categories" title="Score categories">
+          <table className="w-full border-collapse text-left">
+            <caption className="sr-only">The five categories and how each was derived</caption>
+            <thead className="border-b border-line text-sm text-muted">
+              <tr>
+                <th scope="col" className="py-2 pr-3">
+                  Category
+                </th>
+                <th scope="col" className="py-2 pr-3">
+                  Value
+                </th>
+                <th scope="col" className="py-2">
+                  Derived from
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {CATEGORY_KEYS.map((key) => {
+                const explained = detail.Explanation?.[key];
+                return (
+                  <tr key={key} className="border-b border-line align-top last:border-b-0">
+                    <th scope="row" className="py-2 pr-3 font-semibold">
+                      {CATEGORY_LABEL[key]}
+                    </th>
+                    <td className="py-2 pr-3">{score.Categories[key]}</td>
+                    <td className="py-2 text-sm">
+                      {explained === undefined ? (
+                        "No explanation stored"
+                      ) : (
+                        <ul className="space-y-1">
+                          {explained.Fields.map((field) => (
+                            <li key={`${field.Step}.${field.Field}`}>
+                              <span className="font-semibold">
+                                {field.Step}.{field.Field}
+                              </span>
+                              : <SourceText text={asText(field.Value)} /> ({field.Evidence.length}{" "}
+                              evidence {field.Evidence.length === 1 ? "item" : "items"})
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+          {detail.Readiness === null ? null : (
+            <p className="text-sm text-muted">
+              Evidence levels (shown next to the score, never part of it): problem{" "}
+              {detail.Readiness.Levels.Problem}, customer {detail.Readiness.Levels.Customer}, market{" "}
+              {detail.Readiness.Levels.Market}, reason to win {detail.Readiness.Levels.ReasonToWin},
+              why now {detail.Readiness.Levels.WhyNow}.
+            </p>
+          )}
+        </Section>
+      )}
+
+      {concept.success ? (
+        <Section id="concept" title="Startup concept">
+          <p>
+            <SourceText text={concept.data.ValueProposition} />
+          </p>
+          <dl className="grid gap-3 md:grid-cols-2">
+            <div>
+              <dt className="font-semibold">Target customer</dt>
+              <dd>
+                <SourceText text={concept.data.TargetCustomer} />
+              </dd>
+            </div>
+            <div>
+              <dt className="font-semibold">Business model and pricing</dt>
+              <dd>
+                {concept.data.BusinessModel}, {money(concept.data.Pricing.Price)}{" "}
+                <SourceText text={concept.data.Pricing.Unit} /> ({concept.data.Pricing.Model})
+              </dd>
+            </div>
+          </dl>
+          <h3 className="font-semibold">Next steps</h3>
+          <ol className="list-decimal space-y-1 pl-6">
+            {concept.data.NextSteps.map((step, index) => (
+              <li key={index}>
+                <SourceText text={step} />
+              </li>
+            ))}
+          </ol>
+          <h3 className="font-semibold">Business case</h3>
+          <SourceText text={concept.data.BusinessCase.Summary} element="p" />
+        </Section>
+      ) : null}
+
+      {market.success ? (
+        <Section id="market" title="Market">
+          <dl className="grid gap-3 md:grid-cols-2">
+            <Figure name="Total addressable market" figure={market.data.TAM} />
+            <Figure name="Serviceable addressable market" figure={market.data.SAM} />
+          </dl>
+        </Section>
+      ) : null}
+
+      {competition.success ? (
+        <Section id="competition" title="Competition">
+          <SourceText text={competition.data.Gap} element="p" />
+          {competition.data.Competitors.length === 0 ? (
+            <p className="text-muted">No competitors found.</p>
+          ) : (
+            <ul className="space-y-2">
+              {competition.data.Competitors.map((competitor, index) => (
+                <li key={index}>
+                  {competitor.Url === null || competitor.Url === undefined ? (
+                    <SourceText text={competitor.Name} />
+                  ) : (
+                    <ExternalLink url={competitor.Url} label={competitor.Name} />
+                  )}{" "}
+                  <Label>{competitor.Kind}</Label>{" "}
+                  {competitor.Verified ? null : <Label>Not verified</Label>}
+                  <SourceText text={competitor.Description} element="p" />
+                </li>
+              ))}
+            </ul>
+          )}
+        </Section>
+      ) : null}
+
+      <Section id="source" title="Source publication">
+        <p className="break-anywhere">
+          <SourceText text={detail.Publication.Title} />
+        </p>
+        <p className="text-sm text-muted">Published {formatDate(detail.Publication.PublishedAt)}</p>
+        {detail.Publication.Doi === null ? null : (
+          <p>
+            <ExternalLink
+              url={`https://doi.org/${detail.Publication.Doi}`}
+              label={`DOI ${detail.Publication.Doi}`}
+            />
+          </p>
+        )}
+      </Section>
+
+      <Section id="review" title="Score review">
+        <p>State: {REVIEW_LABEL[detail.Review.State]}</p>
+        <History
+          entries={detail.Review.History.map((entry) => ({
+            Id: entry.Id,
+            What: `${REVIEW_LABEL[entry.State]} (score model ${entry.ScoreModelVersion})`,
+            Note: entry.Reason,
+            Who: entry.User?.Name ?? null,
+            When: entry.CreatedAt,
+          }))}
+        />
+      </Section>
+
+      <Section id="decision" title="Decision">
+        <p>Status: {DECISION_LABEL[detail.Decision.Status]}</p>
+        <History
+          entries={detail.Decision.History.map((entry) => ({
+            Id: entry.Id,
+            What: DECISION_LABEL[entry.Status],
+            Note: entry.Note,
+            Who: entry.User?.Name ?? null,
+            When: entry.CreatedAt,
+          }))}
+        />
+      </Section>
+
+      <Section id="agents" title="Agent outputs">
+        {detail.AgentOutputs.map((output) => (
+          <details key={output.Step} className="rounded border border-line p-3">
+            <summary className="cursor-pointer font-semibold">
+              {output.Step} · {output.Agent} · {output.Model} · prompt {output.PromptVersion}
+            </summary>
+            <pre className="break-anywhere mt-2 text-sm whitespace-pre-wrap">
+              {JSON.stringify(output.Output, null, 2)}
+            </pre>
+            <p className="mt-2 text-sm text-muted">
+              {output.Evidence.length} evidence {output.Evidence.length === 1 ? "item" : "items"}
+            </p>
+          </details>
+        ))}
+      </Section>
+    </div>
+  );
+}
+
+type HistoryEntry = {
+  Id: string;
+  What: string;
+  Note: string | null;
+  Who: string | null;
+  When: string;
+};
+
+function History({ entries }: { entries: HistoryEntry[] }) {
+  if (entries.length === 0) return <p className="text-muted">Nothing recorded yet.</p>;
+  return (
+    <ol className="space-y-2">
+      {entries.map((entry) => (
+        <li key={entry.Id} className="text-sm">
+          <span className="font-semibold">{entry.What}</span> · {formatDate(entry.When)} ·{" "}
+          <span className="break-anywhere">{entry.Who ?? "Deleted user"}</span>
+          {entry.Note === null ? null : <SourceText text={entry.Note} element="p" />}
+        </li>
+      ))}
+    </ol>
+  );
+}

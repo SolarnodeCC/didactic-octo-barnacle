@@ -69,6 +69,7 @@ Ten work packages over the 51 phase 4 requirements of the [roadmap](../roadmap.m
 ## WP6: Opportunity views
 
 - Home, the ranked list with filters, the detail page with evidence levels and the readiness label, status and decision notes, score review, the priority matrix, trends, search by meaning, and the opportunity brief.
+- Started on 2026-12-14 at the owner's request ([ADR 0160](../decisions/0160-dashboard-opportunity-list-and-detail.md)). Step 1: the ranked list with the shared filter bar, search by meaning, and pages, and the detail with the score, readiness, categories and their derivation, concept, market, competitors, source, histories, agent outputs, and the brief link, read from the data API on the server. Open: the input mode in the detail, the review and decision forms, Home, the priority matrix, and trends.
 - **Exit:** a signed-in user ranks, filters, and opens an explained opportunity, as the phase 4 exit asks.
 
 ## WP7: Admin operations

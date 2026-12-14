@@ -1,0 +1,191 @@
+import { type OpportunityListItem } from "@roi/models";
+import { type ReactElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import { OpportunitiesView, OpportunityDetailView } from "./components/opportunity-views";
+import { parseFilters } from "./lib/list-query";
+import { type SignedInUser } from "./lib/me";
+import { checkAccessibility } from "./test/axe";
+import { exampleDetail } from "./test/example";
+
+function page(view: ReactElement): string {
+  return `<!DOCTYPE html>${renderToStaticMarkup(
+    <html lang="en">
+      <head>
+        <title>Opportunities</title>
+      </head>
+      <body>{view}</body>
+    </html>,
+  )}`;
+}
+
+const ME: SignedInUser = {
+  Kind: "user",
+  OrganizationId: "org_1",
+  User: {
+    Id: "usr_1",
+    Email: "ada@example.com",
+    Name: "Ada",
+    Role: "analyst",
+    Status: "active",
+    CreatedAt: "2026-12-14T00:00:00.000Z",
+  },
+};
+
+const HOSTILE = `<script>window.__hit=1</script><img src=x onerror=alert(1)>${"y".repeat(400)}`;
+
+function item(id: string, score: number, title = "A finding"): OpportunityListItem {
+  return {
+    Id: id,
+    Title: title,
+    StartupName: id === "opp_2" ? null : "FocusPlan",
+    Industries: ["public-sector"],
+    Score: score,
+    Band: score >= 85 ? "Exceptional" : score >= 70 ? "High" : score >= 40 ? "Medium" : "Low",
+    Categories: {
+      ScientificNovelty: 60,
+      MarketPotential: 70,
+      CompetitiveGap: 50,
+      TechnicalFeasibility: 80,
+      StrategicRelevance: 90,
+    },
+    ReviewState: "unreviewed",
+    DecisionStatus: "undecided",
+    Publication: { Id: `pub_${id}`, Title: "A paper", PublishedAt: "2026-09-15" },
+  };
+}
+
+describe("REQ-DASH-002: the opportunity list page", () => {
+  it("REQ-DASH-002, REQ-DASH-006 AC1: the ranked list has no WCAG 2.2 A or AA violation", async () => {
+    const html = page(
+      <OpportunitiesView
+        me={ME}
+        filters={parseFilters({ band: "High", cursor: "c1" })}
+        result={{ Kind: "ok", Items: [item("opp_1", 91), item("opp_2", 72)], Next: "c2" }}
+      />,
+    );
+    const { document, violations } = await checkAccessibility(html);
+    expect(violations).toEqual([]);
+    const rows = [...document.querySelectorAll("tbody tr")];
+    expect(rows).toHaveLength(2);
+    expect(rows[0]?.textContent).toContain("91");
+    expect(rows[0]?.querySelector("a")?.getAttribute("href")).toBe("/opportunities/opp_1");
+    const pages = [...document.querySelectorAll('nav[aria-label="Pages"] a')];
+    expect(pages.map((link) => link.getAttribute("href"))).toEqual([
+      "/opportunities?band=High",
+      "/opportunities?band=High&cursor=c2",
+    ]);
+    expect(
+      document.querySelector('input[name="band"][value="High"]')?.hasAttribute("checked"),
+    ).toBe(true);
+  });
+
+  it("REQ-NFR-013 AC4: a hostile title stays text and does not break out", async () => {
+    const { document } = await checkAccessibility(
+      page(
+        <OpportunitiesView
+          me={ME}
+          filters={parseFilters({})}
+          result={{ Kind: "ok", Items: [item("opp_2", 50, HOSTILE)], Next: null }}
+        />,
+      ),
+    );
+    expect(document.querySelectorAll("script, img")).toHaveLength(0);
+    expect(document.querySelector("tbody a")?.textContent).toBe(HOSTILE);
+    expect(document.querySelector("tbody a")?.className).toContain("break-anywhere");
+  });
+
+  it("REQ-DASH-014 AC3: a failed read shows the API reference and no stack trace", async () => {
+    const html = page(
+      <OpportunitiesView
+        me={ME}
+        filters={parseFilters({})}
+        result={{ Kind: "error", Reference: "ref_42" }}
+      />,
+    );
+    const { violations } = await checkAccessibility(html);
+    expect(violations).toEqual([]);
+    expect(html).toContain("ref_42");
+    expect(html).not.toMatch(/at \w+ \(/u);
+  });
+
+  it("REQ-DASH-002: an empty result and an unavailable search explain what to do", () => {
+    const empty = page(
+      <OpportunitiesView
+        me={ME}
+        filters={parseFilters({})}
+        result={{ Kind: "ok", Items: [], Next: null }}
+      />,
+    );
+    expect(empty).toContain("No opportunities match these filters");
+    const down = page(
+      <OpportunitiesView
+        me={ME}
+        filters={parseFilters({ q: "focus time" })}
+        result={{ Kind: "unavailable", Message: "" }}
+      />,
+    );
+    expect(down).toContain("Search is not available right now.");
+  });
+});
+
+describe("REQ-DASH-001: the opportunity detail page", () => {
+  it("REQ-DASH-001 AC1, AC2, REQ-DASH-006 AC1: shows score, categories, concept, steps, and source", async () => {
+    const { document, violations } = await checkAccessibility(
+      page(<OpportunityDetailView me={ME} detail={exampleDetail()} />),
+    );
+    expect(violations).toEqual([]);
+    const text = document.body.textContent ?? "";
+    expect(document.querySelector("h1")?.textContent).toBe("AI Focus Planner");
+    expect(text).toContain("71High");
+    expect(text).toContain("Estimate-based");
+    expect(text).toContain("Readiness: assumed");
+    for (const category of ["Scientific novelty", "Market potential", "Strategic relevance"]) {
+      expect(text).toContain(category);
+    }
+    expect(text).toContain("research_analyst.Novelty");
+    expect(
+      document.querySelectorAll("#concept ~ ol li, section[aria-labelledby=concept] ol li").length,
+    ).toBeGreaterThanOrEqual(3);
+    const doi = document.querySelector('a[href^="https://doi.org/"]');
+    expect(doi?.getAttribute("rel")).toBe("noopener noreferrer nofollow");
+    expect(text).toContain("Disputed");
+    expect(
+      document.querySelector('a[href="/api/v1/opportunities/opp_example/brief"]'),
+    ).not.toBeNull();
+  });
+
+  it("REQ-DASH-001 AC3, AC4: links every agent output and labels estimates and unverified competitors", async () => {
+    const detail = exampleDetail();
+    const { document } = await checkAccessibility(
+      page(<OpportunityDetailView me={ME} detail={detail} />),
+    );
+    expect(document.querySelectorAll("section[aria-labelledby=agents] details")).toHaveLength(
+      detail.AgentOutputs.length,
+    );
+    const text = document.body.textContent ?? "";
+    expect(text).toContain("Estimate");
+    // The example's three competitors are all unverified.
+    expect(document.body.innerHTML.match(/Not verified/gu)).toHaveLength(3);
+  });
+
+  it("REQ-NFR-013 AC4: hostile agent text in the detail stays text", async () => {
+    const detail = exampleDetail();
+    detail.Candidate.Finding = HOSTILE.slice(0, 280);
+    detail.Publication.Title = HOSTILE;
+    const { document, violations } = await checkAccessibility(
+      page(<OpportunityDetailView me={ME} detail={detail} />),
+    );
+    expect(violations).toEqual([]);
+    expect(document.querySelectorAll("script, img")).toHaveLength(0);
+    expect(document.body.textContent).toContain(HOSTILE);
+  });
+
+  it("REQ-DASH-001: an incomplete opportunity is marked and offers no brief", () => {
+    const detail = exampleDetail();
+    detail.PipelineStatus = "incomplete";
+    const html = page(<OpportunityDetailView me={ME} detail={detail} />);
+    expect(html).toContain("Incomplete: not ranked");
+    expect(html).not.toContain("/brief");
+  });
+});

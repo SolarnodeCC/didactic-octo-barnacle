@@ -31,3 +31,8 @@ export async function requireUser(): Promise<SignedInUser> {
   if (session.Kind === "invited") redirect("/create-account");
   return session;
 }
+
+/** The session ended between two reads of the same request: back to sign-in (REQ-DASH-014 AC2). */
+export async function redirectToSignIn(): Promise<never> {
+  redirect(signInPath((await headers()).get(PATH_HEADER), true));
+}

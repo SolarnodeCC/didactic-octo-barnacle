@@ -12,11 +12,15 @@ import { SignInForm } from "./sign-in-form";
 
 export function HomeView({ me }: { me: SignedInUser }) {
   return (
-    <SignedInShell me={me}>
-      <Page title="Opportunities">
-        <EmptyState title="The ranked list comes with the opportunity views">
+    <SignedInShell me={me} current="home">
+      <Page title="Home">
+        <EmptyState title="The summary of new opportunities comes with the home view">
           You are signed in as <span className="break-anywhere">{me.User.Name}</span> with the{" "}
-          {me.User.Role} role.
+          {me.User.Role} role.{" "}
+          <a href="/opportunities" className="text-accent underline underline-offset-2">
+            Open the ranked opportunities
+          </a>
+          .
         </EmptyState>
       </Page>
     </SignedInShell>
