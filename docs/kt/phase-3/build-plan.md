@@ -61,7 +61,7 @@ Ten work packages. Each one is a pull request or a short series, and names its R
 - Both agents use the search tool of WP1 for sourced figures and verified competitors (ADR 0013).
 - Built on 2026-12-03 ([ADR 0129](../decisions/0129-market-and-competition-search-in-two-steps.md)): the two-step search flow and its prompts, the `Source` field and its contract rules, 132 recorded searches, golden sets of 33 entries each with labels drafted by Claude, and the eval runner on code checks only, which answers OQ-020 for both agents. REQ-AGENT-013 AC4 is checked by both evals.
 - Labels cross-checked blind on 2026-12-04, and the owner decided the SAM, Saturation, and competitor readings ([ADR 0130](../decisions/0130-market-golden-set-blind-cross-check.md)).
-- Next: the owner confirms the entries, then a benchmark round on the AI Gateway `roi-evals` (created on 2026-12-05) picks each agent's model (OQ-036).
+- The owner confirmed all 66 entries on 2026-12-14 without changes. Next: a benchmark round on the AI Gateway `roi-evals` (created on 2026-12-05) picks each agent's model (OQ-036).
 - **Exit:** each agent meets its threshold.
 
 ## WP5: Startup Generator and validation brief
@@ -70,7 +70,7 @@ Ten work packages. Each one is a pull request or a short series, and names its R
 - Built on 2026-12-05 ([ADR 0138](../decisions/0138-startup-generator-evals-on-code-checks.md)): the prompt `startup-generator@1`, a golden set of 33 entries on frozen inputs from the analysis and market labels with a handoff drafted by Claude, the eval runner on code checks with a report-only rubric judge, and the benchmark step `startup-generator`.
 - The candidate pipeline runs the real `startup_generator` step since 2026-12-05, on DeepSeek, provisional until the round as for WP4 ([defaults](../architecture/defaults.md)). The step reads the five earlier outputs and stores no evidence for the brief (REQ-AGENT-015 AC2).
 - A live smoke run on 2026-12-05 (3 entries, 1 run, DeepSeek, AI Gateway `roi-evals`) passed 3 of 3 entries for EUR 0.019, at about 38 s per call. The three judge calls failed with a provider error, because the gateway's Anthropic route has no Unified Billing credit; they are reported only (ADR 0138).
-- Next: the owner reviews the drafted labels, then a benchmark round on the AI Gateway `roi-evals` picks the model (OQ-036).
+- The owner confirmed all 33 entries on 2026-12-14 without changes. Next: a benchmark round on the AI Gateway `roi-evals` picks the model (OQ-036).
 - **Exit:** the agent meets its threshold.
 
 ## WP6: Evidence checks and untrusted input
