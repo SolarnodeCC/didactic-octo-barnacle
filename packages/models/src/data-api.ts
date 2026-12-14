@@ -68,7 +68,11 @@ export const OpportunityListItemSchema = z
     ReviewState: ReviewStateSchema,
     DecisionStatus: DecisionFilterSchema,
     Publication: z
-      .object({ Id: z.string().min(1), Title: z.string().min(1), PublishedAt: z.string().nullable() })
+      .object({
+        Id: z.string().min(1),
+        Title: z.string().min(1),
+        PublishedAt: z.string().nullable(),
+      })
       .strict(),
   })
   .strict();
