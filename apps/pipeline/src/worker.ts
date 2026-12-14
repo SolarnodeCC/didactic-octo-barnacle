@@ -270,6 +270,7 @@ function buildDeps(env: Env): PipelineDeps {
       BaselineDays: processing.MonitorBaselineDays,
       DriftBand: processing.MonitorDriftBand,
       MinDailyItems: processing.MonitorMinDailyItems,
+      MinExpectedEvents: processing.MonitorMinExpectedEvents,
       NearDuplicateCosine: processing.MonitorNearDuplicateCosine,
     },
     Recovery: {

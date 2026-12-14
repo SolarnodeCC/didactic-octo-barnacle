@@ -82,6 +82,7 @@ describe("REQ-NFR-005: processing configuration", () => {
       MonitorBaselineDays: 14,
       MonitorDriftBand: 0.5,
       MonitorMinDailyItems: 20,
+      MonitorMinExpectedEvents: 5,
       MonitorNearDuplicateCosine: 0.92,
       MaxRedrives: 3,
       MaxRedrivesPerDay: 20,
