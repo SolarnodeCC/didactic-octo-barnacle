@@ -51,11 +51,14 @@ export async function buildRunReport(
     .all<{ message_id: string }>();
 
   const pdfLike = PDF_FAILURE_PREFIXES.map(() => "last_error LIKE ?").join(" OR ");
+  // The window of one run is a short range of `queue_message_log_type_updated_idx`. `+status`
+  // keeps SQLite off the status index whatever statistics D1 holds: an OR of two status values
+  // would read every completed message of every run (ADR 0146).
   const failedPdfs = await count(
     db,
     `SELECT COUNT(*) AS n FROM queue_message_log
      WHERE type = 'document.ingest' AND updated_at >= ? AND updated_at <= ?
-       AND (status = 'dead-lettered' OR (status = 'completed' AND (${pdfLike})))`,
+       AND (+status = 'dead-lettered' OR (+status = 'completed' AND (${pdfLike})))`,
     [from, to, ...PDF_FAILURE_PREFIXES.map((prefix) => `${prefix}:%`)],
   );
 
