@@ -1,4 +1,8 @@
 import type {
+  CalibrationOrderRequest,
+  CalibrationSetSummary,
+  CalibrationSetView,
+  CalibrationSetsResponse,
   ReviewQueueResponse,
   ReviewTargetKind,
   CurrentVerdict,
@@ -8,6 +12,7 @@ import type {
   ReviewInsightsResponse,
   ReviewStatsResponse,
 } from "@roi/models";
+import type { CalibrationReport } from "@roi/scoring";
 
 /** Calls of the review API. The Access cookie is sent by the browser; no token is handled here. */
 
@@ -103,3 +108,48 @@ export function undoVerdict(
 }
 
 export const EXPORT_PATH = "/api/review/export";
+
+const CALIBRATION = "/api/review/calibration/sets";
+
+function calibrationPath(id: string, action?: string): string {
+  return `${CALIBRATION}/${encodeURIComponent(id)}${action ? `/${action}` : ""}`;
+}
+
+function post<T>(path: string, body: unknown): Promise<T> {
+  return request(path, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+}
+
+export function listCalibrationSets(): Promise<CalibrationSetsResponse> {
+  return request(CALIBRATION);
+}
+
+export function drawCalibrationSet(size: number): Promise<CalibrationSetSummary> {
+  return post(CALIBRATION, { Size: size });
+}
+
+export function getCalibrationSet(id: string): Promise<CalibrationSetView> {
+  return request(calibrationPath(id));
+}
+
+export function saveCalibrationOrder(
+  id: string,
+  order: CalibrationOrderRequest,
+): Promise<{ Saved: true }> {
+  return post(calibrationPath(id, "order"), order);
+}
+
+export function finishCalibrationSet(id: string): Promise<CalibrationSetSummary> {
+  return post(calibrationPath(id, "finish"), {});
+}
+
+export function getCalibrationReport(id: string): Promise<CalibrationReport> {
+  return request(calibrationPath(id, "report"));
+}
+
+export function calibrationDownload(id: string, file: "set-file" | "scores"): string {
+  return calibrationPath(id, file);
+}

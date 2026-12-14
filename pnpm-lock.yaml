@@ -167,6 +167,9 @@ importers:
       '@roi/models':
         specifier: workspace:*
         version: link:../../packages/models
+      '@roi/scoring':
+        specifier: workspace:*
+        version: link:../../packages/scoring
       react:
         specifier: ^19.3.0
         version: 19.3.1

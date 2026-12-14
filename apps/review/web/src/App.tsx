@@ -1,3 +1,4 @@
+import { CalibrationPage } from "./CalibrationPage.js";
 import { ListPage } from "./ListPage.js";
 import { ReviewPanel } from "./ReviewPanel.js";
 import { Link, useLocation } from "./router.js";
@@ -21,7 +22,9 @@ export function App() {
       <header className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 py-4 dark:border-slate-800">
         <div>
           <h1 className="text-lg font-semibold">Output review</h1>
-          <p className="text-xs text-slate-500">Triage and extraction output · staging</p>
+          <p className="text-xs text-slate-500">
+            Triage and extraction output, calibration · staging
+          </p>
         </div>
         <nav className="flex gap-1">
           <Link href="/" className={linkClass(Path === "/")}>
@@ -32,6 +35,9 @@ export function App() {
           </Link>
           <Link href="/stats" className={linkClass(Path === "/stats")}>
             Summary
+          </Link>
+          <Link href="/calibration" className={linkClass(Path === "/calibration")}>
+            Calibration
           </Link>
         </nav>
       </header>
@@ -46,6 +52,8 @@ export function App() {
               </Link>
             }
           />
+        ) : Path === "/calibration" ? (
+          <CalibrationPage />
         ) : Path === "/stats" ? (
           <StatsPage />
         ) : Path === "/browse" ? (

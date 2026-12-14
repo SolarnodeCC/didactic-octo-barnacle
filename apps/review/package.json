@@ -15,6 +15,7 @@
   },
   "dependencies": {
     "@roi/models": "workspace:*",
+    "@roi/scoring": "workspace:*",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
     "zod": "^4.1.12"

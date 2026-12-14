@@ -42,7 +42,7 @@ Ten work packages over the 51 phase 4 requirements of the [roadmap](../roadmap.m
 
 - The owner ranks a sample of opportunities without seeing the scores. The calibration ranking is the owner's own; an agent never supplies it (ADR 0072).
 - A report gives Spearman's rank correlation with its interval, per score model version.
-- Started on 2026-12-14 at the owner's request ([ADR 0152](../decisions/0152-score-calibration-method.md)). Step 1: the method and the set format in `packages/scoring` (`calibrationReport`), unit-tested, before any score exists. Step 2 waits for at least 60 complete opportunities scored with `v1` in staging: a blind ranking page in the review tool and a command that writes the report from D1.
+- Started on 2026-12-14 at the owner's request ([ADR 0152](../decisions/0152-score-calibration-method.md)). Step 1: the method and the set format in `packages/scoring` (`calibrationReport`), unit-tested, before any score exists. Step 2: the blind ranking page of the review tool (`/calibration`, migration 0025) and the `calibrate` command, built on 2026-12-14. Open: the owner ranks a set of at least 60 complete opportunities scored with `v1` in staging, which needs the candidate pipeline on real agents.
 - **Exit:** Spearman at least 0.6 with its interval (REQ-SCORE-006), or a new score model version that is calibrated again.
 
 ## WP3: Accounts and sign-in

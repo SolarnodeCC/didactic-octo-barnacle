@@ -1,4 +1,6 @@
 import {
+  CalibrationOrderRequestSchema,
+  CreateCalibrationSetRequestSchema,
   RecordVerdictRequestSchema,
   REVIEW_DAILY_SAMPLE_DEFAULT,
   ReviewListQuerySchema,
@@ -7,6 +9,17 @@ import {
 } from "@roi/models";
 
 import { ACCESS_HEADER, type AccessIdentity } from "./access.js";
+import {
+  calibrationReportFor,
+  calibrationScores,
+  calibrationSetFile,
+  createCalibrationSet,
+  finishCalibrationSet,
+  getCalibrationSet,
+  listCalibrationSets,
+  saveCalibrationOrder,
+  type CalibrationResult,
+} from "./calibration.js";
 import { errorResponse, json, jsonLines, sameOrigin } from "./http.js";
 import { buildGoldenDraft } from "./golden-draft.js";
 import { getQueue } from "./queue.js";
@@ -43,6 +56,11 @@ const PUBLICATION_PATH = /^\/api\/review\/publications\/([^/]+)$/u;
 const DRAFT_PATH = /^\/api\/review\/publications\/([^/]+)\/golden-draft$/u;
 const ENTRY_NUMBER = /^\d{1,3}$/u;
 const BODY_LIMIT = 16 * 1024;
+/** An order lists up to 200 opportunities, so its body may be larger. */
+const ORDER_BODY_LIMIT = 64 * 1024;
+const CALIBRATION_SETS = "/api/review/calibration/sets";
+const CALIBRATION_SET_PATH =
+  /^\/api\/review\/calibration\/sets\/([^/]+)(?:\/(order|finish|set-file|scores|report))?$/u;
 
 /** Query parameters, with the camel-case keys of the URL mapped to the schema's keys. */
 function listQuery(url: URL): Record<string, string> {
@@ -65,9 +83,9 @@ function listQuery(url: URL): Record<string, string> {
   return query;
 }
 
-async function readJson(request: Request): Promise<unknown> {
+async function readJson(request: Request, limit = BODY_LIMIT): Promise<unknown> {
   const text = await request.text();
-  if (text.length > BODY_LIMIT) {
+  if (text.length > limit) {
     throw new SyntaxError("body too large");
   }
   return JSON.parse(text) as unknown;
@@ -158,6 +176,10 @@ export async function handleApi(request: Request, deps: AppDeps): Promise<Respon
     return json(result.Current, 201);
   }
 
+  if (path === CALIBRATION_SETS || CALIBRATION_SET_PATH.test(path)) {
+    return handleCalibration(request, path, url, deps, identity.Subject);
+  }
+
   if (path === "/api/review/queue") {
     if (method !== "GET") return errorResponse("method-not-allowed", "use GET");
     const day = url.searchParams.get("day");
@@ -190,4 +212,105 @@ export async function handleApi(request: Request, deps: AppDeps): Promise<Respon
   }
 
   return errorResponse("not-found", "no such route");
+}
+
+/** A calibration result as a response: the value, or the error it names. */
+function respond<T>(result: CalibrationResult<T>, ok: (value: T) => Response): Response {
+  switch (result.Kind) {
+    case "ok":
+      return ok(result.Value);
+    case "not-found":
+      return errorResponse("not-found", "no calibration set with this ID");
+    case "conflict":
+      return errorResponse("conflict", result.Message);
+    case "invalid":
+      return errorResponse("validation", result.Message);
+  }
+}
+
+/** A JSON file download, for the set and score files of a finished calibration set. */
+function jsonFile(body: unknown, filename: string): Response {
+  const response = json(body);
+  response.headers.set("Content-Disposition", `attachment; filename="${filename}"`);
+  return response;
+}
+
+/**
+ * The blind calibration ranking (REQ-SCORE-006, ADR 0152). Reads of an open set carry no score;
+ * the score file and the report answer only for a finished set.
+ */
+async function handleCalibration(
+  request: Request,
+  path: string,
+  url: URL,
+  deps: AppDeps,
+  subject: string,
+): Promise<Response> {
+  const method = request.method;
+  const isWrite = method === "POST";
+  if (isWrite && !sameOrigin(request)) {
+    return errorResponse("forbidden", "the Origin header must match this site");
+  }
+
+  if (path === CALIBRATION_SETS) {
+    if (method === "GET") return json(await listCalibrationSets(deps.Db));
+    if (!isWrite) return errorResponse("method-not-allowed", "use GET or POST");
+    let body: unknown;
+    try {
+      body = await readJson(request);
+    } catch {
+      return errorResponse("validation", "the body must be a JSON object of at most 16 KiB");
+    }
+    const parsed = CreateCalibrationSetRequestSchema.safeParse(body);
+    if (!parsed.success) {
+      return errorResponse("validation", parsed.error.issues.map((i) => i.message).join("; "));
+    }
+    return respond(await createCalibrationSet(deps, subject, parsed.data.Size), (set) =>
+      json(set, 201),
+    );
+  }
+
+  const match = CALIBRATION_SET_PATH.exec(path);
+  const id = decodeURIComponent(match?.[1] ?? "");
+  const action = match?.[2];
+
+  if (action === "order" || action === "finish") {
+    if (!isWrite) return errorResponse("method-not-allowed", "use POST");
+    if (action === "finish") {
+      return respond(await finishCalibrationSet(deps, id), (set) => json(set));
+    }
+    let body: unknown;
+    try {
+      body = await readJson(request, ORDER_BODY_LIMIT);
+    } catch {
+      return errorResponse("validation", "the body must be a JSON object of at most 64 KiB");
+    }
+    const parsed = CalibrationOrderRequestSchema.safeParse(body);
+    if (!parsed.success) {
+      return errorResponse("validation", parsed.error.issues.map((i) => i.message).join("; "));
+    }
+    return respond(await saveCalibrationOrder(deps.Db, id, parsed.data), () =>
+      json({ Saved: true }),
+    );
+  }
+
+  if (method !== "GET") return errorResponse("method-not-allowed", "use GET");
+  if (action === "set-file") {
+    return respond(await calibrationSetFile(deps.Db, id), (file) =>
+      jsonFile(file, `${file.SetId}.json`),
+    );
+  }
+  if (action === "scores") {
+    return respond(await calibrationScores(deps.Db, id), (scores) =>
+      jsonFile({ Scores: scores }, `cal-${id}.scores.json`),
+    );
+  }
+  if (action === "report") {
+    const model = url.searchParams.get("model");
+    return respond(await calibrationReportFor(deps.Db, id, model || null), (report) =>
+      json(report),
+    );
+  }
+  const view = await getCalibrationSet(deps.Db, id);
+  return view ? json(view) : errorResponse("not-found", "no calibration set with this ID");
 }

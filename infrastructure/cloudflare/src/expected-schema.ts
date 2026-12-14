@@ -391,4 +391,12 @@ export const EXPECTED_PHASE2_TABLES: ExpectedTable[] = [
       "readiness_json",
     ],
   },
+  {
+    name: "calibration_set",
+    columns: ["id", "score_model_id", "created_by", "created_at", "ranked_on"],
+  },
+  {
+    name: "calibration_entry",
+    columns: ["set_id", "opportunity_id", "position", "tied_with_previous"],
+  },
 ];
