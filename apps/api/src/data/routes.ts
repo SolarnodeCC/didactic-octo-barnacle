@@ -21,6 +21,7 @@ import { renderBrief } from "./brief.js";
 import { calibrationExport, InvalidStoredExportLine } from "./calibration-export.js";
 import { createDecision, decisionPanel } from "./decisions.js";
 import { decodeCursor, InvalidStoredListItem, listOpportunities } from "./list.js";
+import { home } from "./home.js";
 import { matrix } from "./matrix.js";
 import { createReview, reviewPanel } from "./reviews.js";
 import {
@@ -55,6 +56,7 @@ export const DATA_ROUTES: readonly {
   },
   { Method: "POST", Path: "/api/v1/opportunities/:id/reviews", Roles: ["analyst", "admin"] },
   { Method: "POST", Path: "/api/v1/opportunities/:id/status", Roles: ["analyst", "admin"] },
+  { Method: "GET", Path: "/api/v1/home", Roles: ["viewer", "analyst", "admin"] },
   { Method: "GET", Path: "/api/v1/matrix", Roles: ["viewer", "analyst", "admin"] },
   { Method: "GET", Path: "/api/v1/calibration/export", Roles: ["analyst", "admin"] },
 ];
@@ -159,6 +161,11 @@ export async function handleDataRequest(request: Request, deps: DataDeps): Promi
         return fail("validation_error", "the cursor is not valid");
       }
       return json(await listOpportunities(scope, query, cursor));
+    }
+
+    if (path === "/api/v1/home") {
+      if (method !== "GET") return fail("method_not_allowed", "only GET is allowed here");
+      return json(await home(scope, principal.UserId, principal.SessionId));
     }
 
     if (path === "/api/v1/matrix") {

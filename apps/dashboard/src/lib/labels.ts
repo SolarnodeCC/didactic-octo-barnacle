@@ -59,6 +59,20 @@ export const CATEGORY_LABEL: Readonly<Record<CategoryKey, string>> = {
 };
 
 /** A date of the API (`YYYY-MM-DD…`) as `14 Dec 2026`, or a dash when there is none. */
+/** A date and time in UTC, for the time of a data update or a visit. */
+export function formatDateTime(value: string): string {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return value;
+  return `${date.toLocaleString("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: "UTC",
+  })} UTC`;
+}
+
 export function formatDate(value: string | null): string {
   if (value === null) return "—";
   const date = new Date(value);

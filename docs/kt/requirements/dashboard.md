@@ -170,7 +170,7 @@ A landing page shows what is new since the user's last visit.
 
 - Phase: 4
 - Priority: should
-- Status: planned
+- Status: in-progress
 - Source: screen specification for the signed-in experience
 - Depends on: REQ-DASH-001, REQ-DASH-002
 - Acceptance criteria:
