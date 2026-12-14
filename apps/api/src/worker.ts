@@ -3,7 +3,7 @@ import { AuthLimiter } from "./auth/limiter-object.js";
 import { type RateLimiter } from "./auth/limits.js";
 import { resendMailer } from "./auth/mail.js";
 import { handleAuth, isAuthPath, type AuthDeps } from "./auth/routes.js";
-import { handleApiRequest } from "./handler.js";
+import { handleDataRequest, isDataPath } from "./data/routes.js";
 import { type SqlDatabase } from "./sql.js";
 
 export { AuthLimiter };
@@ -48,14 +48,17 @@ export function authDeps(env: Env, ctx: ExecutionContextLike, request: Request):
 }
 
 /**
- * The data API Worker: the auth and admin routes (ADR 0018, ADR 0153) and the read route of the
- * thin slice (ADR 0058). Local and preview only until the staging decision (OQ-035).
+ * The data API Worker: the auth and admin routes (ADR 0018, ADR 0153) and the data API for signed-in
+ * users (ADR 0155). Local and preview only until the staging decision (OQ-035).
  */
 export default {
   fetch(request: Request, env: Env, ctx: ExecutionContextLike): Promise<Response> {
     if (isAuthPath(new URL(request.url).pathname)) {
       return handleAuth(request, authDeps(env, ctx, request));
     }
-    return handleApiRequest(env.DB, request);
+    if (isDataPath(new URL(request.url).pathname)) {
+      return handleDataRequest(request, authDeps(env, ctx, request));
+    }
+    return Promise.resolve(new Response(null, { status: 404 }));
   },
 };

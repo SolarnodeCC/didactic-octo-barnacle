@@ -186,3 +186,7 @@ Migration 0026 is `infrastructure/cloudflare/migrations/0026_accounts.sql` (ADR 
 ## Migration 0027: account email delivery
 
 Migration 0027 is `infrastructure/cloudflare/migrations/0027_account_email_delivery.sql` (ADR 0154; REQ-ACC-007). It adds `delivery_email_id` and `delivery_state` (`sent`, `failed`, `bounced`, or `complained`) to `invitation`, with an index on the email ID, and `account_webhook_event`, the IDs of Resend webhook deliveries already handled, which holds no email address. It is expand-only.
+
+## Migration 0028: score review
+
+Migration 0028 is `infrastructure/cloudflare/migrations/0028_score_review.sql` (ADR 0155; REQ-SCORE-007, REQ-API-004). It adds `score_review`: one row per review, with the organization key, the opportunity, the score it applies to, the user (cleared when the account is deleted), the state (`confirmed` or `disputed`), a reason of at most 500 characters that a dispute requires, and the time. Its indexes serve the review state per score and the history per opportunity. It also adds `opportunity_status_score_idx` on `opportunity (pipeline_status, current_score_id)`. It is expand-only.

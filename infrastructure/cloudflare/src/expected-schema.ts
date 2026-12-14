@@ -454,4 +454,17 @@ export const EXPECTED_PHASE2_TABLES: ExpectedTable[] = [
     ],
   },
   { name: "account_webhook_event", columns: ["id", "type", "received_at"] },
+  {
+    name: "score_review",
+    columns: [
+      "id",
+      "organization_id",
+      "opportunity_id",
+      "score_id",
+      "user_id",
+      "state",
+      "reason",
+      "created_at",
+    ],
+  },
 ];
