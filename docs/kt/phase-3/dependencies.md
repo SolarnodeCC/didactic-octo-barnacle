@@ -2,7 +2,7 @@
 title: Phase 3 dependencies
 owner: "@SolarnodeCC"
 status: approved
-last_reviewed: 2026-12-06
+last_reviewed: 2026-12-14
 related: [REQ-AGENT-013, REQ-TEST-005]
 ---
 
@@ -18,7 +18,7 @@ Phase 3 starts only when every gate below is closed ([Definition of Ready](../ro
 | OQ-033: search provider | Closed: Tavily, without a benchmark (ADR 0126) | `@SolarnodeCC` | closed 2026-11-28 | ADR 0126 |
 | OQ-036: models for the remaining agents | Answered for Relevance (ADR 0106), Problem Discovery (ADR 0111), and Research Analyst (ADR 0137). Market Analysis, Competition, and Startup Generator run on DeepSeek provisionally (ADR 0134) until their benchmark rounds, which wait for the owner's label review | AI engineering lead | one week after the label review | Benchmark ADRs on the golden sets |
 | OQ-020: judges | Closed: Problem Discovery and Startup Generator have report-only judges and pass on code checks (ADR 0111, ADR 0138); Market Analysis and Competition have no judge (ADR 0129) | AI engineering lead | closed 2026-12-05 | ADR 0111, ADR 0129, ADR 0138 |
-| Golden sets and thresholds | All six sets and thresholds are written. Research Analyst, Problem Discovery, and Relevance are confirmed (ADR 0099, ADR 0108); Market Analysis, Competition (ADR 0129, ADR 0130), and Startup Generator (ADR 0138) are drafted by Claude and wait for the owner's review | `@SolarnodeCC` | 2026-12-11 | Entries confirmed by the owner, with thresholds written before the first run (REQ-TEST-005) |
+| Golden sets and thresholds | All six sets and thresholds are written. Research Analyst, Problem Discovery, and Relevance are confirmed (ADR 0099, ADR 0108); Market Analysis, Competition (ADR 0129, ADR 0130), and Startup Generator (ADR 0138), drafted by Claude, were confirmed by the owner on 2026-12-14 without changes | `@SolarnodeCC` | 2026-12-11 | Entries confirmed by the owner, with thresholds written before the first run (REQ-TEST-005) |
 | Requirement and agent documents approved | The agent requirements are split by topic (2026-12-06); the six analysis agent documents and the phase 3 plan files are re-reviewed against ADRs 0093 to 0138 in WP0 | Product owner | 2026-12-09 | WP0: the plan and agent documents `approved` |
 | Cost target | At most EUR 2 per complete opportunity until the calibrated budget ([overview](../overview.md#success-measures), ADR 0023). Phase 2 measured EUR 0.0073 per candidate ([ingestion scope](../data-sources/ingestion-scope.md#measured-cost-in-phase-2)); the six agents are not measured yet | Lead engineer | the WP9 run | The measured phase 2 cost and the WP9 run |
 
