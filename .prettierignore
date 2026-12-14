@@ -3,6 +3,9 @@ node_modules
 dist
 coverage
 .wrangler
+.next
+.open-next
+next-env.d.ts
 *.md
 
 .claude/

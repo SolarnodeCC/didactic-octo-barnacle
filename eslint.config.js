@@ -10,6 +10,9 @@ export default tseslint.config(
       "**/dist/**",
       "**/coverage/**",
       "**/.wrangler/**",
+      "apps/dashboard/.next/**",
+      "apps/dashboard/.open-next/**",
+      "apps/dashboard/next-env.d.ts",
       "pnpm-lock.yaml",
     ],
   },
@@ -33,8 +36,9 @@ export default tseslint.config(
     },
   },
   {
-    // The owner review tool's single-page app runs in the browser (ADR 0115).
-    files: ["apps/review/web/**/*.{ts,tsx}"],
+    // The owner review tool's single-page app (ADR 0115) and the dashboard's client components
+    // (ADR 0159) run in the browser.
+    files: ["apps/review/web/**/*.{ts,tsx}", "apps/dashboard/src/**/*.{ts,tsx}"],
     languageOptions: {
       globals: {
         ...globals.browser,

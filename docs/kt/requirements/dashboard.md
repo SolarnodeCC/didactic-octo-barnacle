@@ -58,7 +58,7 @@ The dashboard is usable with a keyboard and a screen reader.
 
 - Phase: 4
 - Priority: should
-- Status: planned
+- Status: in-progress
 - Source: KT review of non-functional requirements
 - Acceptance criteria:
   1. The flows in REQ-DASH-001 and REQ-DASH-002, and the sign-in, create-account, and settings flows (REQ-ACC-003, REQ-ACC-004, REQ-ACC-010), have no WCAG 2.2 level A or AA violations in an automated accessibility check.
@@ -216,7 +216,7 @@ Errors and expired sessions are handled the same way on every page.
 
 - Phase: 4
 - Priority: must
-- Status: planned
+- Status: in-progress
 - Source: [screen specification](../ux/screens.md) for error states
 - Depends on: REQ-NFR-007
 - Acceptance criteria:

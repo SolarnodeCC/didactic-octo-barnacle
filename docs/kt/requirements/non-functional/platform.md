@@ -28,7 +28,7 @@ The dashboard is deployed on Cloudflare Workers through the OpenNext adapter (AD
 
 - Phase: 4
 - Priority: must
-- Status: planned
+- Status: in-progress
 - Source: REQ-NFR-002, ADR 0012, ADR 0052
 - Depends on: REQ-NFR-002
 - Acceptance criteria:

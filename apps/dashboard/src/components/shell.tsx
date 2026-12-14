@@ -1,0 +1,49 @@
+import { type ReactNode } from "react";
+import { type SignedInUser } from "../lib/me";
+import { SignOutButton } from "./sign-out-button";
+
+/** The frame of every page: a skip link, the site name, and the main landmark. */
+export function Frame({ children, header }: { children: ReactNode; header?: ReactNode }) {
+  return (
+    <>
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:bg-white focus:p-2"
+      >
+        Skip to content
+      </a>
+      <header className="border-b border-line bg-white">
+        <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-4 px-6 py-3">
+          <a href="/" className="font-display text-xl text-ink">
+            Research Opportunities
+          </a>
+          {header}
+        </div>
+      </header>
+      <main id="main" tabIndex={-1} className="pb-16">
+        {children}
+      </main>
+    </>
+  );
+}
+
+/**
+ * The signed-in shell (REQ-DASH-001): navigation and the account menu. The user's name is
+ * text a person typed, so it is rendered as text like any other.
+ */
+export function SignedInShell({ me, children }: { me: SignedInUser; children: ReactNode }) {
+  return (
+    <Frame
+      header={
+        <nav aria-label="Account" className="flex items-center gap-4">
+          <span className="text-sm text-muted">
+            <span className="break-anywhere">{me.User.Name}</span> · {me.User.Role}
+          </span>
+          <SignOutButton />
+        </nav>
+      }
+    >
+      {children}
+    </Frame>
+  );
+}
