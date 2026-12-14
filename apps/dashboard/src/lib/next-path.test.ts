@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { safeNextPath, signInPath } from "./next-path";
 
-describe("safeNextPath", () => {
+describe("REQ-DASH-014: safeNextPath", () => {
   it("REQ-DASH-014 AC2: keeps a path of this site with its query", () => {
     expect(safeNextPath("/opportunities?band=High")).toBe("/opportunities?band=High");
     expect(safeNextPath("/")).toBe("/");
@@ -30,7 +30,7 @@ describe("safeNextPath", () => {
   });
 });
 
-describe("signInPath", () => {
+describe("REQ-DASH-014: signInPath", () => {
   it("REQ-DASH-014 AC2: carries the requested page and whether the session ended", () => {
     expect(signInPath("/opportunities?band=High", true)).toBe(
       "/sign-in?expired=1&next=%2Fopportunities%3Fband%3DHigh",

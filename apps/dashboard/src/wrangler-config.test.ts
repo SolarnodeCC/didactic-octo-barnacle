@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 const wrangler = readFileSync(new URL("../wrangler.toml", import.meta.url), "utf8");
 
-describe("dashboard Worker configuration (ADR 0012, ADR 0159)", () => {
+describe("REQ-NFR-022: dashboard Worker configuration (ADR 0012, ADR 0159)", () => {
   it("REQ-NFR-022 AC1: runs the OpenNext build behind the Worker edge, with its assets", () => {
     expect(wrangler).toMatch(/^main = "worker\.js"$/m);
     expect(wrangler).toMatch(/^\[assets\]\ndirectory = "\.open-next\/assets"$/m);

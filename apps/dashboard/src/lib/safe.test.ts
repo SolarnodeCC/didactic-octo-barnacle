@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { EXTERNAL_LINK_REL, safeHttpsUrl } from "./safe";
 
-describe("safeHttpsUrl", () => {
+describe("REQ-NFR-013: safeHttpsUrl", () => {
   it("REQ-NFR-013 AC2: links only an absolute https URL", () => {
     expect(safeHttpsUrl("https://example.com/a?b=1")).toBe("https://example.com/a?b=1");
     expect(safeHttpsUrl("  https://example.com  ")).toBe("https://example.com/");

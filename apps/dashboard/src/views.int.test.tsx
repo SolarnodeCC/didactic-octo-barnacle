@@ -59,7 +59,7 @@ const VIEWS: [string, ReactElement][] = [
   ["error", <ErrorView key="error" reference="ref_123" />],
 ];
 
-describe("dashboard views", () => {
+describe("REQ-DASH-006, REQ-NFR-013: dashboard views", () => {
   it.each(VIEWS)(
     "REQ-DASH-006 AC1: the %s page has no WCAG 2.2 A or AA violation",
     async (_name, view) => {

@@ -26,7 +26,7 @@ const USER = {
   },
 };
 
-describe("readSession", () => {
+describe("REQ-ACC-010: readSession", () => {
   it("REQ-ACC-010: reads the signed-in user with the browser's cookie only", async () => {
     const api = port(Response.json(USER));
     const session = await readSession(api, "__Host-session=s");

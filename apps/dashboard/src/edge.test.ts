@@ -24,7 +24,7 @@ function setup() {
   return { env, render, apiRequests, pageRequests };
 }
 
-describe("dashboard edge", () => {
+describe("REQ-NFR-013, REQ-NFR-014: dashboard edge", () => {
   it("REQ-NFR-013 AC3: every page gets the security headers and a fresh script nonce", async () => {
     const { env, render, pageRequests } = setup();
     const first = await handle(new Request(`${SITE}/sign-in`), env, render);

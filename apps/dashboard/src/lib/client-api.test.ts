@@ -12,7 +12,7 @@ function fakeFetch(answers: Response[]) {
   return { fetcher, calls };
 }
 
-describe("callApi", () => {
+describe("REQ-NFR-014: callApi", () => {
   it("REQ-NFR-014: sends the CSRF token from /auth/csrf in X-CSRF-Token", async () => {
     const { fetcher, calls } = fakeFetch([
       Response.json({ Token: "tok" }),
