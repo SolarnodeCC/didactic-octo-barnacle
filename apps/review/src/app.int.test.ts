@@ -1,6 +1,7 @@
 import {
   type CurrentVerdict,
   type ReviewDetailResponse,
+  type ReviewInsightsResponse,
   type ReviewListResponse,
   type ReviewStatsResponse,
 } from "@roi/models";
@@ -549,5 +550,145 @@ describe("REQ-REV-004: summary and export", () => {
       .map((line) => JSON.parse(line) as { Verdict: string; PromptVersion: string });
     expect(lines.map((line) => line.Verdict)).toEqual(["unsure", "correct"]);
     expect(lines[0]).toMatchObject({ PromptVersion: "triage-v1", PublicationId: "pub-1" });
+  });
+});
+
+describe("REQ-REV-010: review insights", () => {
+  let fixture: Fixture;
+  beforeEach(() => {
+    fixture = setup();
+    seed(fixture.Raw);
+  });
+
+  it("REQ-REV-010: AC1 shows agreement per week, step, prompt version, and stratum; AC2 counts error tags with example publications", async () => {
+    fixture.Raw.prepare(
+      "INSERT INTO review_sample (day, publication_id, stratum, position, created_at) VALUES (?, ?, ?, 0, ?)",
+    ).run("2026-11-24", "pub-2", "borderline", "2026-11-24T06:00:00.000Z");
+    const verdicts = [
+      // Replaced by the next verdict: its tag no longer counts.
+      {
+        TargetKind: "triage",
+        TargetId: "triage-pub-1",
+        Verdict: "incorrect",
+        Tags: ["wrong-signal"],
+      },
+      {
+        TargetKind: "triage",
+        TargetId: "triage-pub-1",
+        Verdict: "incorrect",
+        Tags: ["should-reject"],
+      },
+      {
+        TargetKind: "triage",
+        TargetId: "triage-pub-2",
+        Verdict: "incorrect",
+        Tags: ["should-accept"],
+      },
+      {
+        TargetKind: "triage",
+        TargetId: "triage-pub-3",
+        Verdict: "unsure",
+        Tags: ["should-accept"],
+      },
+      {
+        TargetKind: "candidate",
+        TargetId: "cand-pub-1-1",
+        Verdict: "incorrect",
+        Tags: ["overstated"],
+      },
+    ];
+    for (const verdict of verdicts) {
+      expect((await handleApi(post("/api/review/verdicts", verdict), fixture.Deps)).status).toBe(
+        201,
+      );
+    }
+    const response = await handleApi(get("/api/review/insights"), fixture.Deps);
+    expect(response.status).toBe(200);
+    const body = (await response.json()) as ReviewInsightsResponse;
+    const week = "2026-11-23";
+    expect(body.Agreement).toEqual([
+      {
+        Week: week,
+        TargetKind: "triage",
+        PromptVersion: "triage-v1",
+        Stratum: null,
+        Correct: 0,
+        Incorrect: 1,
+        Unsure: 0,
+        Agreement: 0,
+      },
+      {
+        Week: week,
+        TargetKind: "triage",
+        PromptVersion: "triage-v1",
+        Stratum: "borderline",
+        Correct: 0,
+        Incorrect: 1,
+        Unsure: 0,
+        Agreement: 0,
+      },
+      {
+        Week: week,
+        TargetKind: "triage",
+        PromptVersion: "triage-v2",
+        Stratum: null,
+        Correct: 0,
+        Incorrect: 0,
+        Unsure: 1,
+        Agreement: null,
+      },
+      {
+        Week: week,
+        TargetKind: "candidate",
+        PromptVersion: "extraction-v1",
+        Stratum: null,
+        Correct: 0,
+        Incorrect: 1,
+        Unsure: 0,
+        Agreement: 0,
+      },
+    ]);
+    expect(
+      body.Tags.map((row) => [
+        row.TargetKind,
+        row.PromptVersion,
+        row.Tag,
+        row.Count,
+        row.Examples.map((example) => example.PublicationId),
+      ]),
+    ).toEqual([
+      ["triage", "triage-v1", "should-accept", 1, ["pub-2"]],
+      ["triage", "triage-v1", "should-reject", 1, ["pub-1"]],
+      ["triage", "triage-v2", "should-accept", 1, ["pub-3"]],
+      ["candidate", "extraction-v1", "overstated", 1, ["pub-1"]],
+    ]);
+  });
+
+  it("REQ-REV-010: AC2 keeps at most three example publications per tag", async () => {
+    for (let n = 4; n <= 7; n += 1) {
+      const id = insertPublication(fixture.Raw, n);
+      insertTriage(fixture.Raw, id, { Accepted: false, CreatedAt: `2026-11-1${n}T08:00:00.000Z` });
+    }
+    for (const n of [1, 2, 4, 5, 6, 7]) {
+      await handleApi(
+        post("/api/review/verdicts", {
+          TargetKind: "triage",
+          TargetId: `triage-pub-${n}`,
+          Verdict: "incorrect",
+          Tags: ["wrong-signal"],
+        }),
+        fixture.Deps,
+      );
+    }
+    const body = (await (
+      await handleApi(get("/api/review/insights"), fixture.Deps)
+    ).json()) as ReviewInsightsResponse;
+    const row = body.Tags.find((tag) => tag.Tag === "wrong-signal");
+    expect(row?.Count).toBe(6);
+    expect(row?.Examples.map((example) => example.PublicationId)).toEqual([
+      "pub-7",
+      "pub-6",
+      "pub-5",
+    ]);
   });
 });
