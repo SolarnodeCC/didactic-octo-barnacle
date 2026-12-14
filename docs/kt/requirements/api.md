@@ -44,11 +44,11 @@ Request and response shapes are defined once and versioned.
 
 - Phase: 4
 - Priority: must
-- Status: planned
+- Status: in-progress
 - Source: test strategy (API contract tests)
 - Acceptance criteria:
   1. Request and response schemas live in `packages/models` and are used by the API and the dashboard.
-  2. Errors use one documented error shape: `{ error: { code, message, referenceId } }` with a stable `code` per case and no stack trace.
+  2. Errors use one documented error shape: `{ Error: { Code, Message, ReferenceId } }` (PascalCase, ADR 0153, ADR 0158) with a stable `Code` per case and no stack trace.
   3. A breaking change gets a new API version; the previous version keeps working until the dashboard no longer uses it.
 - Verification: contract test
 

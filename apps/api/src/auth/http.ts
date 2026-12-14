@@ -1,3 +1,5 @@
+import { type ApiErrorCode } from "@roi/models";
+
 import { type z } from "zod";
 
 import { CSRF_COOKIE, readCookie } from "./cookies.js";
@@ -16,17 +18,7 @@ export const HEADERS: Readonly<Record<string, string>> = {
 };
 
 /** The error codes of [api routes](docs/kt/architecture/api-routes.md#error-codes). */
-export type ErrorCode =
-  | "unauthorized"
-  | "forbidden"
-  | "not_found"
-  | "validation_error"
-  | "conflict"
-  | "rate_limited"
-  | "gone"
-  | "method_not_allowed"
-  | "unavailable"
-  | "internal_error";
+export type ErrorCode = ApiErrorCode;
 
 export const STATUS: Record<ErrorCode, number> = {
   unauthorized: 401,
@@ -47,8 +39,16 @@ export function json(body: unknown, status = 200, cookies: string[] = []): Respo
   return new Response(body === null ? null : JSON.stringify(body), { status, headers });
 }
 
-export function fail(code: ErrorCode, message: string): Response {
-  return json({ Error: { Code: code, Message: message } }, STATUS[code]);
+/**
+ * The one error response (REQ-API-003 AC2): a stable code, a message, and a reference ID. A
+ * server error passes the reference it logged, so a report can be matched to the log line.
+ */
+export function fail(
+  code: ErrorCode,
+  message: string,
+  referenceId: string = crypto.randomUUID(),
+): Response {
+  return json({ Error: { Code: code, Message: message, ReferenceId: referenceId } }, STATUS[code]);
 }
 
 export const GENERIC_SIGN_IN = {

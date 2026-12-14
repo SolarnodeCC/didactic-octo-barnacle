@@ -283,8 +283,9 @@ export async function handleDataRequest(request: Request, deps: DataDeps): Promi
       caught instanceof InvalidStoredScoreDetail ||
       caught instanceof InvalidStoredExportLine
     ) {
-      deps.Log("api.invalid_stored_data", { Reason: caught.message });
-      return fail("internal_error", "stored data does not match the contract");
+      const reference = deps.NewId();
+      deps.Log("api.invalid_stored_data", { Reason: caught.message, ReferenceId: reference });
+      return fail("internal_error", "stored data does not match the contract", reference);
     }
     throw caught;
   }

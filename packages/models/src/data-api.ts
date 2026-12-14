@@ -1,12 +1,7 @@
 import { z } from "zod";
 
-import { IndustrySchema, type Industry } from "./agent-contract.js";
-import {
-  OpportunityDetailSchema,
-  ScoreBandSchema,
-  type ScoreBand,
-  type ScoreCategories,
-} from "./opportunity.js";
+import { IndustrySchema } from "./agent-contract.js";
+import { OpportunityDetailSchema, ScoreBandSchema, ScoreCategoriesSchema } from "./opportunity.js";
 
 /**
  * The versioned data API (REQ-API-001, REQ-API-002, REQ-API-004, REQ-API-003, REQ-DASH-004,
@@ -60,33 +55,73 @@ export const SearchOpportunitiesQuerySchema = ListOpportunitiesQuerySchema.exten
 export type SearchOpportunitiesQuery = z.infer<typeof SearchOpportunitiesQuerySchema>;
 
 /** One opportunity in the ranked list: no readiness, evidence level, or brief (ADR 0040). */
-export type OpportunityListItem = {
-  Id: string;
-  /** The finding the opportunity was built on. */
-  Title: string;
-  StartupName: string | null;
-  Industries: Industry[];
-  Score: number;
-  Band: ScoreBand;
-  Categories: ScoreCategories;
-  ReviewState: ReviewState;
-  DecisionStatus: DecisionFilter;
-  Publication: { Id: string; Title: string; PublishedAt: string | null };
-};
+export const OpportunityListItemSchema = z
+  .object({
+    Id: z.string().min(1),
+    /** The finding the opportunity was built on. */
+    Title: z.string().min(1),
+    StartupName: z.string().min(1).nullable(),
+    Industries: z.array(IndustrySchema),
+    Score: z.number().int().min(0).max(100),
+    Band: ScoreBandSchema,
+    Categories: ScoreCategoriesSchema,
+    ReviewState: ReviewStateSchema,
+    DecisionStatus: DecisionFilterSchema,
+    Publication: z
+      .object({ Id: z.string().min(1), Title: z.string().min(1), PublishedAt: z.string().nullable() })
+      .strict(),
+  })
+  .strict();
+export type OpportunityListItem = z.infer<typeof OpportunityListItemSchema>;
 
 /** A search result: a list item with the similarity of its publication to the query. */
-export type OpportunitySearchItem = OpportunityListItem & { Similarity: number };
+export const OpportunitySearchItemSchema = OpportunityListItemSchema.extend({
+  Similarity: z.number(),
+}).strict();
+export type OpportunitySearchItem = z.infer<typeof OpportunitySearchItemSchema>;
 
-export type OpportunitySearchResponse = {
-  Items: OpportunitySearchItem[];
-  NextCursor: string | null;
-};
+export const OpportunitySearchResponseSchema = z
+  .object({ Items: z.array(OpportunitySearchItemSchema), NextCursor: z.string().nullable() })
+  .strict();
+export type OpportunitySearchResponse = z.infer<typeof OpportunitySearchResponseSchema>;
 
-export type OpportunityListResponse = {
-  Items: OpportunityListItem[];
-  /** Pass as `cursor` for the next page; null on the last page. */
-  NextCursor: string | null;
-};
+export const OpportunityListResponseSchema = z
+  .object({
+    Items: z.array(OpportunityListItemSchema),
+    /** Pass as `cursor` for the next page; null on the last page. */
+    NextCursor: z.string().nullable(),
+  })
+  .strict();
+export type OpportunityListResponse = z.infer<typeof OpportunityListResponseSchema>;
+
+/**
+ * The one error shape of the API (REQ-API-003 AC2, ADR 0158): a stable code, a message for
+ * people, and a reference that the server logs with a server error. Never a stack trace.
+ */
+export const ApiErrorSchema = z
+  .object({
+    Error: z
+      .object({
+        Code: z.enum([
+          "unauthorized",
+          "forbidden",
+          "not_found",
+          "validation_error",
+          "conflict",
+          "rate_limited",
+          "gone",
+          "method_not_allowed",
+          "unavailable",
+          "internal_error",
+        ]),
+        Message: z.string().min(1).max(300),
+        ReferenceId: z.string().min(1).max(100),
+      })
+      .strict(),
+  })
+  .strict();
+export type ApiError = z.infer<typeof ApiErrorSchema>;
+export type ApiErrorCode = ApiError["Error"]["Code"];
 
 /** `POST /api/v1/opportunities/:id/reviews` (REQ-API-004, REQ-SCORE-007 AC2). */
 export const CreateScoreReviewRequestSchema = z
@@ -231,3 +266,6 @@ export const CalibrationExportLineSchema = z
   })
   .strict();
 export type CalibrationExportLine = z.infer<typeof CalibrationExportLineSchema>;
+
+/** The version prefix of the data API; a breaking change gets a new one (REQ-API-003 AC3). */
+export const DATA_API_VERSION = "v1";
