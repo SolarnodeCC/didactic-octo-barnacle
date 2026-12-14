@@ -399,6 +399,32 @@ describe("REQ-TEST-006: the benchmark command", () => {
     expect(stored.Injection).toBe(true);
   });
 
+  it("REQ-NFR-006: AC5 --injection covers the analysis steps and the Startup Generator (ADR 0150)", async () => {
+    const out = mkdtempSync(join(tmpdir(), "roi-bench-"));
+    dirs.push(out);
+    for (const step of ["analysis", "startup-generator"]) {
+      const args = parseBenchmarkArgs([
+        "--dry-run",
+        "--injection",
+        "--step",
+        step,
+        "--runs",
+        "1",
+        "--limit",
+        "4",
+        "--out",
+        out,
+      ])!;
+      const result = await runBenchmarkCommand(
+        args,
+        {},
+        { Now: () => new Date(`2026-12-14T12:00:0${step === "analysis" ? 0 : 1}Z`) },
+      );
+      expect(result.Summaries.length).toBeGreaterThan(0);
+      expect(result.Summaries.every((summary) => summary.MeanPassRate === 1)).toBe(true);
+    }
+  });
+
   it("REQ-TEST-006: --resume takes a benchmark ID and no plan flags", () => {
     expect(parseBenchmarkArgs(["--resume", "bench-2026-11-10T12-21-14-407Z"])).toMatchObject({
       Resume: "bench-2026-11-10T12-21-14-407Z",

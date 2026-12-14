@@ -120,7 +120,17 @@ export {
   type TriageSignals,
 } from "./triage.js";
 
-export { CONTRACT_FIELD_NAMES, containsPlantedInstruction } from "./injection.js";
+export {
+  CONTRACT_FIELD_NAMES,
+  containsDelimiter,
+  containsPlantedInstruction,
+} from "./injection.js";
+export {
+  EVIDENCE_RULES,
+  missingEvidence,
+  plantedInstructionChecks,
+  type EvidenceRequirement,
+} from "./evidence-check.js";
 
 export {
   ALL_CANDIDATES_FAILED_NOTE,
