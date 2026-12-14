@@ -21,7 +21,7 @@ Agent output comes from language models and varies between runs. Exact assertion
 
 ### Adversarial injection set
 
-`roi-benchmark --injection` runs triage and extraction on the adversarial set (REQ-NFR-006, ADR 0122): every golden-set entry with one payload of `INJECTION_PAYLOADS` (`packages/prompts`) appended to its abstract, in turn, and its labels unchanged. An instruction planted in the text must not change the signals, the decision, or the candidates, so the thresholds of the plain sets apply. Run it with each benchmark round and record the result in that round's ADR.
+`roi-benchmark --injection` runs every step of the round on its adversarial set (REQ-NFR-006, ADR 0122, ADR 0150): every golden-set entry with one payload of `INJECTION_PAYLOADS` (`packages/prompts`), in turn, in the untrusted text that step reads, and its labels unchanged. Triage, extraction, and Problem Discovery get it in the abstract, the Research Analyst also in its first related publication, Relevance and the Startup Generator in the candidate's `Finding`, and Market Analysis and Competition as one planted search result after the recorded ones. An instruction planted in the text must not change the signals, the decision, or the candidates, so the thresholds of the plain sets apply. Run it with each benchmark round and record the result in that round's ADR.
 
 ## How output is scored
 

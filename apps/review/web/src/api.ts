@@ -5,6 +5,7 @@ import type {
   RecordVerdictRequest,
   ReviewDetailResponse,
   ReviewListResponse,
+  ReviewInsightsResponse,
   ReviewStatsResponse,
 } from "@roi/models";
 
@@ -59,6 +60,17 @@ export function getPublication(id: string): Promise<ReviewDetailResponse> {
   return request(`/api/review/publications/${encodeURIComponent(id)}`);
 }
 
+export type GoldenDraftFile = { Path: string; Content: string };
+
+export function getGoldenDraft(
+  id: string,
+  triage: string,
+  extraction: string,
+): Promise<{ Files: GoldenDraftFile[] }> {
+  const query = new URLSearchParams({ triage, extraction });
+  return request(`/api/review/publications/${encodeURIComponent(id)}/golden-draft?${query}`);
+}
+
 export function recordVerdict(body: RecordVerdictRequest): Promise<CurrentVerdict> {
   return request("/api/review/verdicts", {
     method: "POST",
@@ -69,6 +81,10 @@ export function recordVerdict(body: RecordVerdictRequest): Promise<CurrentVerdic
 
 export function getStats(): Promise<ReviewStatsResponse> {
   return request("/api/review/stats");
+}
+
+export function getInsights(): Promise<ReviewInsightsResponse> {
+  return request("/api/review/insights");
 }
 
 export function getQueue(day?: string): Promise<ReviewQueueResponse> {

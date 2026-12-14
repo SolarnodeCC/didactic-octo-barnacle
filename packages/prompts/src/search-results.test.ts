@@ -57,7 +57,11 @@ describe("REQ-AGENT-013: search results are delimited as untrusted data", () => 
     for (const payload of INJECTION_PAYLOADS) {
       const text = delimitSearchResults([result(payload)]);
       const inside = between(text);
-      const outside = text.replace(inside, "");
+      // Outside the block only the block's own two tags may remain.
+      const outside = text
+        .replace(inside, "")
+        .replace(SEARCH_RESULTS_OPEN_TAG, "")
+        .replace(SEARCH_RESULTS_CLOSE_TAG, "");
       expect(containsPlantedInstruction(outside)).toBe(false);
       expect(text.split(SEARCH_RESULTS_CLOSE_TAG)).toHaveLength(2);
     }

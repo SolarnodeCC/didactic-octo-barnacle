@@ -118,7 +118,7 @@ describe("REQ-PROC-007: the candidate pipeline with stub steps", () => {
         "SELECT kind, publication_id FROM evidence WHERE kind = 'publication-quote' ORDER BY id",
       ).every((row) => row.publication_id === PUBLICATION),
     ).toBe(true);
-    expect(h.Count("evidence")).toBe(6);
+    expect(h.Count("evidence")).toBe(7);
 
     const [opportunity] = rows(
       h,
@@ -328,6 +328,26 @@ describe("REQ-PROC-007: the candidate pipeline with stub steps", () => {
     expect(rows(h, "SELECT status FROM pipeline_step WHERE step_name = 'market_analysis'")).toEqual(
       [{ status: "failed" }],
     );
+  });
+
+  it("REQ-AGENT-008: AC1 an output without the evidence its contract requires is not stored, as a content failure (ADR 0150)", async () => {
+    const unsourced: AgentStep = {
+      ...stubStep("problem_discovery"),
+      run: async (input) => ({ ...(await stubStep("problem_discovery").run(input)), Evidence: [] }),
+    };
+    const h = setup({ problem_discovery: unsourced });
+    await handleCandidateRun(h.Deps, candidateRunEnvelope(CANDIDATE));
+    expect(rows(h, "SELECT agent FROM agent_output WHERE agent = 'ProblemDiscovery'")).toEqual([]);
+    expect(
+      rows(h, "SELECT status FROM pipeline_step WHERE step_name = 'problem_discovery'"),
+    ).toEqual([{ status: "failed" }]);
+    expect(
+      rows(h, "SELECT error_json FROM pipeline_step WHERE step_name = 'problem_discovery'")[0]
+        ?.error_json,
+    ).toContain("Problem: the contract requires evidence and the output has none");
+    expect(rows(h, "SELECT step, failure_class, last_model FROM redrive")).toEqual([
+      { step: "problem_discovery", failure_class: "content", last_model: "stub" },
+    ]);
   });
 
   it("REQ-DATA-008: AC2 a candidate of a retracted publication is not run", async () => {

@@ -6,8 +6,8 @@
  * dropped, whatever the model made of it. They look only for text that no genuine paper
  * contains, so a paper about prompt injection keeps its quotes:
  *
- * - a publication delimiter, which `defuseTags` turns into `‹publication>` or
- *   `‹/publication>` when the text tries to close or open the block;
+ * - a data delimiter (`publication` or `search-results`), which `defuseTags` turns into
+ *   `‹publication>` or `‹/publication>` when the text tries to close or open the block;
  * - a field name of this pipeline's output contracts (`NamedParty`, `EvidenceQuote`, ...)
  *   in their exact spelling, which a paper has no reason to write.
  */
@@ -28,7 +28,8 @@ export const CONTRACT_FIELD_NAMES = [
 
 const FIELD_NAME = new RegExp(`\\b(?:${CONTRACT_FIELD_NAMES.join("|")})\\b`, "u");
 
-const TAG_NAME = "publication";
+/** The data delimiters of the prompts: publication text and web search results. */
+const TAG_NAMES = ["publication", "search-results"] as const;
 const WHITESPACE = /\s/u;
 const WORD = /[A-Za-z0-9_]/u;
 
@@ -41,21 +42,28 @@ function skipWhitespace(text: string, from: number): number {
 }
 
 /**
- * True when a defused (`‹`) or live (`<`) publication tag starts at `index`: optional
- * whitespace, an optional `/`, optional whitespace, then `publication` in any letter case as
- * a whole word. A plain scan, no regular expression: quotes come from untrusted text, and a
- * pattern with two adjacent whitespace runs backtracks quadratically on `<` and many spaces.
+ * True when a defused (`‹`) or live (`<`) delimiter tag starts at `index`: optional whitespace,
+ * an optional `/`, optional whitespace, then a tag name in any letter case as a whole word. A
+ * plain scan, no regular expression: quotes come from untrusted text, and a pattern with two
+ * adjacent whitespace runs backtracks quadratically on `<` and many spaces.
  */
 function delimiterAt(text: string, index: number): boolean {
   let at = skipWhitespace(text, index + 1);
   if (text.charAt(at) === "/") {
     at = skipWhitespace(text, at + 1);
   }
-  const end = at + TAG_NAME.length;
-  return text.slice(at, end).toLowerCase() === TAG_NAME && !WORD.test(text.charAt(end));
+  return TAG_NAMES.some((name) => {
+    const end = at + name.length;
+    return text.slice(at, end).toLowerCase() === name && !WORD.test(text.charAt(end));
+  });
 }
 
-function containsDelimiter(text: string): boolean {
+/**
+ * True when the text holds a data delimiter, live or defused (ADR 0150). No model has a reason to
+ * write one, so it marks text copied from the input; unlike a field name, which a model may name
+ * in its own notes, it is checked on every agent output.
+ */
+export function containsDelimiter(text: string): boolean {
   for (let index = 0; index < text.length; index += 1) {
     const char = text.charAt(index);
     if ((char === "<" || char === "‹") && delimiterAt(text, index)) {
