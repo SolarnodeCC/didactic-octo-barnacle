@@ -22,7 +22,7 @@ REQ-DASH-011 asks Home to show what was scored since the user's last visit, how 
 2. **Counts.** "Scored since the last visit" counts complete opportunities whose current score was created after the last visit, so a rescore counts as newly scored. High or Exceptional is the band of that score. Hidden and incomplete opportunities never count, and the total counts complete opportunities with a current score.
 3. **Top.** The top five come from the ranked list, with its order and its fields.
 4. **Data update.** The latest completed data update is the end time of the latest daily processing run that succeeded or ended `partial`; a running or failed run and other run kinds do not count.
-5. **Page.** The dashboard's `/` shows the figures, the latest update, and the top five with links to the list and the priority matrix. A first visit shows the total only, with a note that later visits show what is new; a system without scored opportunities shows an explanation instead of zeros.
+5. **Page.** The dashboard's `/` shows the figures as one plain row without card wrappers (ADR 0024), the latest update, and the top five with links to the list and the priority matrix. A first visit shows the total only, with a note that later visits show what is new; a system without scored opportunities shows an explanation instead of zeros.
 
 ## Consequences
 

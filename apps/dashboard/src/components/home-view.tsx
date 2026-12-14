@@ -12,9 +12,10 @@ import { type SignedInUser } from "../lib/me";
  * system without scored opportunities explains why there is nothing yet.
  */
 
+/** One figure of the summary row: plain text, no card wrapper (ADR 0024). */
 function Figure({ value, label }: { value: number; label: string }) {
   return (
-    <div className="rounded border border-line bg-white p-4">
+    <div>
       <dt className="text-sm text-muted">{label}</dt>
       <dd className="font-display text-3xl text-ink">{value}</dd>
     </div>
@@ -80,7 +81,7 @@ function HomeSummary({ home }: { home: HomeResponse }) {
       ) : (
         <p className="text-ink">Since your last visit on {formatDateTime(home.LastVisitAt)}:</p>
       )}
-      <dl className="grid gap-4 sm:grid-cols-3">
+      <dl className="flex flex-wrap gap-x-12 gap-y-4 border-y border-line py-4">
         {since === null ? null : (
           <>
             <Figure value={since.Scored} label="Newly scored" />
