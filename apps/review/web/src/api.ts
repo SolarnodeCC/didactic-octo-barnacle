@@ -5,6 +5,7 @@ import type {
   RecordVerdictRequest,
   ReviewDetailResponse,
   ReviewListResponse,
+  ReviewInsightsResponse,
   ReviewStatsResponse,
 } from "@roi/models";
 
@@ -69,6 +70,10 @@ export function recordVerdict(body: RecordVerdictRequest): Promise<CurrentVerdic
 
 export function getStats(): Promise<ReviewStatsResponse> {
   return request("/api/review/stats");
+}
+
+export function getInsights(): Promise<ReviewInsightsResponse> {
+  return request("/api/review/insights");
 }
 
 export function getQueue(day?: string): Promise<ReviewQueueResponse> {

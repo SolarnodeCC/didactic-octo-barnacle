@@ -16,6 +16,7 @@ import {
   getPublication,
   listPublications,
   recordVerdict,
+  reviewInsights,
   reviewStats,
   undoVerdict,
 } from "./store.js";
@@ -157,6 +158,11 @@ export async function handleApi(request: Request, deps: AppDeps): Promise<Respon
   if (path === "/api/review/stats") {
     if (method !== "GET") return errorResponse("method-not-allowed", "use GET");
     return json({ Rows: await reviewStats(deps.Db) });
+  }
+
+  if (path === "/api/review/insights") {
+    if (method !== "GET") return errorResponse("method-not-allowed", "use GET");
+    return json(await reviewInsights(deps.Db));
   }
 
   if (path === "/api/review/export") {

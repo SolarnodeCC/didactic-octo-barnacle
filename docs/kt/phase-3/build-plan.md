@@ -89,6 +89,7 @@ Ten work packages. Each one is a pull request or a short series, and names its R
 ## WP8: Review tool extensions
 
 - Quotes shown in full-text context, review insights, and golden-set drafts from reviewed output. These moved from phase 2 by ADR 0125.
+- Review insights (REQ-REV-010) built on 2026-12-14: `GET /api/review/insights` gives agreement per week, step, prompt version, and stratum, and error tags per step and prompt version with up to three example publications; the Stats page shows both.
 - **Exit:** a corrected review exports a draft entry that passes `scripts/check-golden-sets.py`.
 
 ## WP9: Exit
