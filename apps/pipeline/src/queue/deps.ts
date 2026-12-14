@@ -168,6 +168,11 @@ export type PipelineDeps = {
     DriftBand: number;
     /** `monitor.min_daily_items`: fewest items behind a rate before it can alert. */
     MinDailyItems: number;
+    /**
+     * `monitor.min_expected_events`: fewest events a rate stands for, on the day or at its
+     * median, before it can alert (ADR 0147).
+     */
+    MinExpectedEvents: number;
     /** `monitor.near_duplicate_cosine`: publication-vector cosine for possible near-duplicates. */
     NearDuplicateCosine: number;
   };

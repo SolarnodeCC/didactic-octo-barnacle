@@ -8,4 +8,6 @@ expected:
     - "the previous pricing approach earned about 6% less profit on sales campaigns"
   customerIndustry: consumer-retail
   painLevelRange: [3, 4]
+confirmedBy: "@SolarnodeCC"
+confirmedOn: 2026-11-14
 notes: "Reviewer: Remco Oostelaar (round 3 review). Confirmed by merging this pull request. Fact review (ADR 0108), confirmed by Remco Oostelaar, 2026-11-14: 1 fact reworded as the customer's pain."

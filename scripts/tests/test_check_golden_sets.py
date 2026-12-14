@@ -13,6 +13,7 @@ TRIAGE_REJECTED = f"{EXT}/triage/gs-triage-001.yaml"
 TRIAGE_ACCEPTED = f"{EXT}/triage/gs-triage-002.yaml"
 EXTRACTION = f"{EXT}/extraction/gs-extraction-001.yaml"
 ANALYST = "agents/analysis/evals/research-analyst/gs-research-analyst-001.yaml"
+ANALYST_CONFIRMATION = 'confirmedBy: "@SolarnodeCC"\nconfirmedOn: 2026-11-13\n'
 MARKET = "agents/market/evals/market-analysis/gs-market-analysis-001.yaml"
 COMPETITION = "agents/market/evals/competition/gs-competition-001.yaml"
 STARTUP = "agents/startup/evals/startup-generator/gs-startup-generator-001.yaml"
@@ -27,28 +28,18 @@ class GoldenSetsTest(ScriptTestCase):
         self.assertIn("golden sets ok", result.stdout)
 
     def test_req_test_005_counts_an_entry_the_owner_confirmed(self) -> None:
-        self.replace(
-            ANALYST,
-            "id: gs-research-analyst-001",
-            "id: gs-research-analyst-001\nconfirmedBy: \"@SolarnodeCC\"\nconfirmedOn: 2026-12-06",
-        )
         result = self.assert_passes()
-        self.assertIn("research-analyst 1/33", result.stdout)
+        self.assertIn("research-analyst 33/33", result.stdout)
+        self.replace(ANALYST, ANALYST_CONFIRMATION, "")
+        result = self.assert_passes()
+        self.assertIn("research-analyst 32/33", result.stdout)
 
     def test_req_test_005_fails_on_a_confirmation_by_someone_else(self) -> None:
-        self.replace(
-            ANALYST,
-            "id: gs-research-analyst-001",
-            "id: gs-research-analyst-001\nconfirmedBy: claude\nconfirmedOn: 2026-12-06",
-        )
+        self.replace(ANALYST, 'confirmedBy: "@SolarnodeCC"', "confirmedBy: claude")
         self.assert_fails_with("confirmedBy must be @SolarnodeCC (ADR 0072)")
 
     def test_req_test_005_fails_on_a_confirmation_without_a_date(self) -> None:
-        self.replace(
-            ANALYST,
-            "id: gs-research-analyst-001",
-            "id: gs-research-analyst-001\nconfirmedBy: \"@SolarnodeCC\"\nconfirmedOn: soon",
-        )
+        self.replace(ANALYST, "confirmedOn: 2026-11-13", "confirmedOn: soon")
         self.assert_fails_with("confirmedOn must be an ISO date")
 
     def test_req_test_005_fails_on_an_id_that_differs_from_the_file_name(self) -> None:

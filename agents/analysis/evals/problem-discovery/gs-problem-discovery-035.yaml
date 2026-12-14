@@ -7,4 +7,6 @@ expected:
     - "rising volumes of individual case safety reports challenge expert-led causality assessment in pharmacovigilance"
   customerIndustry: life-sciences
   painLevelRange: [3, 4]
+confirmedBy: "@SolarnodeCC"
+confirmedOn: 2026-11-14
 notes: "Reviewer: Remco Oostelaar (round 3 review). Confirmed by merging this pull request. Fact review (ADR 0108), confirmed by Remco Oostelaar, 2026-11-14: 1 cause or result fact dropped."

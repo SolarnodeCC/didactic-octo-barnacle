@@ -75,12 +75,14 @@ export type ProcessingConfig = {
   /** The estimate behind the budget until a cost is measured (ADR 0032, ADR 0059). */
   BudgetEstimate: BudgetEstimate;
   /**
-   * `monitor.baseline_days`, `monitor.drift_band`, `monitor.min_daily_items`, and
-   * `monitor.near_duplicate_cosine`: the daily quality section and its drift alert (ADR 0071).
+   * `monitor.baseline_days`, `monitor.drift_band`, `monitor.min_daily_items`,
+   * `monitor.min_expected_events`, and `monitor.near_duplicate_cosine`: the daily quality
+   * section and its drift alert (ADR 0071, ADR 0147).
    */
   MonitorBaselineDays: number;
   MonitorDriftBand: number;
   MonitorMinDailyItems: number;
+  MonitorMinExpectedEvents: number;
   MonitorNearDuplicateCosine: number;
   /** `recovery.max_redrives`: re-drives of an item's failed step before it is failed-final (ADR 0063). */
   MaxRedrives: number;
@@ -166,6 +168,7 @@ export const DEFAULT_PROCESSING_CONFIG: ProcessingConfig = {
   MonitorBaselineDays: 14,
   MonitorDriftBand: 0.5,
   MonitorMinDailyItems: 20,
+  MonitorMinExpectedEvents: 5,
   MonitorNearDuplicateCosine: 0.92,
   MaxRedrives: 3,
   MaxRedrivesPerDay: 20,

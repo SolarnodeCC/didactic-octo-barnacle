@@ -8,4 +8,6 @@ expected:
     - "current shutoff planning methods incur higher operational costs"
   customerIndustry: energy-utilities
   painLevelRange: [4, 5]
+confirmedBy: "@SolarnodeCC"
+confirmedOn: 2026-11-14
 notes: "Reviewer: Remco Oostelaar (round 3 review). Confirmed by merging this pull request. Fact review (ADR 0108), confirmed by Remco Oostelaar, 2026-11-14: 1 fact reworded as the customer's pain."
