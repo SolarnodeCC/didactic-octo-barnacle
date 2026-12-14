@@ -47,6 +47,7 @@ describe("REQ-NFR-020: migrations hold columns required by packages/models", () 
       "0023_run_report_indexes.sql",
       "0024_score_model_v1.sql",
       "0025_calibration_ranking.sql",
+      "0026_accounts.sql",
     ]);
   });
 
@@ -81,6 +82,7 @@ describe("REQ-NFR-020: migrations hold columns required by packages/models", () 
       "0023_run_report_indexes.sql",
       "0024_score_model_v1.sql",
       "0025_calibration_ranking.sql",
+      "0026_accounts.sql",
     ]);
 
     for (const table of [...EXPECTED_PHASE1_TABLES, ...EXPECTED_PHASE2_TABLES]) {

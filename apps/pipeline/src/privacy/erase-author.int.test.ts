@@ -294,7 +294,7 @@ describe("REQ-NFR-016: the erasure key", () => {
 });
 
 describe("REQ-NFR-009: only public author metadata is stored", () => {
-  it("REQ-NFR-009: the only person-related columns are the name, ORCID, and affiliation, and the derived key", () => {
+  it("REQ-NFR-009: the only person-related columns are the author name, ORCID, affiliation, and derived key, and the account data of REQ-ACC-008", () => {
     const h = createHarness();
     const tables = rows(
       h,
@@ -314,6 +314,7 @@ describe("REQ-NFR-009: only public author metadata is stored", () => {
       "embedding_index.model_name": "embedding model of a Vectorize index",
       "embedding_index.vectorize_name": "Vectorize index name",
       "model_call.step_name": "pipeline step, for example triage",
+      "organization.name": "name of a customer organization, not of a person",
       "pipeline_step.step_name": "candidate Workflow step, for example research_analyst",
       "triage_decision.signal_named_party":
         "0/1 triage signal that the abstract names a customer group, never a person",
@@ -322,12 +323,16 @@ describe("REQ-NFR-009: only public author metadata is stored", () => {
       expect(found, `${column} is still in the schema`).toContain(column);
     }
     // A new person-related column has to be added here on purpose, with a reason to store it.
+    // The account columns are the user's own data, deleted with the account (REQ-ACC-008).
     expect(found.filter((column) => !(column in notPersonRelated)).sort()).toEqual([
+      "app_user.email",
+      "app_user.name",
       "author.display_name",
       "author.orcid",
       "authorship.affiliation",
       "authorship.affiliations_json",
       "authorship.author_id",
+      "invitation.email",
       "publication.title_author_key",
     ]);
   });

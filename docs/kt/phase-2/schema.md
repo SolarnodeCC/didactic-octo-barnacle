@@ -178,3 +178,7 @@ Migration 0024 is `infrastructure/cloudflare/migrations/0024_score_model_v1.sql`
 ## Migration 0025: calibration ranking
 
 Migration 0025 is `infrastructure/cloudflare/migrations/0025_calibration_ranking.sql` (ADR 0152; REQ-SCORE-006). It adds `calibration_set`, one random sample of complete opportunities whose current score is under the active score model, with `ranked_on` set when the owner finishes the ranking, and `calibration_entry`, the owner's order of the set: `position` 1 is the best, and `tied_with_previous` shares the rank of the entry before. Only the owner review tool writes them. It is expand-only.
+
+## Migration 0026: accounts
+
+Migration 0026 is `infrastructure/cloudflare/migrations/0026_accounts.sql` (ADR 0153; REQ-ACC-001 to REQ-ACC-006, REQ-NFR-018). It adds `organization` with the one row `org_default`; `app_user` (unique lower-case email, role, status, accepted terms version); `invitation` (role, inviting admin, token hash, expiry, and status `pending`, `accepted`, or `revoked`); `sign_in_link` (a one-time link of a user or of a pending invitation, with `used_at`); and `user_session` (token hash, owner, last seen, expiry, and `ended_at`). Every row carries `organization_id`, and tokens are stored only as SHA-256 hashes. Account events go to `audit_event` of migration 0006. Only `apps/api` writes these tables. It is expand-only.
