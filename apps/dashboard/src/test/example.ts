@@ -1,4 +1,6 @@
 import { readFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import {
   type AgentOutputView,
   type OpportunityDetailView,
@@ -28,7 +30,11 @@ export function exampleDetail(): OpportunityDetailView {
   const example = record(
     parse(
       readFileSync(
-        new URL("../../../../docs/kt/examples/context-switching-opportunity.yaml", import.meta.url),
+        // A path, not a URL: the integration tests run in jsdom, whose URL Node's fs refuses.
+        resolve(
+          dirname(fileURLToPath(import.meta.url)),
+          "../../../../docs/kt/examples/context-switching-opportunity.yaml",
+        ),
         "utf8",
       ),
     ),
