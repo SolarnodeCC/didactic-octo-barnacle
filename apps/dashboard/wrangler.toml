@@ -3,7 +3,7 @@
 # so that the dashboard and the API are one site and share the session cookie (ADR 0016).
 # Deployed to local and preview only until OQ-035 names the hostnames (ADR 0159).
 name = "roi-dashboard"
-main = "worker.js"
+main = "worker.ts"
 compatibility_date = "2026-10-01"
 compatibility_flags = ["nodejs_compat", "global_fetch_strictly_public"]
 

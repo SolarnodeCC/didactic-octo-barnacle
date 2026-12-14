@@ -5,7 +5,7 @@ const wrangler = readFileSync(new URL("../wrangler.toml", import.meta.url), "utf
 
 describe("REQ-NFR-022: dashboard Worker configuration (ADR 0012, ADR 0159)", () => {
   it("REQ-NFR-022 AC1: runs the OpenNext build behind the Worker edge, with its assets", () => {
-    expect(wrangler).toMatch(/^main = "worker\.js"$/m);
+    expect(wrangler).toMatch(/^main = "worker\.ts"$/m);
     expect(wrangler).toMatch(/^\[assets\]\ndirectory = "\.open-next\/assets"$/m);
     expect(wrangler).toMatch(/^compatibility_flags = \[.*"nodejs_compat".*\]$/m);
   });
