@@ -2,7 +2,7 @@
 title: Phase 3 build plan
 owner: "@SolarnodeCC"
 status: approved
-last_reviewed: 2026-12-06
+last_reviewed: 2026-12-14
 related: [REQ-AGENT-001, REQ-AGENT-002, REQ-AGENT-003, REQ-AGENT-004, REQ-AGENT-005, REQ-AGENT-006, REQ-AGENT-007, REQ-AGENT-008, REQ-AGENT-009, REQ-AGENT-010, REQ-AGENT-011, REQ-AGENT-012, REQ-AGENT-013, REQ-AGENT-014, REQ-AGENT-015, REQ-AGENT-016, REQ-NFR-006, REQ-NFR-008, REQ-TEST-002, REQ-TEST-004, REQ-TEST-005, REQ-REV-009, REQ-REV-010, REQ-REV-011]
 ---
 
@@ -95,6 +95,6 @@ Ten work packages. Each one is a pull request or a short series, and names its R
 
 ## WP9: Exit
 
-- Log lines of the candidate pipeline carry the opportunity ID. This closes REQ-NFR-008 AC1 (ADR 0125).
+- Log lines of the candidate pipeline carry the opportunity ID. This closes REQ-NFR-008 AC1 (ADR 0125). Built on 2026-12-14: each step logs `candidate.step_done` or `candidate.step_failed`, and the run `candidate.pipeline_done`, with the pipeline run, candidate, publication, and opportunity IDs and never publication text.
 - Run the pipeline on the golden set. Record the cost per complete opportunity against the target of the [overview](../overview.md#success-measures).
 - **Exit:** the phase 3 exit criteria of the [roadmap](../roadmap.md#exit-criteria) are met.
