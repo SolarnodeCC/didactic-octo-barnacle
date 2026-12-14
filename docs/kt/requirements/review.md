@@ -169,7 +169,7 @@ Reviewed and corrected output becomes golden-set entries with little retyping.
 
 - Phase: 3
 - Priority: could
-- Status: planned
+- Status: in-progress
 - Source: review tool plan of 2026-11-24; ADR 0072; phase 3 since ADR 0125
 - Depends on: REQ-REV-008, REQ-TEST-005, REQ-TEST-006
 - Acceptance criteria:

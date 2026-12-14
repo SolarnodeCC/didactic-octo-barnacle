@@ -90,6 +90,7 @@ Ten work packages. Each one is a pull request or a short series, and names its R
 
 - Quotes shown in full-text context, review insights, and golden-set drafts from reviewed output. These moved from phase 2 by ADR 0125.
 - Review insights (REQ-REV-010) built on 2026-12-14: `GET /api/review/insights` gives agreement per week, step, prompt version, and stratum, and error tags per step and prompt version with up to three example publications; the Stats page shows both.
+- Golden-set drafts (REQ-REV-011) built on 2026-12-14: once every target of an arXiv publication has a verdict, `GET /api/review/publications/{id}/golden-draft?triage=N&extraction=M` returns its fixture and its triage and extraction entries with the corrected values, or refuses with every problem. Candidates judged incorrect without a correction are left out; the entries carry no `confirmedBy`. An integration test runs `scripts/check-golden-sets.py` on a draft. Quotes in full-text context (REQ-REV-009) stay open: they need the stored text in the review Worker.
 - **Exit:** a corrected review exports a draft entry that passes `scripts/check-golden-sets.py`.
 
 ## WP9: Exit

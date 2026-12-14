@@ -24,6 +24,11 @@ step "Typecheck"
 pnpm -r run typecheck
 pnpm exec tsc -p test-support
 
+# Before the tests: an integration test of apps/review runs scripts/check-golden-sets.py on a
+# golden-set draft (REQ-REV-011), which needs PyYAML.
+step "Python requirements"
+install_python_requirements
+
 step "Unit tests"
 pnpm -r run test:unit
 
@@ -34,7 +39,6 @@ step "Coverage report (reported, not gated)"
 pnpm -r run test:coverage
 
 step "Check-script tests and traceability"
-install_python_requirements
 pnpm check:scripts
 pnpm check:traceability
 finish
