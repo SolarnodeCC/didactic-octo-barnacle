@@ -2,7 +2,7 @@
 title: Output review requirements
 owner: "@SolarnodeCC"
 status: approved
-last_reviewed: 2026-11-28
+last_reviewed: 2026-12-14
 related: [REQ-PROC-004, REQ-PROC-005, REQ-NFR-013, REQ-NFR-014, REQ-NFR-021, REQ-TEST-005, REQ-TEST-006]
 ---
 
@@ -155,7 +155,7 @@ The reviewer sees where the model output goes wrong.
 
 - Phase: 3
 - Priority: could
-- Status: planned
+- Status: in-progress
 - Source: review tool plan of 2026-11-24; phase 3 since ADR 0125
 - Depends on: REQ-REV-004, REQ-REV-007
 - Acceptance criteria:
@@ -169,7 +169,7 @@ Reviewed and corrected output becomes golden-set entries with little retyping.
 
 - Phase: 3
 - Priority: could
-- Status: planned
+- Status: in-progress
 - Source: review tool plan of 2026-11-24; ADR 0072; phase 3 since ADR 0125
 - Depends on: REQ-REV-008, REQ-TEST-005, REQ-TEST-006
 - Acceptance criteria:

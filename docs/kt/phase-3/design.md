@@ -45,12 +45,11 @@ Built:
 - The contract rules of each agent: `Basis: sourced` and `Verified: true` need a `Source` (ADR 0129); quotes are checked verbatim where the contract asks for a quote.
 - Publication text and search results stay inside delimiters, and `INJECTION_PAYLOADS` are tested against every prompt builder (ADR 0122).
 - `containsPlantedInstruction` drops an extraction candidate whose quote carries a planted instruction (ADR 0122).
+- WP6 (ADR 0150): `missingEvidence` checks every envelope before it is stored, so a field the contract marks "evidence required" has an item, and `none-found` only where the contract allows it (REQ-AGENT-008 AC1); a failing output fails the step as a content failure.
+- WP6: `plantedInstructionChecks` retries any agent output with a data delimiter (`publication` or `search-results`) in a text field. Field names are not checked in agent outputs, because agents name fields in their own notes.
+- WP6: the adversarial set covers the six agents, each with the payload in the text it reads: abstract and related publication, candidate `Finding`, or a planted search result. `roi-benchmark --injection` runs it for every step the benchmark has; Market Analysis and Competition run theirs in the grader tests until they join the benchmark.
 
-Open in WP6:
-
-- A general check that every field the contract marks as needing evidence has at least one evidence item (REQ-AGENT-008 AC1), for all six agents.
-- `containsPlantedInstruction` on the outputs of the six agents, not only on extraction quotes.
-- The adversarial set (`withInjections`, `roi-benchmark --injection`) for the six agents; today it covers triage and extraction.
+Open in WP6: a benchmark round with `--injection` on the configured models, for the exit.
 
 ## Recovery
 

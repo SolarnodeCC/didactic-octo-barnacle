@@ -118,7 +118,7 @@ describe("REQ-PROC-007: the candidate pipeline with stub steps", () => {
         "SELECT kind, publication_id FROM evidence WHERE kind = 'publication-quote' ORDER BY id",
       ).every((row) => row.publication_id === PUBLICATION),
     ).toBe(true);
-    expect(h.Count("evidence")).toBe(6);
+    expect(h.Count("evidence")).toBe(7);
 
     const [opportunity] = rows(
       h,
@@ -230,6 +230,38 @@ describe("REQ-PROC-007: the candidate pipeline with stub steps", () => {
     expect(h.Count("score")).toBe(0);
   });
 
+  it("REQ-NFR-008: AC1 each log line of a candidate run carries the pipeline run, candidate, publication, and opportunity IDs", async () => {
+    const failing: AgentStep = {
+      ...stubStep("relevance"),
+      run: () => Promise.reject(new Error("the relevance agent is not available")),
+    };
+    const h = setup({ relevance: failing });
+    const logs: Array<{ Event: string; Fields: Record<string, unknown> }> = [];
+    h.Deps.Log = (event, fields) => logs.push({ Event: event, Fields: fields });
+    expect(await handleCandidateRun(h.Deps, candidateRunEnvelope(CANDIDATE))).toBe("started");
+
+    const opportunity = rows(h, "SELECT id FROM opportunity")[0]?.id;
+    expect(opportunity).toMatch(/^opp_/);
+    const runLines = logs.filter((line) => line.Event !== "candidate.started");
+    expect(runLines.map((line) => line.Event)).toEqual(
+      expect.arrayContaining(["candidate.step_done", "candidate.step_failed"]),
+    );
+    for (const line of runLines) {
+      expect(line.Fields).toMatchObject({
+        pipelineRunId: `pr_${CANDIDATE}`,
+        candidateId: CANDIDATE,
+        publicationId: PUBLICATION,
+        opportunityId: opportunity,
+      });
+    }
+    expect(runLines.find((line) => line.Event === "candidate.step_failed")?.Fields).toMatchObject({
+      step: "relevance",
+      reason: "error",
+    });
+    // No line carries publication text.
+    expect(JSON.stringify(logs)).not.toContain("switching between tasks");
+  });
+
   it("REQ-AGENT-016: any failed step is recorded for the re-drive, an unexpected error as transient", async () => {
     const failing: AgentStep = {
       ...stubStep("competition"),
@@ -296,6 +328,26 @@ describe("REQ-PROC-007: the candidate pipeline with stub steps", () => {
     expect(rows(h, "SELECT status FROM pipeline_step WHERE step_name = 'market_analysis'")).toEqual(
       [{ status: "failed" }],
     );
+  });
+
+  it("REQ-AGENT-008: AC1 an output without the evidence its contract requires is not stored, as a content failure (ADR 0150)", async () => {
+    const unsourced: AgentStep = {
+      ...stubStep("problem_discovery"),
+      run: async (input) => ({ ...(await stubStep("problem_discovery").run(input)), Evidence: [] }),
+    };
+    const h = setup({ problem_discovery: unsourced });
+    await handleCandidateRun(h.Deps, candidateRunEnvelope(CANDIDATE));
+    expect(rows(h, "SELECT agent FROM agent_output WHERE agent = 'ProblemDiscovery'")).toEqual([]);
+    expect(
+      rows(h, "SELECT status FROM pipeline_step WHERE step_name = 'problem_discovery'"),
+    ).toEqual([{ status: "failed" }]);
+    expect(
+      rows(h, "SELECT error_json FROM pipeline_step WHERE step_name = 'problem_discovery'")[0]
+        ?.error_json,
+    ).toContain("Problem: the contract requires evidence and the output has none");
+    expect(rows(h, "SELECT step, failure_class, last_model FROM redrive")).toEqual([
+      { step: "problem_discovery", failure_class: "content", last_model: "stub" },
+    ]);
   });
 
   it("REQ-DATA-008: AC2 a candidate of a retracted publication is not run", async () => {

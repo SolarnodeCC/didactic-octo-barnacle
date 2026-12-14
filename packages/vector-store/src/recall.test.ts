@@ -1,4 +1,4 @@
-import { cpSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -13,13 +13,25 @@ const here = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(here, "../../..");
 const CORPUS_DIR = join(here, "../fixtures/recall");
 
-describe("REQ-PROC-003: the recall-at-10 corpus (ADR 0057)", () => {
-  it("REQ-PROC-003 AC3: the committed corpus is the one built from the committed fixtures", () => {
-    const built = buildRecallCorpus(
-      join(ROOT, "agents/extraction/evals/fixtures/arxiv"),
-      join(ROOT, "agents/analysis/evals/fixtures/neighbors"),
-    );
+const ARXIV_DIR = join(ROOT, "agents/extraction/evals/fixtures/arxiv");
+const NEIGHBOURS_DIR = join(ROOT, "agents/analysis/evals/fixtures/neighbors");
+const RELEVANCE = join(CORPUS_DIR, "relevance.json");
+
+describe("REQ-PROC-003: the recall-at-10 corpus (ADR 0057, ADR 0148)", () => {
+  it("REQ-PROC-003 AC3: the committed corpus is the one built from the committed fixtures and the relevance labels", () => {
+    const built = buildRecallCorpus(ARXIV_DIR, NEIGHBOURS_DIR, RELEVANCE);
     expect(loadRecallCorpus(CORPUS_DIR)).toEqual(built);
+  });
+
+  it("REQ-PROC-003 AC3: relevance is labelled by meaning, not taken from the neighbour files: a query labelled with none is left out (ADR 0148)", () => {
+    const labels = JSON.parse(readFileSync(RELEVANCE, "utf8")) as {
+      Queries: { Query: string; Relevant: string[] }[];
+    };
+    const empty = labels.Queries.filter((entry) => entry.Relevant.length === 0).map((e) => e.Query);
+    const ids = loadRecallCorpus(CORPUS_DIR).Queries.map((query) => query.Id);
+    expect(empty.length).toBeGreaterThan(0);
+    expect(ids.length).toBe(labels.Queries.length - empty.length);
+    for (const id of empty) expect(ids).not.toContain(id);
   });
 
   it("REQ-PROC-003 AC3: it holds at least 30 queries whose relevant publications are all in the corpus, and a threshold of 0.8", () => {
@@ -129,6 +141,25 @@ describe("REQ-NFR-021: the corpus files are read through schemas (AC15)", () => 
     const neighbours = mkdtempSync(join(tmpdir(), "roi-neighbours-"));
     dirs.push(arxiv, neighbours);
     writeFileSync(join(arxiv, "2510.00001.json"), JSON.stringify({ id: "2510.00001", title: 7 }));
-    expect(() => buildRecallCorpus(arxiv, neighbours)).toThrow("(title: invalid_type)");
+    expect(() => buildRecallCorpus(arxiv, neighbours, RELEVANCE)).toThrow("(title: invalid_type)");
+  });
+
+  it("REQ-NFR-021: a query without a relevance entry, or labelled with a publication outside the corpus, is refused (ADR 0148)", () => {
+    const dir = copyCorpus();
+    const path = join(dir, "relevance.json");
+    const labels = JSON.parse(readFileSync(RELEVANCE, "utf8")) as {
+      Queries: { Query: string; Relevant: string[] }[];
+    };
+    const [first, ...rest] = labels.Queries;
+    if (!first) throw new Error("relevance.json has no queries");
+    writeFileSync(path, JSON.stringify({ ...labels, Queries: rest }));
+    expect(() => buildRecallCorpus(ARXIV_DIR, NEIGHBOURS_DIR, path)).toThrow(
+      `has no entry for query ${first.Query}`,
+    );
+    const outside = { ...first, Relevant: ["9999.99999"] };
+    writeFileSync(path, JSON.stringify({ ...labels, Queries: [outside, ...rest] }));
+    expect(() => buildRecallCorpus(ARXIV_DIR, NEIGHBOURS_DIR, path)).toThrow(
+      `9999.99999 of query ${first.Query} is not another corpus publication`,
+    );
   });
 });

@@ -29,11 +29,11 @@ describe("REQ-PROC-003: the live recall command", () => {
       RunId: "recall-test",
       Sleep: () => Promise.resolve(),
     });
-    // 356 publications in batches of 50, then the 34 queries in one batch.
+    // 356 publications in batches of 50, then the 32 queries in one batch.
     expect(ai.Calls).toHaveLength(9);
     expect(ai.Calls.every((call) => call.Options.gateway.id === "roi-evals")).toBe(true);
     expect(run.Calls).toBe(9);
-    expect(run.Report.Queries).toHaveLength(34);
+    expect(run.Report.Queries).toHaveLength(32);
     expect(run.Minimum).toBe(0.8);
     expect(run.Report.Recall).toBeGreaterThanOrEqual(0);
     expect(formatRecallMarkdown(run, "2026-11-23")).toContain(

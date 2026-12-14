@@ -1,0 +1,82 @@
+---
+title: Phase 4 build plan
+owner: "@SolarnodeCC"
+status: draft
+last_reviewed: 2026-12-14
+related: [REQ-SCORE-001, REQ-SCORE-002, REQ-SCORE-003, REQ-SCORE-004, REQ-SCORE-005, REQ-SCORE-006, REQ-SCORE-007, REQ-SCORE-008, REQ-API-001, REQ-API-002, REQ-API-003, REQ-API-004, REQ-API-005, REQ-API-006, REQ-DASH-001, REQ-DASH-002, REQ-DASH-003, REQ-DASH-004, REQ-DASH-006, REQ-DASH-007, REQ-DASH-008, REQ-DASH-009, REQ-DASH-010, REQ-DASH-011, REQ-DASH-012, REQ-DASH-014, REQ-DASH-015, REQ-DASH-016, REQ-ACC-001, REQ-ACC-002, REQ-ACC-003, REQ-ACC-004, REQ-ACC-005, REQ-ACC-006, REQ-ACC-007, REQ-ACC-008, REQ-ACC-009, REQ-ACC-010, REQ-ACC-011, REQ-ADM-001, REQ-ADM-002, REQ-ADM-003, REQ-ADM-004, REQ-NFR-007, REQ-NFR-012, REQ-NFR-013, REQ-NFR-014, REQ-NFR-015, REQ-NFR-017, REQ-NFR-018, REQ-NFR-022]
+---
+
+# Phase 4 build plan
+
+Ten work packages over the 51 phase 4 requirements of the [roadmap](../roadmap.md#requirements-per-phase). Each one is a pull request or a short series and names its REQ-IDs. Tests are named after the requirement they verify (`check:traceability`). The gates and the order are in [dependencies](dependencies.md).
+
+| WP | Name | Requirements | Gate |
+| --- | --- | --- | --- |
+| WP0 | Readiness | (documents) | none |
+| WP1 | Scoring engine | REQ-SCORE-001, REQ-SCORE-002, REQ-SCORE-003, REQ-SCORE-004, REQ-SCORE-005, REQ-SCORE-008 | WP0 |
+| WP2 | Score calibration | REQ-SCORE-006 | WP1, phase 3 exit |
+| WP3 | Accounts and sign-in | REQ-ACC-001 to REQ-ACC-011, REQ-NFR-007, REQ-NFR-012, REQ-NFR-014, REQ-NFR-018, REQ-API-005 | WP0, OQ-035 |
+| WP4 | Data API | REQ-API-001, REQ-API-002, REQ-API-003, REQ-API-004, REQ-API-006, REQ-SCORE-007 | WP1, WP3 |
+| WP5 | Dashboard foundation | REQ-NFR-022, REQ-NFR-013, REQ-DASH-006, REQ-DASH-014 | WP3 |
+| WP6 | Opportunity views | REQ-DASH-001, REQ-DASH-002, REQ-DASH-003, REQ-DASH-004, REQ-DASH-007, REQ-DASH-009, REQ-DASH-010, REQ-DASH-011, REQ-DASH-015, REQ-DASH-016 | WP4, WP5 |
+| WP7 | Admin operations | REQ-ADM-001, REQ-ADM-002, REQ-ADM-003, REQ-ADM-004, REQ-DASH-008, REQ-DASH-012 | WP4, WP5 |
+| WP8 | Privacy and service levels | REQ-NFR-015, REQ-NFR-017 | WP6, WP7 |
+| WP9 | Exit | phase 4 exit, launch checklist | all of the above |
+
+## WP0: Readiness
+
+- Re-review the phase 4 requirement files, [scoring](../scoring.md), the [UX specification](../ux/README.md), and [API routes](../architecture/api-routes.md) against the ADRs since 2026-11-07, then mark them `approved` ([Definition of Ready](../roadmap.md#definition-of-ready-for-a-phase)).
+- Write the solution, design, schema, and exit evidence files of this plan.
+- Answer OQ-035: the product hostnames of staging and production under `wispel.cc`.
+- **Exit:** every phase 4 document is `approved`, and each gate in [dependencies](dependencies.md) has an owner and a date.
+
+## WP1: Scoring engine
+
+- `packages/scoring` replaces the placeholder score model of the thin slice (ADR 0117) in the scoring step of the candidate Workflow. It derives the categories from the agent outputs (ADR 0005), weights them, assigns the band, explains the score, and marks a score built on incomplete inputs.
+- The evidence levels and the readiness label are shown next to the score and never change it (ADR 0040).
+- Unit tests with fixed inputs; an integration test scores the golden-set outputs of phase 3.
+- **Exit:** every complete opportunity of the slice and of the phase 3 golden-set run has a versioned score with an explanation, and an incomplete one is marked, never ranked as complete.
+
+## WP2: Score calibration
+
+- The owner ranks a sample of opportunities without seeing the scores. The calibration ranking is the owner's own; an agent never supplies it (ADR 0072).
+- A report gives Spearman's rank correlation with its interval, per score model version.
+- **Exit:** Spearman at least 0.6 with its interval (REQ-SCORE-006), or a new score model version that is calibrated again.
+
+## WP3: Accounts and sign-in
+
+- Invitation-only accounts with one-time sign-in links sent through Resend (ADR 0011), sessions, roles and revocation, abuse limits, account settings and deletion, the audit log, and the legal pages.
+- The auth and admin API is separate from the read API (ADR 0018). Every user-owned record carries the organization key (REQ-NFR-018), and writes check request integrity (REQ-NFR-014).
+- The Resend sender must work first: on 2026-12-13 every alert e-mail of staging failed with HTTP 403 from Resend.
+- **Exit:** an invited user creates an account, signs in with a link, and is refused after revocation, in staging.
+
+## WP4: Data API
+
+- The versioned read API: list and detail with provenance, search by meaning on the vector store, and the score review write (ADR 0021, ADR 0007).
+- Contract tests on the versioned schema (REQ-API-003).
+- **Exit:** the API serves ranked, filtered, and explained opportunities to a signed-in user in staging, and refuses an anonymous request.
+
+## WP5: Dashboard foundation
+
+- The Next.js dashboard on Workers with the OpenNext adapter (ADR 0012) and the design system foundation (ADR 0024): layout, sign-in flow, system pages, safe rendering of model and source text, and accessibility checks in CI.
+- **Exit:** the signed-in shell and the system pages pass the accessibility checks and render untrusted text as text.
+
+## WP6: Opportunity views
+
+- Home, the ranked list with filters, the detail page with evidence levels and the readiness label, status and decision notes, score review, the priority matrix, trends, search by meaning, and the opportunity brief.
+- **Exit:** a signed-in user ranks, filters, and opens an explained opportunity, as the phase 4 exit asks.
+
+## WP7: Admin operations
+
+- Hide and unhide, rerun a failed candidate (REQ-AGENT-016 AC4 waits for this), rescore under a new score model version, the role matrix of the auth and admin routes, the usage and cost view, and pipeline health.
+- **Exit:** an admin hides and reruns an opportunity in staging, and a user without the role is refused.
+
+## WP8: Privacy and service levels
+
+- Data retention and deletion jobs, and the service level targets with their alerts.
+- **Exit:** the retention jobs run in staging, and a breach of a service level target raises an alert.
+
+## WP9: Exit
+
+- The launch checklist in [operations](../operations.md), the legal launch items, and the D1 restore test.
+- **Exit:** the phase 4 exit criteria of the [roadmap](../roadmap.md#exit-criteria) are met.

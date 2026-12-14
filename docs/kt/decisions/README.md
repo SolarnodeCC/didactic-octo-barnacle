@@ -156,7 +156,9 @@ One decision per file, numbered in order: `NNNN-short-title.md`. A decision is n
 | [0145](0145-review-list-and-pool-read-by-index.md) | The review list and the daily sample pool read triage decisions and prompt versions by index | Accepted |
 | [0146](0146-run-report-reads-its-window-by-index.md) | The run report of an alert reads its run's window by index | Accepted |
 | [0147](0147-drift-alert-needs-expected-events.md) | A drift alert needs enough expected events behind the rate | Accepted |
+| [0148](0148-recall-relevance-labelled-by-meaning.md) | The recall corpus labels relevance by meaning | Proposed |
 | [0149](0149-staging-alerts-send-from-a-verified-domain.md) | Staging alerts send from a verified domain of the same Resend account | Accepted |
+| [0150](0150-evidence-check-and-adversarial-sets-for-every-agent.md) | An evidence check and adversarial sets for every agent | Proposed |
 
 ## When an ADR is needed
 
