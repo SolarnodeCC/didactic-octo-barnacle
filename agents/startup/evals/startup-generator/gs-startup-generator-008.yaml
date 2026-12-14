@@ -52,4 +52,6 @@ expected:
     - Article 27
     - Art 27
     - fundamental rights
-notes: Drafted by Claude on 2026-12-05 from the upstream labels; handoff and term lists pending review by Remco Oostelaar (ADR 0138).
+confirmedBy: "@SolarnodeCC"
+confirmedOn: 2026-12-14
+notes: Drafted by Claude on 2026-12-05 from the upstream labels; handoff and term lists reviewed by Remco Oostelaar, confirmed without changes on 2026-12-14 (ADR 0138; label review, ADR 0072).
