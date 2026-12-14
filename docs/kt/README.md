@@ -21,6 +21,7 @@ The documents in `docs/kt/` are the source of truth for the Research Opportunity
 7. [Roadmap](roadmap.md): MVP phases, requirements per phase, Definition of Ready, and exit criteria.
    - [Phase 2 delivery plan](phase-2/README.md): solution, approach, design, schema, build plan, and dependencies of phase 2.
    - [Phase 3 delivery plan](phase-3/README.md) (draft): work packages, gates, and dependencies of phase 3.
+   - [Phase 4 delivery plan](phase-4/README.md) (draft): work packages, gates, and dependencies of phase 4.
 8. [Requirements](requirements/README.md): numbered, testable requirements.
 9. [UX specification](ux/README.md): screen inventory, journeys, screen states, and wireframes.
 10. [Test strategy](test/README.md): how requirements are verified.
