@@ -41,7 +41,7 @@ Hidden and incomplete opportunities are excluded from list, search, home, trends
 |---|---|---|---|---|
 | GET | `/auth/csrf` | public | Issues a CSRF token for the session or anonymous cookie | REQ-NFR-014 |
 | POST | `/auth/sign-in` | public | Body: `{ email }`; always same success response | REQ-ACC-004 |
-| POST | `/auth/sign-in/resend` | public | Resend after 60 seconds | REQ-ACC-004 |
+| POST | `/auth/sign-in/resend` | public | Resend after 60 seconds; not built: the dashboard calls `/auth/sign-in` again (ADR 0154) | REQ-ACC-004 |
 | GET | `/auth/link/continue` | public | Shows Continue; does not consume the token | REQ-ACC-004 |
 | POST | `/auth/link/continue` | public | Consumes the sign-in or invitation token | REQ-ACC-004 |
 | POST | `/auth/account` | invited | Body: `{ name, termsVersion }`; creates the user | REQ-ACC-003 |

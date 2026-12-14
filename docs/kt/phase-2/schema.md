@@ -182,3 +182,7 @@ Migration 0025 is `infrastructure/cloudflare/migrations/0025_calibration_ranking
 ## Migration 0026: accounts
 
 Migration 0026 is `infrastructure/cloudflare/migrations/0026_accounts.sql` (ADR 0153; REQ-ACC-001 to REQ-ACC-006, REQ-NFR-018). It adds `organization` with the one row `org_default`; `app_user` (unique lower-case email, role, status, accepted terms version); `invitation` (role, inviting admin, token hash, expiry, and status `pending`, `accepted`, or `revoked`); `sign_in_link` (a one-time link of a user or of a pending invitation, with `used_at`); and `user_session` (token hash, owner, last seen, expiry, and `ended_at`). Every row carries `organization_id`, and tokens are stored only as SHA-256 hashes. Account events go to `audit_event` of migration 0006. Only `apps/api` writes these tables. It is expand-only.
+
+## Migration 0027: account email delivery
+
+Migration 0027 is `infrastructure/cloudflare/migrations/0027_account_email_delivery.sql` (ADR 0154; REQ-ACC-007). It adds `delivery_email_id` and `delivery_state` (`sent`, `failed`, `bounced`, or `complained`) to `invitation`, with an index on the email ID, and `account_webhook_event`, the IDs of Resend webhook deliveries already handled, which holds no email address. It is expand-only.

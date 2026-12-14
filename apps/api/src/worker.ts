@@ -20,6 +20,8 @@ export type Env = AuthVars & {
   SITE_ORIGIN?: string;
   AUTH_MAIL_FROM?: string;
   RESEND_API_KEY?: string;
+  /** The signing secret of the Resend webhook; a secret, never a variable (ADR 0154). */
+  RESEND_WEBHOOK_SECRET?: string;
 };
 
 type ExecutionContextLike = { waitUntil(task: Promise<unknown>): void };
@@ -36,6 +38,7 @@ export function authDeps(env: Env, ctx: ExecutionContextLike, request: Request):
       over: (key, limit) => env.AUTH_LIMITER.getByName(key).over(key, limit),
     },
     Mailer: apiKey && from ? resendMailer({ ApiKey: apiKey, From: from, Fetch: fetch }) : null,
+    WebhookSecret: env.RESEND_WEBHOOK_SECRET?.trim() || null,
     SiteOrigin: env.SITE_ORIGIN?.trim() || new URL(request.url).origin,
     Now: () => Date.now(),
     NewId: () => crypto.randomUUID(),

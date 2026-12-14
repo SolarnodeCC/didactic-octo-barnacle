@@ -12,6 +12,8 @@ import { handleAuth, type AuthDeps } from "../auth/routes.js";
 export const SITE = "https://app.test";
 export const OWNER = "owner@example.com";
 export const START = Date.parse("2026-12-14T10:00:00.000Z");
+/** A test signing secret: `whsec_` and the base64 of the bytes 0 to 31. */
+export const WEBHOOK_SECRET = `whsec_${btoa(String.fromCharCode(...Array.from({ length: 32 }, (_, i) => i)))}`;
 
 export type Sent = { Status: number; Body: unknown; Headers: Headers; Text: string };
 
@@ -43,9 +45,10 @@ export function bench(config: Partial<AuthConfig> = {}) {
     Mailer: {
       send: (mail) => {
         mails.push(mail);
-        return Promise.resolve();
+        return Promise.resolve(`email_${mails.length}`);
       },
     },
+    WebhookSecret: WEBHOOK_SECRET,
     SiteOrigin: SITE,
     Now: () => clock,
     NewId: () => {

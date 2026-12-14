@@ -125,7 +125,7 @@ A user can delete their account.
 
 - Phase: 4
 - Priority: must
-- Status: planned
+- Status: in-progress
 - Source: REQ-NFR-009 and privacy law
 - Acceptance criteria:
   1. A user can delete their own account in settings. It removes the name, the email address, and the sessions.
@@ -154,7 +154,7 @@ A user manages their own profile and sessions.
 
 - Phase: 4
 - Priority: must
-- Status: planned
+- Status: in-progress
 - Source: [screen specification](../ux/screens.md) for the signed-in experience
 - Depends on: REQ-ACC-003, REQ-ACC-004
 - Acceptance criteria:

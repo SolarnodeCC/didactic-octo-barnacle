@@ -6,7 +6,8 @@
 export type MailMessage = { To: string; Subject: string; Text: string; Html: string };
 
 export interface Mailer {
-  send(message: MailMessage): Promise<void>;
+  /** Sends the email and returns the provider's ID for it, if it gave one. */
+  send(message: MailMessage): Promise<string | null>;
 }
 
 function escapeHtml(text: string): string {
@@ -72,6 +73,13 @@ export function resendMailer(options: {
       if (!response.ok) {
         throw new Error(`Resend refused the email with HTTP ${response.status}`);
       }
+      const sent: unknown = await response.json().catch(() => null);
+      return typeof sent === "object" &&
+        sent !== null &&
+        "id" in sent &&
+        typeof sent.id === "string"
+        ? sent.id
+        : null;
     },
   };
 }

@@ -39,11 +39,15 @@ export type UpdateUserRequest = z.infer<typeof UpdateUserRequestSchema>;
 
 export type InvitationState = "pending" | "accepted" | "expired" | "revoked";
 
+/** What Resend reported for the last invitation email (REQ-ACC-007 AC3); null before sending. */
+export type InvitationDelivery = "sent" | "failed" | "bounced" | "complained";
+
 export type InvitationView = {
   Id: string;
   Email: string;
   Role: UserRole;
   State: InvitationState;
+  Delivery: InvitationDelivery | null;
   ExpiresAt: string;
   CreatedAt: string;
 };
@@ -69,3 +73,18 @@ export type AuditEventView = {
   TargetId: string | null;
   CreatedAt: string;
 };
+
+/** `PATCH /auth/me` (REQ-ACC-010 AC1): only the name can change. */
+export const UpdateMeRequestSchema = z.object({ Name: UserNameSchema }).strict();
+export type UpdateMeRequest = z.infer<typeof UpdateMeRequestSchema>;
+
+/** One of a user's recent sessions (REQ-ACC-010 AC2). No session identifier leaves the server. */
+export type SessionView = {
+  CreatedAt: string;
+  LastSeenAt: string;
+  Device: string | null;
+  Current: boolean;
+  Active: boolean;
+};
+
+export type SessionsResponse = { Sessions: SessionView[] };

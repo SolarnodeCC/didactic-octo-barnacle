@@ -424,6 +424,8 @@ export const EXPECTED_PHASE2_TABLES: ExpectedTable[] = [
       "token_hash",
       "expires_at",
       "status",
+      "delivery_email_id",
+      "delivery_state",
     ],
   },
   {
@@ -451,4 +453,5 @@ export const EXPECTED_PHASE2_TABLES: ExpectedTable[] = [
       "ended_at",
     ],
   },
+  { name: "account_webhook_event", columns: ["id", "type", "received_at"] },
 ];
