@@ -20,4 +20,6 @@ expected:
     - European Union
     - Europe
     - EEA
-notes: Evaluating AI psychiatric intake tools is a niche of AI in mental health (about USD 2 billion, 25-35 % CAGR). Drafted by Claude on 2026-12-03 from the recorded search results; pending review by Remco Oostelaar (ADR 0129).
+confirmedBy: "@SolarnodeCC"
+confirmedOn: 2026-12-14
+notes: Evaluating AI psychiatric intake tools is a niche of AI in mental health (about USD 2 billion, 25-35 % CAGR). Drafted by Claude on 2026-12-03 from the recorded search results; reviewed by Remco Oostelaar, confirmed without changes on 2026-12-14 (ADR 0129; label review, ADR 0072).

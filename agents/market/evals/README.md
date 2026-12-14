@@ -24,7 +24,7 @@ Entry numbers follow the analysis sets in `agents/analysis/evals` (001 to 035, w
 
 ## How the labels were made
 
-Claude drafted every label on 2026-12-03 from the recorded results and the frozen inputs, and each entry's `notes` says the label is pending review by the owner (ADR 0072). A required competitor is a vendor named in the recorded results of its entry, never a market report or a paper. An output built from each entry's own labels passes both evals on the recorded results, so the labels and the checks agree.
+Claude drafted every label on 2026-12-03 from the recorded results and the frozen inputs, and the owner reviewed and confirmed every entry without changes on 2026-12-14 (`confirmedBy`, `confirmedOn`, ADR 0072). A required competitor is a vendor named in the recorded results of its entry, never a market report or a paper. An output built from each entry's own labels passes both evals on the recorded results, so the labels and the checks agree.
 
 On 2026-12-04 `@cf/meta/llama-3.3-70b-instruct-fp8-fast`, another model family and not a benchmark candidate, labeled all 66 entries blind from the same context and results ([ADR 0130](../../../docs/kt/decisions/0130-market-golden-set-blind-cross-check.md)). The owner decided the three systematic splits: SAM keeps the narrow reading of the prompt (the part of the category market this product serves), 17 Saturation ranges were widened up by one, and every required competitor stays.
 

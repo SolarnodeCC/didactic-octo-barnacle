@@ -2,7 +2,7 @@
 title: Phase 3 exit evidence
 owner: "@SolarnodeCC"
 status: approved
-last_reviewed: 2026-12-07
+last_reviewed: 2026-12-14
 related: [REQ-AGENT-001, REQ-AGENT-002, REQ-AGENT-003, REQ-AGENT-004, REQ-AGENT-005, REQ-AGENT-006, REQ-AGENT-007, REQ-AGENT-008, REQ-AGENT-012, REQ-AGENT-013, REQ-AGENT-016, REQ-NFR-006, REQ-NFR-008, REQ-TEST-004, REQ-TEST-005]
 ---
 
@@ -17,11 +17,11 @@ Where the evidence of the phase 3 exit is collected (WP9 of the [build plan](bui
 | Search tool without live calls in tests (WP1) | The search tool's tests (REQ-AGENT-013, REQ-TEST-003) | CI | done: built on 2026-11-28 (ADR 0126); WP4 uses it (ADR 0129) |
 | Real steps and re-drive (WP2) | A candidate through every real step on stubbed models, and a failed step re-driven within its limits | CI | open: built in three pull requests (ADR 0134 to ADR 0136); the exit test is recorded here once reviewed |
 | Research Analyst, Problem Discovery, Relevance at threshold (WP3) | Eval in `evals` on the configured models and prompts | `evals` | done: [WP3 results](../test/analysis-evals-wp3-results.md) and ADR 0137 (`research-analyst@3` at 81.8 / 90.9 / 78.8 %) |
-| Market Analysis and Competition at threshold (WP4) | Benchmark round on the confirmed golden sets; the chosen models (OQ-036) | `evals` | open: waits for the owner's label review (ADR 0129, ADR 0130) |
-| Startup Generator at threshold (WP5) | Benchmark round on the confirmed golden set (OQ-036) | `evals` | open: waits for the owner's label review (ADR 0138) |
+| Market Analysis and Competition at threshold (WP4) | Benchmark round on the confirmed golden sets; the chosen models (OQ-036) | `evals` | open: the owner confirmed both golden sets on 2026-12-14 without changes (all 66 entries carry `confirmedBy` and `confirmedOn`), so the benchmark round can run (ADR 0129, ADR 0130) |
+| Startup Generator at threshold (WP5) | Benchmark round on the confirmed golden set (OQ-036) | `evals` | open: the owner confirmed the golden set on 2026-12-14 without changes (all 33 entries), so the benchmark round can run (ADR 0138) |
 | Evidence and adversarial set on every agent (WP6) | The evidence check of REQ-AGENT-008 AC1 and the adversarial set for the six agents | CI, `evals` | open ([design](design.md#evidence-and-untrusted-input)) |
 | Evals on pull requests (WP7) | A pull request that changes a prompt runs the evals of the affected agents (REQ-TEST-004) | CI, `evals` | done: on 2026-12-07 the pull request of ADR 0143 ran six steps on their configured models after the owner approved the `evals` deployment, and every run met its threshold: triage 86.8 / 86.8 / 87.9 %, extraction 87.2 % in all three, Research Analyst 90.9 / 84.8 / 90.9 %, Problem Discovery 78.8 / 78.8 / 75.8 %, Relevance 81.8 / 84.8 / 78.8 %, Startup Generator 90.9 / 87.9 / 90.9 %, for EUR 1.40 in all ([AI evals](../test/ai-evals.md#when-evals-run)). `eval-gate` is a required check of `main` since 2026-12-07 |
-| Golden sets confirmed by the owner (WP7) | Each entry of the six sets confirmed (REQ-TEST-005 AC2) | repository | open: Research Analyst, Problem Discovery, and Relevance confirmed; Market Analysis, Competition, and Startup Generator drafted by Claude |
+| Golden sets confirmed by the owner (WP7) | Each entry of the six sets confirmed (REQ-TEST-005 AC2) | repository | open: Research Analyst, Problem Discovery, and Relevance confirmed (recorded in pull request 260); Market Analysis, Competition, and Startup Generator confirmed by the owner on 2026-12-14 without changes and recorded on all 99 entries, so `scripts/check-golden-sets.py` counts 33/33 for each |
 | Review of agent output (WP8) | A corrected review exports a draft entry that passes `scripts/check-golden-sets.py` | staging | open |
 | Opportunity ID in log lines (WP9) | Log lines of the candidate pipeline carry the opportunity ID (REQ-NFR-008 AC1) | staging | open |
 | Complete outputs for the golden set within the cost target (WP9) | The pipeline on the golden set in staging; the cost per complete opportunity against at most EUR 2 | staging | open: needs the WP2 rollout ([design](design.md#rollout)) |

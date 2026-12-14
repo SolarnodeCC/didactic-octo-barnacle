@@ -20,4 +20,6 @@ expected:
     - European Union
     - Europe
     - EEA
-notes: Campaign pricing for online fashion retailers, a segment of price optimization software (USD 1.4-3.8 billion). Drafted by Claude on 2026-12-03 from the recorded search results; pending review by Remco Oostelaar (ADR 0129).
+confirmedBy: "@SolarnodeCC"
+confirmedOn: 2026-12-14
+notes: Campaign pricing for online fashion retailers, a segment of price optimization software (USD 1.4-3.8 billion). Drafted by Claude on 2026-12-03 from the recorded search results; reviewed by Remco Oostelaar, confirmed without changes on 2026-12-14 (ADR 0129; label review, ADR 0072).

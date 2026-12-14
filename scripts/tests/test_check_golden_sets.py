@@ -154,7 +154,8 @@ class GoldenSetsTest(ScriptTestCase):
         self.assert_fails_with("gs-startup-generator-001.yaml: opportunityTypes needs 1 to 2 valid opportunity types")
 
     def test_req_agent_015_fails_on_why_now_terms_for_a_candidate_without_a_trigger(self) -> None:
-        self.replace(STARTUP, "notes:", "  whyNowTerms:\n    - now\nnotes:")
+        # The expected block ends where the owner's confirmation starts.
+        self.replace(STARTUP, "confirmedBy:", "  whyNowTerms:\n    - now\nconfirmedBy:")
         self.assert_fails_with("gs-startup-generator-001.yaml: the candidate names no why-now trigger, so whyNowTerms must be absent")
 
     def test_req_agent_005_fails_on_an_empty_handoff_gap(self) -> None:
