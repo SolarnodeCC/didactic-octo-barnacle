@@ -109,6 +109,66 @@ describe("REQ-NFR-008: run report", () => {
   });
 });
 
+/** The SQL of every statement prepared on `db`. */
+function recordingDb(db: Harness["Database"]["Db"]): {
+  db: Harness["Database"]["Db"];
+  sql: string[];
+} {
+  const sql: string[] = [];
+  const recording = new Proxy(db, {
+    get(target, property) {
+      if (property === "prepare") {
+        return (text: string) => {
+          sql.push(text);
+          return target.prepare(text);
+        };
+      }
+      const value: unknown = Reflect.get(target, property);
+      return typeof value === "function"
+        ? (value as (...args: unknown[]) => unknown).bind(target)
+        : value;
+    },
+  });
+  return { db: recording, sql };
+}
+
+describe("REQ-NFR-019: the run report of an alert reads its run's window by index (ADR 0146)", () => {
+  it("REQ-NFR-019: no statement of the run report scans a table or reads every completed message, as SQLite without table statistics would", async () => {
+    const h = createHarness();
+    const boom = () => new Error("OpenAlex down");
+    const id = await run(h, [boom(), boom(), boom(), boom()]);
+    const { db, sql } = recordingDb(h.Database.Db);
+
+    const report = await buildRunReport(db, id, h.Clock.Now);
+
+    expect(report?.DeadLetteredMessages).toEqual([`fetch:${id}:0`]);
+    const plans = sql.map((text) => {
+      const parameters = (text.match(/\?/gu) ?? []).map(() => "x");
+      const plan = (
+        h.Database.Raw.prepare(`EXPLAIN QUERY PLAN ${text}`).all(...parameters) as Array<{
+          detail: string;
+        }>
+      )
+        .map((row) => row.detail)
+        .join("; ");
+      return { text, plan };
+    });
+    for (const { text, plan } of plans) {
+      expect(plan, text).not.toMatch(
+        /\bSCAN (publication|title_author_review|queue_message_log)\b/u,
+      );
+    }
+    const plan = (needle: string) => plans.find(({ text }) => text.includes(needle))?.plan ?? "";
+    expect(plan("FROM publication WHERE completeness")).toMatch(
+      /publication_incomplete_updated_idx/u,
+    );
+    expect(plan("FROM title_author_review")).toMatch(/title_author_review_created_idx/u);
+    const failedPdfs = plan("SELECT COUNT(*) AS n FROM queue_message_log");
+    expect(failedPdfs).toMatch(/queue_message_log_type_updated_idx/u);
+    expect(failedPdfs).not.toMatch(/queue_message_log_status_idx/u);
+  });
+});
+
 describe("REQ-NFR-019: failure reasons are shortened before they leave the pipeline", () => {
   it("REQ-NFR-019: replaces links and long tokens, collapses whitespace, and caps the length", () => {
     const text = sanitizeReason(

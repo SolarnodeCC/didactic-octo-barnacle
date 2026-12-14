@@ -2,8 +2,8 @@
 title: Phase 2 schema, configuration, and bindings
 owner: "@SolarnodeCC"
 status: approved
-last_reviewed: 2026-12-07
-related: [REQ-NFR-020, REQ-NFR-011, REQ-PROC-001, REQ-PROC-006, REQ-PROC-009, REQ-DATA-006, REQ-DATA-008, REQ-PROC-007, REQ-REV-001, REQ-REV-002, REQ-REV-003, REQ-REV-006]
+last_reviewed: 2026-12-14
+related: [REQ-NFR-020, REQ-NFR-008, REQ-NFR-019, REQ-NFR-011, REQ-PROC-001, REQ-PROC-006, REQ-PROC-009, REQ-DATA-006, REQ-DATA-008, REQ-PROC-007, REQ-REV-001, REQ-REV-002, REQ-REV-003, REQ-REV-006]
 ---
 
 # Phase 2 schema, configuration, and bindings
@@ -165,3 +165,7 @@ Migration 0021 is `infrastructure/cloudflare/migrations/0021_triage_created_inde
 ## Migration 0022: prompt version by time indexes
 
 Migration 0022 is `infrastructure/cloudflare/migrations/0022_prompt_version_created_index.sql` (ADR 0145; REQ-REV-006). It adds the indexes `triage_decision_prompt_created_idx` on `triage_decision (prompt_version, created_at)` and `extraction_result_prompt_created_idx` on `extraction_result (prompt_version, created_at)`, so the review queue finds the first day of every prompt version by reading about two index entries per version instead of grouping every decision and extraction. It is expand-only.
+
+## Migration 0023: run report indexes
+
+Migration 0023 is `infrastructure/cloudflare/migrations/0023_run_report_indexes.sql` (ADR 0146; REQ-NFR-008, REQ-NFR-019). It adds the index `queue_message_log_type_updated_idx` on `queue_message_log (type, updated_at)`, the partial index `publication_incomplete_updated_idx` on `publication (updated_at)` where `completeness = 'incomplete'`, and the index `title_author_review_created_idx` on `title_author_review (created_at)`. The run report of a failed-run or dead-letter alert then reads the entries of its run's window instead of every publication and every completed queue message, which overloaded D1 on staging. It is expand-only.

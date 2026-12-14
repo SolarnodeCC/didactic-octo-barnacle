@@ -2,7 +2,7 @@
 title: Migration 0001 schema design
 owner: "@SolarnodeCC"
 status: approved
-last_reviewed: 2026-11-10
+last_reviewed: 2026-12-14
 related: [REQ-NFR-020, REQ-DATA-005, REQ-DATA-007, REQ-DATA-011, REQ-NFR-018, REQ-ACC-002, REQ-ACC-004]
 ---
 
@@ -21,14 +21,14 @@ Physical D1 tables for the first SQL migration (`infrastructure/cloudflare/migra
 
 | Table | Key columns | Uniqueness / indexes |
 |---|---|---|
-| `publication` | `id`, `title`, `abstract`, `published_at`, `doi`, `arxiv_id`, `arxiv_version`, `citation_count`, `completeness` (`complete`/`incomplete`), `retracted` | UNIQUE `doi` where not null; UNIQUE `arxiv_id` where not null; index `published_at` |
+| `publication` | `id`, `title`, `abstract`, `published_at`, `doi`, `arxiv_id`, `arxiv_version`, `citation_count`, `completeness` (`complete`/`incomplete`), `retracted` | UNIQUE `doi` where not null; UNIQUE `arxiv_id` where not null; index `published_at`; partial index `updated_at` where `completeness = 'incomplete'` (from migration 0023) |
 | `source_record` | `id`, `publication_id`, `source` (`openalex`/`arxiv`), `source_work_id`, `fetched_at`, `metadata_license`, `raw_r2_key` | UNIQUE (`source`, `source_work_id`); index `publication_id` |
 | `author` | `id`, `display_name`, `orcid` | UNIQUE `orcid` where not null |
 | `authorship` | `publication_id`, `author_id`, `affiliation`, `position` | PRIMARY (`publication_id`, `author_id`) |
 | `document` | `id`, `publication_id`, `pdf_r2_key`, `content_hash`, `license`, `extracted_text_r2_key`, `extractor_version`, `status` | UNIQUE `content_hash`; UNIQUE `publication_id` |
 | `embedding` | `id`, `publication_id`, `vectorize_id`, `model_name`, `model_version`, `created_at` | UNIQUE (`publication_id`, `model_name`, `model_version`) |
 | `ingestion_run` | `id`, `source`, `cursor`, `started_at`, `ended_at`, `counts_json`, `failures_json` | index `source`, `started_at` |
-| `queue_message_log` | `id`, `message_id`, `type`, `schema_version`, `status`, `attempts`, `dead_letter`, `updated_at` | UNIQUE `message_id`; index `status` |
+| `queue_message_log` | `id`, `message_id`, `type`, `schema_version`, `status`, `attempts`, `dead_letter`, `updated_at` | UNIQUE `message_id`; index `status`; index (`type`, `updated_at`) (from migration 0023) |
 | `triage_decision` | `id`, `publication_id`, `score`, `accepted`, `reason`, `created_at` | index `publication_id` |
 | `candidate` | `id`, `publication_id`, `finding`, `evidence_quote`, `created_at` | index `publication_id` |
 | `pipeline_run` | `id`, `candidate_id`, `status`, `started_at`, `ended_at`, `cost_eur` | index `candidate_id`, `status` |
@@ -71,7 +71,7 @@ Physical D1 tables for the first SQL migration (`infrastructure/cloudflare/migra
 
 - `infrastructure/cloudflare/migrations/0001_init.sql` currently holds the shared research corpus ingestion subset (`publication`, `source_record`, `author`, `authorship`, `document`, `ingestion_run`, `queue_message_log`). The other tables above are not in this file: it is frozen at the phase 1 ingestion tables, and each later phase adds its tables in a new numbered migration (ADR 0028).
 - Additive columns not listed in the tables above, carrying fields of the `packages/models` contracts: `publication` (`topics_json`, `missing_fields_json`, `language`, `has_storable_pdf`, `created_at`, `updated_at`), `source_record` (`open_access_url`, `pdf_url`, `pdf_license`), `authorship` (`affiliations_json`; `affiliation` holds the first), `document` (`stored_at`), `ingestion_run` (`status`), `queue_message_log` (`last_error`, `created_at`).
-- `0002_title_author_review.sql` adds `title_author_review` for title-and-first-author matches that wait for human review and are never auto-merged (REQ-DATA-007).
+- `0002_title_author_review.sql` adds `title_author_review` for title-and-first-author matches that wait for human review and are never auto-merged (REQ-DATA-007). Migration 0023 adds an index on its `created_at` for the run report (ADR 0146).
 - `0004_ingestion_run_state.sql` adds `ingestion_run.window_from`, `page_cursor`, and `pages_done` (where a run starts and how far it has paged) and `queue_message_log.payload_json` (the envelope as sent, IDs only, so a dead-lettered message can be replayed). `ingestion_run.cursor` holds the end date of the window of a `succeeded` run and stays empty for a `partial` or `failed` run (REQ-DATA-009, REQ-DATA-011). It is an expand-only change (REQ-NFR-020).
 - `0008_source_record_openalex_lower_idx.sql` adds an index on `source_record (source, lower(source_work_id))`, so the case-insensitive OpenAlex ID lookup of deduplication uses an index instead of scanning every OpenAlex source record (REQ-DATA-007, REQ-NFR-010). It is an expand-only change (REQ-NFR-020).
 - `0007_ingestion_run_window_end.sql` adds `ingestion_run.window_end`, the end date of the window a run covers. A run that continues one that stopped at the page cap keeps the value of the first run of the chain, so the `succeeded` run that closes the chain stores that date in `cursor` (REQ-DATA-009, ADR 0035). It is an expand-only change (REQ-NFR-020).
