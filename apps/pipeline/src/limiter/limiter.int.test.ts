@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { createLimiter, WORKERS_AI_LIMIT_KEY } from "./limiter.js";
 import { ModelLimiter } from "./limiter-object.js";
 import { DEFAULT_PROCESSING_CONFIG } from "../processing-config.js";
-import { PRICE_TABLE } from "../prices.js";
+import { PRICE_TABLE } from "@roi/models";
 import { createModelUsageStore } from "../store/model-usage.js";
 import { fakeDurableObjectState } from "../test/fake-durable-object.js";
 import { createTestDatabase } from "../test/sqlite-d1.js";

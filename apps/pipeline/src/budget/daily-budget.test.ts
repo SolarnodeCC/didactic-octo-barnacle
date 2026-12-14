@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { REFERENCE_EMBEDDING } from "@roi/vector-store";
 import { describe, expect, it } from "vitest";
 
-import { PRICE_TABLE } from "../prices.js";
+import { PRICE_TABLE } from "@roi/models";
 import { DEFAULT_PROCESSING_CONFIG, loadProcessingConfig } from "../processing-config.js";
 import { dailyBudget, estimatedCosts, type BudgetModels } from "./daily-budget.js";
 

@@ -9,7 +9,7 @@ import { VirtualClock } from "./virtual-clock.js";
 import { ADMISSION_CRON, DEFAULT_INGEST_CONFIG, RECOVERY_CRON } from "../config.js";
 import { FakeBucket } from "../local/fake-bucket.js";
 import { createTestDatabase, counter } from "../local/sqlite-d1.js";
-import { PRICE_TABLE } from "../prices.js";
+import { PRICE_TABLE } from "@roi/models";
 import { DEFAULT_PROCESSING_CONFIG } from "../processing-config.js";
 import { consumeBatch } from "../queue/consume.js";
 import { type PipelineDeps } from "../queue/deps.js";

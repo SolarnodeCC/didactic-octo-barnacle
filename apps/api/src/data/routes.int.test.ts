@@ -13,6 +13,11 @@ type ErrorBody = { Error: { Code: string } };
 const code = (body: unknown) => (body as ErrorBody).Error.Code;
 const list = (body: unknown) => body as OpportunityListResponse;
 
+/** A request path for each route of the data API. */
+function pathFor(path: string, id: string): string {
+  return path.endsWith("/search") ? `${path}?q=battery` : path.replace(":id", id);
+}
+
 /** A valid body for each write route of the data API. */
 function bodyFor(path: string, id: string): object | undefined {
   if (path.endsWith("/reviews")) return { ScoreId: `sc_${id}`, State: "confirmed" };
@@ -59,6 +64,12 @@ async function setup() {
   });
   seedOpportunity(b.raw, { Id: "o_hidden", Score: 99, Status: "hidden" });
   seedOpportunity(b.raw, { Id: "o_incomplete", Status: "incomplete" });
+  b.raw
+    .prepare(
+      `INSERT INTO embedding_index (id, binding, vectorize_name, model_name, model_version, dimensions, metric, current)
+       VALUES ('emb_1', 'PUBLICATION_VECTORS', 'roi-publications-local', '@cf/baai/bge-base-en-v1.5', 'v1.5', 768, 'cosine', 1)`,
+    )
+    .run();
   return { b, admin, analyst, viewer };
 }
 
@@ -285,7 +296,7 @@ describe("REQ-NFR-007, REQ-NFR-012, REQ-NFR-018: access to the data API", () => 
     const invited = b.client();
     await b.openLink(invited, b.lastToken("new@example.com"));
     for (const route of DATA_ROUTES) {
-      const path = route.Path.replace(":id", "o_a");
+      const path = pathFor(route.Path, "o_a");
       const body = bodyFor(route.Path, "o_a");
       expect(
         (await anonymous.send(route.Method, path, body)).Status,
@@ -302,7 +313,7 @@ describe("REQ-NFR-007, REQ-NFR-012, REQ-NFR-018: access to the data API", () => 
     const clients = { admin, analyst, viewer };
     for (const route of DATA_ROUTES) {
       for (const [role, who] of Object.entries(clients)) {
-        const path = route.Path.replace(":id", "o_e");
+        const path = pathFor(route.Path, "o_e");
         const body = bodyFor(route.Path, "o_e");
         const status = (await who.send(route.Method, path, body)).Status;
         const allowed = route.Roles.some((allowedRole) => allowedRole === role);

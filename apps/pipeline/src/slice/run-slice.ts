@@ -8,7 +8,7 @@ import { ADMISSION_CRON, DEFAULT_INGEST_CONFIG } from "../config.js";
 import { FakeBucket } from "../local/fake-bucket.js";
 import { FakeQueue } from "../local/fake-queue.js";
 import { createTestDatabase, counter, type TestDatabase } from "../local/sqlite-d1.js";
-import { PRICE_TABLE } from "../prices.js";
+import { PRICE_TABLE } from "@roi/models";
 import { DEFAULT_PROCESSING_CONFIG } from "../processing-config.js";
 import { consumeBatch } from "../queue/consume.js";
 import { candidateRunEnvelope, type PipelineDeps } from "../queue/deps.js";

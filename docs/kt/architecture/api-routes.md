@@ -86,6 +86,7 @@ Hidden and incomplete opportunities are excluded from list, search, home, trends
 | `conflict` | 409 | Stale score review, token already used, last-admin protected |
 | `rate_limited` | 429 | Per-user or global limit |
 | `gone` | 410 | Expired invitation or sign-in link |
+| `unavailable` | 503 | Search is not bound here, or the day's model budget is stopped (ADR 0157) |
 
 ## CSRF issuance
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { PRICE_TABLE } from "./prices.js";
+import { PRICE_TABLE } from "@roi/models";
 import {
   DEFAULT_PROCESSING_CONFIG,
   checkPinnedModels,

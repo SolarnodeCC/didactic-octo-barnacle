@@ -1,4 +1,4 @@
-import { callEmbedding, type CallModelDeps } from "@roi/models";
+import { callEmbedding, type CallModelDeps, type ModelCallRunKind } from "@roi/models";
 
 import {
   MAX_TOP_K,
@@ -95,6 +95,8 @@ export type SearchDeps = {
   /** The current index of the registry and its binding. */
   Current: { Entry: IndexEntry; Index: VectorIndex };
   RunId: string;
+  /** The run table `RunId` names; `pipeline` unless the caller says otherwise (ADR 0157). */
+  RunKind?: ModelCallRunKind;
 };
 
 export type SearchResult =
@@ -114,7 +116,7 @@ export async function searchPublications(
 ): Promise<SearchResult> {
   const topK = Math.max(1, Math.min(MAX_TOP_K, Math.floor(options.topK)));
   const embedded = await callEmbedding(deps.Call, {
-    RunKind: "pipeline",
+    RunKind: deps.RunKind ?? "pipeline",
     RunId: deps.RunId,
     StepName: "search",
     Model: deps.Current.Entry.ModelName,

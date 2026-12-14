@@ -23,6 +23,15 @@ new_sqlite_classes = ["AuthLimiter"]
 name = "AUTH_LIMITER"
 class_name = "AuthLimiter"
 
+# Search by meaning (REQ-API-006, ADR 0157): the publication vectors the pipeline writes, read
+# only, and Workers AI called only through the environment's AI Gateway `roi-local`.
+[[vectorize]]
+binding = "PUBLICATION_VECTORS"
+index_name = "roi-publications-local"
+
+[ai]
+binding = "AI"
+
 [[d1_databases]]
 binding = "DB"
 database_name = "roi-local"
@@ -36,6 +45,13 @@ vars = { ENVIRONMENT = "preview", AUTH_MAIL_FROM = "sign-in@wispel.cc" }
 [[env.preview.durable_objects.bindings]]
 name = "AUTH_LIMITER"
 class_name = "AuthLimiter"
+
+[[env.preview.vectorize]]
+binding = "PUBLICATION_VECTORS"
+index_name = "roi-publications-preview"
+
+[env.preview.ai]
+binding = "AI"
 
 [[env.preview.d1_databases]]
 binding = "DB"

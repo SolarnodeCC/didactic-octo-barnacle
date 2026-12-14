@@ -194,3 +194,7 @@ Migration 0028 is `infrastructure/cloudflare/migrations/0028_score_review.sql` (
 ## Migration 0029: opportunity decision
 
 Migration 0029 is `infrastructure/cloudflare/migrations/0029_opportunity_decision.sql` (ADR 0156; REQ-DASH-004). It adds `opportunity_decision`: one row per decision, with the organization key, the opportunity, the score that was current then, the user (cleared when the account is deleted), the status (`pursued`, `parked`, or `rejected`), an optional note of at most 500 characters, and the time. Its index serves the status and history per opportunity. It is expand-only.
+
+## Search calls in `model_call`
+
+From ADR 0157, the data API records each search embedding as a `model_call` row with `run_kind` `processing`, `run_id` `api-search-<day>`, and `step_name` `search`. That run ID names no `processing_run` row. Its cost counts toward the day's `budget_day`, and `search_query` stays empty: the query text is never stored. No migration is needed.

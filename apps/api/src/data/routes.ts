@@ -5,6 +5,8 @@ import {
   OpportunityDetailViewSchema,
   ReadinessViewSchema,
   ScoreExplanationSchema,
+  SearchOpportunitiesQuerySchema,
+  type OpportunityDetailView,
   type ReadinessView,
   type ScoreExplanation,
 } from "@roi/models";
@@ -14,10 +16,17 @@ import { fail, HEADERS, intact, iso, json, parse, readBody } from "../auth/http.
 import { OrgScope } from "../auth/scoped.js";
 import { authenticate } from "../auth/session.js";
 import { InvalidStoredOpportunity, loadOpportunityDetail } from "../opportunity.js";
+import { renderBrief } from "./brief.js";
 import { calibrationExport, InvalidStoredExportLine } from "./calibration-export.js";
 import { createDecision, decisionPanel } from "./decisions.js";
 import { decodeCursor, InvalidStoredListItem, listOpportunities } from "./list.js";
 import { createReview, reviewPanel } from "./reviews.js";
+import {
+  decodeSearchCursor,
+  searchOpportunities,
+  SEARCHES_PER_USER_PER_HOUR,
+  type SearchPort,
+} from "./search.js";
 
 /**
  * The data API (ADR 0018, ADR 0155, ADR 0156): `/api/v1/`, for signed-in users only. Every role
@@ -31,7 +40,17 @@ export const DATA_ROUTES: readonly {
   Roles: readonly ("viewer" | "analyst" | "admin")[];
 }[] = [
   { Method: "GET", Path: "/api/v1/opportunities", Roles: ["viewer", "analyst", "admin"] },
+  {
+    Method: "GET",
+    Path: "/api/v1/opportunities/search",
+    Roles: ["viewer", "analyst", "admin"],
+  },
   { Method: "GET", Path: "/api/v1/opportunities/:id", Roles: ["viewer", "analyst", "admin"] },
+  {
+    Method: "GET",
+    Path: "/api/v1/opportunities/:id/brief",
+    Roles: ["viewer", "analyst", "admin"],
+  },
   { Method: "POST", Path: "/api/v1/opportunities/:id/reviews", Roles: ["analyst", "admin"] },
   { Method: "POST", Path: "/api/v1/opportunities/:id/status", Roles: ["analyst", "admin"] },
   { Method: "GET", Path: "/api/v1/calibration/export", Roles: ["analyst", "admin"] },
@@ -39,6 +58,7 @@ export const DATA_ROUTES: readonly {
 
 const OPPORTUNITY = /^\/api\/v1\/opportunities\/([A-Za-z0-9_-]{1,100})$/u;
 const REVIEWS = /^\/api\/v1\/opportunities\/([A-Za-z0-9_-]{1,100})\/reviews$/u;
+const BRIEF = /^\/api\/v1\/opportunities\/([A-Za-z0-9_-]{1,100})\/brief$/u;
 const STATUS = /^\/api\/v1\/opportunities\/([A-Za-z0-9_-]{1,100})\/status$/u;
 
 /** Thrown when the stored explanation or readiness of a score does not match its contract. */
@@ -93,11 +113,30 @@ async function currentScoreDetail(
   };
 }
 
+/** What the data routes need: the auth dependencies and, where it is bound, search. */
+export type DataDeps = AuthDeps & {
+  /** Null where the Worker has no AI binding or no current index: search answers 503. */
+  Search: SearchPort | null;
+};
+
+/** The detail view of an opportunity, or null when it is unknown or hidden (REQ-API-002). */
+async function detailView(scope: OrgScope, id: string): Promise<OpportunityDetailView | null> {
+  const opportunity = await loadOpportunityDetail(scope.Db, id);
+  if (opportunity === null) return null;
+  const score = await currentScoreDetail(scope.Db, id);
+  return OpportunityDetailViewSchema.parse({
+    ...opportunity,
+    ...score,
+    Review: await reviewPanel(scope, id, score.ScoreId),
+    Decision: await decisionPanel(scope, id),
+  });
+}
+
 export function isDataPath(path: string): boolean {
   return path.startsWith("/api/");
 }
 
-export async function handleDataRequest(request: Request, deps: AuthDeps): Promise<Response> {
+export async function handleDataRequest(request: Request, deps: DataDeps): Promise<Response> {
   const url = new URL(request.url);
   const path = url.pathname.replace(/\/+$/u, "");
   const method = request.method;
@@ -119,20 +158,55 @@ export async function handleDataRequest(request: Request, deps: AuthDeps): Promi
       return json(await listOpportunities(scope, query, cursor));
     }
 
+    if (path === "/api/v1/opportunities/search") {
+      if (method !== "GET") return fail("method_not_allowed", "only GET is allowed here");
+      const query = parse(SearchOpportunitiesQuerySchema, Object.fromEntries(url.searchParams));
+      if (query instanceof Response) return query;
+      const offset = query.cursor === undefined ? 0 : decodeSearchCursor(query.cursor);
+      if (offset === null) return fail("validation_error", "the cursor is not valid");
+      if (!(await deps.Limiter.hit(`search:${principal.UserId}`, SEARCHES_PER_USER_PER_HOUR))) {
+        return fail("rate_limited", "too many searches; try again within the hour");
+      }
+      if (deps.Search === null) return fail("unavailable", "search is not available here");
+      const outcome = await searchOpportunities(scope, deps.Search, query, offset);
+      if (outcome.Kind === "unavailable") {
+        // The reason only; the query text never reaches a log (REQ-API-006 AC3).
+        deps.Log("api.search_unavailable", { Reason: outcome.Reason });
+        return fail(
+          "unavailable",
+          outcome.Reason === "budget-exhausted"
+            ? "search is paused until the daily model budget resets"
+            : "search failed; try again",
+        );
+      }
+      return json(outcome.Response);
+    }
+
     const detail = OPPORTUNITY.exec(path);
     if (detail !== null) {
       if (method !== "GET") return fail("method_not_allowed", "only GET is allowed here");
-      const id = detail[1] ?? "";
-      const opportunity = await loadOpportunityDetail(deps.Db, id);
-      if (opportunity === null) return fail("not_found", "no such opportunity");
-      const score = await currentScoreDetail(deps.Db, id);
-      const view = OpportunityDetailViewSchema.parse({
-        ...opportunity,
-        ...score,
-        Review: await reviewPanel(scope, id, score.ScoreId),
-        Decision: await decisionPanel(scope, id),
+      const view = await detailView(scope, detail[1] ?? "");
+      return view === null ? fail("not_found", "no such opportunity") : json(view);
+    }
+
+    const brief = BRIEF.exec(path);
+    if (brief !== null) {
+      if (method !== "GET") return fail("method_not_allowed", "only GET is allowed here");
+      const view = await detailView(scope, brief[1] ?? "");
+      if (view === null) return fail("not_found", "no such opportunity");
+      if (view.PipelineStatus !== "complete" || view.Score === null) {
+        return fail("conflict", "an incomplete opportunity has no brief");
+      }
+      return new Response(renderBrief(view, iso(deps.Now())), {
+        status: 200,
+        headers: {
+          ...HEADERS,
+          // Inline style only: no script, image, font, or other resource loads.
+          "Content-Security-Policy":
+            "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'",
+          "Content-Type": "text/html; charset=utf-8",
+        },
       });
-      return json(view);
     }
 
     const reviews = REVIEWS.exec(path);

@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import { DEFAULT_PROCESSING_CONFIG } from "./processing-config.js";
-import { PRICE_TABLE } from "./prices.js";
+import { PRICE_TABLE } from "@roi/models";
 
 describe("REQ-NFR-011: the Worker's price table", () => {
   it("REQ-NFR-011: AC2 equals the reviewed table of the configured version", () => {

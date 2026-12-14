@@ -1,9 +1,13 @@
+import { type CallModelDeps } from "@roi/models";
+import { type VectorIndex } from "@roi/vector-store";
+
 import { authConfig, type AuthVars } from "./auth/config.js";
 import { AuthLimiter } from "./auth/limiter-object.js";
 import { type RateLimiter } from "./auth/limits.js";
 import { resendMailer } from "./auth/mail.js";
 import { handleAuth, isAuthPath, type AuthDeps } from "./auth/routes.js";
-import { handleDataRequest, isDataPath } from "./data/routes.js";
+import { handleDataRequest, isDataPath, type DataDeps } from "./data/routes.js";
+import { createSearchPort } from "./data/search-port.js";
 import { type SqlDatabase } from "./sql.js";
 
 export { AuthLimiter };
@@ -22,6 +26,10 @@ export type Env = AuthVars & {
   RESEND_API_KEY?: string;
   /** The signing secret of the Resend webhook; a secret, never a variable (ADR 0154). */
   RESEND_WEBHOOK_SECRET?: string;
+  /** Workers AI, through the AI Gateway `roi-<env>`; search is off without it (ADR 0157). */
+  AI?: CallModelDeps["Ai"];
+  /** The publication vectors, read by search only. */
+  PUBLICATION_VECTORS?: VectorIndex;
 };
 
 type ExecutionContextLike = { waitUntil(task: Promise<unknown>): void };
@@ -47,6 +55,27 @@ export function authDeps(env: Env, ctx: ExecutionContextLike, request: Request):
   };
 }
 
+const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+/** The dependencies of the data routes: the auth ones and, where AI and vectors are bound, search. */
+export function dataDeps(env: Env, ctx: ExecutionContextLike, request: Request): DataDeps {
+  return {
+    ...authDeps(env, ctx, request),
+    Search:
+      env.AI && env.PUBLICATION_VECTORS
+        ? createSearchPort({
+            Db: env.DB,
+            Ai: env.AI,
+            Index: env.PUBLICATION_VECTORS,
+            GatewayId: `roi-${env.ENVIRONMENT}`,
+            Now: () => new Date(),
+            NewId: () => crypto.randomUUID(),
+            Sleep: sleep,
+          })
+        : null,
+  };
+}
+
 /**
  * The data API Worker: the auth and admin routes (ADR 0018, ADR 0153) and the data API for signed-in
  * users (ADR 0155). Local and preview only until the staging decision (OQ-035).
@@ -57,7 +86,7 @@ export default {
       return handleAuth(request, authDeps(env, ctx, request));
     }
     if (isDataPath(new URL(request.url).pathname)) {
-      return handleDataRequest(request, authDeps(env, ctx, request));
+      return handleDataRequest(request, dataDeps(env, ctx, request));
     }
     return Promise.resolve(new Response(null, { status: 404 }));
   },
