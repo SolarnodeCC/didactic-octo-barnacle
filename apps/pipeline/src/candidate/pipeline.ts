@@ -361,11 +361,11 @@ type ScoreModelRow = {
   currency_rates_json: string;
 };
 
-/** The active score model as the engine takes it; only rules the engine implements are used. */
+/** The active score model as the engine takes it; only rules the engine follows are used. */
 function scoreModelOf(row: ScoreModelRow): ScoreModelDefinition {
   if (row.derivation_rule_version !== SCORE_MODEL_V1.DerivationRuleVersion) {
     throw new Error(
-      `score model ${row.version}: derivation rules ${row.derivation_rule_version} are not implemented`,
+      `score model ${row.version}: the engine follows rules ${SCORE_MODEL_V1.DerivationRuleVersion}, not ${row.derivation_rule_version}`,
     );
   }
   const weights = parseJsonWith(NumberRecordSchema, row.weights_json, "score_model.weights_json");
