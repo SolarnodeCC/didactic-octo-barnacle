@@ -1,3 +1,4 @@
+import Database from "better-sqlite3";
 import { describe, expect, it } from "vitest";
 
 import { authConfig, DEFAULT_AUTH_CONFIG } from "./config.js";
@@ -6,7 +7,6 @@ import { AuthLimiter } from "./limiter-object.js";
 import { countHit, isOver, LIMIT_WINDOW_MS, type CounterStorage } from "./limits.js";
 import { invitationMail, resendMailer, signInMail } from "./mail.js";
 import { constantTimeEqual, hashToken, newToken } from "./tokens.js";
-import { fakeDurableObjectState } from "../test/fake-durable-object.js";
 
 describe("REQ-ACC-002, REQ-ACC-004: tokens", () => {
   it("REQ-ACC-002: a token has 256 random bits in base64url and only its SHA-256 is stored", async () => {
@@ -83,7 +83,17 @@ describe("REQ-ACC-005: rate limits", () => {
   });
 
   it("REQ-ACC-005: the Durable Object keeps the counts in its SQLite storage", async () => {
-    const limiter = new AuthLimiter(fakeDurableObjectState(), {});
+    // The object's synchronous SQLite storage, backed by SQLite in memory.
+    const memory = new Database(":memory:");
+    const sql = {
+      exec<T extends Record<string, unknown>>(query: string, ...bindings: unknown[]) {
+        const prepared = memory.prepare<unknown[], T>(query);
+        const rows: T[] = prepared.reader ? prepared.all(...bindings) : [];
+        if (!prepared.reader) prepared.run(...bindings);
+        return { toArray: () => rows };
+      },
+    };
+    const limiter = new AuthLimiter({ storage: { sql } }, {});
     expect(await limiter.over("ip:1", 1)).toBe(false);
     expect(await limiter.hit("ip:1", 1)).toBe(true);
     expect(await limiter.hit("ip:1", 1)).toBe(false);
