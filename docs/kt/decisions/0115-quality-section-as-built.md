@@ -2,7 +2,7 @@
 title: "0115: The daily quality section: metrics, stored values, and the drift rule as built"
 owner: "@SolarnodeCC"
 status: approved
-last_reviewed: 2026-12-06
+last_reviewed: 2026-12-14
 related: [REQ-NFR-023, REQ-NFR-019]
 ---
 
@@ -35,7 +35,7 @@ ADR 0071 lists what the daily quality section shows and when a drift alerts, but
   - `quality_metric (day, metric, value, items)` holds each day's rates (migration 0013).
   - `extraction_result.quote_positions_json` holds ten counts: the kept quotes by the tenth of the sent text they start in, computed by the extraction step.
   - Both hold counts and rates only.
-- **Drift.** A rate drifts when its relative move from the median of the previous `monitor.baseline_days` exceeds `monitor.drift_band` on at least `monitor.min_daily_items` items. A median of 0 is reported and never alerts. Start-up lasts until `monitor.baseline_days` after the first `daily` processing run.
+- **Drift.** A rate drifts when its relative move from the median of the previous `monitor.baseline_days` exceeds `monitor.drift_band` on at least `monitor.min_daily_items` items. A median of 0 is reported and never alerts. A rate that stands for fewer than `monitor.min_expected_events` events is reported and never alerts either (ADR 0147). Start-up lasts until `monitor.baseline_days` after the first `daily` processing run.
 - **Near-duplicates.** The candidates' publications are looked up in the current index (at most 100 a day, ten neighbours each), using stored vectors only.
 - **When.** The section is computed when the admission cron reports the previous day's `daily` run (ADR 0114), and drift alerts are sent then.
 
