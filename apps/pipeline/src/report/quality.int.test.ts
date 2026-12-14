@@ -288,6 +288,31 @@ describe("REQ-NFR-023: the quality section of the daily report", () => {
     expect(section?.StartUp).toBe(false);
   });
 
+  it("REQ-NFR-023: AC3 a rare rate that stands for fewer than monitor.min_expected_events events does not alert, while one that rises above them does (ADR 0147)", async () => {
+    const s = setup();
+    seedDay(s);
+    // Both medians are far below the day's values on 20 triage decisions, a relative move well
+    // past the band: the trigger signal at 0.05 is one event, under the 5 of
+    // monitor.min_expected_events at the day's value and at the median; the named party at 1 is
+    // 20 events.
+    seedBaseline(s.h, "triage.signal.trigger", 0.01);
+    seedBaseline(s.h, "triage.signal.named_party", 0.01);
+    const section = await qualitySection(s.h.Deps, { RunId: RUN, Day: DAY, Counts: {} });
+
+    expect(metric(section, "triage.signal.trigger")).toMatchObject({
+      Value: 0.05,
+      Items: 20,
+      Baseline: 0.01,
+      Drift: false,
+    });
+    expect(metric(section, "triage.signal.named_party")).toMatchObject({
+      Value: 1,
+      Baseline: 0.01,
+      Drift: true,
+    });
+    expect(s.alerts.map((alert) => alert.Source)).toEqual(["triage.signal.named_party"]);
+  });
+
   it("REQ-NFR-023: AC3 a rate within the band does not alert, and the day's rates join the baseline", async () => {
     const s = setup();
     seedDay(s);

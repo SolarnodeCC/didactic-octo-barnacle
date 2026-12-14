@@ -129,6 +129,7 @@ New keys for [defaults](../architecture/defaults.md). They are added there in th
 | `monitor.baseline_days` | `14` | Days in the rolling median of each quality rate; no drift alert before that many days (ADR 0071) |
 | `monitor.drift_band` | `0.5` | Relative move from the median that counts as drift (ADR 0071) |
 | `monitor.min_daily_items` | `20` | Fewest items behind a rate before it can alert (ADR 0071) |
+| `monitor.min_expected_events` | `5` | Fewest events a rate stands for, at the day's value or at the median, before it can alert (ADR 0147) |
 | `monitor.near_duplicate_cosine` | `0.92` | Publication-vector cosine for counting possible near-duplicate opportunities (ADR 0071) |
 
 Schedules: admission at `0 11 * * *` UTC, after both ingestion crons, with the re-drive before it; the recovery check (dead-letter replay and breaker probe) every 30 minutes, `*/30 * * * *`. The retraction check stays `0 8 * * 1`, which Cloudflare runs on Sunday (ADR 0140). The thin slice has no cron: it runs from `pnpm --filter @roi/pipeline slice` (ADR 0117).
