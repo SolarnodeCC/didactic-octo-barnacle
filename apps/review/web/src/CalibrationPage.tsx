@@ -300,7 +300,6 @@ function MoveTo({
         min={1}
         max={count}
         value={value}
-        placeholder="#"
         aria-label={`Position for ${label}`}
         onChange={(event) => setValue(event.target.value)}
         className="w-14 rounded border border-slate-300 px-1 py-1 text-sm dark:border-slate-700 dark:bg-slate-900"
