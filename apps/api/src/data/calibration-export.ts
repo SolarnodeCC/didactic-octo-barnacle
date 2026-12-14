@@ -49,6 +49,7 @@ export class InvalidStoredExportLine extends Error {}
 export async function calibrationExport(scope: OrgScope): Promise<CalibrationExportLine[]> {
   const rows = await scope.all<ExportRow>(EXPORT_SQL, CALIBRATION_EXPORT_MAX_LINES);
   return rows.map((row) => {
+    const categories: unknown = JSON.parse(row.categories_json);
     const parsed = CalibrationExportLineSchema.safeParse({
       Kind: row.kind,
       Id: row.id,
@@ -57,7 +58,7 @@ export async function calibrationExport(scope: OrgScope): Promise<CalibrationExp
       ScoreModelVersion: row.version,
       OpportunityScore: row.final_score,
       Band: row.band,
-      Categories: JSON.parse(row.categories_json) as unknown,
+      Categories: categories,
       Judgment: row.judgment,
       Text: row.text,
       CreatedAt: row.created_at,
