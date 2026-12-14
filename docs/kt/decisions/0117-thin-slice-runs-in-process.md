@@ -10,6 +10,7 @@ related: [REQ-PROC-007, REQ-DATA-008, REQ-AGENT-007, REQ-SCORE-001]
 
 - Decision status: Accepted
 - Date: 2026-11-23
+- Changed by: [ADR 0151](0151-scoring-engine-starts-before-the-phase-3-exit.md), which replaces the placeholder score model in the scoring step with score model `v1`
 - Changes: how the thin slice of the [phase 2 design](../phase-2/design.md#thin-slice) runs, what its placeholder score model computes, and which tables migration 0015 adds beyond [schema migration 0001](../architecture/schema-migration-0001.md)
 
 ## Context

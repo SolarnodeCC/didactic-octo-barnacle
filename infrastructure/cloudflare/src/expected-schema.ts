@@ -388,6 +388,7 @@ export const EXPECTED_PHASE2_TABLES: ExpectedTable[] = [
       "band",
       "estimate_based",
       "created_at",
+      "readiness_json",
     ],
   },
 ];

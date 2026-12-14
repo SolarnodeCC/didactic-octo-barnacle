@@ -16,7 +16,7 @@ What phase 3 stores, and which migrations it needs. The migrations are in `infra
 |---|---|---|
 | `pipeline_run`, `pipeline_step` | 0015 | One run per candidate and Workflow instance chain; one row per agent step with `running`, `complete`, or `failed` (ADR 0117, ADR 0134) |
 | `agent_output`, `evidence` | 0015 | Each agent's output, and its evidence items (`publication-quote`, `external-url`) |
-| `opportunity`, `score_model`, `score` | 0015 | The opportunity of a candidate, scored by `placeholder-0` until phase 4 |
+| `opportunity`, `score_model`, `score` | 0015, 0024 | The opportunity of a candidate, scored by `placeholder-0` until migration 0024 makes score model `v1` active (ADR 0151) |
 | `redrive` | 0011 | Re-drive rows with `item_kind` `candidate` (ADR 0136) |
 | `model_call` | 0009, 0010, 0018 | A row per model call and per search call (`call_kind` `search`), with `wait_ms` and `concurrency` from the model-call limit (ADR 0135) |
 | `output_review` | 0014, 0016 | Owner review of triage and extraction output (ADR 0116, ADR 0124) |
