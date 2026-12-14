@@ -2,7 +2,7 @@
 title: AI evals
 owner: "@SolarnodeCC"
 status: approved
-last_reviewed: 2026-12-06
+last_reviewed: 2026-12-14
 related: [REQ-TEST-004, REQ-TEST-005, REQ-NFR-003, REQ-NFR-006, REQ-AGENT-008, REQ-SCORE-006]
 ---
 
@@ -83,9 +83,10 @@ Because model calls go through AI Gateway (REQ-NFR-003), each eval run reports t
 The recall-at-10 corpus of ADR 0057 is in `packages/vector-store/fixtures/recall/` (REQ-PROC-003 AC3):
 
 - `publications.json` holds 356 publications: the 91 arXiv fixtures of the extraction golden set and every publication of the 34 Research Analyst neighbour files, by arXiv ID without version.
-- `queries.json` holds 34 queries. A query is a publication that has a neighbour file, embedded from its title and abstract, and its relevant publications are the neighbours in that file: its frozen nearest publications. The owner reviews these labels, as for golden sets.
+- `relevance.json` labels the relevant publications of each query by meaning ([ADR 0148](../decisions/0148-recall-relevance-labelled-by-meaning.md)): a relevant publication addresses the same core problem in the same or a directly comparable domain, and can be any publication of the corpus. It keeps the basis of each label and the blind cross-check of ADR 0072; the owner confirms it with `ConfirmedBy` and `ConfirmedOn`.
+- `queries.json` holds 32 queries. A query is a publication that has a neighbour file, embedded from its title and abstract, with its relevant publications from `relevance.json`. The two queries labelled with none are left out.
 - `recall.threshold.json` is `{ "metric": "recall-at-10", "minimum": 0.8 }`.
-- `buildRecallCorpus` (`packages/vector-store/src/recall-corpus.ts`) rebuilds the corpus from the fixtures. A test checks that the committed files match it, that each relevant publication is in the corpus, and that there are at least 30 queries.
+- `buildRecallCorpus` (`packages/vector-store/src/recall-corpus.ts`) rebuilds the corpus from the fixtures and `relevance.json`. A test checks that the committed files match it, that each relevant publication is in the corpus, and that there are at least 30 queries.
 
 Recall at 10 is, per query, the relevant publications among the first ten results, divided by the number of relevant publications (at most ten), averaged over the queries. The query's own publication is left out of its results (`recallAt10`, `evaluateRecall` in `packages/vector-store/src/recall.ts`). CI checks the evaluator with known rankings and deterministic fake vectors.
 
@@ -97,5 +98,5 @@ pnpm --filter @roi/agent-extraction run build && pnpm --filter @roi/agent-extrac
 
 The same command measures a candidate for the embedding benchmark of ADR 0010 with `--model`.
 
-The first live recall, on 2026-12-05, measured **0.600** for `@cf/baai/bge-base-en-v1.5` (34 queries, EUR 0.0098), below the minimum of 0.8. The relevant publications of the corpus are arXiv search results ranked by word overlap (`agents/analysis/evals/README.md`), not by meaning, so the miss can come from the labels as well as from the model. The [exit evidence](../phase-2/exit-evidence.md) keeps the item open. The [embedding benchmark of 2026-12-06](embedding-benchmark-round-one-results.md) measured four other models between 0.517 and 0.600: the labels limit recall, not the model.
+The first live recall, on 2026-12-05, measured **0.600** for `@cf/baai/bge-base-en-v1.5` (34 queries, EUR 0.0098), below the minimum of 0.8. The relevant publications of the corpus are arXiv search results ranked by word overlap (`agents/analysis/evals/README.md`), not by meaning, so the miss can come from the labels as well as from the model. The [exit evidence](../phase-2/exit-evidence.md) keeps the item open. The [embedding benchmark of 2026-12-06](embedding-benchmark-round-one-results.md) measured four other models between 0.517 and 0.600: the labels limit recall, not the model. ADR 0148 relabels the corpus by meaning; on the draft labels, an indicative run measured 0.820 for `@cf/baai/bge-base-en-v1.5` and 0.653 to 0.854 for the other four. The exit is measured again once the owner has confirmed the labels.
 

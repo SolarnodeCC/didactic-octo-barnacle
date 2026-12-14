@@ -6,15 +6,23 @@ import { z } from "zod";
 import { type RecallCorpus } from "./recall.js";
 
 /**
- * Builds the recall corpus from the committed fixtures (ADR 0057). Node only: it reads files,
- * so it is not exported from the package index and never reaches a Worker bundle.
+ * Builds the recall corpus from the committed fixtures (ADR 0057, ADR 0148). Node only: it reads
+ * files, so it is not exported from the package index and never reaches a Worker bundle.
  *
  * - Publications: the arXiv fixtures of the extraction golden set and every publication of the
  *   Research Analyst neighbour files, by arXiv ID without version, each once.
- * - Queries: each publication with a neighbour file, by its title and abstract; its relevant
- *   publications are the neighbours in that file, its frozen nearest publications.
+ * - Queries: each publication with a neighbour file, by its title and abstract. Its relevant
+ *   publications are the ones `relevance.json` labels by meaning (ADR 0148); a query labelled
+ *   with none is left out, and a query without an entry is refused.
  */
-export function buildRecallCorpus(arxivDir: string, neighboursDir: string): RecallCorpus {
+export function buildRecallCorpus(
+  arxivDir: string,
+  neighboursDir: string,
+  relevancePath: string,
+): RecallCorpus {
+  const labels = new Map(
+    readJson(RelevanceSchema, relevancePath).Queries.map((entry) => [entry.Query, entry.Relevant]),
+  );
   const publications = new Map<string, RecallCorpus["Publications"][number]>();
   const add = (id: string, title: string, summary: string) => {
     if (!publications.has(id)) {
@@ -27,7 +35,7 @@ export function buildRecallCorpus(arxivDir: string, neighboursDir: string): Reca
     const data = readJson(FixtureSchema, join(arxivDir, file));
     add(arxivId(data.id ?? basename(file, ".json")), data.title ?? "", data.summary ?? "");
   }
-  const queries: RecallCorpus["Queries"] = [];
+  const bases: RecallCorpus["Publications"] = [];
   for (const file of readdirSync(neighboursDir)
     .filter((name) => name.endsWith(".json"))
     .sort()) {
@@ -36,18 +44,29 @@ export function buildRecallCorpus(arxivDir: string, neighboursDir: string): Reca
     for (const neighbour of neighbours) {
       add(arxivId(neighbour.id ?? ""), neighbour.title ?? "", neighbour.summary ?? "");
     }
-    const query = publications.get(base);
-    if (!query) {
+    const publication = publications.get(base);
+    if (publication) {
+      bases.push(publication);
+    }
+  }
+  const queries: RecallCorpus["Queries"] = [];
+  for (const query of bases) {
+    const base = query.Id;
+    const relevant = labels.get(base);
+    if (!relevant) {
+      throw new Error(`${relevancePath} has no entry for query ${base}`);
+    }
+    if (relevant.length === 0) {
       continue;
     }
-    const relevant = [...new Set(neighbours.map((n) => arxivId(n.id ?? "")))].filter(
-      (id) => id !== base,
-    );
-    queries.push({
-      Id: base,
-      Text: `${query.Title}\n\n${query.Abstract}`,
-      Relevant: relevant,
-    });
+    for (const id of relevant) {
+      if (id === base || !publications.has(id)) {
+        throw new Error(
+          `${relevancePath}: ${id} of query ${base} is not another corpus publication`,
+        );
+      }
+    }
+    queries.push({ Id: base, Text: `${query.Title}\n\n${query.Abstract}`, Relevant: relevant });
   }
   return {
     Publications: [...publications.values()].sort((a, b) => a.Id.localeCompare(b.Id)),
@@ -60,6 +79,30 @@ const FixtureSchema = z.object({
   id: z.string().optional(),
   title: z.string().optional(),
   summary: z.string().optional(),
+});
+
+/**
+ * `relevance.json`: the relevant publications of each query, labelled by meaning (ADR 0148). The
+ * draft and the blind cross-check of ADR 0072 are kept with it; the owner's confirmation is
+ * `ConfirmedBy` and `ConfirmedOn`.
+ */
+const RelevanceSchema = z.object({
+  Rule: z.string().min(1),
+  DraftedBy: z.string().min(1),
+  CrossCheckedBy: z.string().min(1),
+  ConfirmedBy: z.string().min(1).optional(),
+  ConfirmedOn: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/u)
+    .optional(),
+  Queries: z.array(
+    z.object({
+      Query: z.string().min(1),
+      Relevant: z.array(z.string().min(1)),
+      CrossCheck: z.array(z.string().min(1)),
+      Basis: z.string().min(1),
+    }),
+  ),
 });
 
 const PublicationsSchema = z.array(
