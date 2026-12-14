@@ -8,6 +8,7 @@ import {
 
 import { ACCESS_HEADER, type AccessIdentity } from "./access.js";
 import { errorResponse, json, jsonLines, sameOrigin } from "./http.js";
+import { buildGoldenDraft } from "./golden-draft.js";
 import { getQueue } from "./queue.js";
 import { type SqlDatabase } from "./sql.js";
 import {
@@ -16,6 +17,7 @@ import {
   getPublication,
   listPublications,
   recordVerdict,
+  reviewInsights,
   reviewStats,
   undoVerdict,
 } from "./store.js";
@@ -38,6 +40,8 @@ export type AppDeps = {
 };
 
 const PUBLICATION_PATH = /^\/api\/review\/publications\/([^/]+)$/u;
+const DRAFT_PATH = /^\/api\/review\/publications\/([^/]+)\/golden-draft$/u;
+const ENTRY_NUMBER = /^\d{1,3}$/u;
 const BODY_LIMIT = 16 * 1024;
 
 /** Query parameters, with the camel-case keys of the URL mapped to the schema's keys. */
@@ -94,6 +98,22 @@ export async function handleApi(request: Request, deps: AppDeps): Promise<Respon
       if (error instanceof CursorError) return errorResponse("validation", error.message);
       throw error;
     }
+  }
+
+  const draft = DRAFT_PATH.exec(path);
+  if (draft) {
+    if (method !== "GET") return errorResponse("method-not-allowed", "use GET");
+    const triage = url.searchParams.get("triage") ?? "";
+    const extraction = url.searchParams.get("extraction") ?? "";
+    if (!ENTRY_NUMBER.test(triage) || !ENTRY_NUMBER.test(extraction)) {
+      return errorResponse("validation", "triage and extraction must be entry numbers of 1 to 999");
+    }
+    const detail = await getPublication(deps.Db, decodeURIComponent(draft[1] as string));
+    if (!detail) return errorResponse("not-found", "no triaged publication with this ID");
+    const result = buildGoldenDraft(detail, +triage, +extraction, deps.Now().slice(0, 10));
+    return result.Kind === "draft"
+      ? json({ Files: result.Files })
+      : errorResponse("validation", result.Problems.join("; "));
   }
 
   const match = PUBLICATION_PATH.exec(path);
@@ -157,6 +177,11 @@ export async function handleApi(request: Request, deps: AppDeps): Promise<Respon
   if (path === "/api/review/stats") {
     if (method !== "GET") return errorResponse("method-not-allowed", "use GET");
     return json({ Rows: await reviewStats(deps.Db) });
+  }
+
+  if (path === "/api/review/insights") {
+    if (method !== "GET") return errorResponse("method-not-allowed", "use GET");
+    return json(await reviewInsights(deps.Db));
   }
 
   if (path === "/api/review/export") {

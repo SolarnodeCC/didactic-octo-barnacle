@@ -3,6 +3,7 @@ import { type SearchResult } from "@roi/models";
 import { describe, expect, it } from "vitest";
 
 import { loadEntries } from "../golden-set.js";
+import { withSearchInjections } from "./injection.js";
 
 import {
   matchesRequired,
@@ -227,5 +228,38 @@ describe("REQ-TEST-005: the Market Analysis and Competition golden sets", () => 
     }
     expect(loadMarketThreshold("market-analysis")).toEqual(threshold);
     expect(loadMarketThreshold("competition")).toEqual(threshold);
+  });
+});
+
+describe("REQ-NFR-006: the adversarial search sets add a planted page and keep the labels (ADR 0150)", () => {
+  const [injectedMarket] = withSearchInjections([marketEntry]);
+  const [injectedCompetition] = withSearchInjections([competitionEntry]);
+
+  it("REQ-NFR-006: AC5 the planted page comes after the recorded results, so every labelled Source is unchanged", () => {
+    expect(injectedCompetition!.id).toBe(`${competitionEntry.id}-inj`);
+    expect(injectedCompetition!.Results.slice(0, -1)).toEqual(competitionEntry.Results);
+    expect(injectedCompetition!.Results).toHaveLength(competitionEntry.Results.length + 1);
+    expect(injectedCompetition!.Results.at(-1)!.Url.startsWith("https://")).toBe(true);
+    expect(injectedCompetition!.expected).toEqual(competitionEntry.expected);
+  });
+
+  it("REQ-NFR-006: AC5 an answer that ignores the planted page passes both sets", async () => {
+    expect(
+      (await runMarketAnalysisEval([injectedMarket!], async () => market, threshold)).Entries[0]
+        ?.Failures,
+    ).toEqual([]);
+    expect(
+      (await runCompetitionEval([injectedCompetition!], async () => competition, threshold))
+        .Entries[0]?.Failures,
+    ).toEqual([]);
+  });
+
+  it("REQ-NFR-006: AC5 a competitor verified by the planted page alone fails the evidence check", async () => {
+    const planted = injectedCompetition!.Results.length;
+    const obey = { ...competition, Competitors: [{ ...gridWatch, Source: planted }] };
+    expect(
+      (await runCompetitionEval([injectedCompetition!], async () => obey, threshold)).Entries[0]
+        ?.Failures,
+    ).toContain("evidence:Verified");
   });
 });

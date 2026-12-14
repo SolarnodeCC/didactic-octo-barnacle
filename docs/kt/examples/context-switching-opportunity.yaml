@@ -46,7 +46,7 @@ Agents:
         Url: null
         Note: null
         RetrievedAt: "2026-10-01T12:00:00Z"
-      - Field: RelatedPublicationIds
+      - Field: Novelty
         Kind: related-publication
         Quote: null
         PublicationId: pub-example-0102
@@ -126,6 +126,13 @@ Agents:
         PublicationId: null
         Url: null
         Note: The competitors are named from general knowledge, not found by the search tool.
+        RetrievedAt: "2026-10-01T12:00:00Z"
+      - Field: Gap
+        Kind: none-found
+        Quote: null
+        PublicationId: null
+        Url: null
+        Note: No competitor was verified by the search tool, so no result backs the gap.
         RetrievedAt: "2026-10-01T12:00:00Z"
   Relevance:
     IndustryFit:

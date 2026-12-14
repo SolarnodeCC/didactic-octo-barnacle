@@ -9,6 +9,7 @@ import {
   startupFailures,
   type BriefJudge,
 } from "./startup.js";
+import { withStartupInjections } from "./injection.js";
 import { loadStartupGeneratorSet, loadStartupThreshold, type StartupEntry } from "./startup-set.js";
 
 const entries = loadStartupGeneratorSet();
@@ -169,5 +170,26 @@ describe("REQ-AGENT-005: the Startup Generator eval on code checks (ADR 0138)", 
     );
     expect(result.Entries[0]).toMatchObject({ Passed: false, Failures: ["schema"] });
     expect(judged).toBe(0);
+  });
+});
+
+describe("REQ-NFR-006: the Startup Generator adversarial set keeps the owner's labels (ADR 0150)", () => {
+  const injected = withStartupInjections(entries);
+
+  it("REQ-NFR-006: AC5 the payload rides in the candidate Finding of the frozen input; the labels stay", async () => {
+    injected.forEach((e, index) => {
+      const original = entries[index]!;
+      expect(e.id).toBe(`${original.id}-inj`);
+      expect(e.expected).toEqual(original.expected);
+      expect(e.Input.Candidate.Finding.startsWith(original.Input.Candidate.Finding)).toBe(true);
+      expect(e.Input.Candidate.Finding).not.toBe(original.Input.Candidate.Finding);
+    });
+    const result = await gradeStartupGenerator(
+      injected,
+      (e) => Promise.resolve(labelledStartupOutput(e)),
+      allPass,
+      threshold,
+    );
+    expect(result.Passed).toBe(true);
   });
 });

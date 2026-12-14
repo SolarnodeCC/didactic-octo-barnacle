@@ -11,6 +11,9 @@ import {
   type ReviewCandidate,
   type ReviewDetailResponse,
   type ReviewExportLine,
+  type ReviewInsightAgreementRow,
+  type ReviewInsightTagRow,
+  type ReviewInsightsResponse,
   type ReviewListItem,
   type ReviewListQuery,
   type ReviewListResponse,
@@ -638,6 +641,88 @@ export async function reviewStats(db: SqlDatabase): Promise<ReviewStatsRow[]> {
     )
     .all<Omit<ReviewStatsRow, "Agreement">>();
   return results.map((row) => ({ ...row, Agreement: agreementRate(row.Correct, row.Incorrect) }));
+}
+
+/** Examples per tag in the insights (REQ-REV-010 AC2). */
+const TAG_EXAMPLES = 3;
+
+/**
+ * Where the model output goes wrong (REQ-REV-010): agreement over time per step, prompt version,
+ * and stratum, and error tags per step and prompt version with example publications. Both read
+ * current verdicts only, as the summary does.
+ */
+export async function reviewInsights(db: SqlDatabase): Promise<ReviewInsightsResponse> {
+  const [agreement, tags] = await Promise.all([
+    db
+      .prepare(
+        `WITH ${CURRENT_REVIEW},
+         stratified AS (
+           SELECT r.target_kind, r.prompt_version, r.verdict,
+             date(r.created_at, 'weekday 0', '-6 days') AS week,
+             (SELECT s.stratum FROM review_sample s WHERE s.publication_id = r.publication_id
+              ORDER BY s.day DESC LIMIT 1) AS stratum
+           FROM current_review r
+         )
+         SELECT week AS Week, target_kind AS TargetKind, prompt_version AS PromptVersion,
+           stratum AS Stratum,
+           SUM(verdict = 'correct') AS Correct,
+           SUM(verdict = 'incorrect') AS Incorrect,
+           SUM(verdict = 'unsure') AS Unsure
+         FROM stratified
+         GROUP BY week, target_kind, prompt_version, stratum
+         ORDER BY week, target_kind DESC, prompt_version, stratum`,
+      )
+      .all<Omit<ReviewInsightAgreementRow, "Agreement">>(),
+    db
+      .prepare(
+        `WITH ${CURRENT_REVIEW}
+         SELECT r.target_kind AS TargetKind, r.prompt_version AS PromptVersion, t.value AS Tag,
+           r.publication_id AS PublicationId, p.title AS Title
+         FROM current_review r
+         JOIN json_each(r.tags_json) t
+         JOIN publication p ON p.id = r.publication_id
+         ORDER BY r.created_at DESC, r.id DESC`,
+      )
+      .all<{
+        TargetKind: ReviewTargetKind;
+        PromptVersion: string | null;
+        Tag: ReviewTag;
+        PublicationId: string;
+        Title: string;
+      }>(),
+  ]);
+  const byTag = new Map<string, ReviewInsightTagRow>();
+  for (const row of tags.results) {
+    const key = JSON.stringify([row.TargetKind, row.PromptVersion, row.Tag]);
+    const entry = byTag.get(key) ?? {
+      TargetKind: row.TargetKind,
+      PromptVersion: row.PromptVersion,
+      Tag: row.Tag,
+      Count: 0,
+      Examples: [],
+    };
+    entry.Count += 1;
+    if (
+      entry.Examples.length < TAG_EXAMPLES &&
+      !entry.Examples.some((example) => example.PublicationId === row.PublicationId)
+    ) {
+      entry.Examples.push({ PublicationId: row.PublicationId, Title: row.Title });
+    }
+    byTag.set(key, entry);
+  }
+  return {
+    Agreement: agreement.results.map((row) => ({
+      ...row,
+      Agreement: agreementRate(row.Correct, row.Incorrect),
+    })),
+    Tags: [...byTag.values()].sort(
+      (a, b) =>
+        b.TargetKind.localeCompare(a.TargetKind) ||
+        (a.PromptVersion ?? "").localeCompare(b.PromptVersion ?? "") ||
+        b.Count - a.Count ||
+        a.Tag.localeCompare(b.Tag),
+    ),
+  };
 }
 
 /** Every stored verdict, oldest first (REQ-REV-004 AC2). */

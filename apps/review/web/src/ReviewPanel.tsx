@@ -11,6 +11,7 @@ import type {
 import { Fragment, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 
 import { getPublication, recordVerdict, undoVerdict } from "./api.js";
+import { GoldenDraftPanel } from "./GoldenDraftPanel.js";
 import { navigate } from "./router.js";
 import { SIGNAL_LABELS, TAG_OPTIONS, triageOutcome } from "./review-rules.js";
 import { arxivUrl, doiUrl, percent, segmentAbstract } from "./text.js";
@@ -509,6 +510,10 @@ export function ReviewPanel({
             {bar(index + 1)}
           </CandidateCard>
         ))}
+
+        {targets.every((target) => target.Current !== null) && (
+          <GoldenDraftPanel publicationId={detail.Publication.Id} card={card} />
+        )}
       </div>
 
       {help && <ShortcutSheet onClose={() => setHelp(false)} />}

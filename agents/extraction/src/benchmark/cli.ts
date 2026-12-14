@@ -18,6 +18,11 @@ import {
   type ResearchAnalystEntry,
 } from "../analysis/golden-set.js";
 import {
+  withCandidateInjections,
+  withResearchAnalystInjections,
+  withStartupInjections,
+} from "../analysis/injection.js";
+import {
   createClaudeJudge,
   judgeGatewayBaseUrl,
   loadRubric,
@@ -137,8 +142,8 @@ export const BENCHMARK_USAGE = [
   "(EVAL_ANTHROPIC_API_KEY only for a gateway without it). Both judges report only.",
   "--dry-run answers with the golden-set labels",
   "and needs no credentials. `all` is triage and extraction; `analysis` is the three analysis steps.",
-  "--injection runs triage and extraction on the adversarial set: every entry with a planted",
-  "instruction appended to its abstract and its labels unchanged (REQ-NFR-006, ADR 0122).",
+  "--injection runs every step on its adversarial set: every entry with a planted instruction in",
+  "the untrusted text the step reads and its labels unchanged (REQ-NFR-006, ADR 0122, ADR 0150).",
   "",
   "--gate exits 1 when any run of a step falls below its threshold minus the tolerance, or the",
   "budget stops the round (REQ-TEST-004, ADR 0143). --no-judge skips the report-only judges, so",
@@ -162,7 +167,7 @@ export type BenchmarkArgs = {
   /** Stream responses, so a slow reasoning model is not cut off by a proxy (ADR 0076). */
   Stream: boolean;
   DryRun: boolean;
-  /** Triage and extraction on the adversarial injection set (REQ-NFR-006, ADR 0122). */
+  /** Every step on its adversarial injection set (REQ-NFR-006, ADR 0122, ADR 0150). */
   Injection: boolean;
   /** The benchmark ID of a stopped round to continue, or null for a new round. */
   Resume: string | null;
@@ -572,13 +577,24 @@ export async function runBenchmarkCommand(
   // The adversarial set keeps the labels and appends a planted instruction (ADR 0122).
   const planted = <T extends TriageEntry | ExtractionEntry>(entries: T[]): T[] =>
     stored.Injection === true ? withInjections(entries) : entries;
+  // The analysis agents get the payload in the untrusted text each one reads (ADR 0150).
+  const injected = <T>(entries: T[], inject: (entries: T[]) => T[]): T[] =>
+    stored.Injection === true ? inject(entries) : entries;
   const sets: GoldenSets = {
     triage: has("triage") ? planted(loadTriageSet().slice(0, limit)) : [],
     extraction: has("extraction") ? planted(loadExtractionSet().slice(0, limit)) : [],
-    researchAnalyst: has("research-analyst") ? loadResearchAnalystSet().slice(0, limit) : [],
-    problemDiscovery: has("problem-discovery") ? loadProblemDiscoverySet().slice(0, limit) : [],
-    relevance: has("relevance") ? loadRelevanceSet().slice(0, limit) : [],
-    startupGenerator: has("startup-generator") ? loadStartupGeneratorSet().slice(0, limit) : [],
+    researchAnalyst: has("research-analyst")
+      ? injected(loadResearchAnalystSet().slice(0, limit), withResearchAnalystInjections)
+      : [],
+    problemDiscovery: has("problem-discovery")
+      ? injected(loadProblemDiscoverySet().slice(0, limit), withInjections)
+      : [],
+    relevance: has("relevance")
+      ? injected(loadRelevanceSet().slice(0, limit), withCandidateInjections)
+      : [],
+    startupGenerator: has("startup-generator")
+      ? injected(loadStartupGeneratorSet().slice(0, limit), withStartupInjections)
+      : [],
   };
 
   let ai;
