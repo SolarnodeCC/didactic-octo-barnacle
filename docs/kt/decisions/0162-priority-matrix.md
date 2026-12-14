@@ -23,6 +23,8 @@ REQ-DASH-010 asks for a chart of Market Potential against Technical Feasibility 
 3. **Chart.** The dashboard draws the chart as server-rendered SVG with no script. Each point is a link to the detail; its marker shape names the band (circle Low, square Medium, triangle High, diamond Exceptional) besides its color. Hover and keyboard focus show a ring around the point and its name, score, and both values in a strip above the plot, where no point can cover them. The threshold lines, the names with counts, and the thresholds in use are shown, and a table lists the same points with their quadrant.
 4. **Filters.** The page uses the shared filter bar without search by meaning: a semantic query ranks by closeness, which does not fit a chart of all matches.
 
+5. **Chart choice.** This settles the chart library that [ADR 0024](0024-design-system-foundation.md) left to the first chart: none. Charts are server-rendered SVG, which needs no script under the nonce CSP and makes each point a focusable link. Trends use the same approach.
+
 ## Consequences
 
 - More than 1000 matching opportunities need narrower filters; the page says so.
