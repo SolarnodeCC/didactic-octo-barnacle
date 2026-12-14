@@ -25,7 +25,12 @@ export default defineConfig({
       },
       {
         extends: true,
-        test: { name: "integration", include: ["src/**/*.int.test.{ts,tsx}"] },
+        // A DOM for the accessibility check of the rendered views (src/test/axe.ts).
+        test: {
+          name: "integration",
+          include: ["src/**/*.int.test.{ts,tsx}"],
+          environment: "jsdom",
+        },
       },
     ],
   },
