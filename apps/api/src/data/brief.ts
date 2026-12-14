@@ -137,7 +137,7 @@ export function renderBrief(view: OpportunityDetailView, generatedAt: string): s
       ? ""
       : ` · <a href="https://doi.org/${encodeURI(publication.Doi)}">doi:${e(publication.Doi)}</a>`;
   parts.push(
-    `<h2>Source publication</h2><p>${e(publication.Title)}<span class="meta"> · ${e(publication.PublishedAt ?? "no date")}${doi}</span></p>`,
+    `<h2>Source publication</h2><p>${e(publication.Title)}<span class="meta"> · ${e(publication.PublishedAt ?? "no date")} · ${publication.InputMode === "abstract" ? "read from the abstract only" : "read from the full text"}${doi}</span></p>`,
   );
 
   const quotes = [

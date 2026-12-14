@@ -1,6 +1,7 @@
 import {
   type DecisionFilter,
   type Industry,
+  type InputMode,
   type ReviewState,
   type ScoreCategories,
 } from "@roi/models";
@@ -17,6 +18,12 @@ export const INDUSTRY_LABEL: Readonly<Record<Industry, string>> = {
   "public-sector": "Public sector",
   "life-sciences": "Life sciences",
   other: "Other",
+};
+
+/** What extraction read (REQ-DASH-001 AC4). */
+export const INPUT_MODE_LABEL: Readonly<Record<InputMode, string>> = {
+  abstract: "Read from the abstract only",
+  "full-text": "Read from the full text",
 };
 
 export const REVIEW_LABEL: Readonly<Record<ReviewState, string>> = {

@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { EvidenceSchema } from "./agent-contract.js";
+import { EvidenceSchema, InputModeSchema } from "./agent-contract.js";
 import {
   CompetitionOutputSchema,
   MarketAnalysisOutputSchema,
@@ -179,6 +179,8 @@ export const OpportunityDetailSchema = z
         Title: z.string().min(1),
         Doi: z.string().nullable(),
         PublishedAt: z.string().nullable(),
+        /** What extraction read: the abstract only or the full text (REQ-DASH-001 AC4). */
+        InputMode: InputModeSchema,
       })
       .strict(),
     Candidate: ExtractionCandidateSchema.and(z.object({ Id: z.string().min(1) })),
