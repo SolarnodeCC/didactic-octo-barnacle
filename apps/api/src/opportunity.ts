@@ -61,7 +61,8 @@ export async function loadOpportunityDetail(
       `SELECT o.id, o.pipeline_status, o.current_score_id, o.updated_at, c.id AS candidate_id,
               c.finding, c.evidence_quote, c.customer, c.customer_quote, c.why_now,
               c.why_now_quote, c.current_alternative, c.alternative_quote,
-              p.id AS publication_id, p.title, p.doi, p.published_at, x.input_mode
+              p.id AS publication_id, p.title, p.doi, p.published_at,
+              x.input_mode
        FROM opportunity o
        JOIN candidate c ON c.id = o.candidate_id
        JOIN publication p ON p.id = c.publication_id
