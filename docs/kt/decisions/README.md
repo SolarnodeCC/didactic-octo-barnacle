@@ -164,6 +164,7 @@ One decision per file, numbered in order: `NNNN-short-title.md`. A decision is n
 | [0153](0153-accounts-core-before-the-hostnames.md) | The accounts core is built in apps/api before the product hostnames are chosen | Proposed |
 | [0154](0154-account-self-service-and-delivery-reports.md) | Account settings, deletion, and Resend delivery reports in the accounts core | Proposed |
 | [0155](0155-data-api-list-detail-and-score-review.md) | The first step of the data API: list, detail, and score review behind a session | Proposed |
+| [0156](0156-decision-status-export-and-detail-explanation.md) | Decision status, the calibration export, and the score explanation in the data API | Proposed |
 
 ## When an ADR is needed
 

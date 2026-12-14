@@ -104,9 +104,13 @@ export async function deleteMe(
     }
   }
   await scope.batch([
-    // Score reviews keep the record with a deleted-user marker (REQ-ACC-008 AC2).
+    // Score reviews and decisions keep the record with a deleted-user marker (REQ-ACC-008 AC2).
     scope.prepare(
       "UPDATE score_review SET user_id = NULL WHERE organization_id = :org AND user_id = ?",
+      user.UserId,
+    ),
+    scope.prepare(
+      "UPDATE opportunity_decision SET user_id = NULL WHERE organization_id = :org AND user_id = ?",
       user.UserId,
     ),
     scope.prepare(

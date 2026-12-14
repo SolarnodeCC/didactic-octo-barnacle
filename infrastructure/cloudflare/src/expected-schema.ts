@@ -467,4 +467,17 @@ export const EXPECTED_PHASE2_TABLES: ExpectedTable[] = [
       "created_at",
     ],
   },
+  {
+    name: "opportunity_decision",
+    columns: [
+      "id",
+      "organization_id",
+      "opportunity_id",
+      "score_id",
+      "user_id",
+      "status",
+      "note",
+      "created_at",
+    ],
+  },
 ];
