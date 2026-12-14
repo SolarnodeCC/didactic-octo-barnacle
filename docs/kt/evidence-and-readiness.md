@@ -2,7 +2,7 @@
 title: Evidence levels and readiness label
 owner: "@SolarnodeCC"
 status: approved
-last_reviewed: 2026-11-04
+last_reviewed: 2026-12-14
 related: [REQ-PROC-009, REQ-AGENT-013, REQ-AGENT-015, REQ-SCORE-004, REQ-SCORE-007, REQ-SCORE-008, REQ-SCORE-009, REQ-DASH-016]
 ---
 
@@ -35,7 +35,7 @@ Each element of a candidate has one level.
 | Reason to win | Verified competitors of Competition (`Verified: true`) plus the differentiation of the concept | E1 |
 | Why now | `WhyNowQuote`, or a sourced trend | E0 to E2 |
 
-The pipeline never sets E3. A candidate with `WhyNow` empty has E0 for that element, and the step never infers it (REQ-PROC-009).
+The pipeline never sets E3. A candidate with `WhyNow` empty has E0 for that element, and the step never infers it (REQ-PROC-009). The exact rule per element is in [ADR 0151](decisions/0151-scoring-engine-starts-before-the-phase-3-exit.md).
 
 ## Validation brief
 

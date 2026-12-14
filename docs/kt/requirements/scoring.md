@@ -2,7 +2,7 @@
 title: Scoring requirements
 owner: "@SolarnodeCC"
 status: approved
-last_reviewed: 2026-10-29
+last_reviewed: 2026-12-14
 ---
 
 # Scoring requirements
@@ -15,7 +15,7 @@ The scoring engine computes a score from 0 to 100 as the weighted sum of Scienti
 
 - Phase: 4
 - Priority: must
-- Status: planned
+- Status: in-progress
 - Source: README Opportunity Scoring
 - Acceptance criteria:
   1. The weights sum to 100% and match the scoring document.
@@ -30,7 +30,7 @@ Each score maps to a band: 0 to 39 Low, 40 to 69 Medium, 70 to 89 High, 90 to 10
 
 - Phase: 4
 - Priority: must
-- Status: planned
+- Status: in-progress
 - Source: README Opportunity Scoring
 - Acceptance criteria:
   1. The band is computed from the rounded integer score.
@@ -44,7 +44,7 @@ Each category value is derived from agent output with the versioned rules summar
 
 - Phase: 4
 - Priority: must
-- Status: planned
+- Status: in-progress
 - Source: scoring document and ADR 0005
 - Depends on: REQ-AGENT-001, REQ-AGENT-002, REQ-AGENT-003, REQ-AGENT-004, REQ-AGENT-006
 - Acceptance criteria:
@@ -59,7 +59,7 @@ Every score can be explained category by category.
 
 - Phase: 4
 - Priority: must
-- Status: planned
+- Status: in-progress
 - Source: overview principle Reliability
 - Acceptance criteria:
   1. Each category value is stored with the agent fields it was derived from and their evidence (REQ-AGENT-008).
@@ -73,7 +73,7 @@ An opportunity is only scored when all five categories can be derived.
 
 - Phase: 4
 - Priority: must
-- Status: planned
+- Status: in-progress
 - Source: KT review of scoring
 - Acceptance criteria:
   1. An opportunity with a missing or failed category input, or with a SAM amount of zero or less, gets no score and is marked incomplete with the missing category.
@@ -118,7 +118,7 @@ Plain code derives an evidence level for each element of an opportunity and a re
 
 - Phase: 4
 - Priority: should
-- Status: planned
+- Status: in-progress
 - Source: ADR 0036 option B, ADR 0040, and [evidence levels](../evidence-and-readiness.md)
 - Depends on: REQ-SCORE-004, REQ-AGENT-002, REQ-AGENT-003, REQ-AGENT-004, REQ-PROC-009
 - Acceptance criteria:

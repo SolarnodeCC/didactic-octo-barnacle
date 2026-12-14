@@ -2,7 +2,7 @@
 title: Repository layout
 owner: "@SolarnodeCC"
 status: approved
-last_reviewed: 2026-11-24
+last_reviewed: 2026-12-14
 ---
 
 # Repository layout
@@ -32,7 +32,7 @@ The planned layout once code exists:
 └── scripts
 ```
 
-`docs/kt`, `scripts`, `packages/models`, `infrastructure/cloudflare`, `apps/pipeline` (fixture-based OpenAlex/arXiv mappers), and `apps/review` (owner review tool, ADR 0116) exist today. The dashboard, API, and agents directories are not implemented yet. The root is a pnpm workspace (ADR 0008) with ESLint and Prettier at the root (ADR 0020). When an application is added, extend the `install` command in `.cursor/environment.json` and the `setup-worktree` commands in `.cursor/worktrees.json`.
+`docs/kt`, `scripts`, `packages/models`, `infrastructure/cloudflare`, `apps/pipeline` (fixture-based OpenAlex/arXiv mappers), `apps/review` (owner review tool, ADR 0116), and `packages/scoring` (scoring engine, ADR 0151) exist today. The dashboard, API, and agents directories are not implemented yet. The root is a pnpm workspace (ADR 0008) with ESLint and Prettier at the root (ADR 0020). When an application is added, extend the `install` command in `.cursor/environment.json` and the `setup-worktree` commands in `.cursor/worktrees.json`.
 
 ## What goes where
 
@@ -46,7 +46,7 @@ The planned layout once code exists:
 | `agents/analysis` | Research Analyst, Problem Discovery, Relevance | REQ-AGENT-001, REQ-AGENT-002, REQ-AGENT-006 |
 | `agents/market` | Market Analysis and Competition, with the search tool | REQ-AGENT-003, REQ-AGENT-004, REQ-AGENT-013 |
 | `agents/startup` | Startup Generator | REQ-AGENT-005 |
-| `packages/scoring` | The deterministic scoring engine; plain code, not an agent | REQ-SCORE-001, REQ-SCORE-002, REQ-SCORE-003 |
+| `packages/scoring` | The deterministic scoring engine: score model `v1`, evidence levels, and the readiness label; plain code, not an agent (ADR 0151) | REQ-SCORE-001, REQ-SCORE-002, REQ-SCORE-003, REQ-SCORE-004, REQ-SCORE-005, REQ-SCORE-008 |
 | `packages/models` | Schemas for records, agent contracts, and the API; shared by all code | REQ-TEST-002, REQ-API-003 |
 | `packages/prompts` | One versioned prompt per agent | REQ-TEST-004 |
 | `packages/vector-store` | Embedding and Vectorize access, semantic search | REQ-PROC-001, REQ-PROC-002, REQ-PROC-003 |

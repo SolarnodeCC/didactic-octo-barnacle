@@ -35,6 +35,7 @@ Ten work packages over the 51 phase 4 requirements of the [roadmap](../roadmap.m
 - `packages/scoring` replaces the placeholder score model of the thin slice (ADR 0117) in the scoring step of the candidate Workflow. It derives the categories from the agent outputs (ADR 0005), weights them, assigns the band, explains the score, and marks a score built on incomplete inputs.
 - The evidence levels and the readiness label are shown next to the score and never change it (ADR 0040).
 - Unit tests with fixed inputs; an integration test scores the golden-set outputs of phase 3.
+- Started on 2026-12-14 ([ADR 0151](../decisions/0151-scoring-engine-starts-before-the-phase-3-exit.md)). Step 1: `packages/scoring` with score model `v1`, the evidence levels, and the readiness label, unit-tested. Step 2, next: the scoring step of the candidate Workflow uses it, with a migration that adds `v1`.
 - **Exit:** every complete opportunity of the slice and of the phase 3 golden-set run has a versioned score with an explanation, and an incomplete one is marked, never ranked as complete.
 
 ## WP2: Score calibration
