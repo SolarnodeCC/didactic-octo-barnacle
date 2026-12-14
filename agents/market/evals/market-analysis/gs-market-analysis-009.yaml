@@ -23,4 +23,6 @@ expected:
     - India
     - global
     - worldwide
-notes: Rule-based digital triage for nurse helplines; digital triage platforms are USD 0.5-2 billion globally. The customer is in India. Drafted by Claude on 2026-12-03 from the recorded search results; pending review by Remco Oostelaar (ADR 0129).
+confirmedBy: "@SolarnodeCC"
+confirmedOn: 2026-12-14
+notes: Rule-based digital triage for nurse helplines; digital triage platforms are USD 0.5-2 billion globally. The customer is in India. Drafted by Claude on 2026-12-03 from the recorded search results; reviewed by Remco Oostelaar, confirmed without changes on 2026-12-14 (ADR 0129; label review, ADR 0072).

@@ -55,4 +55,4 @@ The judge grades the value proposition, the next steps, and the kill question an
 
 ## How the labels were made
 
-Claude drafted the handoff and every term list on 2026-12-05 from the upstream labels and the recorded competitors. Each entry's `notes` says that the labels are pending review by the owner (ADR 0072). An output built from each entry's own labels passes the checks, which shows that the labels and the checks agree.
+Claude drafted the handoff and every term list on 2026-12-05 from the upstream labels and the recorded competitors. The owner reviewed and confirmed every entry without changes on 2026-12-14 (`confirmedBy`, `confirmedOn`, ADR 0072). An output built from each entry's own labels passes the checks, which shows that the labels and the checks agree.
