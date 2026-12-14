@@ -76,6 +76,7 @@ Ten work packages. Each one is a pull request or a short series, and names its R
 ## WP6: Evidence checks and untrusted input
 
 - Every claim carries the evidence that REQ-AGENT-008 asks for. Publication and search text stays delimited and treated as untrusted. The hard checks and the adversarial set of ADR 0122 run on every agent.
+- Built on 2026-12-14 ([ADR 0150](../decisions/0150-evidence-check-and-adversarial-sets-for-every-agent.md)): the evidence check on every envelope, the delimiter check on every agent output, and the adversarial sets of the six agents with two new payloads. The reference example now cites `Novelty` and has evidence for `Gap`.
 - **Exit:** the adversarial set passes for every agent.
 
 ## WP7: Golden sets and evals in pull requests

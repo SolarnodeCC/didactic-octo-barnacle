@@ -1,6 +1,7 @@
 import {
   AGENT_STEPS,
   callModel,
+  plantedInstructionChecks,
   type AgentStepName,
   type CallModelDeps,
   type ModelConfig,
@@ -32,8 +33,10 @@ export type StepCall<T> = {
 /**
  * One prompt of a candidate step through `callModel` (REQ-AGENT-009, -010, -011): the step's
  * pinned model and reasoning with the prompt's version and sampling, `RunKind: "pipeline"`, and
- * the Workflow step as the gateway's step name. A call that ends without an output throws a
- * `StepFailure` with its reason, which the pipeline records for the re-drive.
+ * the Workflow step as the gateway's step name. Every output also goes through
+ * `plantedInstructionChecks`, so an agent that repeats a data delimiter from its input is retried
+ * (ADR 0150). A call that ends without an output throws a `StepFailure` with its reason, which
+ * the pipeline records for the re-drive.
  */
 export async function callStep<S extends z.ZodObject>(
   call: CallModelDeps,
@@ -62,7 +65,10 @@ export async function callStep<S extends z.ZodObject>(
     Config: config,
     Prompt: prompt.Prompt,
     Contract: prompt.Contract,
-    ...(prompt.ItemChecks ? { ItemChecks: prompt.ItemChecks } : {}),
+    ItemChecks: (output: z.infer<S>) => [
+      ...plantedInstructionChecks(output),
+      ...(prompt.ItemChecks ? prompt.ItemChecks(output) : []),
+    ],
   });
   if (!result.Ok) {
     throw new StepFailure(

@@ -12,7 +12,7 @@ related: [REQ-ACC-001, REQ-ACC-004, REQ-NFR-001, REQ-NFR-006, REQ-NFR-007, REQ-N
 
 | Threat | Control | Requirement |
 |---|---|---|
-| Instructions hidden in a paper or search result steer an agent (prompt injection) | Paper text and search results are delimited data; agents have no write tools; the search tool is bounded and read-only; output is validated against the contract; quotes must be verbatim, and code drops a candidate that quotes a planted instruction; every prompt is tested with the injection corpus, and the benchmark has an adversarial set (ADR 0122) | REQ-NFR-006, REQ-AGENT-013 |
+| Instructions hidden in a paper or search result steer an agent (prompt injection) | Paper text and search results are delimited data; agents have no write tools; the search tool is bounded and read-only; output is validated against the contract; quotes must be verbatim, and code drops a candidate that quotes a planted instruction; an agent output with a data delimiter is retried; every prompt is tested with the injection corpus, and every agent has an adversarial set (ADR 0122, ADR 0150) | REQ-NFR-006, REQ-AGENT-013 |
 | Model output runs script or links to a hostile site in the dashboard | Plain-text rendering, https-only links, strict CSP (ADR 0016) | REQ-NFR-013 |
 | A cross-site page triggers a state-changing request | CSRF token, `Origin` check, one site for dashboard and API, no CORS (ADR 0016) | REQ-NFR-014 |
 | Fetching a PDF or page reaches an internal address or a hostile file | The one PDF fetcher (ADR 0029): `https` and public host names only, each redirect checked, size and time limits, content-type and magic-byte check; in staging and production only allowlisted hosts, failing closed (ADR 0119) | REQ-DATA-010, REQ-AGENT-013 |

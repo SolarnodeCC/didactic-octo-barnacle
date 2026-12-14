@@ -50,7 +50,7 @@ describe("REQ-PROC-007: the thin slice end to end, in one process (ADR 0117)", (
       "Relevance",
       "StartupGenerator",
     ]);
-    expect(detail.AgentOutputs.flatMap((output) => output.Evidence)).toHaveLength(6);
+    expect(detail.AgentOutputs.flatMap((output) => output.Evidence)).toHaveLength(7);
   });
 
   it("REQ-PROC-007: AC2 writes the slice run report with its counts", async () => {
