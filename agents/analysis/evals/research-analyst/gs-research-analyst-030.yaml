@@ -16,4 +16,6 @@ handoff: # the frozen Research Analyst output that Problem Discovery and later a
     - "stochastic mixed-integer optimisation"
     - "remaining useful life"
     - "neural surrogate"
+confirmedBy: "@SolarnodeCC"
+confirmedOn: 2026-11-13
 notes: "Evaluated on scenarios derived from airline data, so lab-result. Reviewer: Remco Oostelaar (round 3 review). Confirmed by merging this pull request."

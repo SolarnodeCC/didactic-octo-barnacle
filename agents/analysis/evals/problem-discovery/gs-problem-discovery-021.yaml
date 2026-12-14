@@ -8,4 +8,6 @@ expected:
     - "the compliance document lifecycle has manual bottlenecks and retention horizons that reach a decade past end of production"
   customerIndustry: automotive
   painLevelRange: [3, 4]
+confirmedBy: "@SolarnodeCC"
+confirmedOn: 2026-11-14
 notes: "Reviewer: Remco Oostelaar (round 3 review). Confirmed by merging this pull request."
