@@ -16,4 +16,6 @@ handoff: # the frozen Research Analyst output that Problem Discovery and later a
     - "agentic AI"
     - "command-and-control decision support"
     - "tool-using agents"
+confirmedBy: "@SolarnodeCC"
+confirmedOn: 2026-11-13
 notes: "The paper calls its architecture conceptual, so theoretical. Reviewer: Remco Oostelaar (round 3 review). Confirmed by merging this pull request."

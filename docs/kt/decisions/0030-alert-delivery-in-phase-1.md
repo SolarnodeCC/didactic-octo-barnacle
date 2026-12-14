@@ -10,6 +10,7 @@ related: [REQ-NFR-008, REQ-NFR-019, REQ-ACC-007]
 
 - Decision status: Accepted
 - Date: 2026-10-30
+- Changed by: [ADR 0149](0149-staging-alerts-send-from-a-verified-domain.md) (staging sends from `alerts@qesto.cc`)
 
 ## Context
 

@@ -316,6 +316,7 @@ export function createHarness(
       BaselineDays: DEFAULT_PROCESSING_CONFIG.MonitorBaselineDays,
       DriftBand: DEFAULT_PROCESSING_CONFIG.MonitorDriftBand,
       MinDailyItems: DEFAULT_PROCESSING_CONFIG.MonitorMinDailyItems,
+      MinExpectedEvents: DEFAULT_PROCESSING_CONFIG.MonitorMinExpectedEvents,
       NearDuplicateCosine: DEFAULT_PROCESSING_CONFIG.MonitorNearDuplicateCosine,
     },
     ...(overrides.Embedding
