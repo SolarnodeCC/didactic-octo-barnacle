@@ -2,7 +2,7 @@
 title: "0057: Fixture corpus for recall at 10"
 owner: "@SolarnodeCC"
 status: approved
-last_reviewed: 2026-11-06
+last_reviewed: 2026-12-14
 related: [REQ-PROC-003, REQ-TEST-003, REQ-DATA-010]
 ---
 
@@ -10,6 +10,7 @@ related: [REQ-PROC-003, REQ-TEST-003, REQ-DATA-010]
 
 - Decision status: Accepted
 - Date: 2026-11-06
+- Changed by: [ADR 0148](0148-recall-relevance-labelled-by-meaning.md) (relevance labelled by meaning instead of the neighbour files)
 
 ## Context
 
