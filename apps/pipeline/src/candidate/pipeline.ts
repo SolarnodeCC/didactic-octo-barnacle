@@ -271,11 +271,35 @@ async function agentStep(
       ),
       completeStepStatement(deps, run.id, name, null),
     ]);
+    deps.Log?.("candidate.step_done", {
+      ...logIds(run),
+      step: name,
+      model: envelope.Model,
+      promptVersion: envelope.PromptVersion,
+    });
     return { Step: name, Skipped: false };
   } catch (error) {
     await failStep(deps, run, name, error);
+    deps.Log?.("candidate.step_failed", {
+      ...logIds(run),
+      step: name,
+      reason: error instanceof StepFailure ? error.Reason : "error",
+    });
     throw error;
   }
+}
+
+/**
+ * The IDs every log line of a candidate run carries (REQ-NFR-008 AC1): the pipeline run, the
+ * candidate, its publication, and its opportunity. Never publication text.
+ */
+function logIds(run: RunRow): Record<string, string | null> {
+  return {
+    pipelineRunId: run.id,
+    candidateId: run.candidate_id,
+    publicationId: run.publication_id,
+    opportunityId: run.opportunity_id,
+  };
 }
 
 /** The scoring step: the placeholder score model over the stored outputs (ADR 0117). */
@@ -389,11 +413,7 @@ export async function runCandidatePipeline(
   }
   await agent("startup_generator");
   const scored = await step.do("scoring", CANDIDATE_STEP_CONFIG, () => scoringStep(deps, run));
-  deps.Log?.("candidate.pipeline_done", {
-    pipelineRunId: run.id,
-    candidateId: run.candidate_id,
-    scored: scored.ScoreId !== null,
-  });
+  deps.Log?.("candidate.pipeline_done", { ...logIds(run), scored: scored.ScoreId !== null });
   return {
     PipelineRunId: run.id,
     Status: scored.ScoreId === null ? "incomplete" : "complete",
