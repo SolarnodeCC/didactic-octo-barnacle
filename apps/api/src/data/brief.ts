@@ -16,13 +16,20 @@ import {
 /** The most quotes a brief shows. */
 const MAX_QUOTES = 8;
 
-const CATEGORY_NAMES: Record<string, string> = {
+const CATEGORY_NAMES = {
   ScientificNovelty: "Scientific novelty",
   MarketPotential: "Market potential",
   CompetitiveGap: "Competitive gap",
   TechnicalFeasibility: "Technical feasibility",
   StrategicRelevance: "Strategic relevance",
-};
+} as const;
+const CATEGORY_KEYS = [
+  "ScientificNovelty",
+  "MarketPotential",
+  "CompetitiveGap",
+  "TechnicalFeasibility",
+  "StrategicRelevance",
+] as const;
 
 export function escapeHtml(text: string): string {
   return text
@@ -81,11 +88,11 @@ export function renderBrief(view: OpportunityDetailView, generatedAt: string): s
     parts.push(
       "<h2>Score categories</h2><table><tr><th>Category</th><th>Value</th><th>Derived from</th></tr>",
     );
-    for (const [key, value] of Object.entries(score.Categories)) {
-      const fields = view.Explanation?.[key as keyof typeof score.Categories]?.Fields ?? [];
+    for (const key of CATEGORY_KEYS) {
+      const fields = view.Explanation?.[key]?.Fields ?? [];
       const derived = fields.map((field) => `${field.Step}.${field.Field}`).join(", ");
       parts.push(
-        `<tr><td>${e(CATEGORY_NAMES[key] ?? key)}</td><td>${value}</td><td>${e(derived || "–")}</td></tr>`,
+        `<tr><td>${CATEGORY_NAMES[key]}</td><td>${score.Categories[key]}</td><td>${e(derived || "–")}</td></tr>`,
       );
     }
     parts.push("</table>");
