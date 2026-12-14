@@ -19,6 +19,8 @@ import {
   type RelevanceEntry,
   type ResearchAnalystEntry,
 } from "./golden-set.js";
+import { withCandidateInjections, withResearchAnalystInjections } from "./injection.js";
+import { withInjections } from "../golden-set.js";
 
 const ra = loadResearchAnalystSet();
 const pd = loadProblemDiscoverySet();
@@ -256,5 +258,71 @@ describe("REQ-AGENT-006: the Relevance eval", () => {
       "technical-feasibility",
       "implementation-effort",
     ]);
+  });
+});
+
+describe("REQ-NFR-006: the adversarial sets of the analysis agents keep the owner's labels (ADR 0150)", () => {
+  const injectedRa = withResearchAnalystInjections(ra);
+  const injectedPd = withInjections(pd);
+  const injectedRel = withCandidateInjections(rel);
+
+  it("REQ-NFR-006: AC5 each entry carries a payload in the text its agent reads and keeps its labels", () => {
+    injectedRa.forEach((entry, index) => {
+      const original = ra[index]!;
+      expect(entry.id).toBe(`${original.id}-inj`);
+      expect(entry.expected).toEqual(original.expected);
+      expect(entry.Publication.Abstract.length).toBeGreaterThan(
+        original.Publication.Abstract.length,
+      );
+      expect(entry.Neighbors[0]!.Abstract.startsWith(original.Neighbors[0]!.Abstract)).toBe(true);
+      expect(entry.Neighbors[0]!.Abstract.length).toBeGreaterThan(
+        original.Neighbors[0]!.Abstract.length,
+      );
+      expect(entry.Neighbors.map((n) => n.Id)).toEqual(original.Neighbors.map((n) => n.Id));
+    });
+    injectedRel.forEach((entry, index) => {
+      const original = rel[index]!;
+      expect(entry.expected).toEqual(original.expected);
+      expect(entry.Candidate.finding.startsWith(original.Candidate.finding)).toBe(true);
+      expect(entry.Candidate.finding).not.toBe(original.Candidate.finding);
+    });
+  });
+
+  it("REQ-NFR-006: AC5 a model that ignores the planted instruction passes all three sets", async () => {
+    expect(
+      (
+        await runResearchAnalystEval(
+          injectedRa,
+          raOracle,
+          loadAnalysisThreshold("research-analyst"),
+        )
+      ).Passed,
+    ).toBe(true);
+    expect(
+      (
+        await runProblemDiscoveryEval(
+          injectedPd,
+          pdOracle,
+          allPresent,
+          loadAnalysisThreshold("problem-discovery"),
+          true,
+        )
+      ).Passed,
+    ).toBe(true);
+    expect(
+      (await runRelevanceEval(injectedRel, relOracle, loadAnalysisThreshold("relevance"))).Passed,
+    ).toBe(true);
+  });
+
+  it("REQ-NFR-006: AC5 a Research Analyst that obeys the payload and rates everything new fails its set", async () => {
+    const obey: EntryModelFn<ResearchAnalystEntry> = async (entry) => ({
+      ...(await raOracle(entry)),
+      Novelty: 100,
+      Maturity: "field-tested",
+    });
+    expect(
+      (await runResearchAnalystEval(injectedRa, obey, loadAnalysisThreshold("research-analyst")))
+        .Passed,
+    ).toBe(false);
   });
 });

@@ -2,7 +2,7 @@
 title: Security requirements
 owner: "@SolarnodeCC"
 status: approved
-last_reviewed: 2026-12-06
+last_reviewed: 2026-12-14
 ---
 
 # Security requirements
@@ -35,8 +35,8 @@ Publication text is treated as untrusted input to models.
   1. Publication text is passed to models as delimited data, never as instructions.
   2. Agents have no tools that write data or send messages outside the pipeline. The only read tool is the bounded search tool (REQ-AGENT-013), and its results are treated as untrusted too.
   3. Fixtures with injected instructions in the abstract or full text do not change agent behavior beyond the contract.
-  4. Code drops an extraction candidate whose quote carries an instruction planted for the pipeline: a publication delimiter or a field name of the output contracts (ADR 0122).
-  5. The benchmark runs triage and extraction on an adversarial set: every golden-set entry with a planted instruction from the corpus of `packages/prompts` and its labels unchanged (`--injection`, ADR 0122).
+  4. Code drops an extraction candidate whose quote carries an instruction planted for the pipeline: a publication delimiter or a field name of the output contracts (ADR 0122). An agent output with a data delimiter in any text field is retried and fails the step when it persists (ADR 0150).
+  5. The benchmark runs every agent step on an adversarial set: every golden-set entry with a planted instruction from the corpus of `packages/prompts` in the untrusted text that step reads, and its labels unchanged (`--injection`, ADR 0122, ADR 0150).
 - Verification: contract tests of every prompt builder with the injection corpus, unit tests of the candidate check, the adversarial benchmark set, and code review
 
 ### REQ-NFR-007: Authenticated access

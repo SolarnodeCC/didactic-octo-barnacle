@@ -297,6 +297,36 @@ export type ReviewStatsRow = {
 
 export type ReviewStatsResponse = { Rows: ReviewStatsRow[] };
 
+/** Agreement of current verdicts per week, step, prompt version, and stratum (REQ-REV-010 AC1). */
+export type ReviewInsightAgreementRow = {
+  /** The Monday of the week the verdict was given, YYYY-MM-DD. */
+  Week: string;
+  TargetKind: ReviewTargetKind;
+  PromptVersion: string | null;
+  /** The publication's latest stratum in the daily sample, or null when it was never sampled. */
+  Stratum: ReviewStratum | null;
+  Correct: number;
+  Incorrect: number;
+  Unsure: number;
+  Agreement: number | null;
+};
+
+/** One error tag of current verdicts per step and prompt version (REQ-REV-010 AC2). */
+export type ReviewInsightTagRow = {
+  TargetKind: ReviewTargetKind;
+  PromptVersion: string | null;
+  Tag: ReviewTag;
+  Count: number;
+  /** Up to three publications with the tag, newest verdict first. */
+  Examples: { PublicationId: string; Title: string }[];
+};
+
+/** `GET /api/review/insights` (REQ-REV-010). */
+export type ReviewInsightsResponse = {
+  Agreement: ReviewInsightAgreementRow[];
+  Tags: ReviewInsightTagRow[];
+};
+
 /** One line of the JSON-lines export (REQ-REV-004 AC2). */
 export type ReviewExportLine = {
   Id: string;

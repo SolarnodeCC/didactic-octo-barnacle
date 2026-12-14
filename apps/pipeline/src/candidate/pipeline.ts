@@ -2,6 +2,7 @@ import {
   AGENT_OUTPUT_SCHEMAS,
   STEP_AGENTS,
   agentEnvelopeSchema,
+  missingEvidence,
   type AgentStepName,
   type ExtractionCandidate,
   type InputMode,
@@ -238,6 +239,11 @@ async function agentStep(
       Output: result.Output,
       Evidence: result.Evidence,
     });
+    // A claim without the evidence its contract requires is never stored (REQ-AGENT-008 AC1).
+    const missing = missingEvidence(name, envelope.Output, envelope.Evidence);
+    if (missing.length > 0) {
+      throw new StepFailure("invalid-output", missing, result.Model, result.PromptVersion);
+    }
     const outputId = `ao_${deps.NewId()}`;
     const now = deps.Now();
     await deps.Db.batch([

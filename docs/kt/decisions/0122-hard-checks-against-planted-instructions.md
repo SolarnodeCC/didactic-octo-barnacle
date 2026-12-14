@@ -10,6 +10,7 @@ related: [REQ-NFR-006, REQ-PROC-009, REQ-AGENT-008, REQ-TEST-006]
 
 - Decision status: Accepted
 - Date: 2026-11-24
+- Changed by: [ADR 0150](0150-evidence-check-and-adversarial-sets-for-every-agent.md) (the output check and the adversarial set cover every agent)
 - Changes: REQ-NFR-006 (criteria 4 and 5), [security](../architecture/security.md), [AI evals](../test/ai-evals.md)
 
 ## Context
