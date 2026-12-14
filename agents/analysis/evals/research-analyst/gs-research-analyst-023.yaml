@@ -16,4 +16,6 @@ handoff: # the frozen Research Analyst output that Problem Discovery and later a
     - "agentic AI"
     - "fine-tuned domain LLMs"
     - "Model Context Protocol"
+confirmedBy: "@SolarnodeCC"
+confirmedOn: 2026-11-13
 notes: "Validated with a large supermarket chain; the abstract gives no production use, so prototype. Reviewer: Remco Oostelaar (round 3 review). Confirmed by merging this pull request."

@@ -16,4 +16,6 @@ handoff: # the frozen Research Analyst output that Problem Discovery and later a
     - "OWL/RDF knowledge graph"
     - "LLM-generated SPARQL"
     - "regulatory classification"
+confirmedBy: "@SolarnodeCC"
+confirmedOn: 2026-11-13
 notes: "Validated on real-world use cases per the abstract, so prototype. Reviewer: Remco Oostelaar (round 3 review). Confirmed by merging this pull request."

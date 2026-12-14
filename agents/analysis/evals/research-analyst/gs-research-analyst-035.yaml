@@ -16,4 +16,6 @@ handoff: # the frozen Research Analyst output that Problem Discovery and later a
     - "multi-agent retrieval augmented generation"
     - "Naranjo causality assessment"
     - "pharmacovigilance"
+confirmedBy: "@SolarnodeCC"
+confirmedOn: 2026-11-13
 notes: "Evaluated against an expert reference on 215 reports, so prototype. Reviewer: Remco Oostelaar (round 3 review). Confirmed by merging this pull request."
