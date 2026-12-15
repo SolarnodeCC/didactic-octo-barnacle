@@ -16,7 +16,7 @@ import { type PipelineDeps } from "../queue/deps.js";
  * Rescore under a score model version (REQ-ADM-003, ADR 0170). An admin starts a `rescore_job`;
  * each recovery cron scores the next batch of scored opportunities from their stored candidate,
  * agent outputs, and evidence, with no model call (AC1), and writes a new score under the job's
- * model; old scores stay (AC2). The opportunity's current score moves to the new one only when
+ * model; earlier scores stay (AC2). The opportunity's current score moves to the new one only when
  * the job's model is the active one, so a ranking never mixes versions (AC3). The job row keeps
  * the counts and the first failures: its run report (AC4).
  */

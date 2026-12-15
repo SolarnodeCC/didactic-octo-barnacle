@@ -25,9 +25,9 @@ export function ScoringView({
     <SignedInShell me={me} current="scoring">
       <Page title="Score models">
         <p className="text-muted">
-          A rescore scores the stored agent outputs again under one model, with no model call. Old
-          scores stay. Rankings use the active model only, so a model becomes active once it covers
-          every scored opportunity.
+          A rescore scores the stored agent outputs again under one model, with no model call.
+          Earlier scores stay. Rankings use the active model only, so a model becomes active once it
+          covers every scored opportunity.
         </p>
         {result.Kind !== "ok" ? (
           <ErrorState
