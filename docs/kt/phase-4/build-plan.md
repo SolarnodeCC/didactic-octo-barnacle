@@ -81,6 +81,7 @@ Ten work packages over the 51 phase 4 requirements of the [roadmap](../roadmap.m
 ## WP8: Privacy and service levels
 
 - Data retention and deletion jobs, and the service level targets with their alerts.
+- Started on 2026-12-15. Step 1: the daily retention run of the recovery cron, with the run report, the daily totals of old model calls, and the indexes of migration 0035 ([ADR 0171](../decisions/0171-daily-retention-job.md)). Open: the service level targets and their alerts.
 - **Exit:** the retention jobs run in staging, and a breach of a service level target raises an alert.
 
 ## WP9: Exit

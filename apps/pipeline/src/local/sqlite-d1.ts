@@ -29,14 +29,15 @@ class SqliteStatement implements SqlStatement {
     return new SqliteStatement(this.db, this.Sql, this.trips, values);
   }
 
-  runSync(): void {
-    this.db.prepare(this.Sql).run(...this.values);
+  /** The result D1 gives a write: the number of rows it changed in `meta.changes`. */
+  runSync(): { meta: { changes: number } } {
+    const result = this.db.prepare(this.Sql).run(...this.values);
+    return { meta: { changes: result.changes } };
   }
 
   run(): Promise<unknown> {
     this.trips.Queries += 1;
-    this.runSync();
-    return Promise.resolve({});
+    return Promise.resolve(this.runSync());
   }
 
   first<T = Record<string, unknown>>(): Promise<T | null> {
@@ -78,12 +79,10 @@ export function createTestDatabase(path = ":memory:"): TestDatabase {
     batch: (statements) => {
       trips.Batches += 1;
       trips.BatchedStatements += statements.length;
-      raw.transaction(() => {
-        for (const statement of statements) {
-          (statement as SqliteStatement).runSync();
-        }
-      })();
-      return Promise.resolve([]);
+      const results = raw.transaction(() =>
+        statements.map((statement) => (statement as SqliteStatement).runSync()),
+      )();
+      return Promise.resolve(results);
     },
   };
   return { Db: db, Raw: raw, Trips: trips };

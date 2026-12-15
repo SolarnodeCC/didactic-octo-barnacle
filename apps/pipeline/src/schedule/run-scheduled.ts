@@ -6,6 +6,7 @@ import { redriveCandidates } from "../recovery/candidate-redrive.js";
 import { admitDay } from "../triage/admission.js";
 import { backfillPrimaryTopics } from "../trends/primary-topic.js";
 import { continueRescoreJob } from "../candidate/rescore-job.js";
+import { continueRetention } from "../privacy/retention.js";
 import { startRetractionCheck } from "../retraction/check.js";
 import { sweepRetractions } from "../retraction/sweep.js";
 import { queueAdmittedExtractions } from "../extraction/queue-extractions.js";
@@ -48,6 +49,16 @@ export async function runScheduled(
       deps.Log?.("cron.step_failed", {
         cron: RECOVERY_CRON,
         step: "rescore",
+        error: error instanceof Error ? error.message : "unknown error",
+      });
+    }
+    // The day's retention run: records past their period, in bounded batches (ADR 0171).
+    try {
+      await continueRetention(deps);
+    } catch (error) {
+      deps.Log?.("cron.step_failed", {
+        cron: RECOVERY_CRON,
+        step: "retention",
         error: error instanceof Error ? error.message : "unknown error",
       });
     }

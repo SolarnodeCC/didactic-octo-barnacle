@@ -509,4 +509,26 @@ export const EXPECTED_PHASE2_TABLES: ExpectedTable[] = [
       "ended_at",
     ],
   },
+  {
+    name: "retention_run",
+    columns: ["id", "day", "status", "started_at", "ended_at", "counts_json", "failures_json"],
+  },
+  {
+    name: "model_call_day",
+    columns: [
+      "day",
+      "run_kind",
+      "step_name",
+      "agent",
+      "model",
+      "call_kind",
+      "cost_currency",
+      "calls",
+      "invalid_outputs",
+      "tokens_in",
+      "tokens_out",
+      "cost_amount",
+      "estimated_cost",
+    ],
+  },
 ];

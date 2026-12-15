@@ -29,7 +29,7 @@ Every class of stored data has a retention period, and deletion covers backups.
 
 - Phase: 4
 - Priority: must
-- Status: planned
+- Status: in-progress
 - Source: Readiness assessment; OQ-030; [privacy](../../architecture/privacy.md)
 - Depends on: REQ-NFR-009
 - Acceptance criteria:

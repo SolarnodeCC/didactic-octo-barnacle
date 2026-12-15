@@ -173,7 +173,7 @@ Migration 0023 is `infrastructure/cloudflare/migrations/0023_run_report_indexes.
 
 ## Migrations 0024 and later
 
-Migrations 0024 to 0034 belong to phase 4. They are described in the [phase 4 schema](../phase-4/schema.md).
+Migrations 0024 and later belong to phase 4. They are described in the [phase 4 schema](../phase-4/schema.md).
 
 ## Search calls in `model_call`
 
