@@ -60,6 +60,7 @@ export function exampleDetail(): OpportunityDetailView {
       Title: publication.Title,
       Doi: publication.Doi,
       PublishedAt: publication.PublicationDate,
+      InputMode: "full-text",
     },
     Candidate: example.Candidate,
     AgentOutputs: outputs,

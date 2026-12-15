@@ -95,6 +95,7 @@ describe("REQ-DASH-009: opportunity brief", () => {
       expect(html).toContain(name);
     }
     expect(html).toContain("Publication of o_a");
+    expect(html).toContain("read from the abstract only");
     expect(html).toContain("<blockquote>A quote.</blockquote>");
     expect(html).toContain("Generated 2026-12-14");
     expect(html).toMatch(/@media print/u);

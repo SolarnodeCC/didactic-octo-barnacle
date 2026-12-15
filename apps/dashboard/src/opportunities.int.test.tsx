@@ -165,6 +165,7 @@ describe("REQ-DASH-001: the opportunity detail page", () => {
     );
     const text = document.body.textContent ?? "";
     expect(text).toContain("Estimate");
+    expect(text).toContain("Read from the full text");
     // The example's three competitors are all unverified.
     expect(text.match(/Not verified/gu)).toHaveLength(3);
   });

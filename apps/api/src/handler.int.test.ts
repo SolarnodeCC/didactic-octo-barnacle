@@ -93,7 +93,7 @@ describe("REQ-PROC-007: the read route of the thin slice (ADR 0058)", () => {
     expect(body).toMatchObject({
       Id: "opp_1",
       PipelineStatus: "complete",
-      Publication: { Id: "pub_1", Title: "Task switching and focus loss" },
+      Publication: { Id: "pub_1", Title: "Task switching and focus loss", InputMode: "abstract" },
       Candidate: { Id: "cand_1", Customer: "knowledge workers" },
       Score: {
         ModelVersion: "placeholder-0",

@@ -13,6 +13,7 @@ import {
   CATEGORY_KEYS,
   CATEGORY_LABEL,
   DECISION_LABEL,
+  INPUT_MODE_LABEL,
   REVIEW_LABEL,
   formatDate,
 } from "../lib/labels";
@@ -96,6 +97,7 @@ export function OpportunityDetailBody({
         )}
         {incomplete ? <Label>Incomplete: not ranked</Label> : null}
         {detail.Readiness === null ? null : <Label>Readiness: {detail.Readiness.Label}</Label>}
+        <Label>{INPUT_MODE_LABEL[detail.Publication.InputMode]}</Label>
       </div>
 
       <Section id="finding" title="Research finding">
@@ -238,7 +240,10 @@ export function OpportunityDetailBody({
         <p className="break-anywhere">
           <SourceText text={detail.Publication.Title} />
         </p>
-        <p className="text-sm text-muted">Published {formatDate(detail.Publication.PublishedAt)}</p>
+        <p className="text-sm text-muted">
+          Published {formatDate(detail.Publication.PublishedAt)} ·{" "}
+          {INPUT_MODE_LABEL[detail.Publication.InputMode]}
+        </p>
         {detail.Publication.Doi === null ? null : (
           <p>
             <ExternalLink

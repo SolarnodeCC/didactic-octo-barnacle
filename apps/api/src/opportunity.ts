@@ -26,6 +26,7 @@ type OpportunityRow = {
   title: string;
   doi: string | null;
   published_at: string | null;
+  input_mode: string;
 };
 
 type EvidenceRow = {
@@ -60,10 +61,12 @@ export async function loadOpportunityDetail(
       `SELECT o.id, o.pipeline_status, o.current_score_id, o.updated_at, c.id AS candidate_id,
               c.finding, c.evidence_quote, c.customer, c.customer_quote, c.why_now,
               c.why_now_quote, c.current_alternative, c.alternative_quote,
-              p.id AS publication_id, p.title, p.doi, p.published_at
+              p.id AS publication_id, p.title, p.doi, p.published_at,
+              x.input_mode
        FROM opportunity o
        JOIN candidate c ON c.id = o.candidate_id
        JOIN publication p ON p.id = c.publication_id
+       JOIN extraction_result x ON x.id = c.extraction_result_id
        WHERE o.id = ?`,
     )
     .bind(opportunityId)
@@ -156,6 +159,7 @@ export async function loadOpportunityDetail(
       Title: row.title,
       Doi: row.doi,
       PublishedAt: row.published_at,
+      InputMode: row.input_mode,
     },
     Candidate: {
       Id: row.candidate_id,
