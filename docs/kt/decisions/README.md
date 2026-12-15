@@ -160,6 +160,7 @@ One decision per file, numbered in order: `NNNN-short-title.md`. A decision is n
 | [0149](0149-staging-alerts-send-from-a-verified-domain.md) | Staging alerts send from a verified domain of the same Resend account | Accepted |
 | [0150](0150-evidence-check-and-adversarial-sets-for-every-agent.md) | An evidence check and adversarial sets for every agent | Proposed |
 | [0151](0151-scoring-engine-starts-before-the-phase-3-exit.md) | The scoring engine starts before the phase 3 exit, with score model version 1 | Proposed |
+| [0152](0152-score-calibration-method.md) | Score calibration compares a blind owner ranking with one score model version | Proposed |
 
 ## When an ADR is needed
 

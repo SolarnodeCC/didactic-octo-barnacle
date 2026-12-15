@@ -34,3 +34,18 @@ export {
   type ScoreLabel,
   type ScoringResult,
 } from "./score.js";
+export {
+  bandDistribution,
+  CALIBRATION_MIN_RHO,
+  CALIBRATION_MIN_SIZE,
+  calibrationReport,
+  CalibrationSetSchema,
+  midRanks,
+  spearman,
+  spearmanInterval,
+  type BandDistribution,
+  type CalibrationReport,
+  type CalibrationScore,
+  type CalibrationSet,
+  type Interval,
+} from "./calibration.js";

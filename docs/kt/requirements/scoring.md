@@ -86,7 +86,7 @@ Scores agree with expert judgment on a reviewed set of opportunities.
 
 - Phase: 4
 - Priority: should
-- Status: planned
+- Status: in-progress
 - Source: KT review of scoring
 - Acceptance criteria:
   1. A calibration set of at least 60 opportunities is ranked by reviewers, and their ranking is stored with the set.

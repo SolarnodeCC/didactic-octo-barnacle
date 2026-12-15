@@ -2,7 +2,7 @@
 title: Opportunity scoring
 owner: "@SolarnodeCC"
 status: approved
-last_reviewed: 2026-10-28
+last_reviewed: 2026-12-14
 related: [REQ-SCORE-001, REQ-SCORE-002, REQ-SCORE-003, REQ-SCORE-004, REQ-SCORE-005, REQ-SCORE-006, REQ-SCORE-007]
 ---
 
@@ -52,4 +52,4 @@ A readiness label (`unproven`, `assumed`, `documented`, or `validated`) sits nex
 
 ## Calibration
 
-Scores are checked against expert judgment on a calibration set of at least 60 opportunities (REQ-SCORE-006). The calibration report shows the rank correlation with its 95 % confidence interval and the band distribution. Most opportunities are expected in Low and Medium; if many land in Exceptional, the rules are too generous.
+Scores are checked against expert judgment on a calibration set of at least 60 opportunities (REQ-SCORE-006). The calibration report shows the rank correlation with its 95 % confidence interval and the band distribution. Most opportunities are expected in Low and Medium; if many land in Exceptional, the rules are too generous. The owner ranks the set without seeing the scores; the report compares that ranking with one score model version, by Spearman's rho on mid-ranks and a Fisher interval ([ADR 0152](decisions/0152-score-calibration-method.md)).
