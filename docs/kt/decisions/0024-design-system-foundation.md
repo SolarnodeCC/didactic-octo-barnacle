@@ -33,7 +33,7 @@ Option 2. The dashboard uses:
 | Color muted | `#5c5c5c` |
 | Color accent | `#0b6e4f` |
 | Color border | `#d9d4cc` |
-| Color band-low | `#6b7280` |
+| Color band-low | `#636a75` (was `#6b7280`, changed by [ADR 0177](0177-end-to-end-tests-against-the-worker-build.md)) |
 | Color band-medium | `#2563eb` |
 | Color band-high | `#0b6e4f` |
 | Color band-exceptional | `#9a3412` |

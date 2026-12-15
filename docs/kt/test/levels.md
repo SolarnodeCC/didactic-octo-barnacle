@@ -38,7 +38,7 @@ Each agent's output contract is defined once as a schema in `packages/models` an
 
 ## End-to-end
 
-Keep end-to-end tests few and focused on the flows named in the dashboard requirements (REQ-DASH-001, REQ-DASH-002, REQ-DASH-003). Use seeded data, never live agents. Run an automated accessibility check on each flow (REQ-DASH-006) and test that unauthenticated requests are refused (REQ-NFR-007).
+Keep end-to-end tests few and focused on the flows named in the dashboard requirements (REQ-DASH-001, REQ-DASH-002, REQ-DASH-003). Use seeded data, never live agents. Run an automated accessibility check on each flow (REQ-DASH-006) and test that unauthenticated requests are refused (REQ-NFR-007). The tests live in `apps/dashboard/e2e` and run against the Worker build with seeded sessions instead of email links (ADR 0177).
 
 ## Coverage
 

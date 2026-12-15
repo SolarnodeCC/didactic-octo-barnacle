@@ -1,5 +1,10 @@
 import { z } from "zod";
 
+// Zod's object parser first tries `new Function` to compile a faster parser. The browser runs under
+// a content security policy without `unsafe-eval` (REQ-NFR-013 AC3), so that attempt is refused and
+// reported as a violation; parse without it (ADR 0177).
+z.config({ jitless: true });
+
 /**
  * A state-changing call from the browser to the API (REQ-NFR-014): the CSRF token from
  * `GET /auth/csrf` goes into `X-CSRF-Token`, and the browser sends its own Origin and cookies.

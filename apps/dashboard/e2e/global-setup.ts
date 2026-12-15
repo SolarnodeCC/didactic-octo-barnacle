@@ -1,0 +1,82 @@
+import { spawn, spawnSync } from "node:child_process";
+import { mkdirSync, openSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+
+import { buildE2eSeed } from "../../api/src/test/e2e-seed.js";
+import { E2E_PORT } from "../playwright.config.js";
+
+const DASHBOARD = join(import.meta.dirname, "..");
+const STATE = join(DASHBOARD, ".wrangler", "e2e");
+const API_CONFIG = join(DASHBOARD, "..", "api", "wrangler.toml");
+
+function wrangler(args: string[]): void {
+  const result = spawnSync("pnpm", ["exec", "wrangler", ...args], {
+    cwd: DASHBOARD,
+    stdio: "inherit",
+    env: { ...process.env, CI: "true" },
+  });
+  if (result.status !== 0) throw new Error(`wrangler ${args[0] ?? ""} failed`);
+}
+
+async function waitFor(url: string, deadline: number): Promise<void> {
+  while (Date.now() < deadline) {
+    const ok = await fetch(url).then(
+      (response) => response.ok,
+      () => false,
+    );
+    if (ok) return;
+    await new Promise((resolve) => setTimeout(resolve, 500));
+  }
+  throw new Error(`${url} did not answer in time`);
+}
+
+/**
+ * A fresh local D1 database with the migrations and the seed, then the dashboard and the API Worker
+ * in one `wrangler dev` with the `e2e` environment. The sessions reach the tests in
+ * `E2E_SESSIONS`; the returned function stops the Workers.
+ */
+export default async function globalSetup(): Promise<() => void> {
+  rmSync(STATE, { recursive: true, force: true });
+  mkdirSync(STATE, { recursive: true });
+  const target = ["-c", API_CONFIG, "-e", "e2e", "--persist-to", STATE];
+  wrangler(["d1", "migrations", "apply", "roi-local", "--local", ...target]);
+  const seed = await buildE2eSeed();
+  const seedFile = join(STATE, "seed.sql");
+  writeFileSync(seedFile, seed.Sql);
+  wrangler(["d1", "execute", "roi-local", "--local", "--file", seedFile, ...target]);
+  process.env.E2E_SESSIONS = JSON.stringify(seed.Sessions);
+
+  // The Workers' output goes to a file and is printed only when they do not start.
+  const logFile = join(STATE, "wrangler-dev.log");
+  const log = openSync(logFile, "w");
+  const server = spawn(
+    "pnpm",
+    [
+      "exec",
+      "wrangler",
+      "dev",
+      "-c",
+      "wrangler.toml",
+      "-c",
+      API_CONFIG,
+      "-e",
+      "e2e",
+      "--port",
+      String(E2E_PORT),
+      "--persist-to",
+      STATE,
+    ],
+    { cwd: DASHBOARD, stdio: ["ignore", log, log], detached: true },
+  );
+  const stop = () => {
+    if (server.pid !== undefined) process.kill(-server.pid, "SIGTERM");
+  };
+  try {
+    await waitFor(`http://localhost:${E2E_PORT}/sign-in`, Date.now() + 90_000);
+  } catch (caught) {
+    stop();
+    console.error(readFileSync(logFile, "utf8").slice(-8000));
+    throw caught;
+  }
+  return stop;
+}

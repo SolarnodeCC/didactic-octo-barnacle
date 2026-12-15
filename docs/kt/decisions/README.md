@@ -185,6 +185,7 @@ One decision per file, numbered in order: `NNNN-short-title.md`. A decision is n
 | [0174](0174-d1-restore-drill-on-a-scratch-database.md) | The D1 restore drill runs Time Travel on a scratch database | Proposed |
 | [0175](0175-openapi-document-generated-from-the-route-lists.md) | The OpenAPI document is generated from the shared schemas and the route lists | Proposed |
 | [0176](0176-self-hosted-variable-fonts.md) | The dashboard serves the fonts of ADR 0024 as self-hosted variable fonts | Proposed |
+| [0177](0177-end-to-end-tests-against-the-worker-build.md) | The dashboard's end-to-end tests run in Chromium against the Worker build, as the e2e check | Proposed |
 
 ## When an ADR is needed
 

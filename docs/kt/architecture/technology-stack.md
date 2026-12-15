@@ -21,7 +21,7 @@ related: [REQ-NFR-002, REQ-NFR-003, REQ-AGENT-013]
 | Lint and format | ESLint and Prettier (ADR 0020) |
 | Database migrations | Plain SQL files applied with `wrangler d1 migrations`; no ORM (ADR 0020) |
 | Environment resources | Wrangler configuration per environment plus an idempotent bootstrap script; no Terraform (ADR 0020) |
-| Tests | Vitest, `@cloudflare/vitest-plugin`, Playwright (ADR 0008); axe-core in jsdom for the dashboard's accessibility check (ADR 0159) |
+| Tests | Vitest, `@cloudflare/vitest-plugin`, Playwright (ADR 0008); axe-core in jsdom for the dashboard's accessibility check (ADR 0159) and in Chromium in the end-to-end tests (ADR 0177) |
 | Embedding model | Workers AI `bge-base-en-v1.5` as the reference; final choice by benchmark (ADR 0010, OQ-005) |
 | PDF text extraction | unpdf in the document-processing Queue consumer (ADR 0009) |
 
