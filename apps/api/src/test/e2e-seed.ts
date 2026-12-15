@@ -32,16 +32,24 @@ function quote(value: unknown): string {
 }
 
 /** Every row of every table as an `INSERT OR IGNORE`, in the order the tables were created. */
+// Table names come from sqlite_master; only plain identifiers pass into the dump.
+export function tableName(name: string): string {
+  if (!/^[a-z_][a-z0-9_]*$/.test(name)) {
+    throw new Error("Unexpected table name in the e2e seed: " + name);
+  }
+  return name;
+}
+
 function dump(raw: Database.Database): string {
   const tables = raw
     .prepare(
       "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY rowid",
     )
     .all()
-    .map((row) => String(Object.values(row ?? {})[0]));
+    .map((row) => tableName(String(Object.values(row ?? {})[0])));
   const lines = ["PRAGMA defer_foreign_keys = on;"];
   for (const table of tables) {
-    const rows = raw.prepare("SELECT * FROM " + table).all();
+    const rows = raw.prepare(["SELECT * FROM", table].join(" ")).all();
     for (const row of rows) {
       const entries = Object.entries(row ?? {});
       lines.push(
