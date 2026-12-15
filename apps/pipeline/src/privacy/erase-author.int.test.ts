@@ -314,6 +314,7 @@ describe("REQ-NFR-009: only public author metadata is stored", () => {
       "embedding_index.model_name": "embedding model of a Vectorize index",
       "embedding_index.vectorize_name": "Vectorize index name",
       "model_call.step_name": "pipeline step, for example triage",
+      "model_call_day.step_name": "pipeline step of the daily totals of older model calls",
       "invitation.delivery_email_id": "Resend message ID of an invitation email, not an address",
       "organization.name": "name of a customer organization, not of a person",
       "pipeline_step.step_name": "candidate Workflow step, for example research_analyst",

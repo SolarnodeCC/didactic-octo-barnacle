@@ -60,17 +60,18 @@ Authors are not users. The notice is a public page, linked from the footer, that
 
 | Data class | Retention |
 |---|---|
-| Raw source records | 12 months, then reduced to the normalized publication |
+| Raw source records | 12 months, then reduced to the normalized publication; no raw payload is stored today (`raw_r2_key` is never written) |
 | Publications, candidates, agent outputs, scores | kept while the publication is kept; removed by deletion on request |
 | Stored PDFs and extracted text | kept while the license allows; removed with the publication |
-| Model call records | 12 months, then aggregated per day |
-| Run reports | 12 months |
+| Model call records | 12 months, then kept as daily totals in `model_call_day` |
+| Run reports (ingestion, processing, rescore, and retention runs) | 12 months |
 | Sign-in records and sessions | 6 months |
 | Audit events | 6 months |
 | Invitations | 30 days after acceptance, revocation, or expiry |
+| Provider webhook event IDs | 30 days |
 | Backups | the D1 Time Travel window |
 
-A scheduled job applies these periods and writes a run report (REQ-NFR-015). The periods are proposals until legal confirms them.
+A daily retention run of the pipeline Worker applies these periods in bounded batches and writes a run report (REQ-NFR-015, [ADR 0171](../decisions/0171-daily-retention-job.md)). The periods are proposals until legal confirms them.
 
 ## Data subject requests
 

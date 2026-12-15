@@ -3,7 +3,7 @@ title: Phase 4 schema
 owner: "@SolarnodeCC"
 status: draft
 last_reviewed: 2026-12-15
-related: [REQ-SCORE-003, REQ-ACC-001, REQ-SCORE-007, REQ-DASH-004, REQ-DASH-011, REQ-ADM-001, REQ-ADM-002, REQ-DASH-008, REQ-ADM-003, REQ-NFR-020]
+related: [REQ-NFR-015, REQ-SCORE-003, REQ-ACC-001, REQ-SCORE-007, REQ-DASH-004, REQ-DASH-011, REQ-ADM-001, REQ-ADM-002, REQ-DASH-008, REQ-ADM-003, REQ-NFR-020]
 ---
 
 # Phase 4 schema
@@ -51,3 +51,7 @@ Migration 0032 is `infrastructure/cloudflare/migrations/0032_pipeline_run_rerun.
 Migration 0033 is `infrastructure/cloudflare/migrations/0033_agent_output_created_index.sql` (ADR 0168; REQ-DASH-008). It adds the index `agent_output_created_idx` on `agent_output (created_at)`, so the usage view reads the repair share of a range of days without scanning the table. It is expand-only.
 
 Migration 0034 is `infrastructure/cloudflare/migrations/0034_rescore_job.sql` (ADR 0170; REQ-ADM-003). It adds the table `rescore_job` (`id`, `score_model_id`, `status` `running` or `complete`, `cursor`, `counts_json`, `failures_json`, `requested_by`, `created_at`, `updated_at`, `ended_at`) with a partial unique index that allows one running job and an index on `created_at`, and the index `score_opportunity_model_idx` on `score (opportunity_id, score_model_id, created_at)`. It is expand-only.
+
+## Migration 0035: retention
+
+Migration 0035 is `infrastructure/cloudflare/migrations/0035_retention.sql` (ADR 0171; REQ-NFR-015). It adds the table `retention_run` (`id`, `day` unique, `status` `running`, `succeeded`, or `failed`, `started_at`, `ended_at`, `counts_json`, `failures_json`), the table `model_call_day` with the daily totals of model calls older than 12 months (keyed by day, run kind, step, agent, model, call kind, and currency), and indexes on `ingestion_run (started_at)`, `user_session (created_at)`, `sign_in_link (created_at)`, `sign_in_link (invitation_id)`, `audit_event (created_at)`, `invitation (updated_at)`, and `account_webhook_event (received_at)`. It is expand-only.
