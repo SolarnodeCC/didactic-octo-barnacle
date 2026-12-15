@@ -327,6 +327,56 @@ describe("REQ-DASH-016: evidence levels and the validation brief on the detail p
 
 const VIEWER: SignedInUser = { ...ME, User: { ...ME.User, Role: "viewer" } };
 
+describe("REQ-DASH-007: the evidence-backed and validated labels", () => {
+  it("REQ-DASH-007 AC3: the list marks a confirmed score Validated and says every row is evidence-backed", async () => {
+    const confirmed = { ...item("opp_1", 91), ReviewState: "confirmed" as const };
+    const { document, violations } = await checkAccessibility(
+      page(
+        <OpportunitiesView
+          me={ME}
+          filters={parseFilters({ reviewState: "confirmed" })}
+          result={{ Kind: "ok", Items: [confirmed, item("opp_3", 72)], Next: null }}
+        />,
+      ),
+    );
+    expect(violations).toEqual([]);
+    const rows = [...document.querySelectorAll("tbody tr")];
+    expect(rows[0]?.textContent).toContain("Validated");
+    expect(rows[1]?.textContent).not.toContain("Validated");
+    expect(document.querySelector('[role="status"]')?.textContent).toContain(
+      "Every listed opportunity is evidence-backed",
+    );
+    const legends = [...document.querySelectorAll("fieldset legend")].map((l) => l.textContent);
+    expect(legends).toContain("Review state");
+    expect(
+      document.querySelector<HTMLInputElement>('input[name="reviewState"][value="confirmed"]')
+        ?.checked,
+    ).toBe(true);
+  });
+
+  it("REQ-DASH-007 AC1, AC3, AC4: the detail shows both labels, and a dispute keeps the opportunity listed", () => {
+    const detail = exampleDetail();
+    detail.Review.State = "confirmed";
+    const confirmed = page(<OpportunityDetailView me={ME} detail={detail} />);
+    expect(confirmed).toContain("Evidence-backed");
+    expect(confirmed).toContain("Validated");
+    const disputed = exampleDetail();
+    const html = page(<OpportunityDetailView me={ME} detail={disputed} />);
+    expect(html).toContain("Evidence-backed");
+    expect(html).not.toContain(">Validated<");
+    expect(html).toContain("Disputed");
+  });
+
+  it("REQ-DASH-007 AC3: an incomplete opportunity is neither evidence-backed nor validated", () => {
+    const detail = exampleDetail();
+    detail.PipelineStatus = "incomplete";
+    detail.Review.State = "confirmed";
+    const html = page(<OpportunityDetailView me={ME} detail={detail} />);
+    expect(html).not.toContain("Evidence-backed");
+    expect(html).not.toContain(">Validated<");
+  });
+});
+
 describe("REQ-SCORE-007, REQ-DASH-004: the review and decision forms", () => {
   it("REQ-SCORE-007 AC6, REQ-DASH-004 AC1: an analyst gets both forms, labelled and accessible", async () => {
     const { document, violations } = await checkAccessibility(

@@ -44,8 +44,10 @@ export function OpportunitiesView({
             <>
               <p role="status" className="text-sm text-muted">
                 {searching
-                  ? `${result.Items.length} results, closest to your search first`
-                  : `${result.Items.length} opportunities on this page, highest score first`}
+                  ? `${result.Items.length} results, closest to your search first.`
+                  : `${result.Items.length} opportunities on this page, highest score first.`}{" "}
+                Every listed opportunity is evidence-backed; Validated marks a score an analyst
+                confirmed.
               </p>
               <OpportunityTable
                 items={result.Items}

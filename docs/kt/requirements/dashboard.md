@@ -101,7 +101,7 @@ Analysts can confirm or dispute a score from the opportunity detail view.
 
 - Phase: 4
 - Priority: should
-- Status: planned
+- Status: in-progress
 - Source: REQ-SCORE-007
 - Depends on: REQ-DASH-001, REQ-API-004
 - Acceptance criteria:
