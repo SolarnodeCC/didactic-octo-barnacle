@@ -45,7 +45,7 @@ Only authenticated users can use the dashboard and the API.
 
 - Phase: 4
 - Priority: must
-- Status: planned
+- Status: in-progress
 - Source: KT review of security
 - Acceptance criteria:
   1. An unauthenticated request to the dashboard or the API is refused.
@@ -60,7 +60,7 @@ Every authenticated user has exactly one role: viewer, analyst, or admin.
 
 - Phase: 4
 - Priority: must
-- Status: planned
+- Status: in-progress
 - Source: REQ-SCORE-007, REQ-DASH-004, REQ-DASH-008, REQ-ACC-002, REQ-ACC-006, REQ-ADM-001, REQ-ADM-002, REQ-ADM-003. Roles are chosen on the invitation and changed by an admin
 - Depends on: REQ-NFR-007
 - Acceptance criteria:
@@ -93,7 +93,7 @@ State-changing requests are protected against cross-site request forgery, and th
 
 - Phase: 4
 - Priority: must
-- Status: planned
+- Status: in-progress
 - Source: Readiness assessment; ADR 0016
 - Depends on: REQ-ACC-004
 - Acceptance criteria:
@@ -109,7 +109,7 @@ Records that users own carry an organization ID, so several organizations can be
 
 - Phase: 4
 - Priority: must
-- Status: planned
+- Status: in-progress
 - Source: OQ-010; ADR 0019
 - Depends on: REQ-NFR-007, REQ-NFR-012
 - Acceptance criteria:
