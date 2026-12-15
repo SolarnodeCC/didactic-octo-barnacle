@@ -14,6 +14,7 @@ import {
 } from "@roi/models";
 import { deleteMe, listSessions, revokeOtherSessions, updateMe } from "./account.js";
 import { adminCandidate } from "./admin-candidates.js";
+import { adminPipeline } from "./admin-pipeline.js";
 import { adminUsage } from "./admin-usage.js";
 import { adminOpportunity } from "./admin-opportunities.js";
 import { type AuthConfig } from "./config.js";
@@ -86,6 +87,7 @@ export const AUTH_ROUTES: readonly { Method: string; Path: string; Access: Acces
   { Method: "POST", Path: "/admin/opportunities/:id/unhide", Access: "admin" },
   { Method: "POST", Path: "/admin/candidates/:id/rerun", Access: "admin" },
   { Method: "GET", Path: "/admin/usage", Access: "admin" },
+  { Method: "GET", Path: "/admin/pipeline", Access: "admin" },
 ];
 
 type InvitationRow = {
@@ -517,6 +519,8 @@ async function admin(
   if (candidateAction !== null) return candidateAction;
   const usageView = await adminUsage(request, path, deps);
   if (usageView !== null) return usageView;
+  const healthView = await adminPipeline(request, path, deps);
+  if (healthView !== null) return healthView;
 
   if (path === "/admin/invitations" && method === "GET") {
     const rows = await scope.all<InvitationRow>(

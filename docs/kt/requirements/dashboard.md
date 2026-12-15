@@ -186,7 +186,7 @@ Admins can see whether ingestion and the pipeline are healthy.
 
 - Phase: 4
 - Priority: should
-- Status: planned
+- Status: in-progress
 - Source: screen specification for the administrator experience
 - Depends on: REQ-NFR-005, REQ-NFR-008, REQ-NFR-012
 - Acceptance criteria:
