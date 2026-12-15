@@ -121,6 +121,10 @@ export async function deleteMe(
       "UPDATE invitation SET invited_by = NULL WHERE organization_id = :org AND invited_by = ?",
       user.UserId,
     ),
+    // A rescore job is the deployment's, not the organization's; it keeps no reference either.
+    deps.Db.prepare("UPDATE rescore_job SET requested_by = NULL WHERE requested_by = ?").bind(
+      user.UserId,
+    ),
     scope.prepare(
       `DELETE FROM user_session WHERE organization_id = :org
        AND (user_id = ? OR invitation_id IN (SELECT id FROM invitation

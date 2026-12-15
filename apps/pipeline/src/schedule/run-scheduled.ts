@@ -5,6 +5,7 @@ import { redriveEmbedding, redriveExtraction, redriveTriage } from "../recovery/
 import { redriveCandidates } from "../recovery/candidate-redrive.js";
 import { admitDay } from "../triage/admission.js";
 import { backfillPrimaryTopics } from "../trends/primary-topic.js";
+import { continueRescoreJob } from "../candidate/rescore-job.js";
 import { startRetractionCheck } from "../retraction/check.js";
 import { sweepRetractions } from "../retraction/sweep.js";
 import { queueAdmittedExtractions } from "../extraction/queue-extractions.js";
@@ -40,6 +41,16 @@ export async function runScheduled(
     await retryMissedAdmission(deps, deps.Now());
     // Publications stored before migration 0030 get their OpenAlex topic (ADR 0164).
     await backfillPrimaryTopics(deps);
+    // The next batch of a rescore an admin started, from stored outputs only (ADR 0170).
+    try {
+      await continueRescoreJob(deps);
+    } catch (error) {
+      deps.Log?.("cron.step_failed", {
+        cron: RECOVERY_CRON,
+        step: "rescore",
+        error: error instanceof Error ? error.message : "unknown error",
+      });
+    }
     return null;
   }
   const source = CRON_SOURCES[cron];

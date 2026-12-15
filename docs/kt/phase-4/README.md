@@ -14,5 +14,6 @@ How phase 4 of the [roadmap](../roadmap.md) is delivered: the work packages, the
 |---|---|
 | [Build plan](build-plan.md) | Work packages WP0 to WP9, with requirements, outputs, and exits |
 | [Dependencies](dependencies.md) | Gates and their owners, and the order of the work packages |
+| [Schema](schema.md) | Migrations 0024 and later |
 
-The solution, design, schema, and exit evidence files are written in WP0, as for phase 3.
+The solution, design, and exit evidence files are written in WP0, as for phase 3. The schema file records each migration as it lands.

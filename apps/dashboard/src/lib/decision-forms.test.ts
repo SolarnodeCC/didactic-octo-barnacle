@@ -3,6 +3,8 @@ import {
   canWrite,
   isAdmin,
   submitDecision,
+  submitActivate,
+  submitRescore,
   submitReview,
   submitRerun,
   submitVisibility,
@@ -176,5 +178,38 @@ describe("REQ-ADM-002: rerun form", () => {
       Response.json({ Error: { Code: "unavailable", Message: message } }, { status: 503 }),
     );
     expect(await submitRerun("c_1", false, "", fetcher)).toEqual({ Ok: false, Message: message });
+  });
+});
+
+describe("REQ-ADM-003: rescore and the active score model", () => {
+  it("REQ-ADM-003 AC1: starts a rescore under a version, and names a running one", async () => {
+    const started = fakeFetch(Response.json({ JobId: "rsj_1" }, { status: 202 }));
+    expect(await submitRescore("v2", started.fetcher)).toEqual({ Ok: true });
+    expect(started.calls[1]).toEqual({
+      url: "/admin/opportunities/rescore",
+      body: { ScoreModelVersion: "v2" },
+    });
+    const busy = fakeFetch(
+      Response.json({ Error: { Code: "conflict", Message: "x" } }, { status: 409 }),
+    );
+    expect(await submitRescore("v2", busy.fetcher)).toEqual({
+      Ok: false,
+      Message: "A rescore is already running. Reload to see it.",
+    });
+  });
+
+  it("REQ-ADM-003 AC3: switches the active model, or shows why the API refused", async () => {
+    const switched = fakeFetch(Response.json({ Version: "v2", Active: true }));
+    expect(await submitActivate("v2", switched.fetcher)).toEqual({ Ok: true });
+    expect(switched.calls[1]).toEqual({
+      url: "/admin/score-models/active",
+      body: { Version: "v2" },
+    });
+    const message = "Rescore under v2 first: 3 scored opportunities have no score under it.";
+    const refused = fakeFetch(
+      Response.json({ Error: { Code: "conflict", Message: message } }, { status: 409 }),
+    );
+    expect(await submitActivate("v2", refused.fetcher)).toEqual({ Ok: false, Message: message });
+    expect(await submitActivate("  ")).toEqual({ Ok: false, Message: "Choose a score model." });
   });
 });

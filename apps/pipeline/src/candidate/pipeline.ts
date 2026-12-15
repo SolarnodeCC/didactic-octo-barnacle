@@ -411,7 +411,7 @@ async function previousEvidence(
   return evidence;
 }
 
-type ScoreModelRow = {
+export type ScoreModelRow = {
   id: string;
   version: string;
   weights_json: string;
@@ -420,7 +420,7 @@ type ScoreModelRow = {
 };
 
 /** The active score model as the engine takes it; only rules the engine follows are used. */
-function scoreModelOf(row: ScoreModelRow): ScoreModelDefinition {
+export function scoreModelOf(row: ScoreModelRow): ScoreModelDefinition {
   if (row.derivation_rule_version !== SCORE_MODEL_V1.DerivationRuleVersion) {
     throw new Error(
       `score model ${row.version}: the engine follows rules ${SCORE_MODEL_V1.DerivationRuleVersion}, not ${row.derivation_rule_version}`,
@@ -436,6 +436,22 @@ function scoreModelOf(row: ScoreModelRow): ScoreModelDefinition {
       row.currency_rates_json,
       "score_model.currency_rates_json",
     ),
+  };
+}
+
+/**
+ * What the engine scores for a run: its candidate and the outputs and evidence that stand for its
+ * steps. The scoring step and the rescore job read the same input (REQ-ADM-003 AC1).
+ */
+export async function storedScoringInput(
+  db: SqlDatabase,
+  pipelineRunId: string,
+): Promise<Parameters<typeof scoreOpportunity>[0]> {
+  const run = await loadRun(db, pipelineRunId);
+  return {
+    Candidate: candidateOf(run),
+    Outputs: await previousOutputs(db, run.id),
+    Evidence: await previousEvidence(db, run.id),
   };
 }
 
@@ -466,14 +482,7 @@ async function scoringStep(
     throw new Error("scoring needs an active score model and the run's opportunity");
   }
   const now = deps.Now();
-  const result = scoreOpportunity(
-    {
-      Candidate: candidateOf(run),
-      Outputs: await previousOutputs(db, run.id),
-      Evidence: await previousEvidence(db, run.id),
-    },
-    scoreModelOf(row),
-  );
+  const result = scoreOpportunity(await storedScoringInput(db, run.id), scoreModelOf(row));
   if (!result.Complete) {
     // No score: the opportunity stays incomplete and the step names what is missing
     // (scoring.md, REQ-SCORE-005 AC1).

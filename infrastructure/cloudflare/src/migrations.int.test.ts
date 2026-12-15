@@ -55,6 +55,7 @@ describe("REQ-NFR-020: migrations hold columns required by packages/models", () 
       "0031_admin_action.sql",
       "0032_pipeline_run_rerun.sql",
       "0033_agent_output_created_index.sql",
+      "0034_rescore_job.sql",
     ]);
   });
 
@@ -97,6 +98,7 @@ describe("REQ-NFR-020: migrations hold columns required by packages/models", () 
       "0031_admin_action.sql",
       "0032_pipeline_run_rerun.sql",
       "0033_agent_output_created_index.sql",
+      "0034_rescore_job.sql",
     ]);
 
     for (const table of [...EXPECTED_PHASE1_TABLES, ...EXPECTED_PHASE2_TABLES]) {

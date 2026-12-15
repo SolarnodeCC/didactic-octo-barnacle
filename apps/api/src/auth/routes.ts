@@ -15,6 +15,7 @@ import {
 import { deleteMe, listSessions, revokeOtherSessions, updateMe } from "./account.js";
 import { adminCandidate } from "./admin-candidates.js";
 import { adminPipeline } from "./admin-pipeline.js";
+import { adminScoring } from "./admin-scoring.js";
 import { adminUsage } from "./admin-usage.js";
 import { adminOpportunity } from "./admin-opportunities.js";
 import { type AuthConfig } from "./config.js";
@@ -88,6 +89,9 @@ export const AUTH_ROUTES: readonly { Method: string; Path: string; Access: Acces
   { Method: "POST", Path: "/admin/candidates/:id/rerun", Access: "admin" },
   { Method: "GET", Path: "/admin/usage", Access: "admin" },
   { Method: "GET", Path: "/admin/pipeline", Access: "admin" },
+  { Method: "GET", Path: "/admin/score-models", Access: "admin" },
+  { Method: "PATCH", Path: "/admin/score-models/active", Access: "admin" },
+  { Method: "POST", Path: "/admin/opportunities/rescore", Access: "admin" },
 ];
 
 type InvitationRow = {
@@ -521,6 +525,8 @@ async function admin(
   if (usageView !== null) return usageView;
   const healthView = await adminPipeline(request, path, deps);
   if (healthView !== null) return healthView;
+  const scoringAction = await adminScoring(method, path, body, admin, deps);
+  if (scoringAction !== null) return scoringAction;
 
   if (path === "/admin/invitations" && method === "GET") {
     const rows = await scope.all<InvitationRow>(
