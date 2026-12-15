@@ -118,7 +118,8 @@ export function OpportunityDetailBody({
             <span className="text-sm text-muted">Score model {score.ModelVersion}</span>
           </>
         )}
-        {incomplete ? <Label>Incomplete: not ranked</Label> : null}
+        {incomplete ? <Label>Incomplete: not ranked</Label> : <Label>Evidence-backed</Label>}
+        {!incomplete && detail.Review.State === "confirmed" ? <Label>Validated</Label> : null}
         {detail.Readiness === null ? null : <Label>Readiness: {detail.Readiness.Label}</Label>}
         <Label>{INPUT_MODE_LABEL[detail.Publication.InputMode]}</Label>
       </div>

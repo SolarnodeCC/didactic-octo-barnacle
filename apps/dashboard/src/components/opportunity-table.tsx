@@ -68,6 +68,13 @@ export function OpportunityTable({
                 {item.StartupName === null ? null : (
                   <p className="break-anywhere mt-1 text-sm text-muted">{item.Title}</p>
                 )}
+                {item.ReviewState === "confirmed" ? (
+                  <p className="mt-1">
+                    <span className="inline-block rounded border border-line px-2 py-0.5 text-sm">
+                      Validated
+                    </span>
+                  </p>
+                ) : null}
               </td>
               <td className="px-3 py-3 text-sm">
                 {item.Industries.map((industry) => INDUSTRY_LABEL[industry]).join(", ") || "—"}
