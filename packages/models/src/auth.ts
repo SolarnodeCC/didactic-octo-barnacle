@@ -37,54 +37,89 @@ export const UpdateUserRequestSchema = z.union([
 ]);
 export type UpdateUserRequest = z.infer<typeof UpdateUserRequestSchema>;
 
-export type InvitationState = "pending" | "accepted" | "expired" | "revoked";
+export const InvitationStateSchema = z.enum(["pending", "accepted", "expired", "revoked"]);
+export type InvitationState = z.infer<typeof InvitationStateSchema>;
 
 /** What Resend reported for the last invitation email (REQ-ACC-007 AC3); null before sending. */
-export type InvitationDelivery = "sent" | "failed" | "bounced" | "complained";
+export const InvitationDeliverySchema = z.enum(["sent", "failed", "bounced", "complained"]);
+export type InvitationDelivery = z.infer<typeof InvitationDeliverySchema>;
 
-export type InvitationView = {
-  Id: string;
-  Email: string;
-  Role: UserRole;
-  State: InvitationState;
-  Delivery: InvitationDelivery | null;
-  ExpiresAt: string;
-  CreatedAt: string;
-};
+export const InvitationViewSchema = z
+  .object({
+    Id: z.string(),
+    Email: z.string(),
+    Role: UserRoleSchema,
+    State: InvitationStateSchema,
+    Delivery: InvitationDeliverySchema.nullable(),
+    ExpiresAt: z.string(),
+    CreatedAt: z.string(),
+  })
+  .strict();
+export type InvitationView = z.infer<typeof InvitationViewSchema>;
 
-export type UserView = {
-  Id: string;
-  Email: string;
-  Name: string;
-  Role: UserRole;
-  Status: "active" | "deactivated";
-  CreatedAt: string;
-};
+/** `GET /admin/invitations`. */
+export const InvitationsResponseSchema = z
+  .object({ Invitations: z.array(InvitationViewSchema) })
+  .strict();
+
+export const UserViewSchema = z
+  .object({
+    Id: z.string(),
+    Email: z.string(),
+    Name: z.string(),
+    Role: UserRoleSchema,
+    Status: z.enum(["active", "deactivated"]),
+    CreatedAt: z.string(),
+  })
+  .strict();
+export type UserView = z.infer<typeof UserViewSchema>;
+
+/** `GET /admin/users`. */
+export const UsersResponseSchema = z.object({ Users: z.array(UserViewSchema) }).strict();
 
 /** `GET /auth/me`: a user, or an invited person who can only create the account. */
-export type MeResponse =
-  | { Kind: "user"; User: UserView; OrganizationId: string }
-  | { Kind: "invited"; Email: string; Role: UserRole; TermsVersion: string };
+export const MeResponseSchema = z.discriminatedUnion("Kind", [
+  z.object({ Kind: z.literal("user"), User: UserViewSchema, OrganizationId: z.string() }).strict(),
+  z
+    .object({
+      Kind: z.literal("invited"),
+      Email: z.string(),
+      Role: UserRoleSchema,
+      TermsVersion: z.string(),
+    })
+    .strict(),
+]);
+export type MeResponse = z.infer<typeof MeResponseSchema>;
 
-export type AuditEventView = {
-  Id: string;
-  ActorId: string | null;
-  Action: string;
-  TargetId: string | null;
-  CreatedAt: string;
-};
+export const AuditEventViewSchema = z
+  .object({
+    Id: z.string(),
+    ActorId: z.string().nullable(),
+    Action: z.string(),
+    TargetId: z.string().nullable(),
+    CreatedAt: z.string(),
+  })
+  .strict();
+export type AuditEventView = z.infer<typeof AuditEventViewSchema>;
+
+/** `GET /admin/audit`: the newest 500 events of the organization. */
+export const AuditResponseSchema = z.object({ Events: z.array(AuditEventViewSchema) }).strict();
 
 /** `PATCH /auth/me` (REQ-ACC-010 AC1): only the name can change. */
 export const UpdateMeRequestSchema = z.object({ Name: UserNameSchema }).strict();
 export type UpdateMeRequest = z.infer<typeof UpdateMeRequestSchema>;
 
 /** One of a user's recent sessions (REQ-ACC-010 AC2). No session identifier leaves the server. */
-export type SessionView = {
-  CreatedAt: string;
-  LastSeenAt: string;
-  Device: string | null;
-  Current: boolean;
-  Active: boolean;
-};
+export const SessionViewSchema = z
+  .object({
+    CreatedAt: z.string(),
+    LastSeenAt: z.string(),
+    Device: z.string().nullable(),
+    Current: z.boolean(),
+    Active: z.boolean(),
+  })
+  .strict();
+export type SessionView = z.infer<typeof SessionViewSchema>;
 
-export type SessionsResponse = { Sessions: SessionView[] };
+export const SessionsResponseSchema = z.object({ Sessions: z.array(SessionViewSchema) }).strict();
+export type SessionsResponse = z.infer<typeof SessionsResponseSchema>;

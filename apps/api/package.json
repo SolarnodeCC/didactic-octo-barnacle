@@ -18,7 +18,8 @@
     "test": "vitest run",
     "test:unit": "vitest run --project unit",
     "test:integration": "vitest run --project integration",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "openapi": "node ./dist/openapi-cli.js"
   },
   "dependencies": {
     "@roi/models": "workspace:*",

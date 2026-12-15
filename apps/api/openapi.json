@@ -1,0 +1,5255 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Research Opportunity Intelligence API",
+    "version": "v1",
+    "description": "Generated from packages/models by apps/api/src/openapi.ts. Every route needs a session cookie unless its x-access is public or provider; a state-changing request also needs the CSRF token in X-CSRF-Token and a same-site Origin."
+  },
+  "paths": {
+    "/auth/me": {
+      "delete": {
+        "summary": "Delete the signed-in user's account",
+        "x-access": "user",
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "default": {
+            "description": "An error in the shape of REQ-API-003",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "summary": "The signed-in user or invited person",
+        "x-access": "invited",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "Kind": {
+                          "type": "string",
+                          "const": "user"
+                        },
+                        "User": {
+                          "type": "object",
+                          "properties": {
+                            "Id": {
+                              "type": "string"
+                            },
+                            "Email": {
+                              "type": "string"
+                            },
+                            "Name": {
+                              "type": "string"
+                            },
+                            "Role": {
+                              "type": "string",
+                              "enum": [
+                                "viewer",
+                                "analyst",
+                                "admin"
+                              ]
+                            },
+                            "Status": {
+                              "type": "string",
+                              "enum": [
+                                "active",
+                                "deactivated"
+                              ]
+                            },
+                            "CreatedAt": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "Id",
+                            "Email",
+                            "Name",
+                            "Role",
+                            "Status",
+                            "CreatedAt"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "OrganizationId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "Kind",
+                        "User",
+                        "OrganizationId"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "Kind": {
+                          "type": "string",
+                          "const": "invited"
+                        },
+                        "Email": {
+                          "type": "string"
+                        },
+                        "Role": {
+                          "type": "string",
+                          "enum": [
+                            "viewer",
+                            "analyst",
+                            "admin"
+                          ]
+                        },
+                        "TermsVersion": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "Kind",
+                        "Email",
+                        "Role",
+                        "TermsVersion"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An error in the shape of REQ-API-003",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "summary": "Change the name of the signed-in user",
+        "x-access": "user",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "Name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  }
+                },
+                "required": [
+                  "Name"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "Kind": {
+                          "type": "string",
+                          "const": "user"
+                        },
+                        "User": {
+                          "type": "object",
+                          "properties": {
+                            "Id": {
+                              "type": "string"
+                            },
+                            "Email": {
+                              "type": "string"
+                            },
+                            "Name": {
+                              "type": "string"
+                            },
+                            "Role": {
+                              "type": "string",
+                              "enum": [
+                                "viewer",
+                                "analyst",
+                                "admin"
+                              ]
+                            },
+                            "Status": {
+                              "type": "string",
+                              "enum": [
+                                "active",
+                                "deactivated"
+                              ]
+                            },
+                            "CreatedAt": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "Id",
+                            "Email",
+                            "Name",
+                            "Role",
+                            "Status",
+                            "CreatedAt"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "OrganizationId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "Kind",
+                        "User",
+                        "OrganizationId"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "Kind": {
+                          "type": "string",
+                          "const": "invited"
+                        },
+                        "Email": {
+                          "type": "string"
+                        },
+                        "Role": {
+                          "type": "string",
+                          "enum": [
+                            "viewer",
+                            "analyst",
+                            "admin"
+                          ]
+                        },
+                        "TermsVersion": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "Kind",
+                        "Email",
+                        "Role",
+                        "TermsVersion"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An error in the shape of REQ-API-003",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/audit": {
+      "get": {
+        "summary": "The newest audit events",
+        "x-access": "admin",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "Events": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "Id": {
+                            "type": "string"
+                          },
+                          "ActorId": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "Action": {
+                            "type": "string"
+                          },
+                          "TargetId": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "CreatedAt": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "Id",
+                          "ActorId",
+                          "Action",
+                          "TargetId",
+                          "CreatedAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "Events"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An error in the shape of REQ-API-003",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/invitations": {
+      "get": {
+        "summary": "The invitations of the organization",
+        "x-access": "admin",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "Invitations": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "Id": {
+                            "type": "string"
+                          },
+                          "Email": {
+                            "type": "string"
+                          },
+                          "Role": {
+                            "type": "string",
+                            "enum": [
+                              "viewer",
+                              "analyst",
+                              "admin"
+                            ]
+                          },
+                          "State": {
+                            "type": "string",
+                            "enum": [
+                              "pending",
+                              "accepted",
+                              "expired",
+                              "revoked"
+                            ]
+                          },
+                          "Delivery": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "sent",
+                                  "failed",
+                                  "bounced",
+                                  "complained"
+                                ]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "ExpiresAt": {
+                            "type": "string"
+                          },
+                          "CreatedAt": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "Id",
+                          "Email",
+                          "Role",
+                          "State",
+                          "Delivery",
+                          "ExpiresAt",
+                          "CreatedAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "Invitations"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An error in the shape of REQ-API-003",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Invite a person by email",
+        "x-access": "admin",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "Email": {
+                    "type": "string",
+                    "maxLength": 254
+                  },
+                  "Role": {
+                    "type": "string",
+                    "enum": [
+                      "viewer",
+                      "analyst",
+                      "admin"
+                    ]
+                  }
+                },
+                "required": [
+                  "Email",
+                  "Role"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "Id": {
+                      "type": "string"
+                    },
+                    "Email": {
+                      "type": "string"
+                    },
+                    "Role": {
+                      "type": "string",
+                      "enum": [
+                        "viewer",
+                        "analyst",
+                        "admin"
+                      ]
+                    },
+                    "State": {
+                      "type": "string",
+                      "enum": [
+                        "pending",
+                        "accepted",
+                        "expired",
+                        "revoked"
+                      ]
+                    },
+                    "Delivery": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "sent",
+                            "failed",
+                            "bounced",
+                            "complained"
+                          ]
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "ExpiresAt": {
+                      "type": "string"
+                    },
+                    "CreatedAt": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "Id",
+                    "Email",
+                    "Role",
+                    "State",
+                    "Delivery",
+                    "ExpiresAt",
+                    "CreatedAt"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An error in the shape of REQ-API-003",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/pipeline": {
+      "get": {
+        "summary": "Pipeline health",
+        "x-access": "admin",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "Sources": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "Source": {
+                            "type": "string",
+                            "enum": [
+                              "openalex",
+                              "arxiv",
+                              "semantic-scholar"
+                            ]
+                          },
+                          "LastRun": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "Id": {
+                                    "type": "string",
+                                    "minLength": 1
+                                  },
+                                  "Status": {
+                                    "type": "string",
+                                    "enum": [
+                                      "running",
+                                      "succeeded",
+                                      "failed",
+                                      "partial"
+                                    ]
+                                  },
+                                  "StartedAt": {
+                                    "type": "string",
+                                    "format": "date-time",
+                                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                                  },
+                                  "EndedAt": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string",
+                                        "format": "date-time",
+                                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "Counts": {
+                                    "type": "object",
+                                    "properties": {
+                                      "Fetched": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 9007199254740991
+                                      },
+                                      "Created": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 9007199254740991
+                                      },
+                                      "Updated": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 9007199254740991
+                                      },
+                                      "Skipped": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 9007199254740991
+                                      },
+                                      "Failed": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 9007199254740991
+                                      },
+                                      "DeadLettered": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 9007199254740991
+                                      }
+                                    },
+                                    "required": [
+                                      "Fetched",
+                                      "Created",
+                                      "Updated",
+                                      "Skipped",
+                                      "Failed",
+                                      "DeadLettered"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  "FailureCount": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "Failures": {
+                                    "maxItems": 10,
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "SourceId": {
+                                          "anyOf": [
+                                            {
+                                              "type": "string",
+                                              "minLength": 1
+                                            },
+                                            {
+                                              "type": "null"
+                                            }
+                                          ]
+                                        },
+                                        "Reason": {
+                                          "type": "string",
+                                          "minLength": 1
+                                        }
+                                      },
+                                      "required": [
+                                        "SourceId",
+                                        "Reason"
+                                      ],
+                                      "additionalProperties": false
+                                    }
+                                  }
+                                },
+                                "required": [
+                                  "Id",
+                                  "Status",
+                                  "StartedAt",
+                                  "EndedAt",
+                                  "Counts",
+                                  "FailureCount",
+                                  "Failures"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "Source",
+                          "LastRun"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "Processing": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "Id": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "Day": {
+                              "type": "string",
+                              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                            },
+                            "Status": {
+                              "type": "string",
+                              "enum": [
+                                "running",
+                                "succeeded",
+                                "failed",
+                                "partial"
+                              ]
+                            },
+                            "StartedAt": {
+                              "type": "string",
+                              "format": "date-time",
+                              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                            },
+                            "EndedAt": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "format": "date-time",
+                                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "Counts": {
+                              "type": "object",
+                              "propertyNames": {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              "additionalProperties": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              }
+                            },
+                            "FailureCount": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            },
+                            "Failures": {
+                              "maxItems": 10,
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "PublicationId": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string",
+                                        "minLength": 1
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "Reason": {
+                                    "type": "string",
+                                    "minLength": 1
+                                  }
+                                },
+                                "required": [
+                                  "PublicationId",
+                                  "Reason"
+                                ],
+                                "additionalProperties": false
+                              }
+                            }
+                          },
+                          "required": [
+                            "Id",
+                            "Day",
+                            "Status",
+                            "StartedAt",
+                            "EndedAt",
+                            "Counts",
+                            "FailureCount",
+                            "Failures"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "Opportunities": {
+                      "type": "object",
+                      "properties": {
+                        "Incomplete": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "Running": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "FailedForGood": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "Incomplete",
+                        "Running",
+                        "FailedForGood"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "BudgetStops": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "Day": {
+                            "type": "string",
+                            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                          },
+                          "StoppedAt": {
+                            "type": "string",
+                            "format": "date-time",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                          },
+                          "Limit": {
+                            "type": "number",
+                            "minimum": 0
+                          },
+                          "Spent": {
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "Day",
+                          "StoppedAt",
+                          "Limit",
+                          "Spent"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "Sources",
+                    "Processing",
+                    "Opportunities",
+                    "BudgetStops"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An error in the shape of REQ-API-003",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/score-models": {
+      "get": {
+        "summary": "The score models, their coverage, and the rescore jobs",
+        "x-access": "admin",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "Scored": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "Models": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "Version": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "Active": {
+                            "type": "boolean"
+                          },
+                          "Covered": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          }
+                        },
+                        "required": [
+                          "Version",
+                          "Active",
+                          "Covered"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "Jobs": {
+                      "maxItems": 10,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "Id": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "ScoreModelVersion": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "Status": {
+                            "type": "string",
+                            "enum": [
+                              "running",
+                              "complete"
+                            ]
+                          },
+                          "CreatedAt": {
+                            "type": "string",
+                            "format": "date-time",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                          },
+                          "EndedAt": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "format": "date-time",
+                                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "Counts": {
+                            "type": "object",
+                            "properties": {
+                              "Rescored": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              "Incomplete": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              "Failed": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              }
+                            },
+                            "required": [
+                              "Rescored",
+                              "Incomplete",
+                              "Failed"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "Failures": {
+                            "maxItems": 100,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "OpportunityId": {
+                                  "type": "string",
+                                  "minLength": 1
+                                },
+                                "Reason": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 500
+                                }
+                              },
+                              "required": [
+                                "OpportunityId",
+                                "Reason"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
+                        },
+                        "required": [
+                          "Id",
+                          "ScoreModelVersion",
+                          "Status",
+                          "CreatedAt",
+                          "EndedAt",
+                          "Counts",
+                          "Failures"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "Scored",
+                    "Models",
+                    "Jobs"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An error in the shape of REQ-API-003",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/usage": {
+      "get": {
+        "summary": "Model calls, tokens, and cost per day, step, and agent",
+        "x-access": "admin",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "From": {
+                      "type": "string",
+                      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                    },
+                    "To": {
+                      "type": "string",
+                      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                    },
+                    "Currency": {
+                      "type": "string",
+                      "minLength": 3,
+                      "maxLength": 3
+                    },
+                    "Totals": {
+                      "type": "object",
+                      "properties": {
+                        "Calls": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "InputTokens": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "OutputTokens": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "Cost": {
+                          "type": "number",
+                          "minimum": 0
+                        },
+                        "EstimatedCost": {
+                          "type": "number",
+                          "minimum": 0
+                        }
+                      },
+                      "required": [
+                        "Calls",
+                        "InputTokens",
+                        "OutputTokens",
+                        "Cost",
+                        "EstimatedCost"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "Days": {
+                      "minItems": 1,
+                      "maxItems": 92,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "Calls": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "InputTokens": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "OutputTokens": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "Cost": {
+                            "type": "number",
+                            "minimum": 0
+                          },
+                          "EstimatedCost": {
+                            "type": "number",
+                            "minimum": 0
+                          },
+                          "Day": {
+                            "type": "string",
+                            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                          },
+                          "Budget": {
+                            "anyOf": [
+                              {
+                                "type": "number",
+                                "minimum": 0
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "Calls",
+                          "InputTokens",
+                          "OutputTokens",
+                          "Cost",
+                          "EstimatedCost",
+                          "Day",
+                          "Budget"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "Steps": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "Calls": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "InputTokens": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "OutputTokens": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "Cost": {
+                            "type": "number",
+                            "minimum": 0
+                          },
+                          "EstimatedCost": {
+                            "type": "number",
+                            "minimum": 0
+                          },
+                          "Step": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        },
+                        "required": [
+                          "Calls",
+                          "InputTokens",
+                          "OutputTokens",
+                          "Cost",
+                          "EstimatedCost",
+                          "Step"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "Agents": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "Calls": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "InputTokens": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "OutputTokens": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "Cost": {
+                            "type": "number",
+                            "minimum": 0
+                          },
+                          "EstimatedCost": {
+                            "type": "number",
+                            "minimum": 0
+                          },
+                          "Agent": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "InvalidShare": {
+                            "anyOf": [
+                              {
+                                "type": "number",
+                                "minimum": 0,
+                                "maximum": 1
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "RepairRate": {
+                            "anyOf": [
+                              {
+                                "type": "number",
+                                "minimum": 0,
+                                "maximum": 1
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "Calls",
+                          "InputTokens",
+                          "OutputTokens",
+                          "Cost",
+                          "EstimatedCost",
+                          "Agent",
+                          "InvalidShare",
+                          "RepairRate"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "PerOpportunity": {
+                      "type": "object",
+                      "properties": {
+                        "Count": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "Mean": {
+                          "anyOf": [
+                            {
+                              "type": "number",
+                              "minimum": 0
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "Median": {
+                          "anyOf": [
+                            {
+                              "type": "number",
+                              "minimum": 0
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "Count",
+                        "Mean",
+                        "Median"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "From",
+                    "To",
+                    "Currency",
+                    "Totals",
+                    "Days",
+                    "Steps",
+                    "Agents",
+                    "PerOpportunity"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An error in the shape of REQ-API-003",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/users": {
+      "get": {
+        "summary": "The users of the organization",
+        "x-access": "admin",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "Users": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "Id": {
+                            "type": "string"
+                          },
+                          "Email": {
+                            "type": "string"
+                          },
+                          "Name": {
+                            "type": "string"
+                          },
+                          "Role": {
+                            "type": "string",
+                            "enum": [
+                              "viewer",
+                              "analyst",
+                              "admin"
+                            ]
+                          },
+                          "Status": {
+                            "type": "string",
+                            "enum": [
+                              "active",
+                              "deactivated"
+                            ]
+                          },
+                          "CreatedAt": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "Id",
+                          "Email",
+                          "Name",
+                          "Role",
+                          "Status",
+                          "CreatedAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "Users"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An error in the shape of REQ-API-003",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/calibration/export": {
+      "get": {
+        "summary": "The calibration export, one JSON line per scored opportunity",
+        "x-access": "analyst, admin",
+        "responses": {
+          "200": {
+            "description": "Newline-delimited JSON; each line has this schema",
+            "content": {
+              "application/x-ndjson": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "Kind": {
+                      "type": "string",
+                      "enum": [
+                        "review",
+                        "decision"
+                      ]
+                    },
+                    "Id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "OpportunityId": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "ScoreId": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "ScoreModelVersion": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "OpportunityScore": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 100
+                    },
+                    "Band": {
+                      "type": "string",
+                      "enum": [
+                        "Low",
+                        "Medium",
+                        "High",
+                        "Exceptional"
+                      ]
+                    },
+                    "Categories": {
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string"
+                      },
+                      "additionalProperties": {
+                        "type": "number"
+                      }
+                    },
+                    "Judgment": {
+                      "type": "string",
+                      "enum": [
+                        "disputed",
+                        "pursued",
+                        "parked",
+                        "rejected"
+                      ]
+                    },
+                    "Text": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "CreatedAt": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "Kind",
+                    "Id",
+                    "OpportunityId",
+                    "ScoreId",
+                    "ScoreModelVersion",
+                    "OpportunityScore",
+                    "Band",
+                    "Categories",
+                    "Judgment",
+                    "Text",
+                    "CreatedAt"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An error in the shape of REQ-API-003",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/home": {
+      "get": {
+        "summary": "The Home summary of the user",
+        "x-access": "viewer, analyst, admin",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "LastVisitAt": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "SinceLastVisit": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "Scored": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            },
+                            "HighOrExceptional": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            }
+                          },
+                          "required": [
+                            "Scored",
+                            "HighOrExceptional"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "TotalScored": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "Top": {
+                      "maxItems": 5,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "Id": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "Title": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "StartupName": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "Industries": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "enum": [
+                                "automotive",
+                                "aerospace-defense",
+                                "consumer-retail",
+                                "energy-utilities",
+                                "banking",
+                                "insurance",
+                                "public-sector",
+                                "life-sciences",
+                                "other"
+                              ]
+                            }
+                          },
+                          "Score": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 100
+                          },
+                          "Band": {
+                            "type": "string",
+                            "enum": [
+                              "Low",
+                              "Medium",
+                              "High",
+                              "Exceptional"
+                            ]
+                          },
+                          "Categories": {
+                            "type": "object",
+                            "properties": {
+                              "ScientificNovelty": {
+                                "type": "number",
+                                "minimum": 0,
+                                "maximum": 100
+                              },
+                              "MarketPotential": {
+                                "type": "number",
+                                "minimum": 0,
+                                "maximum": 100
+                              },
+                              "CompetitiveGap": {
+                                "type": "number",
+                                "minimum": 0,
+                                "maximum": 100
+                              },
+                              "TechnicalFeasibility": {
+                                "type": "number",
+                                "minimum": 0,
+                                "maximum": 100
+                              },
+                              "StrategicRelevance": {
+                                "type": "number",
+                                "minimum": 0,
+                                "maximum": 100
+                              }
+                            },
+                            "required": [
+                              "ScientificNovelty",
+                              "MarketPotential",
+                              "CompetitiveGap",
+                              "TechnicalFeasibility",
+                              "StrategicRelevance"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "ReviewState": {
+                            "type": "string",
+                            "enum": [
+                              "unreviewed",
+                              "confirmed",
+                              "disputed"
+                            ]
+                          },
+                          "DecisionStatus": {
+                            "type": "string",
+                            "enum": [
+                              "undecided",
+                              "pursued",
+                              "parked",
+                              "rejected"
+                            ]
+                          },
+                          "Publication": {
+                            "type": "object",
+                            "properties": {
+                              "Id": {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              "Title": {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              "PublishedAt": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "Id",
+                              "Title",
+                              "PublishedAt"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "Id",
+                          "Title",
+                          "StartupName",
+                          "Industries",
+                          "Score",
+                          "Band",
+                          "Categories",
+                          "ReviewState",
+                          "DecisionStatus",
+                          "Publication"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "LatestDataUpdateAt": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "LastVisitAt",
+                    "SinceLastVisit",
+                    "TotalScored",
+                    "Top",
+                    "LatestDataUpdateAt"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An error in the shape of REQ-API-003",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/matrix": {
+      "get": {
+        "summary": "The points of the priority matrix",
+        "x-access": "viewer, analyst, admin",
+        "parameters": [
+          {
+            "name": "industry",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 500
+            }
+          },
+          {
+            "name": "band",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 500
+            }
+          },
+          {
+            "name": "reviewState",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 500
+            }
+          },
+          {
+            "name": "decisionStatus",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 500
+            }
+          },
+          {
+            "name": "publishedFrom",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            }
+          },
+          {
+            "name": "publishedTo",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "Config": {
+                      "type": "object",
+                      "properties": {
+                        "MarketPotential": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 100
+                        },
+                        "TechnicalFeasibility": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 100
+                        },
+                        "Names": {
+                          "type": "object",
+                          "properties": {
+                            "pursue-now": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "needs-technology": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "quick-win": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "monitor": {
+                              "type": "string",
+                              "minLength": 1
+                            }
+                          },
+                          "required": [
+                            "pursue-now",
+                            "needs-technology",
+                            "quick-win",
+                            "monitor"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "MarketPotential",
+                        "TechnicalFeasibility",
+                        "Names"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "Quadrants": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "Quadrant": {
+                            "type": "string",
+                            "enum": [
+                              "pursue-now",
+                              "needs-technology",
+                              "quick-win",
+                              "monitor"
+                            ]
+                          },
+                          "Count": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          }
+                        },
+                        "required": [
+                          "Quadrant",
+                          "Count"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "Points": {
+                      "maxItems": 1000,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "Id": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "Title": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "StartupName": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "Score": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 100
+                          },
+                          "Band": {
+                            "type": "string",
+                            "enum": [
+                              "Low",
+                              "Medium",
+                              "High",
+                              "Exceptional"
+                            ]
+                          },
+                          "MarketPotential": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 100
+                          },
+                          "TechnicalFeasibility": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 100
+                          },
+                          "Quadrant": {
+                            "type": "string",
+                            "enum": [
+                              "pursue-now",
+                              "needs-technology",
+                              "quick-win",
+                              "monitor"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "Id",
+                          "Title",
+                          "StartupName",
+                          "Score",
+                          "Band",
+                          "MarketPotential",
+                          "TechnicalFeasibility",
+                          "Quadrant"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "Truncated": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "Config",
+                    "Quadrants",
+                    "Points",
+                    "Truncated"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An error in the shape of REQ-API-003",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/opportunities": {
+      "get": {
+        "summary": "Ranked opportunities with filters and a cursor",
+        "x-access": "viewer, analyst, admin",
+        "parameters": [
+          {
+            "name": "industry",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 500
+            }
+          },
+          {
+            "name": "band",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 500
+            }
+          },
+          {
+            "name": "reviewState",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 500
+            }
+          },
+          {
+            "name": "decisionStatus",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 500
+            }
+          },
+          {
+            "name": "publishedFrom",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            }
+          },
+          {
+            "name": "publishedTo",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": 25,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "Items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "Id": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "Title": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "StartupName": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "Industries": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "enum": [
+                                "automotive",
+                                "aerospace-defense",
+                                "consumer-retail",
+                                "energy-utilities",
+                                "banking",
+                                "insurance",
+                                "public-sector",
+                                "life-sciences",
+                                "other"
+                              ]
+                            }
+                          },
+                          "Score": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 100
+                          },
+                          "Band": {
+                            "type": "string",
+                            "enum": [
+                              "Low",
+                              "Medium",
+                              "High",
+                              "Exceptional"
+                            ]
+                          },
+                          "Categories": {
+                            "type": "object",
+                            "properties": {
+                              "ScientificNovelty": {
+                                "type": "number",
+                                "minimum": 0,
+                                "maximum": 100
+                              },
+                              "MarketPotential": {
+                                "type": "number",
+                                "minimum": 0,
+                                "maximum": 100
+                              },
+                              "CompetitiveGap": {
+                                "type": "number",
+                                "minimum": 0,
+                                "maximum": 100
+                              },
+                              "TechnicalFeasibility": {
+                                "type": "number",
+                                "minimum": 0,
+                                "maximum": 100
+                              },
+                              "StrategicRelevance": {
+                                "type": "number",
+                                "minimum": 0,
+                                "maximum": 100
+                              }
+                            },
+                            "required": [
+                              "ScientificNovelty",
+                              "MarketPotential",
+                              "CompetitiveGap",
+                              "TechnicalFeasibility",
+                              "StrategicRelevance"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "ReviewState": {
+                            "type": "string",
+                            "enum": [
+                              "unreviewed",
+                              "confirmed",
+                              "disputed"
+                            ]
+                          },
+                          "DecisionStatus": {
+                            "type": "string",
+                            "enum": [
+                              "undecided",
+                              "pursued",
+                              "parked",
+                              "rejected"
+                            ]
+                          },
+                          "Publication": {
+                            "type": "object",
+                            "properties": {
+                              "Id": {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              "Title": {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              "PublishedAt": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "Id",
+                              "Title",
+                              "PublishedAt"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "Id",
+                          "Title",
+                          "StartupName",
+                          "Industries",
+                          "Score",
+                          "Band",
+                          "Categories",
+                          "ReviewState",
+                          "DecisionStatus",
+                          "Publication"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "NextCursor": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "Items",
+                    "NextCursor"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An error in the shape of REQ-API-003",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/opportunities/{id}": {
+      "get": {
+        "summary": "One opportunity with its explanation, readiness, review, and decision",
+        "x-access": "viewer, analyst, admin",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "Id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "PipelineStatus": {
+                      "type": "string",
+                      "enum": [
+                        "complete",
+                        "incomplete",
+                        "hidden"
+                      ]
+                    },
+                    "Publication": {
+                      "type": "object",
+                      "properties": {
+                        "Id": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "Title": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "Doi": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "PublishedAt": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "InputMode": {
+                          "type": "string",
+                          "enum": [
+                            "abstract",
+                            "full-text"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "Id",
+                        "Title",
+                        "Doi",
+                        "PublishedAt",
+                        "InputMode"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "Candidate": {
+                      "type": "object",
+                      "properties": {
+                        "Finding": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 280
+                        },
+                        "EvidenceQuote": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 500
+                        },
+                        "Customer": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 120
+                        },
+                        "CustomerQuote": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 500
+                        },
+                        "WhyNow": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "maxLength": 200
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "WhyNowQuote": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "maxLength": 500
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "CurrentAlternative": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "maxLength": 200
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "AlternativeQuote": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "maxLength": 500
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "Id": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      },
+                      "required": [
+                        "Finding",
+                        "EvidenceQuote",
+                        "Customer",
+                        "CustomerQuote",
+                        "WhyNow",
+                        "WhyNowQuote",
+                        "CurrentAlternative",
+                        "AlternativeQuote",
+                        "Id"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "AgentOutputs": {
+                      "maxItems": 6,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "Step": {
+                            "type": "string",
+                            "enum": [
+                              "research_analyst",
+                              "problem_discovery",
+                              "market_analysis",
+                              "competition",
+                              "relevance",
+                              "startup_generator"
+                            ]
+                          },
+                          "Agent": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "Model": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "PromptVersion": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "Output": {},
+                          "Evidence": {
+                            "maxItems": 20,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "Field": {
+                                  "type": "string",
+                                  "minLength": 1
+                                },
+                                "Kind": {
+                                  "type": "string",
+                                  "enum": [
+                                    "publication-quote",
+                                    "related-publication",
+                                    "external-url",
+                                    "none-found"
+                                  ]
+                                },
+                                "Quote": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "maxLength": 500
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "PublicationId": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "Url": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "Note": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "maxLength": 200
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "RetrievedAt": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "Field",
+                                "Kind",
+                                "Quote",
+                                "PublicationId",
+                                "Url",
+                                "Note",
+                                "RetrievedAt"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
+                        },
+                        "required": [
+                          "Step",
+                          "Agent",
+                          "Model",
+                          "PromptVersion",
+                          "Output",
+                          "Evidence"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "Score": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "ModelVersion": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "Categories": {
+                              "type": "object",
+                              "properties": {
+                                "ScientificNovelty": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 100
+                                },
+                                "MarketPotential": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 100
+                                },
+                                "CompetitiveGap": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 100
+                                },
+                                "TechnicalFeasibility": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 100
+                                },
+                                "StrategicRelevance": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 100
+                                }
+                              },
+                              "required": [
+                                "ScientificNovelty",
+                                "MarketPotential",
+                                "CompetitiveGap",
+                                "TechnicalFeasibility",
+                                "StrategicRelevance"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "WeightedSum": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 100
+                            },
+                            "OpportunityScore": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 100
+                            },
+                            "Band": {
+                              "type": "string",
+                              "enum": [
+                                "Low",
+                                "Medium",
+                                "High",
+                                "Exceptional"
+                              ]
+                            },
+                            "Labels": {
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "enum": [
+                                  "estimate-based"
+                                ]
+                              }
+                            }
+                          },
+                          "required": [
+                            "ModelVersion",
+                            "Categories",
+                            "WeightedSum",
+                            "OpportunityScore",
+                            "Band",
+                            "Labels"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "UpdatedAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                    },
+                    "ScoreId": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "Explanation": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "propertyNames": {
+                            "type": "string",
+                            "enum": [
+                              "ScientificNovelty",
+                              "MarketPotential",
+                              "CompetitiveGap",
+                              "TechnicalFeasibility",
+                              "StrategicRelevance"
+                            ]
+                          },
+                          "additionalProperties": {
+                            "type": "object",
+                            "properties": {
+                              "Value": {
+                                "type": "number",
+                                "minimum": 0,
+                                "maximum": 100
+                              },
+                              "Fields": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "Step": {
+                                      "type": "string",
+                                      "minLength": 1
+                                    },
+                                    "Field": {
+                                      "type": "string",
+                                      "minLength": 1
+                                    },
+                                    "Value": {},
+                                    "Evidence": {
+                                      "type": "array",
+                                      "items": {}
+                                    }
+                                  },
+                                  "required": [
+                                    "Step",
+                                    "Field",
+                                    "Value",
+                                    "Evidence"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              }
+                            },
+                            "required": [
+                              "Value",
+                              "Fields"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "required": [
+                            "ScientificNovelty",
+                            "MarketPotential",
+                            "CompetitiveGap",
+                            "TechnicalFeasibility",
+                            "StrategicRelevance"
+                          ]
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "Readiness": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "Levels": {
+                              "type": "object",
+                              "properties": {
+                                "Problem": {
+                                  "type": "string",
+                                  "enum": [
+                                    "E0",
+                                    "E1",
+                                    "E2",
+                                    "E3"
+                                  ]
+                                },
+                                "Customer": {
+                                  "type": "string",
+                                  "enum": [
+                                    "E0",
+                                    "E1",
+                                    "E2",
+                                    "E3"
+                                  ]
+                                },
+                                "Market": {
+                                  "type": "string",
+                                  "enum": [
+                                    "E0",
+                                    "E1",
+                                    "E2",
+                                    "E3"
+                                  ]
+                                },
+                                "ReasonToWin": {
+                                  "type": "string",
+                                  "enum": [
+                                    "E0",
+                                    "E1",
+                                    "E2",
+                                    "E3"
+                                  ]
+                                },
+                                "WhyNow": {
+                                  "type": "string",
+                                  "enum": [
+                                    "E0",
+                                    "E1",
+                                    "E2",
+                                    "E3"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "Problem",
+                                "Customer",
+                                "Market",
+                                "ReasonToWin",
+                                "WhyNow"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "Label": {
+                              "type": "string",
+                              "enum": [
+                                "unproven",
+                                "assumed",
+                                "documented",
+                                "validated"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "Levels",
+                            "Label"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "Hidden": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "Cause": {
+                              "type": "string",
+                              "enum": [
+                                "retracted",
+                                "admin"
+                              ]
+                            },
+                            "Reason": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "HiddenAt": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "minLength": 1
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "User": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "Id": {
+                                      "type": "string",
+                                      "minLength": 1
+                                    },
+                                    "Name": {
+                                      "type": "string",
+                                      "minLength": 1
+                                    }
+                                  },
+                                  "required": [
+                                    "Id",
+                                    "Name"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "Cause",
+                            "Reason",
+                            "HiddenAt",
+                            "User"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "Review": {
+                      "type": "object",
+                      "properties": {
+                        "State": {
+                          "type": "string",
+                          "enum": [
+                            "unreviewed",
+                            "confirmed",
+                            "disputed"
+                          ]
+                        },
+                        "History": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "Id": {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              "ScoreId": {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              "ScoreModelVersion": {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              "State": {
+                                "type": "string",
+                                "enum": [
+                                  "confirmed",
+                                  "disputed"
+                                ]
+                              },
+                              "Reason": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "User": {
+                                "anyOf": [
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "Id": {
+                                        "type": "string",
+                                        "minLength": 1
+                                      },
+                                      "Name": {
+                                        "type": "string",
+                                        "minLength": 1
+                                      }
+                                    },
+                                    "required": [
+                                      "Id",
+                                      "Name"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "CreatedAt": {
+                                "type": "string",
+                                "minLength": 1
+                              }
+                            },
+                            "required": [
+                              "Id",
+                              "ScoreId",
+                              "ScoreModelVersion",
+                              "State",
+                              "Reason",
+                              "User",
+                              "CreatedAt"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "State",
+                        "History"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "Decision": {
+                      "type": "object",
+                      "properties": {
+                        "Status": {
+                          "type": "string",
+                          "enum": [
+                            "undecided",
+                            "pursued",
+                            "parked",
+                            "rejected"
+                          ]
+                        },
+                        "History": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "Id": {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              "Status": {
+                                "type": "string",
+                                "enum": [
+                                  "pursued",
+                                  "parked",
+                                  "rejected"
+                                ]
+                              },
+                              "Note": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "ScoreId": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "minLength": 1
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "User": {
+                                "anyOf": [
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "Id": {
+                                        "type": "string",
+                                        "minLength": 1
+                                      },
+                                      "Name": {
+                                        "type": "string",
+                                        "minLength": 1
+                                      }
+                                    },
+                                    "required": [
+                                      "Id",
+                                      "Name"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "CreatedAt": {
+                                "type": "string",
+                                "minLength": 1
+                              }
+                            },
+                            "required": [
+                              "Id",
+                              "Status",
+                              "Note",
+                              "ScoreId",
+                              "User",
+                              "CreatedAt"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "Status",
+                        "History"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "Id",
+                    "PipelineStatus",
+                    "Publication",
+                    "Candidate",
+                    "AgentOutputs",
+                    "Score",
+                    "UpdatedAt",
+                    "ScoreId",
+                    "Explanation",
+                    "Readiness",
+                    "Hidden",
+                    "Review",
+                    "Decision"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An error in the shape of REQ-API-003",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/opportunities/{id}/brief": {
+      "get": {
+        "summary": "The print-ready brief of an opportunity",
+        "x-access": "viewer, analyst, admin",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The brief",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An error in the shape of REQ-API-003",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/opportunities/search": {
+      "get": {
+        "summary": "Opportunities ranked by the meaning of a query",
+        "x-access": "viewer, analyst, admin",
+        "parameters": [
+          {
+            "name": "industry",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 500
+            }
+          },
+          {
+            "name": "band",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 500
+            }
+          },
+          {
+            "name": "reviewState",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 500
+            }
+          },
+          {
+            "name": "decisionStatus",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 500
+            }
+          },
+          {
+            "name": "publishedFrom",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            }
+          },
+          {
+            "name": "publishedTo",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": 25,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 300
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "Items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "Id": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "Title": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "StartupName": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "Industries": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "enum": [
+                                "automotive",
+                                "aerospace-defense",
+                                "consumer-retail",
+                                "energy-utilities",
+                                "banking",
+                                "insurance",
+                                "public-sector",
+                                "life-sciences",
+                                "other"
+                              ]
+                            }
+                          },
+                          "Score": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 100
+                          },
+                          "Band": {
+                            "type": "string",
+                            "enum": [
+                              "Low",
+                              "Medium",
+                              "High",
+                              "Exceptional"
+                            ]
+                          },
+                          "Categories": {
+                            "type": "object",
+                            "properties": {
+                              "ScientificNovelty": {
+                                "type": "number",
+                                "minimum": 0,
+                                "maximum": 100
+                              },
+                              "MarketPotential": {
+                                "type": "number",
+                                "minimum": 0,
+                                "maximum": 100
+                              },
+                              "CompetitiveGap": {
+                                "type": "number",
+                                "minimum": 0,
+                                "maximum": 100
+                              },
+                              "TechnicalFeasibility": {
+                                "type": "number",
+                                "minimum": 0,
+                                "maximum": 100
+                              },
+                              "StrategicRelevance": {
+                                "type": "number",
+                                "minimum": 0,
+                                "maximum": 100
+                              }
+                            },
+                            "required": [
+                              "ScientificNovelty",
+                              "MarketPotential",
+                              "CompetitiveGap",
+                              "TechnicalFeasibility",
+                              "StrategicRelevance"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "ReviewState": {
+                            "type": "string",
+                            "enum": [
+                              "unreviewed",
+                              "confirmed",
+                              "disputed"
+                            ]
+                          },
+                          "DecisionStatus": {
+                            "type": "string",
+                            "enum": [
+                              "undecided",
+                              "pursued",
+                              "parked",
+                              "rejected"
+                            ]
+                          },
+                          "Publication": {
+                            "type": "object",
+                            "properties": {
+                              "Id": {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              "Title": {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              "PublishedAt": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "Id",
+                              "Title",
+                              "PublishedAt"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "Similarity": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "Id",
+                          "Title",
+                          "StartupName",
+                          "Industries",
+                          "Score",
+                          "Band",
+                          "Categories",
+                          "ReviewState",
+                          "DecisionStatus",
+                          "Publication",
+                          "Similarity"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "NextCursor": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "Items",
+                    "NextCursor"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An error in the shape of REQ-API-003",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/trends": {
+      "get": {
+        "summary": "Opportunities per topic and month",
+        "x-access": "viewer, analyst, admin",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-(?:0[1-9]|1[0-2])$"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-(?:0[1-9]|1[0-2])$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "From": {
+                      "type": "string",
+                      "pattern": "^\\d{4}-(?:0[1-9]|1[0-2])$"
+                    },
+                    "To": {
+                      "type": "string",
+                      "pattern": "^\\d{4}-(?:0[1-9]|1[0-2])$"
+                    },
+                    "Months": {
+                      "minItems": 1,
+                      "maxItems": 24,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^\\d{4}-(?:0[1-9]|1[0-2])$"
+                      }
+                    },
+                    "Industries": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "Industry": {
+                            "type": "string",
+                            "enum": [
+                              "automotive",
+                              "aerospace-defense",
+                              "consumer-retail",
+                              "energy-utilities",
+                              "banking",
+                              "insurance",
+                              "public-sector",
+                              "life-sciences",
+                              "other"
+                            ]
+                          },
+                          "Counts": {
+                            "type": "array",
+                            "items": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            }
+                          }
+                        },
+                        "required": [
+                          "Industry",
+                          "Counts"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "Topics": {
+                      "maxItems": 21,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "Topic": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "Other": {
+                            "type": "boolean"
+                          },
+                          "Counts": {
+                            "type": "array",
+                            "items": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            }
+                          }
+                        },
+                        "required": [
+                          "Topic",
+                          "Other",
+                          "Counts"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "WithoutTopic": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "From",
+                    "To",
+                    "Months",
+                    "Industries",
+                    "Topics",
+                    "WithoutTopic"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An error in the shape of REQ-API-003",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/csrf": {
+      "get": {
+        "summary": "Issue a CSRF token and its cookie",
+        "x-access": "public",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "Token": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "Token"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An error in the shape of REQ-API-003",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/link/continue": {
+      "get": {
+        "summary": "Show the Continue page of a sign-in or invitation link without consuming it",
+        "x-access": "public",
+        "responses": {
+          "200": {
+            "description": "The Continue page",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An error in the shape of REQ-API-003",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Consume a link and start a session",
+        "x-access": "public",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "token": {
+                    "type": "string"
+                  },
+                  "csrf": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "token",
+                  "csrf"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The page to open next; a form post gets a 303 redirect to it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "Next": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "Next"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An error in the shape of REQ-API-003",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/me/sessions": {
+      "get": {
+        "summary": "The user's recent sessions",
+        "x-access": "user",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "Sessions": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "CreatedAt": {
+                            "type": "string"
+                          },
+                          "LastSeenAt": {
+                            "type": "string"
+                          },
+                          "Device": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "Current": {
+                            "type": "boolean"
+                          },
+                          "Active": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "CreatedAt",
+                          "LastSeenAt",
+                          "Device",
+                          "Current",
+                          "Active"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "Sessions"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An error in the shape of REQ-API-003",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/score-models/active": {
+      "patch": {
+        "summary": "Make a score model version active once it covers every scored opportunity",
+        "x-access": "admin",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "Version": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 50
+                  }
+                },
+                "required": [
+                  "Version"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "Version": {
+                      "type": "string"
+                    },
+                    "Active": {
+                      "type": "boolean",
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "Version",
+                    "Active"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An error in the shape of REQ-API-003",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/users/{id}": {
+      "patch": {
+        "summary": "Change a user's role or deactivate the user",
+        "x-access": "admin",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "Role": {
+                        "type": "string",
+                        "enum": [
+                          "viewer",
+                          "analyst",
+                          "admin"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "Role"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "Status": {
+                        "type": "string",
+                        "const": "deactivated"
+                      }
+                    },
+                    "required": [
+                      "Status"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "Id": {
+                      "type": "string"
+                    },
+                    "Email": {
+                      "type": "string"
+                    },
+                    "Name": {
+                      "type": "string"
+                    },
+                    "Role": {
+                      "type": "string",
+                      "enum": [
+                        "viewer",
+                        "analyst",
+                        "admin"
+                      ]
+                    },
+                    "Status": {
+                      "type": "string",
+                      "enum": [
+                        "active",
+                        "deactivated"
+                      ]
+                    },
+                    "CreatedAt": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "Id",
+                    "Email",
+                    "Name",
+                    "Role",
+                    "Status",
+                    "CreatedAt"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An error in the shape of REQ-API-003",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/candidates/{id}/rerun": {
+      "post": {
+        "summary": "Rerun a candidate as a new pipeline run",
+        "x-access": "admin",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "FromStart": {
+                    "type": "boolean"
+                  },
+                  "Reason": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "CandidateId": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "PipelineRunId": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "RerunOf": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "Reused": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "research_analyst",
+                          "problem_discovery",
+                          "market_analysis",
+                          "competition",
+                          "relevance",
+                          "startup_generator",
+                          "scoring"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "CandidateId",
+                    "PipelineRunId",
+                    "RerunOf",
+                    "Reused"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An error in the shape of REQ-API-003",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/invitations/{id}/resend": {
+      "post": {
+        "summary": "Send a pending invitation again with a new link",
+        "x-access": "admin",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "Id": {
+                      "type": "string"
+                    },
+                    "Email": {
+                      "type": "string"
+                    },
+                    "Role": {
+                      "type": "string",
+                      "enum": [
+                        "viewer",
+                        "analyst",
+                        "admin"
+                      ]
+                    },
+                    "State": {
+                      "type": "string",
+                      "enum": [
+                        "pending",
+                        "accepted",
+                        "expired",
+                        "revoked"
+                      ]
+                    },
+                    "Delivery": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "sent",
+                            "failed",
+                            "bounced",
+                            "complained"
+                          ]
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "ExpiresAt": {
+                      "type": "string"
+                    },
+                    "CreatedAt": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "Id",
+                    "Email",
+                    "Role",
+                    "State",
+                    "Delivery",
+                    "ExpiresAt",
+                    "CreatedAt"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An error in the shape of REQ-API-003",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/invitations/{id}/revoke": {
+      "post": {
+        "summary": "Revoke a pending invitation",
+        "x-access": "admin",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "Id": {
+                      "type": "string"
+                    },
+                    "Email": {
+                      "type": "string"
+                    },
+                    "Role": {
+                      "type": "string",
+                      "enum": [
+                        "viewer",
+                        "analyst",
+                        "admin"
+                      ]
+                    },
+                    "State": {
+                      "type": "string",
+                      "enum": [
+                        "pending",
+                        "accepted",
+                        "expired",
+                        "revoked"
+                      ]
+                    },
+                    "Delivery": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "sent",
+                            "failed",
+                            "bounced",
+                            "complained"
+                          ]
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "ExpiresAt": {
+                      "type": "string"
+                    },
+                    "CreatedAt": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "Id",
+                    "Email",
+                    "Role",
+                    "State",
+                    "Delivery",
+                    "ExpiresAt",
+                    "CreatedAt"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An error in the shape of REQ-API-003",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/opportunities/{id}/hide": {
+      "post": {
+        "summary": "Hide an opportunity from every user",
+        "x-access": "admin",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "Reason": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500
+                  }
+                },
+                "required": [
+                  "Reason"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "OpportunityId": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "PipelineStatus": {
+                      "type": "string",
+                      "enum": [
+                        "complete",
+                        "incomplete",
+                        "hidden"
+                      ]
+                    },
+                    "Hidden": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "Cause": {
+                              "type": "string",
+                              "enum": [
+                                "retracted",
+                                "admin"
+                              ]
+                            },
+                            "Reason": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "HiddenAt": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "minLength": 1
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "User": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "Id": {
+                                      "type": "string",
+                                      "minLength": 1
+                                    },
+                                    "Name": {
+                                      "type": "string",
+                                      "minLength": 1
+                                    }
+                                  },
+                                  "required": [
+                                    "Id",
+                                    "Name"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "Cause",
+                            "Reason",
+                            "HiddenAt",
+                            "User"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "OpportunityId",
+                    "PipelineStatus",
+                    "Hidden"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An error in the shape of REQ-API-003",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/opportunities/{id}/unhide": {
+      "post": {
+        "summary": "Show a hidden opportunity again",
+        "x-access": "admin",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "Reason": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "OpportunityId": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "PipelineStatus": {
+                      "type": "string",
+                      "enum": [
+                        "complete",
+                        "incomplete",
+                        "hidden"
+                      ]
+                    },
+                    "Hidden": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "Cause": {
+                              "type": "string",
+                              "enum": [
+                                "retracted",
+                                "admin"
+                              ]
+                            },
+                            "Reason": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "HiddenAt": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "minLength": 1
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "User": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "Id": {
+                                      "type": "string",
+                                      "minLength": 1
+                                    },
+                                    "Name": {
+                                      "type": "string",
+                                      "minLength": 1
+                                    }
+                                  },
+                                  "required": [
+                                    "Id",
+                                    "Name"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "Cause",
+                            "Reason",
+                            "HiddenAt",
+                            "User"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "OpportunityId",
+                    "PipelineStatus",
+                    "Hidden"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An error in the shape of REQ-API-003",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/opportunities/rescore": {
+      "post": {
+        "summary": "Start a rescore job under a score model version",
+        "x-access": "admin",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "ScoreModelVersion": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 50
+                  }
+                },
+                "required": [
+                  "ScoreModelVersion"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "JobId": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "JobId"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An error in the shape of REQ-API-003",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/opportunities/{id}/reviews": {
+      "post": {
+        "summary": "Confirm or dispute the current score",
+        "x-access": "analyst, admin",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "ScoreId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "State": {
+                    "type": "string",
+                    "enum": [
+                      "confirmed",
+                      "disputed"
+                    ]
+                  },
+                  "Reason": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500
+                  }
+                },
+                "required": [
+                  "ScoreId",
+                  "State"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "Id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "ScoreId": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "ScoreModelVersion": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "State": {
+                      "type": "string",
+                      "enum": [
+                        "confirmed",
+                        "disputed"
+                      ]
+                    },
+                    "Reason": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "User": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "Id": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "Name": {
+                              "type": "string",
+                              "minLength": 1
+                            }
+                          },
+                          "required": [
+                            "Id",
+                            "Name"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "CreatedAt": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "Id",
+                    "ScoreId",
+                    "ScoreModelVersion",
+                    "State",
+                    "Reason",
+                    "User",
+                    "CreatedAt"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An error in the shape of REQ-API-003",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/opportunities/{id}/status": {
+      "post": {
+        "summary": "Record a decision status",
+        "x-access": "analyst, admin",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "Status": {
+                    "type": "string",
+                    "enum": [
+                      "pursued",
+                      "parked",
+                      "rejected"
+                    ]
+                  },
+                  "Note": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500
+                  }
+                },
+                "required": [
+                  "Status"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "Id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "Status": {
+                      "type": "string",
+                      "enum": [
+                        "pursued",
+                        "parked",
+                        "rejected"
+                      ]
+                    },
+                    "Note": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "ScoreId": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "User": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "Id": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "Name": {
+                              "type": "string",
+                              "minLength": 1
+                            }
+                          },
+                          "required": [
+                            "Id",
+                            "Name"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "CreatedAt": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "Id",
+                    "Status",
+                    "Note",
+                    "ScoreId",
+                    "User",
+                    "CreatedAt"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An error in the shape of REQ-API-003",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/account": {
+      "post": {
+        "summary": "Create the account of an invited person",
+        "x-access": "invited",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "Name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "TermsVersion": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  }
+                },
+                "required": [
+                  "Name",
+                  "TermsVersion"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "Kind": {
+                          "type": "string",
+                          "const": "user"
+                        },
+                        "User": {
+                          "type": "object",
+                          "properties": {
+                            "Id": {
+                              "type": "string"
+                            },
+                            "Email": {
+                              "type": "string"
+                            },
+                            "Name": {
+                              "type": "string"
+                            },
+                            "Role": {
+                              "type": "string",
+                              "enum": [
+                                "viewer",
+                                "analyst",
+                                "admin"
+                              ]
+                            },
+                            "Status": {
+                              "type": "string",
+                              "enum": [
+                                "active",
+                                "deactivated"
+                              ]
+                            },
+                            "CreatedAt": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "Id",
+                            "Email",
+                            "Name",
+                            "Role",
+                            "Status",
+                            "CreatedAt"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "OrganizationId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "Kind",
+                        "User",
+                        "OrganizationId"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "Kind": {
+                          "type": "string",
+                          "const": "invited"
+                        },
+                        "Email": {
+                          "type": "string"
+                        },
+                        "Role": {
+                          "type": "string",
+                          "enum": [
+                            "viewer",
+                            "analyst",
+                            "admin"
+                          ]
+                        },
+                        "TermsVersion": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "Kind",
+                        "Email",
+                        "Role",
+                        "TermsVersion"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An error in the shape of REQ-API-003",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/me/sessions/revoke-others": {
+      "post": {
+        "summary": "End every session of the user but this one",
+        "x-access": "user",
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "default": {
+            "description": "An error in the shape of REQ-API-003",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/sign-in": {
+      "post": {
+        "summary": "Ask for a one-time sign-in link; the answer never says whether an account exists",
+        "x-access": "public",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "Email": {
+                    "type": "string",
+                    "maxLength": 254
+                  }
+                },
+                "required": [
+                  "Email"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "Message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "Message"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An error in the shape of REQ-API-003",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/sign-out": {
+      "post": {
+        "summary": "End this session",
+        "x-access": "invited",
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "default": {
+            "description": "An error in the shape of REQ-API-003",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/webhooks/resend": {
+      "post": {
+        "summary": "Delivery reports of Resend, signed by the provider",
+        "x-access": "provider",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {}
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "Received": {
+                      "type": "boolean",
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "Received"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An error in the shape of REQ-API-003",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ApiError": {
+        "type": "object",
+        "properties": {
+          "Error": {
+            "type": "object",
+            "properties": {
+              "Code": {
+                "type": "string",
+                "enum": [
+                  "unauthorized",
+                  "forbidden",
+                  "not_found",
+                  "validation_error",
+                  "conflict",
+                  "rate_limited",
+                  "gone",
+                  "method_not_allowed",
+                  "unavailable",
+                  "internal_error"
+                ]
+              },
+              "Message": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 300
+              },
+              "ReferenceId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              }
+            },
+            "required": [
+              "Code",
+              "Message",
+              "ReferenceId"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "Error"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+}

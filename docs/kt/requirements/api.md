@@ -73,7 +73,7 @@ Sign-in, account, and admin operations are served by routes separate from the da
 
 - Phase: 4
 - Priority: must
-- Status: planned
+- Status: in-progress
 - Source: ADR 0018
 - Depends on: REQ-API-003, REQ-ACC-004, REQ-NFR-014
 - Acceptance criteria:
