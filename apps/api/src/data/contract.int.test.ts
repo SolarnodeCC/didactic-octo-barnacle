@@ -9,6 +9,7 @@ import {
   OpportunityListResponseSchema,
   OpportunitySearchResponseSchema,
   ScoreReviewViewSchema,
+  TrendsResponseSchema,
 } from "@roi/models";
 import { fakeEmbedding } from "@roi/models";
 import { describe, expect, it } from "vitest";
@@ -41,6 +42,7 @@ const CONTRACT: Record<string, Check> = {
   },
   "GET /api/v1/home": { Schema: HomeResponseSchema },
   "GET /api/v1/matrix": { Schema: MatrixResponseSchema },
+  "GET /api/v1/trends": { Schema: TrendsResponseSchema },
   "GET /api/v1/calibration/export": { Lines: CalibrationExportLineSchema },
 };
 

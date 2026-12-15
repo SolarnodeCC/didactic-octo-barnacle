@@ -44,7 +44,7 @@ The dashboard shows how research topics and opportunities develop over time.
 
 - Phase: 4
 - Priority: should
-- Status: planned
+- Status: in-progress
 - Source: README roadmap phase 4
 - Acceptance criteria:
   1. The number of opportunities per industry is shown over time.

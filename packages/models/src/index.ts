@@ -456,6 +456,7 @@ export {
   TrendsResponseSchema,
   monthSpan,
   monthsBetween,
+  shiftMonth,
   type TrendsQuery,
   type TrendsResponse,
 } from "./trends.js";

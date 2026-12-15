@@ -21,13 +21,18 @@ export function monthSpan(from: string, to: string): number {
   return (toYear - fromYear) * 12 + (toMonth - fromMonth) + 1;
 }
 
+/** The month `by` months after `month` (before it when `by` is negative). */
+export function shiftMonth(month: string, by: number): string {
+  const [year = 0, number = 1] = month.split("-").map(Number);
+  const total = year * 12 + (number - 1) + by;
+  return `${Math.floor(total / 12)}-${String((total % 12) + 1).padStart(2, "0")}`;
+}
+
 /** The months from `from` to `to`, both included, in order. */
 export function monthsBetween(from: string, to: string): string[] {
-  const [year = 0, month = 1] = from.split("-").map(Number);
-  return Array.from({ length: Math.max(monthSpan(from, to), 0) }, (_, index) => {
-    const total = year * 12 + (month - 1) + index;
-    return `${Math.floor(total / 12)}-${String((total % 12) + 1).padStart(2, "0")}`;
-  });
+  return Array.from({ length: Math.max(monthSpan(from, to), 0) }, (_, index) =>
+    shiftMonth(from, index),
+  );
 }
 
 export const TrendsQuerySchema = z

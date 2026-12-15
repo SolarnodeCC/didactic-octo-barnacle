@@ -7,6 +7,7 @@ import {
   ReadinessViewSchema,
   ScoreExplanationSchema,
   SearchOpportunitiesQuerySchema,
+  TrendsQuerySchema,
   type OpportunityDetailView,
   type ReadinessView,
   type ScoreExplanation,
@@ -23,6 +24,7 @@ import { createDecision, decisionPanel } from "./decisions.js";
 import { decodeCursor, InvalidStoredListItem, listOpportunities } from "./list.js";
 import { home } from "./home.js";
 import { matrix } from "./matrix.js";
+import { trends } from "./trends.js";
 import { createReview, reviewPanel } from "./reviews.js";
 import {
   decodeSearchCursor,
@@ -58,6 +60,7 @@ export const DATA_ROUTES: readonly {
   { Method: "POST", Path: "/api/v1/opportunities/:id/status", Roles: ["analyst", "admin"] },
   { Method: "GET", Path: "/api/v1/home", Roles: ["viewer", "analyst", "admin"] },
   { Method: "GET", Path: "/api/v1/matrix", Roles: ["viewer", "analyst", "admin"] },
+  { Method: "GET", Path: "/api/v1/trends", Roles: ["viewer", "analyst", "admin"] },
   { Method: "GET", Path: "/api/v1/calibration/export", Roles: ["analyst", "admin"] },
 ];
 
@@ -173,6 +176,13 @@ export async function handleDataRequest(request: Request, deps: DataDeps): Promi
       const query = parse(MatrixQuerySchema, Object.fromEntries(url.searchParams));
       if (query instanceof Response) return query;
       return json(await matrix(scope, query));
+    }
+
+    if (path === "/api/v1/trends") {
+      if (method !== "GET") return fail("method_not_allowed", "only GET is allowed here");
+      const query = parse(TrendsQuerySchema, Object.fromEntries(url.searchParams));
+      if (query instanceof Response) return query;
+      return json(await trends(scope.Db, query, new Date(deps.Now())));
     }
 
     if (path === "/api/v1/opportunities/search") {

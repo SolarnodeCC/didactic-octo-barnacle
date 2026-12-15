@@ -172,6 +172,7 @@ One decision per file, numbered in order: `NNNN-short-title.md`. A decision is n
 | [0161](0161-dashboard-review-and-decision-forms.md) | The detail page writes score reviews and decisions from the browser | Proposed |
 | [0162](0162-priority-matrix.md) | The priority matrix is a data API route and a server-rendered chart | Proposed |
 | [0163](0163-home-summary.md) | Home reads one summary route, and the last visit is the user's previous session | Proposed |
+| [0164](0164-trends-by-primary-topic.md) | Trends count by month of publication and by the stored primary OpenAlex topic | Proposed |
 
 ## When an ADR is needed
 
