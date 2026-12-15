@@ -2,7 +2,7 @@
 title: API route catalog
 owner: "@SolarnodeCC"
 status: approved
-last_reviewed: 2026-10-29
+last_reviewed: 2026-12-15
 related: [REQ-API-001, REQ-API-002, REQ-API-003, REQ-API-004, REQ-API-005, REQ-API-006, REQ-DASH-004, REQ-NFR-012, REQ-NFR-014, REQ-ADM-004]
 ---
 
@@ -17,6 +17,8 @@ Concrete routes for `apps/api`. In phase 2 only `GET /api/v1/opportunities/:id` 
 - Every state-changing method (`POST`, `PATCH`, `DELETE`) requires a valid CSRF token and a matching `Origin` (REQ-NFR-014).
 - Errors use `{ Error: { Code, Message, ReferenceId } }` (REQ-API-003, ADR 0153, ADR 0158). Stable codes are listed below; a server error logs its `ReferenceId`.
 - Pagination uses `cursor` and `limit` (default 25, max 100) unless noted.
+- Roles: `public` needs no session; `provider` is signed by the provider instead of a session; `invited` is any session, including one that an invitation link opened before the account exists; `user` is a signed-in account of any role; `viewer`, `analyst`, and `admin` name the roles. A caller without a session gets `unauthorized`, an invited session on a `user` route gets `forbidden`, and any role but admin gets `not_found` on an admin route (ADR 0018, ADR 0167).
+- The role matrix test (REQ-ADM-004) checks every built auth, admin, and data route against this catalog; a route that is not built yet is listed here and not in the code's fixture.
 
 ## Data API
 
@@ -45,12 +47,12 @@ Hidden and incomplete opportunities are excluded from list, search, home, trends
 | GET | `/auth/link/continue` | public | Shows Continue; does not consume the token | REQ-ACC-004 |
 | POST | `/auth/link/continue` | public | Consumes the sign-in or invitation token | REQ-ACC-004 |
 | POST | `/auth/account` | invited | Body: `{ name, termsVersion }`; creates the user | REQ-ACC-003 |
-| POST | `/auth/sign-out` | authenticated | Ends the current session | REQ-ACC-004 |
-| GET | `/auth/me` | authenticated | Current user, role, organization | REQ-ACC-010 |
-| PATCH | `/auth/me` | authenticated | Body: `{ name }` | REQ-ACC-010 |
-| GET | `/auth/me/sessions` | authenticated | Recent sign-ins | REQ-ACC-010 |
-| POST | `/auth/me/sessions/revoke-others` | authenticated | End other sessions | REQ-ACC-010 |
-| DELETE | `/auth/me` | authenticated | Delete account | REQ-ACC-008 |
+| POST | `/auth/sign-out` | invited | Ends the current session | REQ-ACC-004 |
+| GET | `/auth/me` | invited | Current user, role, organization | REQ-ACC-010 |
+| PATCH | `/auth/me` | user | Body: `{ name }` | REQ-ACC-010 |
+| GET | `/auth/me/sessions` | user | Recent sign-ins | REQ-ACC-010 |
+| POST | `/auth/me/sessions/revoke-others` | user | End other sessions | REQ-ACC-010 |
+| DELETE | `/auth/me` | user | Delete account | REQ-ACC-008 |
 | POST | `/auth/webhooks/resend` | provider | Bounce and complaint events; signature verified | REQ-ACC-007 |
 
 ## Admin API
