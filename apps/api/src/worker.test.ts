@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 
 import { createTestDatabase } from "./test/sqlite-d1.js";
-import { authDeps, type Env } from "./worker.js";
+import { FakeWorkersAi } from "@roi/models";
+import { FakeVectorize } from "@roi/vector-store";
+
+import { authDeps, dataDeps, type Env } from "./worker.js";
 
 const db = createTestDatabase().Db;
 
@@ -36,5 +39,28 @@ describe("REQ-ACC-007, REQ-ACC-005: auth wiring of the Worker", () => {
     expect(configured.SiteOrigin).toBe("https://wispel.cc");
     void configured.Limiter.hit("sign-in:ip:1", 20);
     expect(keys).toEqual(["sign-in:ip:1"]);
+  });
+});
+
+describe("REQ-API-006: search wiring of the Worker (ADR 0157)", () => {
+  it("REQ-API-006: turns search on only with both the AI binding and the publication vectors", () => {
+    const env: Env = {
+      DB: db,
+      ENVIRONMENT: "local",
+      AUTH_LIMITER: {
+        getByName: () => ({ hit: () => Promise.resolve(true), over: () => Promise.resolve(false) }),
+      },
+    };
+    const ctx = { waitUntil: () => undefined };
+    const request = new Request("https://local.test/api/v1/opportunities/search?q=abc");
+    expect(dataDeps(env, ctx, request).Search).toBeNull();
+    expect(dataDeps({ ...env, AI: new FakeWorkersAi([]) }, ctx, request).Search).toBeNull();
+    expect(
+      dataDeps(
+        { ...env, AI: new FakeWorkersAi([]), PUBLICATION_VECTORS: new FakeVectorize() },
+        ctx,
+        request,
+      ).Search,
+    ).not.toBeNull();
   });
 });

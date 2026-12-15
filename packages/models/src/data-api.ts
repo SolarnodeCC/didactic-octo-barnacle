@@ -53,6 +53,12 @@ export const ListOpportunitiesQuerySchema = z
   .strict();
 export type ListOpportunitiesQuery = z.infer<typeof ListOpportunitiesQuerySchema>;
 
+/** The query of `GET /api/v1/opportunities/search` (REQ-API-006 AC1, AC4, ADR 0157). */
+export const SearchOpportunitiesQuerySchema = ListOpportunitiesQuerySchema.extend({
+  q: z.string().trim().min(3).max(300),
+}).strict();
+export type SearchOpportunitiesQuery = z.infer<typeof SearchOpportunitiesQuerySchema>;
+
 /** One opportunity in the ranked list: no readiness, evidence level, or brief (ADR 0040). */
 export type OpportunityListItem = {
   Id: string;
@@ -66,6 +72,14 @@ export type OpportunityListItem = {
   ReviewState: ReviewState;
   DecisionStatus: DecisionFilter;
   Publication: { Id: string; Title: string; PublishedAt: string | null };
+};
+
+/** A search result: a list item with the similarity of its publication to the query. */
+export type OpportunitySearchItem = OpportunityListItem & { Similarity: number };
+
+export type OpportunitySearchResponse = {
+  Items: OpportunitySearchItem[];
+  NextCursor: string | null;
 };
 
 export type OpportunityListResponse = {

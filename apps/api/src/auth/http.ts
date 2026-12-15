@@ -25,6 +25,7 @@ export type ErrorCode =
   | "rate_limited"
   | "gone"
   | "method_not_allowed"
+  | "unavailable"
   | "internal_error";
 
 export const STATUS: Record<ErrorCode, number> = {
@@ -36,6 +37,7 @@ export const STATUS: Record<ErrorCode, number> = {
   rate_limited: 429,
   gone: 410,
   method_not_allowed: 405,
+  unavailable: 503,
   internal_error: 500,
 };
 

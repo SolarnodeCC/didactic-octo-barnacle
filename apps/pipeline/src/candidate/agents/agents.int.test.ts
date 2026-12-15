@@ -8,7 +8,7 @@ import { handleCandidateRun } from "../run-consumer.js";
 import { STUB_OUTPUTS } from "../stub-outputs.js";
 import { redriveCandidates } from "../../recovery/candidate-redrive.js";
 import { DEFAULT_PROCESSING_CONFIG } from "../../processing-config.js";
-import { PRICE_TABLE } from "../../prices.js";
+import { PRICE_TABLE } from "@roi/models";
 import { candidateRunEnvelope } from "../../queue/deps.js";
 import { createModelUsageStore } from "../../store/model-usage.js";
 import { createHarness, type Harness } from "../../test/harness.js";

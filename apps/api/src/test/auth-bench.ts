@@ -2,8 +2,12 @@ import { createTestDatabase } from "./sqlite-d1.js";
 import { DEFAULT_AUTH_CONFIG, type AuthConfig } from "../auth/config.js";
 import { countHit, isOver, type CounterStorage, type RateLimiter } from "../auth/limits.js";
 import { type MailMessage } from "../auth/mail.js";
-import { handleAuth, type AuthDeps } from "../auth/routes.js";
-import { handleDataRequest, isDataPath } from "../data/routes.js";
+import { handleAuth } from "../auth/routes.js";
+import { FakeWorkersAi, type FakeReply } from "@roi/models";
+import { FakeVectorize } from "@roi/vector-store";
+
+import { handleDataRequest, isDataPath, type DataDeps } from "../data/routes.js";
+import { createSearchPort } from "../data/search-port.js";
 
 /**
  * A test bench for the auth routes: the real migrations on SQLite in memory, a clock the test
@@ -39,7 +43,11 @@ export function bench(config: Partial<AuthConfig> = {}) {
   const mails: MailMessage[] = [];
   const logs: string[] = [];
   const deferred: Promise<unknown>[] = [];
-  const deps: AuthDeps = {
+  const vectors = new FakeVectorize();
+  // Every search embeds its query once; a test replaces the replies to script failures.
+  let searchAi = new FakeWorkersAi(Array.from({ length: 200 }, () => ({ Kind: "embedding" })));
+  let searchOn = true;
+  const deps: DataDeps = {
     Db: database.Db,
     Config: { ...DEFAULT_AUTH_CONFIG, BootstrapAdminEmail: OWNER, ...config },
     Limiter: memoryLimiter(() => clock),
@@ -62,7 +70,26 @@ export function bench(config: Partial<AuthConfig> = {}) {
     Log: (event, fields) => {
       logs.push(JSON.stringify({ Event: event, ...fields }));
     },
+    Search: null,
   };
+  const searchPort = createSearchPort({
+    Db: database.Db,
+    Ai: {
+      run: (model, inputs, options) => searchAi.run(model, inputs, options),
+      get aiGatewayLogId() {
+        return searchAi.aiGatewayLogId;
+      },
+    },
+    Index: vectors,
+    GatewayId: "roi-local",
+    Now: () => new Date(clock),
+    NewId: () => {
+      ids += 1;
+      return `id_${ids}`;
+    },
+    Sleep: () => Promise.resolve(),
+  });
+  deps.Search = (query) => (searchOn ? searchPort(query) : Promise.reject(new Error("off")));
 
   /** Runs the work the routes deferred until after their response. */
   async function flush(): Promise<void> {
@@ -188,6 +215,16 @@ export function bench(config: Partial<AuthConfig> = {}) {
     addUser,
     advance: (ms: number) => {
       clock += ms;
+    },
+    vectors,
+    /** Replaces the scripted replies of the search embedding model. */
+    scriptSearch: (replies: FakeReply[]) => {
+      searchAi = new FakeWorkersAi(replies);
+    },
+    /** Takes search away, as a Worker without the AI binding has it. */
+    unbindSearch: () => {
+      searchOn = false;
+      deps.Search = null;
     },
   };
 }

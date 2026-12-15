@@ -200,6 +200,7 @@ export {
   type SearchPrice,
   type TokenUsage,
 } from "./price-table.js";
+export { PRICE_TABLE } from "./prices.js";
 
 export { SearchQuerySchema, SearchResultSchema, type SearchResult } from "./search.js";
 
@@ -402,6 +403,7 @@ export {
   ReviewStateSchema,
   ScoreExplanationSchema,
   ScoreReviewViewSchema,
+  SearchOpportunitiesQuerySchema,
   type CalibrationExportLine,
   type CreateDecisionRequest,
   type CreateScoreReviewRequest,
@@ -412,8 +414,11 @@ export {
   type OpportunityDetailView,
   type OpportunityListItem,
   type OpportunityListResponse,
+  type OpportunitySearchItem,
+  type OpportunitySearchResponse,
   type ReadinessView,
   type ReviewState,
   type ScoreExplanation,
   type ScoreReviewView,
+  type SearchOpportunitiesQuery,
 } from "./data-api.js";

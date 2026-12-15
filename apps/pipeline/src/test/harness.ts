@@ -17,7 +17,7 @@ import { DEFAULT_INGEST_CONFIG, type IngestConfig } from "../config.js";
 import { type FetchedPdf } from "../documents/safe-fetch.js";
 import { extractPdfText, type PdfTextExtractor } from "../documents/pdf-text.js";
 import { DEFAULT_PROCESSING_CONFIG } from "../processing-config.js";
-import { PRICE_TABLE } from "../prices.js";
+import { PRICE_TABLE } from "@roi/models";
 import { createModelUsageStore, type ModelBudget } from "../store/model-usage.js";
 import {
   runCandidatePipeline,

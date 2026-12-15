@@ -84,6 +84,7 @@ JOIN score s ON s.id = o.current_score_id
 JOIN candidate c ON c.id = o.candidate_id
 JOIN publication p ON p.id = c.publication_id
 WHERE o.pipeline_status = 'complete'
+  AND (? IS NULL OR p.id IN (SELECT value FROM json_each(?)))
   AND (? IS NULL OR s.band IN (SELECT value FROM json_each(?)))
   AND (? IS NULL OR substr(p.published_at, 1, 10) >= ?)
   AND (? IS NULL OR substr(p.published_at, 1, 10) <= ?)
@@ -146,19 +147,28 @@ function item(row: ListRow): OpportunityListItem | null {
 /** Thrown when a stored row does not match the list contract; the route answers 500. */
 export class InvalidStoredListItem extends Error {}
 
-export async function listOpportunities(
+/**
+ * The list rows of one page: the filters of `query`, after `cursor`, at most `limit` of them,
+ * and only of the given publications when `publicationIds` is set (search, ADR 0157).
+ */
+export async function listItems(
   scope: OrgScope,
   query: ListOpportunitiesQuery,
   cursor: Cursor | null,
-): Promise<OpportunityListResponse> {
+  limit: number,
+  publicationIds: readonly string[] | null = null,
+): Promise<OpportunityListItem[]> {
   const band = jsonList(query.band);
   const industry = jsonList(query.industry);
   const review = jsonList(query.reviewState);
   const decision = jsonList(query.decisionStatus);
+  const publications = publicationIds === null ? null : JSON.stringify(publicationIds);
   const from = query.publishedFrom ?? null;
   const to = query.publishedTo ?? null;
   const rows = await scope.all<ListRow>(
     LIST_SQL,
+    publications,
+    publications,
     band,
     band,
     from,
@@ -178,9 +188,9 @@ export async function listOpportunities(
     cursor?.S ?? null,
     cursor?.P ?? null,
     cursor?.I ?? null,
-    query.limit + 1,
+    limit,
   );
-  const items = rows.slice(0, query.limit).map((row) => {
+  return rows.map((row) => {
     const parsed = item(row);
     if (parsed === null) {
       // The message names the opportunity only; stored text never reaches a response or a log.
@@ -188,6 +198,15 @@ export async function listOpportunities(
     }
     return parsed;
   });
+}
+
+export async function listOpportunities(
+  scope: OrgScope,
+  query: ListOpportunitiesQuery,
+  cursor: Cursor | null,
+): Promise<OpportunityListResponse> {
+  const rows = await listItems(scope, query, cursor, query.limit + 1);
+  const items = rows.slice(0, query.limit);
   const last = items.at(-1);
   return {
     Items: items,

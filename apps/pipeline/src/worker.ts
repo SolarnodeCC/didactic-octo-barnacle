@@ -16,7 +16,7 @@ import { logLine } from "./log-line.js";
 import { createPdfFetcher } from "./documents/safe-fetch.js";
 import { extractPdfText } from "./documents/pdf-text.js";
 import { loadProcessingConfig, type ProcessingConfig } from "./processing-config.js";
-import { PRICE_TABLE } from "./prices.js";
+import { PRICE_TABLE } from "@roi/models";
 import { createModelUsageStore, type ModelBudget } from "./store/model-usage.js";
 import { type ObjectStore } from "./documents/object-store.js";
 import { ARXIV_MIN_REQUEST_INTERVAL_MS, createRateLimiter } from "./http/rate-limit.js";

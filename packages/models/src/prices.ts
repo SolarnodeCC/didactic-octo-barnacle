@@ -1,9 +1,10 @@
-import { PriceTableSchema, type PriceTable } from "@roi/models";
+import { PriceTableSchema, type PriceTable } from "./price-table.js";
 
 /**
- * The price table of `model.price_table_version` (REQ-NFR-011 AC2), as the Worker bundles it.
- * The reviewed source is `infrastructure/cloudflare/prices/<version>.json`; a unit test keeps
- * this copy equal to it, so a price change is one reviewed file plus this mirror.
+ * The price table of `model.price_table_version` (REQ-NFR-011 AC2), as the Workers bundle it: the
+ * pipeline for its model calls and the data API for search embeddings (ADR 0157). The reviewed
+ * source is `infrastructure/cloudflare/prices/<version>.json`; a unit test in `apps/pipeline`
+ * keeps this copy equal to it, so a price change is one reviewed file plus this mirror.
  */
 export const PRICE_TABLE: PriceTable = PriceTableSchema.parse({
   Version: "2026-11-28",

@@ -89,7 +89,7 @@ The API finds opportunities by the meaning of a text query.
 
 - Phase: 4
 - Priority: should
-- Status: planned
+- Status: in-progress
 - Source: Readiness assessment (REQ-PROC-003 had no user-facing consumer)
 - Depends on: REQ-PROC-003, REQ-API-001
 - Acceptance criteria:

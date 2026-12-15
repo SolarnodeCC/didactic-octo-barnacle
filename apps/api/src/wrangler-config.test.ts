@@ -31,3 +31,16 @@ describe("REQ-ACC-005: auth rate-limit binding (ADR 0017, ADR 0153)", () => {
     expect(wrangler).not.toMatch(/RESEND_API_KEY\s*=/);
   });
 });
+
+describe("REQ-API-006: search bindings (ADR 0157)", () => {
+  it("REQ-API-006: binds the publication vectors and Workers AI in local and preview", () => {
+    expect(wrangler).toMatch(
+      /^\[\[vectorize\]\]\nbinding = "PUBLICATION_VECTORS"\nindex_name = "roi-publications-local"$/m,
+    );
+    expect(wrangler).toMatch(
+      /^\[\[env\.preview\.vectorize\]\]\nbinding = "PUBLICATION_VECTORS"\nindex_name = "roi-publications-preview"$/m,
+    );
+    expect(wrangler).toMatch(/^\[ai\]\nbinding = "AI"$/m);
+    expect(wrangler).toMatch(/^\[env\.preview\.ai\]\nbinding = "AI"$/m);
+  });
+});

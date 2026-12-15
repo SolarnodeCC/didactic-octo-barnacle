@@ -134,7 +134,7 @@ A user can open a one-page, print-ready brief of an opportunity and save it as a
 
 - Phase: 4
 - Priority: could
-- Status: planned
+- Status: in-progress
 - Source: KT review of a comparable internal governance platform (board pack export)
 - Depends on: REQ-DASH-001, REQ-SCORE-004
 - Acceptance criteria:
