@@ -13,6 +13,9 @@ import {
   CATEGORY_KEYS,
   CATEGORY_LABEL,
   DECISION_LABEL,
+  EVIDENCE_ELEMENTS,
+  EVIDENCE_ELEMENT_LABEL,
+  EVIDENCE_LEVEL_LABEL,
   INPUT_MODE_LABEL,
   REVIEW_LABEL,
   formatDate,
@@ -179,14 +182,69 @@ export function OpportunityDetailBody({
               })}
             </tbody>
           </table>
+        </Section>
+      )}
+
+      {detail.Readiness === null && !concept.success ? null : (
+        <Section id="evidence" title="Evidence and validation brief">
           {detail.Readiness === null ? null : (
-            <p className="text-sm text-muted">
-              Evidence levels (shown next to the score, never part of it): problem{" "}
-              {detail.Readiness.Levels.Problem}, customer {detail.Readiness.Levels.Customer}, market{" "}
-              {detail.Readiness.Levels.Market}, reason to win {detail.Readiness.Levels.ReasonToWin},
-              why now {detail.Readiness.Levels.WhyNow}.
+            <p>
+              Readiness: <span className="font-semibold">{detail.Readiness.Label}</span>. The
+              readiness label is not the score and does not rank: it says how far problem, customer,
+              market, and reason to win are backed by evidence. Why now shows as its own level.
             </p>
           )}
+          <table className="w-full border-collapse text-left">
+            <caption className="sr-only">
+              The evidence level, kill question, and stop criterion of each element
+            </caption>
+            <thead className="border-b border-line text-sm text-muted">
+              <tr>
+                <th scope="col" className="py-2 pr-3">
+                  Element
+                </th>
+                <th scope="col" className="py-2 pr-3">
+                  Evidence level
+                </th>
+                <th scope="col" className="py-2 pr-3">
+                  Kill question
+                </th>
+                <th scope="col" className="py-2">
+                  Stop criterion
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {EVIDENCE_ELEMENTS.map((element) => {
+                const level = detail.Readiness?.Levels[element];
+                const brief = concept.success ? concept.data.ValidationBrief[element] : undefined;
+                return (
+                  <tr key={element} className="border-b border-line align-top last:border-b-0">
+                    <th scope="row" className="py-2 pr-3 font-semibold">
+                      {EVIDENCE_ELEMENT_LABEL[element]}
+                    </th>
+                    <td className="py-2 pr-3">
+                      {level === undefined
+                        ? "Not derived"
+                        : `${level} ${EVIDENCE_LEVEL_LABEL[level]}`}
+                    </td>
+                    <td className="py-2 pr-3 text-sm">
+                      {brief === undefined ? "None" : <SourceText text={brief.KillQuestion} />}
+                    </td>
+                    <td className="py-2 text-sm">
+                      {brief === undefined ? "None" : <SourceText text={brief.StopCriterion} />}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+          {concept.success ? (
+            <p className="text-sm text-muted">
+              The kill questions and stop criteria are generated text with no evidence. They guide
+              the review and are not scored.
+            </p>
+          ) : null}
         </Section>
       )}
 

@@ -191,6 +191,68 @@ describe("REQ-DASH-001: the opportunity detail page", () => {
   });
 });
 
+describe("REQ-DASH-016: evidence levels and the validation brief on the detail page", () => {
+  it("REQ-DASH-016 AC1, AC4, AC5, REQ-DASH-006 AC1: names each level in text and says the label does not rank", async () => {
+    const { document, violations } = await checkAccessibility(
+      page(<OpportunityDetailView me={ME} detail={exampleDetail()} />),
+    );
+    expect(violations).toEqual([]);
+    const section = document.querySelector("section[aria-labelledby=evidence]");
+    expect(section).not.toBeNull();
+    const rows = [...(section?.querySelectorAll("tbody tr") ?? [])].map(
+      (row) => row.querySelector("th")?.textContent + ": " + row.querySelector("td")?.textContent,
+    );
+    expect(rows).toEqual([
+      "Problem: E2 Documentary evidence",
+      "Customer: E1 Assumption",
+      "Market: E1 Assumption",
+      "Reason to win: E0 Absent",
+      "Why now: E0 Absent",
+    ]);
+    const text = section?.textContent ?? "";
+    expect(text).toContain("not the score and does not rank");
+    expect(document.querySelector('[aria-label="Score"]')?.textContent).toContain(
+      "Readiness: assumed",
+    );
+  });
+
+  it("REQ-DASH-016 AC2, REQ-NFR-013: lists the kill question and stop criterion as generated text", async () => {
+    const detail = exampleDetail();
+    const { document } = await checkAccessibility(
+      page(<OpportunityDetailView me={ME} detail={detail} />),
+    );
+    const section = document.querySelector("section[aria-labelledby=evidence]");
+    const cells = [...(section?.querySelectorAll("tbody tr td") ?? [])].map(
+      (cell) => cell.textContent ?? "",
+    );
+    // Three cells per element: level, kill question, stop criterion.
+    expect(cells).toHaveLength(15);
+    for (const cell of cells) expect(cell).not.toBe("None");
+    expect(section?.textContent).toContain("generated text with no evidence");
+  });
+
+  it("REQ-DASH-016 AC2: without a concept the brief shows no questions", () => {
+    const detail = exampleDetail();
+    detail.AgentOutputs = detail.AgentOutputs.filter(
+      (output) => output.Step !== "startup_generator",
+    );
+    const html = page(<OpportunityDetailView me={ME} detail={detail} />);
+    expect(html).toContain("E2 Documentary evidence");
+    expect(html).not.toContain("generated text with no evidence");
+  });
+
+  it("REQ-DASH-016 AC3: the list shows no readiness label", () => {
+    const html = page(
+      <OpportunitiesView
+        me={ME}
+        filters={parseFilters({})}
+        result={{ Kind: "ok", Items: [item("opp_1", 91)], Next: null }}
+      />,
+    );
+    expect(html).not.toMatch(/readiness|E0|E1|E2|E3/iu);
+  });
+});
+
 const VIEWER: SignedInUser = { ...ME, User: { ...ME.User, Role: "viewer" } };
 
 describe("REQ-SCORE-007, REQ-DASH-004: the review and decision forms", () => {
