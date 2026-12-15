@@ -19,6 +19,7 @@ export type ErrorCode =
   | "not-found"
   | "validation"
   | "method-not-allowed"
+  | "conflict"
   | "not-configured";
 
 const STATUS: Record<ErrorCode, number> = {
@@ -27,6 +28,7 @@ const STATUS: Record<ErrorCode, number> = {
   "not-found": 404,
   validation: 400,
   "method-not-allowed": 405,
+  conflict: 409,
   "not-configured": 503,
 };
 

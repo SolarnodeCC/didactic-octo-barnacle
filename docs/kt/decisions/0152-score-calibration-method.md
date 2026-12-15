@@ -37,6 +37,11 @@ On 2026-12-14 the owner asked to continue phase 4 with WP2. Staging holds no sco
 ## Consequences
 
 - WP2 step 1 is done when this decision is accepted: the method and the set format are tested in code.
-- Step 2 needs at least 60 complete opportunities scored with `v1`, from the candidate pipeline in staging, a blind ranking page in the review tool (`apps/review`) that shows the owner each opportunity without its score, and a command that reads the scores from D1 and writes the report.
+- Step 2, built on 2026-12-14 at the owner's request:
+  - **Ranking page.** The review tool (`apps/review`, page `/calibration`) draws a random set of complete opportunities whose current score is under the active model (60 by default), stores it in `calibration_set` and `calibration_entry` (migration 0025), and lets the owner order it with ties. While the set is open, the page and its routes show only the extraction candidate (finding, customer, why now, current alternative) and the publication; the score file and the report answer only after the owner finishes, which locks the order. One set is open at a time.
+  - **Files.** A finished set downloads as the set file of `packages/scoring/evals/calibration/` (`RankedBy` is the owner, ADR 0072) and as a score file with the newest score of each opportunity per score model version.
+  - **Command.** `pnpm --filter @roi/scoring calibrate -- --set <file> --scores <file>` prints the report and exits 0 when it passes and 1 when it does not, so a stored set can be checked again for each new score model version (REQ-SCORE-006 AC3). The page shows the same report.
+  - **Reads.** Drawing the sample reads every opportunity once, by design; the other calibration reads use an index, except on the few calibration sets.
+- The calibration run waits for at least 60 complete opportunities scored with `v1` in staging, from the candidate pipeline on real agents.
 - A set with fewer than 60 scored opportunities never passes. The phase 3 golden-set run gives 33, so it can test the command but cannot calibrate.
 - The calibration shows agreement with the owner, not with independent experts (OQ-044).

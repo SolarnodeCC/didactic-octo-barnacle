@@ -174,3 +174,7 @@ Migration 0023 is `infrastructure/cloudflare/migrations/0023_run_report_indexes.
 ## Migration 0024: score model version 1
 
 Migration 0024 is `infrastructure/cloudflare/migrations/0024_score_model_v1.sql` (ADR 0151; REQ-SCORE-001, REQ-SCORE-003, REQ-SCORE-008). It adds the nullable column `score.readiness_json`, which holds the evidence levels and the readiness label of a score, and the row `sm_v1` of `score_model`: version `v1`, the weights of [scoring](../scoring.md), rule version `adr-0005-v1`, the currency table EUR 1 and USD 0.91, and `active = 1`. The scoring step of the candidate Workflow uses the active model, so new scores are `v1`; scores of `placeholder-0` keep their version and have no readiness. It is expand-only.
+
+## Migration 0025: calibration ranking
+
+Migration 0025 is `infrastructure/cloudflare/migrations/0025_calibration_ranking.sql` (ADR 0152; REQ-SCORE-006). It adds `calibration_set`, one random sample of complete opportunities whose current score is under the active score model, with `ranked_on` set when the owner finishes the ranking, and `calibration_entry`, the owner's order of the set: `position` 1 is the best, and `tied_with_previous` shares the rank of the entry before. Only the owner review tool writes them. It is expand-only.
