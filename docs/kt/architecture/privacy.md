@@ -71,7 +71,7 @@ Authors are not users. The notice is a public page, linked from the footer, that
 | Provider webhook event IDs | 30 days |
 | Backups | the D1 Time Travel window |
 
-A daily retention run of the pipeline Worker applies these periods in bounded batches and writes a run report (REQ-NFR-015, [ADR 0171](../decisions/0171-daily-retention-job.md)). The periods are proposals until legal confirms them.
+A daily retention run of the pipeline Worker applies these periods in bounded batches and writes a run report (REQ-NFR-015, [ADR 0171](../decisions/0171-daily-retention-job.md)). The periods are proposals until legal confirms them. The privacy page of the dashboard shows this table and the processors above, and a dashboard test fails when they differ (ADR 0173).
 
 ## Data subject requests
 

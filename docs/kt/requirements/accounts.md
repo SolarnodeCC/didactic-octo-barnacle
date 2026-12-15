@@ -170,7 +170,7 @@ People can read the terms and the privacy policy and can reach support.
 
 - Phase: 4
 - Priority: must
-- Status: planned
+- Status: in-progress
 - Source: security review of a public launch
 - Depends on: REQ-ACC-003
 - Acceptance criteria:

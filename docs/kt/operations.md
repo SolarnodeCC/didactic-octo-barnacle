@@ -183,7 +183,7 @@ The first production launch is an invited pilot without billing (see the non-goa
 
 - Sending domain `wispel.cc` verified with SPF, DKIM, and DMARC (REQ-ACC-007, ADR 0026).
 - Author erasure reachable by an admin (`POST /admin/authors/:id/erase`), `ERASURE_HASH_KEY` set, and an erasure tested on staging (REQ-NFR-016).
-- Terms, privacy policy, author notice, and support contact published (REQ-ACC-011, [privacy](architecture/privacy.md)).
+- Terms, privacy policy, author notice, and support contact published (REQ-ACC-011, [privacy](architecture/privacy.md)): the owner approves the text of `apps/dashboard/src/lib/legal.ts` and sets its `Approved` flag, and `SUPPORT_EMAIL` is set on the dashboard Worker (ADR 0173).
 - Data processing agreements signed with Cloudflare, the model providers, Resend, and Tavily (ADR 0126).
 - Launch questions 6 to 12 of the [legal review brief](legal/review-brief.md) are answered in writing, among them the terms for transient processing of non-redistributable full text and the storage terms of Tavily (ADR 0039).
 - Retention job running (REQ-NFR-015) and a restore drill done (REQ-NFR-017).
