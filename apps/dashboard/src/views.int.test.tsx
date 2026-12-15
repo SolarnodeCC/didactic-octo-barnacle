@@ -2,15 +2,21 @@ import { type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { ExternalLink, ScoreBadge, SourceText } from "./components/primitives";
-import {
-  CreateAccountView,
-  ErrorView,
-  HomeView,
-  NotFoundView,
-  SignInView,
-} from "./components/views";
+import { HomeView } from "./components/home-view";
+import { CreateAccountView, ErrorView, NotFoundView, SignInView } from "./components/views";
 import { type SignedInUser } from "./lib/me";
 import { checkAccessibility } from "./test/axe";
+
+const EMPTY_HOME = {
+  Kind: "ok",
+  Home: {
+    LastVisitAt: null,
+    SinceLastVisit: null,
+    TotalScored: 0,
+    Top: [],
+    LatestDataUpdateAt: null,
+  },
+} satisfies Parameters<typeof HomeView>[0]["result"];
 
 /** A whole page as the root layout renders it. */
 function page(view: ReactElement): string {
@@ -48,7 +54,7 @@ function user(name: string): SignedInUser {
 }
 
 const VIEWS: [string, ReactElement][] = [
-  ["home", <HomeView key="home" me={user("Ada Lovelace")} />],
+  ["home", <HomeView key="home" me={user("Ada Lovelace")} result={EMPTY_HOME} />],
   ["sign-in", <SignInView key="sign-in" next="/opportunities" expired={false} />],
   ["sign-in after an ended session", <SignInView key="expired" next={null} expired />],
   [
@@ -69,7 +75,7 @@ describe("REQ-DASH-006, REQ-NFR-013: dashboard views", () => {
   );
 
   it.each(HOSTILE)("REQ-NFR-013 AC4: a hostile user name stays text: %j", async (name) => {
-    const html = page(<HomeView me={user(name)} />);
+    const html = page(<HomeView me={user(name)} result={EMPTY_HOME} />);
     const { document, violations } = await checkAccessibility(html);
     expect(violations).toEqual([]);
     expect(document.querySelectorAll("script, img, svg, iframe")).toHaveLength(0);

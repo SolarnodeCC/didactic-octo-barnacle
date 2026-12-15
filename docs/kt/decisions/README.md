@@ -171,6 +171,7 @@ One decision per file, numbered in order: `NNNN-short-title.md`. A decision is n
 | [0160](0160-dashboard-opportunity-list-and-detail.md) | The dashboard's opportunity list and detail read the data API on the server | Proposed |
 | [0161](0161-dashboard-review-and-decision-forms.md) | The detail page writes score reviews and decisions from the browser | Proposed |
 | [0162](0162-priority-matrix.md) | The priority matrix is a data API route and a server-rendered chart | Proposed |
+| [0163](0163-home-summary.md) | Home reads one summary route, and the last visit is the user's previous session | Proposed |
 
 ## When an ADR is needed
 

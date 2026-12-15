@@ -1,31 +1,13 @@
 import { type ReactNode } from "react";
-import { type SignedInUser } from "../lib/me";
 import { CreateAccountForm } from "./create-account-form";
 import { EmptyState, ErrorState, Page } from "./primitives";
-import { Frame, SignedInShell } from "./shell";
+import { Frame } from "./shell";
 import { SignInForm } from "./sign-in-form";
 
 /**
  * The views of the foundation, apart from the data they need, so that tests render them with
  * hostile input and run the accessibility check on their markup (REQ-DASH-006, REQ-NFR-013).
  */
-
-export function HomeView({ me }: { me: SignedInUser }) {
-  return (
-    <SignedInShell me={me} current="home">
-      <Page title="Home">
-        <EmptyState title="The summary of new opportunities comes with the home view">
-          You are signed in as <span className="break-anywhere">{me.User.Name}</span> with the{" "}
-          {me.User.Role} role.{" "}
-          <a href="/opportunities" className="text-accent underline underline-offset-2">
-            Open the ranked opportunities
-          </a>
-          .
-        </EmptyState>
-      </Page>
-    </SignedInShell>
-  );
-}
 
 export function SignInView({ next, expired }: { next: string | null; expired: boolean }) {
   return (
