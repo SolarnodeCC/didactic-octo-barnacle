@@ -227,3 +227,61 @@ describe("REQ-SCORE-007, REQ-DASH-004: the review and decision forms", () => {
     expect(document.querySelector("#decision-status")).not.toBeNull();
   });
 });
+
+const ADMIN: SignedInUser = { ...ME, User: { ...ME.User, Role: "admin" } };
+
+describe("REQ-ADM-001: hide and unhide on the detail page", () => {
+  it("REQ-ADM-001 AC1: an admin gets the hide form; an analyst does not", async () => {
+    const admin = await checkAccessibility(
+      page(<OpportunityDetailView me={ADMIN} detail={exampleDetail()} />),
+    );
+    expect(admin.violations).toEqual([]);
+    const form = admin.document.querySelector("section[aria-labelledby=administration] form");
+    expect(form?.querySelector("textarea#visibility-reason")?.getAttribute("aria-required")).toBe(
+      "true",
+    );
+    expect(form?.querySelector("button")?.textContent).toBe("Hide opportunity");
+    const analyst = await checkAccessibility(
+      page(<OpportunityDetailView me={ME} detail={exampleDetail()} />),
+    );
+    expect(analyst.document.querySelector("#visibility-reason")).toBeNull();
+  });
+
+  it("REQ-ADM-001 AC2, AC3: a hidden opportunity shows who hid it and why, offers unhide, and takes no review", async () => {
+    const detail = exampleDetail();
+    detail.PipelineStatus = "hidden";
+    detail.Hidden = {
+      Cause: "admin",
+      Reason: "<b>Duplicate</b> of another finding.",
+      HiddenAt: "2026-12-14T09:30:00.000Z",
+      User: { Id: "usr_2", Name: "Grace" },
+    };
+    const { document, violations } = await checkAccessibility(
+      page(<OpportunityDetailView me={ADMIN} detail={detail} />),
+    );
+    expect(violations).toEqual([]);
+    const notice = document.querySelector("[role=status]")?.textContent ?? "";
+    expect(notice).toContain("Hidden: no other user sees this opportunity.");
+    expect(notice).toContain("Hidden by Grace on");
+    expect(notice).toContain("<b>Duplicate</b> of another finding.");
+    expect(document.querySelector("[role=status] b")).toBeNull();
+    expect(
+      document.querySelector("section[aria-labelledby=administration] button")?.textContent,
+    ).toBe("Show again");
+    expect(document.querySelector("#review-reason")).toBeNull();
+    expect(document.querySelector("#decision-status")).toBeNull();
+  });
+
+  it("REQ-ADM-001 AC2: an opportunity hidden by a retraction says so and offers no unhide", async () => {
+    const detail = exampleDetail();
+    detail.PipelineStatus = "hidden";
+    detail.Hidden = { Cause: "retracted", Reason: null, HiddenAt: null, User: null };
+    const { document } = await checkAccessibility(
+      page(<OpportunityDetailView me={ADMIN} detail={detail} />),
+    );
+    expect(document.querySelector("[role=status]")?.textContent).toContain(
+      "Its publication was retracted",
+    );
+    expect(document.querySelector("#visibility-reason")).toBeNull();
+  });
+});

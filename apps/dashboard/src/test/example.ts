@@ -95,6 +95,7 @@ export function exampleDetail(): OpportunityDetailView {
         },
       ],
     },
+    Hidden: null,
     Decision: { Status: "undecided", History: [] },
   });
 }

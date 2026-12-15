@@ -16,6 +16,15 @@ export type RenderPage = (request: Request) => Promise<Response>;
  *   headers (REQ-NFR-013 AC3);
  * - `/` returns to the page that was requested before sign-in (REQ-DASH-014 AC2).
  */
+/**
+ * `/admin/` is both the dashboard's admin pages and the admin API (ADR 0165): a page is read
+ * with GET, and the pages read the admin API on the server through the binding, so only a write
+ * goes to the API from the browser.
+ */
+function isAdminWrite(path: string, method: string): boolean {
+  return (path === "/admin" || path.startsWith("/admin/")) && method !== "GET" && method !== "HEAD";
+}
+
 export async function handle(
   request: Request,
   env: EdgeEnv,
@@ -27,7 +36,8 @@ export async function handle(
     path === "/api" ||
     path.startsWith("/api/") ||
     path === "/auth" ||
-    path.startsWith("/auth/")
+    path.startsWith("/auth/") ||
+    isAdminWrite(path, request.method)
   ) {
     return forwardToApi(env.API, request);
   }

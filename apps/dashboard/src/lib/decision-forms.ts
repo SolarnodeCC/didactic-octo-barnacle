@@ -1,6 +1,8 @@
 import {
   CreateDecisionRequestSchema,
   CreateScoreReviewRequestSchema,
+  HideOpportunityRequestSchema,
+  UnhideOpportunityRequestSchema,
   type DecisionStatus,
   type UserRole,
 } from "@roi/models";
@@ -83,5 +85,40 @@ export async function submitDecision(
     fetcher,
   );
   if (result.Ok) return { Ok: true };
+  return failure(result.Status, result.Message, result.Message);
+}
+
+/** Hiding and unhiding are admin actions (REQ-ADM-001, ADR 0165). */
+export function isAdmin(role: UserRole): boolean {
+  return role === "admin";
+}
+
+/** Hides an opportunity (a reason is required) or shows it again (the reason is optional). */
+export async function submitVisibility(
+  opportunityId: string,
+  action: "hide" | "unhide",
+  reason: string,
+  fetcher: typeof fetch = fetch,
+): Promise<WriteOutcome> {
+  const request =
+    action === "hide"
+      ? HideOpportunityRequestSchema.safeParse({ Reason: trimmed(reason) })
+      : UnhideOpportunityRequestSchema.safeParse({ Reason: trimmed(reason) });
+  if (!request.success) {
+    return action === "hide" && trimmed(reason) === undefined
+      ? { Ok: false, Message: "Give a reason for hiding this opportunity." }
+      : { Ok: false, Message: `Keep the reason to ${NOTE_MAX} characters.` };
+  }
+  const result = await callApi(
+    `/admin/opportunities/${encodeURIComponent(opportunityId)}/${action}`,
+    "POST",
+    request.data,
+    fetcher,
+  );
+  if (result.Ok) return { Ok: true };
+  // A 404 here means the role changed: admin paths answer 404 to other roles.
+  if (result.Status === 404) {
+    return { Ok: false, Message: "Your role cannot do this, or your session changed. Reload." };
+  }
   return failure(result.Status, result.Message, result.Message);
 }

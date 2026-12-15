@@ -173,6 +173,7 @@ One decision per file, numbered in order: `NNNN-short-title.md`. A decision is n
 | [0162](0162-priority-matrix.md) | The priority matrix is a data API route and a server-rendered chart | Proposed |
 | [0163](0163-home-summary.md) | Home reads one summary route, and the last visit is the user's previous session | Proposed |
 | [0164](0164-trends-by-primary-topic.md) | Trends count by month of publication and by the stored primary OpenAlex topic | Proposed |
+| [0165](0165-admin-hide-and-unhide.md) | Admins hide and unhide an opportunity, recorded in admin_action | Proposed |
 
 ## When an ADR is needed
 

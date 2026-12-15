@@ -2,7 +2,13 @@
 
 import { type DecisionStatus } from "@roi/models";
 import { type FormEvent, useState } from "react";
-import { NOTE_MAX, submitDecision, submitReview, type WriteOutcome } from "../lib/decision-forms";
+import {
+  NOTE_MAX,
+  submitDecision,
+  submitReview,
+  submitVisibility,
+  type WriteOutcome,
+} from "../lib/decision-forms";
 import { DECISION_LABEL } from "../lib/labels";
 
 /**
@@ -136,6 +142,55 @@ export function DecisionForm({ opportunityId }: { opportunityId: string }) {
       ) : null}
       <button type="submit" disabled={phase === "sending"} className={BUTTON}>
         {phase === "sending" ? "Saving…" : "Record status"}
+      </button>
+    </form>
+  );
+}
+
+/** Hide or unhide, for admins (REQ-ADM-001, ADR 0165). */
+export function VisibilityForm({
+  opportunityId,
+  hidden,
+}: {
+  opportunityId: string;
+  hidden: boolean;
+}) {
+  const { phase, message, run } = useWrite();
+  const action = hidden ? "unhide" : "hide";
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const reason = text(event.currentTarget, "visibility-reason");
+    await run(() => submitVisibility(opportunityId, action, reason));
+  }
+  return (
+    <form onSubmit={submit} className="space-y-3" noValidate>
+      <div className="space-y-1">
+        <label htmlFor="visibility-reason" className="block font-semibold text-ink">
+          {hidden
+            ? `Reason for showing it again (optional, at most ${NOTE_MAX} characters)`
+            : `Reason for hiding (required, at most ${NOTE_MAX} characters)`}
+        </label>
+        <textarea
+          id="visibility-reason"
+          name="visibility-reason"
+          rows={2}
+          maxLength={NOTE_MAX}
+          aria-required={!hidden}
+          className={FIELD}
+        />
+      </div>
+      <p className="text-sm text-muted">
+        {hidden
+          ? "It returns to the lists, Home, the matrix, and trends."
+          : "It leaves the lists, Home, the matrix, trends, and search for every user. Its data and history stay."}
+      </p>
+      {phase === "failed" ? (
+        <p role="alert" className="text-ink">
+          {message}
+        </p>
+      ) : null}
+      <button type="submit" disabled={phase === "sending"} className={BUTTON}>
+        {phase === "sending" ? "Saving…" : hidden ? "Show again" : "Hide opportunity"}
       </button>
     </form>
   );

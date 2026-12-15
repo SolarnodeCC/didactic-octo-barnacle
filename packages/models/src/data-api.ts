@@ -158,7 +158,7 @@ export const ScoreReviewViewSchema = z
   .strict();
 export type ScoreReviewView = z.infer<typeof ScoreReviewViewSchema>;
 
-const UserRefSchema = z
+export const UserRefSchema = z
   .object({ Id: z.string().min(1), Name: z.string().min(1) })
   .strict()
   .nullable();
@@ -226,6 +226,42 @@ export const ReadinessViewSchema = z
   .strict();
 export type ReadinessView = z.infer<typeof ReadinessViewSchema>;
 
+/** `POST /admin/opportunities/:id/hide` (REQ-ADM-001 AC1): a reason is required. */
+export const HideOpportunityRequestSchema = z
+  .object({ Reason: z.string().trim().min(1).max(500) })
+  .strict();
+export type HideOpportunityRequest = z.infer<typeof HideOpportunityRequestSchema>;
+
+/** `POST /admin/opportunities/:id/unhide` (REQ-ADM-001 AC3): the reason is optional. */
+export const UnhideOpportunityRequestSchema = z
+  .object({ Reason: z.string().trim().min(1).max(500).optional() })
+  .strict();
+export type UnhideOpportunityRequest = z.infer<typeof UnhideOpportunityRequestSchema>;
+
+/**
+ * Why an opportunity is hidden, shown to admins only (REQ-ADM-001 AC2, ADR 0165): a retracted
+ * publication (REQ-DATA-008), or an admin, with the reason, time, and user of the latest hide.
+ */
+export const HiddenNoticeSchema = z
+  .object({
+    Cause: z.enum(["retracted", "admin"]),
+    Reason: z.string().nullable(),
+    HiddenAt: z.string().min(1).nullable(),
+    User: UserRefSchema,
+  })
+  .strict();
+export type HiddenNotice = z.infer<typeof HiddenNoticeSchema>;
+
+/** The answer of a hide or an unhide: the opportunity's status after it. */
+export const OpportunityVisibilitySchema = z
+  .object({
+    OpportunityId: z.string().min(1),
+    PipelineStatus: z.enum(["complete", "incomplete", "hidden"]),
+    Hidden: HiddenNoticeSchema.nullable(),
+  })
+  .strict();
+export type OpportunityVisibility = z.infer<typeof OpportunityVisibilitySchema>;
+
 /**
  * `GET /api/v1/opportunities/:id`: the detail of ADR 0058 with the explanation and readiness of
  * the current score (null for a score without them), the review panel, and the decision panel.
@@ -234,6 +270,8 @@ export const OpportunityDetailViewSchema = OpportunityDetailSchema.extend({
   ScoreId: z.string().min(1).nullable(),
   Explanation: ScoreExplanationSchema.nullable(),
   Readiness: ReadinessViewSchema.nullable(),
+  /** Null unless the opportunity is hidden; only an admin reads a hidden one (REQ-ADM-001 AC2). */
+  Hidden: HiddenNoticeSchema.nullable(),
   Review: z
     .object({
       State: ReviewStateSchema,
