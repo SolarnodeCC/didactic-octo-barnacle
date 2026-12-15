@@ -67,6 +67,8 @@ export function mapArxivEntry(entry: ArxivEntry, fetchedAt: string): MappedArxiv
       RetractionFlag: Boolean(entry.withdrawn),
       Language: "en",
       HasStorablePdf: Boolean(entry.pdfUrl && pdfLicense),
+      // arXiv categories are not OpenAlex topics (ADR 0164).
+      PrimaryTopic: null,
     },
     SourceRecord: {
       Source: "arxiv",

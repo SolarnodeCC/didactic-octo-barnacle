@@ -51,6 +51,7 @@ describe("REQ-NFR-020: migrations hold columns required by packages/models", () 
       "0027_account_email_delivery.sql",
       "0028_score_review.sql",
       "0029_opportunity_decision.sql",
+      "0030_publication_primary_topic.sql",
     ]);
   });
 
@@ -89,6 +90,7 @@ describe("REQ-NFR-020: migrations hold columns required by packages/models", () 
       "0027_account_email_delivery.sql",
       "0028_score_review.sql",
       "0029_opportunity_decision.sql",
+      "0030_publication_primary_topic.sql",
     ]);
 
     for (const table of [...EXPECTED_PHASE1_TABLES, ...EXPECTED_PHASE2_TABLES]) {
@@ -133,6 +135,7 @@ describe("REQ-NFR-020: migrations hold columns required by packages/models", () 
         ArxivId: "2401.12345",
         ArxivVersion: null,
         Topics: ["cs.AI"],
+        PrimaryTopic: null,
         CitationCount: 0,
         Completeness: "complete",
         MissingFields: [],

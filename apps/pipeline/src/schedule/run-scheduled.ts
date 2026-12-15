@@ -4,6 +4,7 @@ import { replayDueDeadLetters } from "../recovery/dead-letters.js";
 import { redriveEmbedding, redriveExtraction, redriveTriage } from "../recovery/redrive.js";
 import { redriveCandidates } from "../recovery/candidate-redrive.js";
 import { admitDay } from "../triage/admission.js";
+import { backfillPrimaryTopics } from "../trends/primary-topic.js";
 import { startRetractionCheck } from "../retraction/check.js";
 import { sweepRetractions } from "../retraction/sweep.js";
 import { queueAdmittedExtractions } from "../extraction/queue-extractions.js";
@@ -37,6 +38,8 @@ export async function runScheduled(
     await probeStep(deps, "embedding");
     // A day whose 11:00 admission did not complete is admitted on a later trigger (ADR 0128).
     await retryMissedAdmission(deps, deps.Now());
+    // Publications stored before migration 0030 get their OpenAlex topic (ADR 0164).
+    await backfillPrimaryTopics(deps);
     return null;
   }
   const source = CRON_SOURCES[cron];

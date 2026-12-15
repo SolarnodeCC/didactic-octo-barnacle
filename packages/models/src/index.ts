@@ -447,3 +447,15 @@ export {
   type MatrixResponse,
 } from "./matrix.js";
 export { HOME_TOP_COUNT, HomeResponseSchema, type HomeResponse } from "./home.js";
+export {
+  MonthSchema,
+  TRENDS_DEFAULT_MONTHS,
+  TRENDS_MAX_MONTHS,
+  TRENDS_TOP_TOPICS,
+  TrendsQuerySchema,
+  TrendsResponseSchema,
+  monthSpan,
+  monthsBetween,
+  type TrendsQuery,
+  type TrendsResponse,
+} from "./trends.js";
