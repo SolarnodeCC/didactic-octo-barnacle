@@ -33,6 +33,6 @@ WP5 of [phase 4](../phase-4/build-plan.md#wp5-dashboard-foundation) starts the d
 ## Consequences
 
 - [Security](../architecture/security.md#content-security-policy) states the nonce policy, and the [technology stack](../architecture/technology-stack.md) the pinned versions.
-- The fonts of ADR 0024 are not served yet: the pages fall back to Segoe UI and Georgia until self-hosted font files are added under `font-src 'self'`.
+- The fonts of ADR 0024 are served as self-hosted variable fonts under `font-src 'self'` since [ADR 0176](0176-self-hosted-variable-fonts.md).
 - Account creation asks to accept the terms and the privacy notice by version; the legal pages that show them need the owner's approved text, from the [legal review brief](../legal/review-brief.md), before staging.
 - Upgrading Next.js needs the adapter's support for the new version and a check that the nonce still reaches every script.
