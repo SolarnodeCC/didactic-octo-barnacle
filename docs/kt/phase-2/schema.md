@@ -170,3 +170,7 @@ Migration 0022 is `infrastructure/cloudflare/migrations/0022_prompt_version_crea
 ## Migration 0023: run report indexes
 
 Migration 0023 is `infrastructure/cloudflare/migrations/0023_run_report_indexes.sql` (ADR 0146; REQ-NFR-008, REQ-NFR-019). It adds the index `queue_message_log_type_updated_idx` on `queue_message_log (type, updated_at)`, the partial index `publication_incomplete_updated_idx` on `publication (updated_at)` where `completeness = 'incomplete'`, and the index `title_author_review_created_idx` on `title_author_review (created_at)`. The run report of a failed-run or dead-letter alert then reads the entries of its run's window instead of every publication and every completed queue message, which overloaded D1 on staging. It is expand-only.
+
+## Migration 0024: score model version 1
+
+Migration 0024 is `infrastructure/cloudflare/migrations/0024_score_model_v1.sql` (ADR 0151; REQ-SCORE-001, REQ-SCORE-003, REQ-SCORE-008). It adds the nullable column `score.readiness_json`, which holds the evidence levels and the readiness label of a score, and the row `sm_v1` of `score_model`: version `v1`, the weights of [scoring](../scoring.md), rule version `adr-0005-v1`, the currency table EUR 1 and USD 0.91, and `active = 1`. The scoring step of the candidate Workflow uses the active model, so new scores are `v1`; scores of `placeholder-0` keep their version and have no readiness. It is expand-only.

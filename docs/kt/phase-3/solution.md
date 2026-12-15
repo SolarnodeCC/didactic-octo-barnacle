@@ -28,14 +28,14 @@ flowchart LR
   MA --> SG[Startup Generator]
   CO --> SG
   RE --> SG
-  SG --> S[Placeholder score until phase 4]
+  SG --> S[Score, model v1 from phase 4 WP1]
   S --> O[(opportunity, agent_output, evidence)]
 ```
 
 - One `CandidateWorkflow` instance runs per pipeline run, with one durable step per agent (ADR 0003, ADR 0134). Market Analysis, Competition, and Relevance run in parallel after Problem Discovery; the Startup Generator reads the five earlier outputs.
 - Every model call goes through `callModel`, AI Gateway, the global model-call limit (ADR 0135), and the daily budget (REQ-NFR-005). Market Analysis and Competition search through the Tavily tool in two steps (ADR 0129).
 - A failed step stops the run as `incomplete`; the daily admission cron re-drives it within the limits of REQ-PROC-010 (ADR 0136).
-- Scoring stays the placeholder model `placeholder-0` until phase 4 builds the scoring engine.
+- Scoring used the placeholder model `placeholder-0` until phase 4 WP1 wired in the scoring engine with score model `v1` (ADR 0151).
 
 ## Scope
 

@@ -1,14 +1,21 @@
 import {
   AGENT_OUTPUT_SCHEMAS,
+  EvidenceSchema,
   STEP_AGENTS,
   agentEnvelopeSchema,
   missingEvidence,
   type AgentStepName,
+  type Evidence,
   type ExtractionCandidate,
   type InputMode,
 } from "@roi/models";
+import {
+  perCategory,
+  SCORE_MODEL_V1,
+  scoreOpportunity,
+  type ScoreModelDefinition,
+} from "@roi/scoring";
 
-import { deriveCategories, weightedScore } from "./scoring.js";
 import { StepFailure, type AgentStepInput, type CandidateSteps } from "./steps.js";
 import { type PipelineDeps } from "../queue/deps.js";
 import { recordFailureStatement } from "../recovery/redrive-repo.js";
@@ -102,7 +109,7 @@ async function previousOutputs(
   for (const row of results) {
     const step = AGENT_STEP_OF[row.agent];
     if (step) {
-      // Each step's output is parsed with its own schema where it is read (scoring.ts).
+      // Each step's output is parsed with its own schema where it is read (`packages/scoring`).
       const output: unknown = JSON.parse(row.output_json);
       outputs[step] = output;
     }
@@ -308,7 +315,83 @@ function logIds(run: RunRow): Record<string, string | null> {
   };
 }
 
-/** The scoring step: the placeholder score model over the stored outputs (ADR 0117). */
+/** The evidence of the run's agent outputs, per step, as the scoring engine reads it. */
+async function previousEvidence(
+  db: SqlDatabase,
+  pipelineRunId: string,
+): Promise<Partial<Record<AgentStepName, Evidence[]>>> {
+  const { results } = await db
+    .prepare(
+      `SELECT a.agent, e.field, e.kind, e.quote, e.publication_id, e.url, e.note, e.retrieved_at
+       FROM evidence e JOIN agent_output a ON a.id = e.agent_output_id
+       WHERE a.pipeline_run_id = ?
+       ORDER BY e.rowid`,
+    )
+    .bind(pipelineRunId)
+    .all<{
+      agent: string;
+      field: string;
+      kind: string;
+      quote: string | null;
+      publication_id: string | null;
+      url: string | null;
+      note: string | null;
+      retrieved_at: string | null;
+    }>();
+  const evidence: Partial<Record<AgentStepName, Evidence[]>> = {};
+  for (const row of results) {
+    const step = AGENT_STEP_OF[row.agent];
+    const item = EvidenceSchema.safeParse({
+      Field: row.field,
+      Kind: row.kind,
+      Quote: row.quote,
+      PublicationId: row.publication_id,
+      Url: row.url,
+      Note: row.note,
+      RetrievedAt: row.retrieved_at,
+    });
+    // Stored evidence was checked against its contract when it was written; an item that no
+    // longer parses supports nothing.
+    if (step && item.success) {
+      (evidence[step] ??= []).push(item.data);
+    }
+  }
+  return evidence;
+}
+
+type ScoreModelRow = {
+  id: string;
+  version: string;
+  weights_json: string;
+  derivation_rule_version: string;
+  currency_rates_json: string;
+};
+
+/** The active score model as the engine takes it; only rules the engine follows are used. */
+function scoreModelOf(row: ScoreModelRow): ScoreModelDefinition {
+  if (row.derivation_rule_version !== SCORE_MODEL_V1.DerivationRuleVersion) {
+    throw new Error(
+      `score model ${row.version}: the engine follows rules ${SCORE_MODEL_V1.DerivationRuleVersion}, not ${row.derivation_rule_version}`,
+    );
+  }
+  const weights = parseJsonWith(NumberRecordSchema, row.weights_json, "score_model.weights_json");
+  return {
+    Version: row.version,
+    Weights: perCategory((key) => weights[key] ?? Number.NaN),
+    DerivationRuleVersion: row.derivation_rule_version,
+    CurrencyRates: parseJsonWith(
+      NumberRecordSchema,
+      row.currency_rates_json,
+      "score_model.currency_rates_json",
+    ),
+  };
+}
+
+/**
+ * The scoring step: the active score model over the stored candidate, outputs, and evidence
+ * (`packages/scoring`, ADR 0151). The score keeps its categories, explanation, label, and
+ * readiness; an incomplete opportunity records every missing category (REQ-SCORE-005).
+ */
 async function scoringStep(
   deps: CandidatePipelineDeps,
   run: RunRow,
@@ -321,23 +404,30 @@ async function scoringStep(
   if (await isComplete(db, run.id, "scoring")) {
     return { ScoreId: existing?.current_score_id ?? null };
   }
-  const model = await db
+  const row = await db
     .prepare(
-      "SELECT id, weights_json, currency_rates_json FROM score_model WHERE version = 'placeholder-0'",
+      `SELECT id, version, weights_json, derivation_rule_version, currency_rates_json
+       FROM score_model WHERE active = 1 ORDER BY version LIMIT 1`,
     )
-    .first<{ id: string; weights_json: string; currency_rates_json: string }>();
-  if (model === null || run.opportunity_id === null) {
-    throw new Error("scoring needs the placeholder-0 score model and the run's opportunity");
+    .first<ScoreModelRow>();
+  if (row === null || run.opportunity_id === null) {
+    throw new Error("scoring needs an active score model and the run's opportunity");
   }
   const now = deps.Now();
-  const derived = deriveCategories(
-    await previousOutputs(db, run.id),
-    parseJsonWith(NumberRecordSchema, model.currency_rates_json, "score_model.currency_rates_json"),
+  const result = scoreOpportunity(
+    {
+      Candidate: candidateOf(run),
+      Outputs: await previousOutputs(db, run.id),
+      Evidence: await previousEvidence(db, run.id),
+    },
+    scoreModelOf(row),
   );
-  if (!derived.Ok) {
-    // No score: the opportunity stays incomplete (scoring.md, REQ-SCORE-005).
+  if (!result.Complete) {
+    // No score: the opportunity stays incomplete and the step names what is missing
+    // (scoring.md, REQ-SCORE-005 AC1).
+    const missing = result.Missing.map((item) => `${item.Category}: ${item.Reason}`).join("; ");
     await db.batch([
-      completeStepStatement(deps, run.id, "scoring", derived.Reason),
+      completeStepStatement(deps, run.id, "scoring", `incomplete: ${missing}`.slice(0, 1000)),
       db
         .prepare(
           "UPDATE pipeline_run SET status = 'incomplete', ended_at = ? WHERE id = ? AND status = 'running'",
@@ -346,28 +436,26 @@ async function scoringStep(
     ]);
     return { ScoreId: null };
   }
-  const weighted = weightedScore(
-    derived.Categories,
-    parseJsonWith(NumberRecordSchema, model.weights_json, "score_model.weights_json"),
-  );
+  const score = result.Score;
   const scoreId = `sc_${deps.NewId()}`;
   await db.batch([
     db
       .prepare(
         `INSERT INTO score (id, opportunity_id, score_model_id, categories_json, explanation_json,
-           weighted_sum, final_score, band, estimate_based, created_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+           weighted_sum, final_score, band, estimate_based, readiness_json, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       )
       .bind(
         scoreId,
         run.opportunity_id,
-        model.id,
-        JSON.stringify(derived.Categories),
-        JSON.stringify(derived.Explanation),
-        weighted.WeightedSum,
-        weighted.FinalScore,
-        weighted.Band,
-        derived.EstimateBased ? 1 : 0,
+        row.id,
+        JSON.stringify(score.Categories),
+        JSON.stringify(score.Explanation),
+        score.WeightedSum,
+        score.FinalScore,
+        score.Band,
+        score.Labels.includes("estimate-based") ? 1 : 0,
+        JSON.stringify(result.Readiness),
         now,
       ),
     // A retracted publication may have hidden the opportunity meanwhile; it stays hidden.

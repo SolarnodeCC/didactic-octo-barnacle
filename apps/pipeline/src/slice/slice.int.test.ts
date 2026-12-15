@@ -35,7 +35,7 @@ describe("REQ-PROC-007: the thin slice end to end, in one process (ADR 0117)", (
       Publication: { Id: slice.PublicationId },
       Candidate: { Customer: "knowledge workers in public agencies" },
       Score: {
-        ModelVersion: "placeholder-0",
+        ModelVersion: "v1",
         OpportunityScore: 71,
         Band: "High",
         Labels: ["estimate-based"],
