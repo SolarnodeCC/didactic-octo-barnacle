@@ -2,7 +2,7 @@
 title: Security and data protection
 owner: "@SolarnodeCC"
 status: approved
-last_reviewed: 2026-12-06
+last_reviewed: 2026-12-14
 related: [REQ-ACC-001, REQ-ACC-004, REQ-NFR-001, REQ-NFR-006, REQ-NFR-007, REQ-NFR-009, REQ-NFR-011, REQ-NFR-012, REQ-NFR-013, REQ-NFR-014, REQ-NFR-015, REQ-NFR-016, REQ-NFR-021, REQ-DATA-010, REQ-AGENT-013, REQ-REV-005]
 ---
 
@@ -69,13 +69,19 @@ The sign-in, session, and CSRF code is written without a library (ADR 0011), so 
 
 ## Content Security Policy
 
-The dashboard and the owner review tool (REQ-REV-005, ADR 0116) send this CSP (REQ-NFR-013, ADR 0016):
+The owner review tool (REQ-REV-005, ADR 0116) sends this CSP (REQ-NFR-013, ADR 0016):
 
 ```text
 default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'
 ```
 
-`unsafe-inline` for style is allowed only while the design system (ADR 0024) has no extracted CSS nonce path; scripts never use inline. Also send `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, and `Permissions-Policy` disabling camera, microphone, and geolocation.
+The dashboard sends the same policy with a fresh nonce per response in `script-src`, because Next.js hydrates its pages with inline scripts, and adds `object-src 'none'` (ADR 0159):
+
+```text
+default-src 'self'; script-src 'self' 'nonce-<per response>' 'strict-dynamic'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'
+```
+
+`unsafe-inline` for style is allowed only while the design system (ADR 0024) has no extracted CSS nonce path; `unsafe-inline` never appears in `script-src`. Also send `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, and `Permissions-Policy` disabling camera, microphone, and geolocation.
 
 ## Personal data
 

@@ -1,0 +1,27 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+
+const wrangler = readFileSync(new URL("../wrangler.toml", import.meta.url), "utf8");
+
+describe("REQ-NFR-022: dashboard Worker configuration (ADR 0012, ADR 0159)", () => {
+  it("REQ-NFR-022 AC1: runs the OpenNext build behind the Worker edge, with its assets", () => {
+    expect(wrangler).toMatch(/^main = "worker\.ts"$/m);
+    expect(wrangler).toMatch(/^\[assets\]\ndirectory = "\.open-next\/assets"$/m);
+    expect(wrangler).toMatch(/^compatibility_flags = \[.*"nodejs_compat".*\]$/m);
+  });
+
+  it("REQ-NFR-021: turns off workers.dev and preview URLs, and has no route or later environment", () => {
+    const firstTable = wrangler.search(/^\[/m);
+    expect(wrangler.search(/^workers_dev\s*=\s*false$/m)).toBeLessThan(firstTable);
+    expect(wrangler.search(/^preview_urls\s*=\s*false$/m)).toBeLessThan(firstTable);
+    expect(wrangler).not.toMatch(/^\s*routes?\s*=/m);
+    expect(wrangler).not.toMatch(/^\[env\.(staging|production)/m);
+  });
+
+  it("REQ-NFR-014: reaches the API Worker of the same environment through the API binding", () => {
+    expect(wrangler).toMatch(/^\[\[services\]\]\nbinding = "API"\nservice = "roi-api"$/m);
+    expect(wrangler).toMatch(
+      /^\[\[env\.preview\.services\]\]\nbinding = "API"\nservice = "roi-api-preview"$/m,
+    );
+  });
+});

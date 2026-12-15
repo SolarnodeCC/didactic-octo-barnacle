@@ -22,6 +22,10 @@
       "command": "pnpm --filter @roi/api run test:unit && pnpm --filter @roi/api run test:integration",
       "purpose": "the read route of the thin slice"
     },
+    "apps/dashboard/": {
+      "command": "pnpm --filter @roi/dashboard run test:unit && pnpm --filter @roi/dashboard run test:integration",
+      "purpose": "the dashboard edge, safe rendering, and the accessibility check of its views"
+    },
     "apps/review/": {
       "command": "pnpm --filter @roi/review run test:unit && pnpm --filter @roi/review run test:integration",
       "purpose": "the owner review tool and its Access check"

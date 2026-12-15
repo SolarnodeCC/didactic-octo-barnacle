@@ -10,6 +10,9 @@ node_modules/
 dist/
 coverage/
 .wrangler/
+.next/
+.open-next/
+next-env.d.ts
 *.tsbuildinfo
 .DS_Store
 __pycache__/

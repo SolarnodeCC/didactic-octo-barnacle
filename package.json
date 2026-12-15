@@ -43,8 +43,9 @@
     ],
     "overrides": {
       "cross-spawn": "^7.1.2",
-      "minimatch": "^11.0.1",
-      "ws": "^8.23.1"
+      "minimatch": "^11.0.10",
+      "ws": "^8.23.1",
+      "terser": "^5.51.3"
     }
   }
 }

@@ -77,7 +77,7 @@ Text and URLs written by models or taken from sources are rendered as plain text
 
 - Phase: 4
 - Priority: must
-- Status: planned
+- Status: in-progress
 - Source: Readiness assessment; ADR 0016
 - Depends on: REQ-DASH-001
 - Acceptance criteria:

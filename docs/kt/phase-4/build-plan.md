@@ -63,6 +63,7 @@ Ten work packages over the 51 phase 4 requirements of the [roadmap](../roadmap.m
 ## WP5: Dashboard foundation
 
 - The Next.js dashboard on Workers with the OpenNext adapter (ADR 0012) and the design system foundation (ADR 0024): layout, sign-in flow, system pages, safe rendering of model and source text, and accessibility checks in CI.
+- Started on 2026-12-14 at the owner's request ([ADR 0159](../decisions/0159-dashboard-foundation-on-workers.md)). Step 1: `apps/dashboard` with the pinned versions, the Worker edge that forwards `/api/` and `/auth/` to the API Worker and sets the nonce policy, sign-in with the return to the requested page, account creation, the signed-in shell, the system pages, the primitives and tokens, and the accessibility check of every view in the integration tests, in local and preview only. Open: the legal pages (owner-approved text), the self-hosted fonts, and the browser check with Playwright against the Worker build.
 - **Exit:** the signed-in shell and the system pages pass the accessibility checks and render untrusted text as text.
 
 ## WP6: Opportunity views

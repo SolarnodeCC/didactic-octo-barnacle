@@ -8,6 +8,7 @@
     "docs/kt/": "kt",
     "apps/pipeline/": "pipeline",
     "apps/api/": "api",
+    "apps/dashboard/": "dashboard",
     "apps/review/": "review",
     "agents/": "agents",
     "packages/": "packages",

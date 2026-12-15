@@ -1,0 +1,31 @@
+# The dashboard (REQ-NFR-022, ADR 0012): a Next.js app built with the OpenNext adapter. It serves
+# the pages and forwards `/api/` and `/auth/` to the API Worker through the service binding `API`,
+# so that the dashboard and the API are one site and share the session cookie (ADR 0016).
+# Deployed to local and preview only until OQ-035 names the hostnames (ADR 0159).
+name = "roi-dashboard"
+main = "worker.ts"
+compatibility_date = "2026-10-01"
+compatibility_flags = ["nodejs_compat", "global_fetch_strictly_public"]
+
+# No workers.dev address and no preview URLs; environments inherit both settings (REQ-NFR-021).
+workers_dev = false
+preview_urls = false
+
+[assets]
+directory = ".open-next/assets"
+binding = "ASSETS"
+
+[vars]
+ENVIRONMENT = "local"
+
+[[services]]
+binding = "API"
+service = "roi-api"
+
+[env.preview]
+name = "roi-dashboard-preview"
+vars = { ENVIRONMENT = "preview" }
+
+[[env.preview.services]]
+binding = "API"
+service = "roi-api-preview"

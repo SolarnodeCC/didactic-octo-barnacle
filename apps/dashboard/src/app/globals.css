@@ -1,0 +1,28 @@
+@import "tailwindcss";
+
+/* The design tokens of ADR 0024. */
+@theme {
+  --font-sans: "Source Sans 3", "Segoe UI", sans-serif;
+  --font-display: "Source Serif 4", Georgia, serif;
+  --color-bg: #f7f5f2;
+  --color-ink: #1a1a1a;
+  --color-muted: #5c5c5c;
+  --color-accent: #0b6e4f;
+  --color-line: #d9d4cc;
+  --color-band-low: #6b7280;
+  --color-band-medium: #2563eb;
+  --color-band-high: #0b6e4f;
+  --color-band-exceptional: #9a3412;
+  --radius-sm: 4px;
+  --spacing: 4px;
+}
+
+/* Text from models and sources wraps anywhere, so a long string never breaks the layout. */
+@utility break-anywhere {
+  overflow-wrap: anywhere;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
