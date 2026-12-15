@@ -53,6 +53,7 @@ describe("REQ-NFR-020: migrations hold columns required by packages/models", () 
       "0029_opportunity_decision.sql",
       "0030_publication_primary_topic.sql",
       "0031_admin_action.sql",
+      "0032_pipeline_run_rerun.sql",
     ]);
   });
 
@@ -93,6 +94,7 @@ describe("REQ-NFR-020: migrations hold columns required by packages/models", () 
       "0029_opportunity_decision.sql",
       "0030_publication_primary_topic.sql",
       "0031_admin_action.sql",
+      "0032_pipeline_run_rerun.sql",
     ]);
 
     for (const table of [...EXPECTED_PHASE1_TABLES, ...EXPECTED_PHASE2_TABLES]) {

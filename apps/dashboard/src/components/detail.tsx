@@ -8,7 +8,7 @@ import {
   StartupGeneratorOutputSchema,
 } from "@roi/models";
 import { type ReactNode } from "react";
-import { DecisionForm, ScoreReviewForm, VisibilityForm } from "./decision-forms";
+import { DecisionForm, RerunForm, ScoreReviewForm, VisibilityForm } from "./decision-forms";
 import {
   CATEGORY_KEYS,
   CATEGORY_LABEL,
@@ -307,6 +307,15 @@ export function OpportunityDetailBody({
       {canAdminister && hidden?.Cause !== "retracted" ? (
         <Section id="administration" title="Administration">
           <VisibilityForm opportunityId={detail.Id} hidden={hidden !== null} />
+          {hidden === null ? (
+            <div className="mt-6 border-t border-line pt-4">
+              <h3 className="mb-2 font-semibold">Run the pipeline again</h3>
+              <RerunForm
+                candidateId={detail.Candidate.Id}
+                complete={detail.PipelineStatus === "complete"}
+              />
+            </div>
+          ) : null}
         </Section>
       ) : null}
 

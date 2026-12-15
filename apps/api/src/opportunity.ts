@@ -1,10 +1,14 @@
 import {
   AGENT_STEPS,
   OpportunityDetailSchema,
+  PipelineStepNameSchema,
   STEP_AGENTS,
+  stepSources,
   type AgentStepName,
   type OpportunityDetail,
+  type RunLink,
 } from "@roi/models";
+import { z } from "zod";
 
 import { type SqlDatabase } from "./sql.js";
 
@@ -44,6 +48,54 @@ const STEP_OF_AGENT = Object.fromEntries(
   Object.entries(STEP_AGENTS).map(([step, agent]) => [agent, step]),
 ) as Record<string, AgentStepName>;
 
+const StepNamesSchema = z.array(PipelineStepNameSchema);
+
+type OutputRow = { id: string; agent: string; envelope_json: string; pipeline_run_id: string };
+
+/**
+ * The agent outputs the latest pipeline run stands for: its own, and those of the completed
+ * steps a rerun reuses from earlier runs (REQ-ADM-002, ADR 0166).
+ */
+async function latestOutputs(db: SqlDatabase, candidateId: string): Promise<OutputRow[]> {
+  const runs = (
+    await db
+      .prepare(
+        `SELECT pr.id, pr.rerun_of, pr.reuse_completed,
+                (SELECT json_group_array(ps.step_name) FROM pipeline_step ps
+                 WHERE ps.pipeline_run_id = pr.id AND ps.status = 'complete') AS completed
+         FROM pipeline_run pr WHERE pr.candidate_id = ?
+         ORDER BY pr.started_at DESC, pr.id DESC`,
+      )
+      .bind(candidateId)
+      .all<{ id: string; rerun_of: string | null; reuse_completed: number; completed: string }>()
+  ).results;
+  const latest = runs[0];
+  if (latest === undefined) {
+    return [];
+  }
+  const links: RunLink[] = runs.map((run) => ({
+    Id: run.id,
+    RerunOf: run.rerun_of,
+    ReusesCompleted: run.reuse_completed === 1,
+    Completed: StepNamesSchema.parse(JSON.parse(run.completed)),
+  }));
+  const sources = stepSources(links, latest.id);
+  const runIds = [...new Set([latest.id, ...sources.values()])];
+  const rows = (
+    await db
+      .prepare(
+        `SELECT id, agent, envelope_json, pipeline_run_id FROM agent_output
+         WHERE pipeline_run_id IN (SELECT value FROM json_each(?))`,
+      )
+      .bind(JSON.stringify(runIds))
+      .all<OutputRow>()
+  ).results;
+  return rows.filter((output) => {
+    const step = STEP_OF_AGENT[output.agent];
+    return step !== undefined && (sources.get(step) ?? latest.id) === output.pipeline_run_id;
+  });
+}
+
 /** Thrown when stored rows do not form a valid opportunity; the route answers 500. */
 export class InvalidStoredOpportunity extends Error {}
 
@@ -77,17 +129,7 @@ export async function loadOpportunityDetail(
     return null;
   }
 
-  const outputs = (
-    await db
-      .prepare(
-        `SELECT id, agent, envelope_json FROM agent_output
-         WHERE pipeline_run_id = (
-           SELECT id FROM pipeline_run WHERE candidate_id = ? ORDER BY started_at DESC, id DESC LIMIT 1
-         )`,
-      )
-      .bind(row.candidate_id)
-      .all<{ id: string; agent: string; envelope_json: string }>()
-  ).results;
+  const outputs = await latestOutputs(db, row.candidate_id);
   const evidence = (
     await db
       .prepare(

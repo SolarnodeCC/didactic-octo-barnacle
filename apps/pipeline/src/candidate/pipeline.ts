@@ -1,13 +1,17 @@
 import {
   AGENT_OUTPUT_SCHEMAS,
   EvidenceSchema,
+  PipelineStepNameSchema,
   STEP_AGENTS,
   agentEnvelopeSchema,
   missingEvidence,
+  stepSources,
   type AgentStepName,
   type Evidence,
   type ExtractionCandidate,
   type InputMode,
+  type PipelineStepName,
+  type RunLink,
 } from "@roi/models";
 import {
   perCategory,
@@ -15,12 +19,15 @@ import {
   scoreOpportunity,
   type ScoreModelDefinition,
 } from "@roi/scoring";
+import { z } from "zod";
 
 import { StepFailure, type AgentStepInput, type CandidateSteps } from "./steps.js";
 import { type PipelineDeps } from "../queue/deps.js";
 import { recordFailureStatement } from "../recovery/redrive-repo.js";
 import { type SqlDatabase, type SqlStatement } from "../store/sql.js";
 import { NumberRecordSchema, parseJsonWith } from "../parse-json.js";
+
+const StepNamesSchema = z.array(PipelineStepNameSchema);
 
 /**
  * The durable step runner of a Workflow: Cloudflare's `WorkflowStep` satisfies it, and the
@@ -96,19 +103,61 @@ const AGENT_STEP_OF = Object.fromEntries(
   Object.entries(STEP_AGENTS).map(([step, agent]) => [agent, step]),
 ) as Record<string, AgentStepName>;
 
+/**
+ * The run whose output stands for each completed step of this run: the run itself, or, for an
+ * admin rerun that reuses completed steps, an earlier run of the candidate (REQ-ADM-002, ADR 0166).
+ */
+async function runSources(
+  db: SqlDatabase,
+  pipelineRunId: string,
+): Promise<Map<PipelineStepName, string>> {
+  const { results } = await db
+    .prepare(
+      `SELECT pr.id, pr.rerun_of, pr.reuse_completed,
+              (SELECT json_group_array(ps.step_name) FROM pipeline_step ps
+               WHERE ps.pipeline_run_id = pr.id AND ps.status = 'complete') AS completed
+       FROM pipeline_run pr
+       WHERE pr.candidate_id = (SELECT candidate_id FROM pipeline_run WHERE id = ?)`,
+    )
+    .bind(pipelineRunId)
+    .all<{ id: string; rerun_of: string | null; reuse_completed: number; completed: string }>();
+  const runs: RunLink[] = results.map((row) => ({
+    Id: row.id,
+    RerunOf: row.rerun_of,
+    ReusesCompleted: row.reuse_completed === 1,
+    Completed: parseJsonWith(StepNamesSchema, row.completed, "pipeline_step.step_name"),
+  }));
+  return stepSources(runs, pipelineRunId);
+}
+
+/** True when the output row stands for its step: the step's source run, else this run. */
+function standsFor(
+  sources: Map<PipelineStepName, string>,
+  pipelineRunId: string,
+  step: AgentStepName,
+  rowRunId: string,
+): boolean {
+  return (sources.get(step) ?? pipelineRunId) === rowRunId;
+}
+
 /** The stored outputs of this run's completed agent steps, by step name. */
 async function previousOutputs(
   db: SqlDatabase,
   pipelineRunId: string,
 ): Promise<Partial<Record<AgentStepName, unknown>>> {
+  const sources = await runSources(db, pipelineRunId);
+  const runIds = [...new Set([pipelineRunId, ...sources.values()])];
   const { results } = await db
-    .prepare("SELECT agent, output_json FROM agent_output WHERE pipeline_run_id = ?")
-    .bind(pipelineRunId)
-    .all<{ agent: string; output_json: string }>();
+    .prepare(
+      `SELECT agent, output_json, pipeline_run_id FROM agent_output
+       WHERE pipeline_run_id IN (SELECT value FROM json_each(?))`,
+    )
+    .bind(JSON.stringify(runIds))
+    .all<{ agent: string; output_json: string; pipeline_run_id: string }>();
   const outputs: Partial<Record<AgentStepName, unknown>> = {};
   for (const row of results) {
     const step = AGENT_STEP_OF[row.agent];
-    if (step) {
+    if (step && standsFor(sources, pipelineRunId, step, row.pipeline_run_id)) {
       // Each step's output is parsed with its own schema where it is read (`packages/scoring`).
       const output: unknown = JSON.parse(row.output_json);
       outputs[step] = output;
@@ -117,14 +166,13 @@ async function previousOutputs(
   return outputs;
 }
 
-async function isComplete(db: SqlDatabase, pipelineRunId: string, step: string): Promise<boolean> {
-  const row = await db
-    .prepare(
-      "SELECT status FROM pipeline_step WHERE pipeline_run_id = ? AND step_name = ? AND status = 'complete'",
-    )
-    .bind(pipelineRunId, step)
-    .first<{ status: string }>();
-  return row !== null;
+/** True when this run completed the step, or reuses it from an earlier run (ADR 0166). */
+async function isComplete(
+  db: SqlDatabase,
+  pipelineRunId: string,
+  step: PipelineStepName,
+): Promise<boolean> {
+  return (await runSources(db, pipelineRunId)).has(step);
 }
 
 function completeStepStatement(
@@ -320,16 +368,20 @@ async function previousEvidence(
   db: SqlDatabase,
   pipelineRunId: string,
 ): Promise<Partial<Record<AgentStepName, Evidence[]>>> {
+  const sources = await runSources(db, pipelineRunId);
+  const runIds = [...new Set([pipelineRunId, ...sources.values()])];
   const { results } = await db
     .prepare(
-      `SELECT a.agent, e.field, e.kind, e.quote, e.publication_id, e.url, e.note, e.retrieved_at
+      `SELECT a.agent, a.pipeline_run_id, e.field, e.kind, e.quote, e.publication_id, e.url,
+              e.note, e.retrieved_at
        FROM evidence e JOIN agent_output a ON a.id = e.agent_output_id
-       WHERE a.pipeline_run_id = ?
+       WHERE a.pipeline_run_id IN (SELECT value FROM json_each(?))
        ORDER BY e.rowid`,
     )
-    .bind(pipelineRunId)
+    .bind(JSON.stringify(runIds))
     .all<{
       agent: string;
+      pipeline_run_id: string;
       field: string;
       kind: string;
       quote: string | null;
@@ -352,7 +404,7 @@ async function previousEvidence(
     });
     // Stored evidence was checked against its contract when it was written; an item that no
     // longer parses supports nothing.
-    if (step && item.success) {
+    if (step && item.success && standsFor(sources, pipelineRunId, step, row.pipeline_run_id)) {
       (evidence[step] ??= []).push(item.data);
     }
   }

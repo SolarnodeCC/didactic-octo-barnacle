@@ -2,6 +2,7 @@ import {
   CreateDecisionRequestSchema,
   CreateScoreReviewRequestSchema,
   HideOpportunityRequestSchema,
+  RerunCandidateRequestSchema,
   UnhideOpportunityRequestSchema,
   type DecisionStatus,
   type UserRole,
@@ -117,6 +118,37 @@ export async function submitVisibility(
   );
   if (result.Ok) return { Ok: true };
   // A 404 here means the role changed: admin paths answer 404 to other roles.
+  if (result.Status === 404) {
+    return { Ok: false, Message: "Your role cannot do this, or your session changed. Reload." };
+  }
+  return failure(result.Status, result.Message, result.Message);
+}
+
+/**
+ * An admin runs a candidate again (REQ-ADM-002, ADR 0166). An incomplete run continues from its
+ * first failed step; a complete one starts from the first step only when `fromStart` is set.
+ * The API's message says why it refused: a run in progress, or the day's budget spent.
+ */
+export async function submitRerun(
+  candidateId: string,
+  fromStart: boolean,
+  reason: string,
+  fetcher: typeof fetch = fetch,
+): Promise<WriteOutcome> {
+  const request = RerunCandidateRequestSchema.safeParse({
+    ...(fromStart ? { FromStart: true } : {}),
+    Reason: trimmed(reason),
+  });
+  if (!request.success) {
+    return { Ok: false, Message: `Keep the reason to ${NOTE_MAX} characters.` };
+  }
+  const result = await callApi(
+    `/admin/candidates/${encodeURIComponent(candidateId)}/rerun`,
+    "POST",
+    request.data,
+    fetcher,
+  );
+  if (result.Ok) return { Ok: true };
   if (result.Status === 404) {
     return { Ok: false, Message: "Your role cannot do this, or your session changed. Reload." };
   }

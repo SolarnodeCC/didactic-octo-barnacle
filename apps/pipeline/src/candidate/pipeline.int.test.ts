@@ -390,6 +390,79 @@ describe("REQ-PROC-007: the candidate pipeline with stub steps", () => {
     expect(h.Workflows[0]?.Steps).not.toContain("startup_generator");
   });
 
+  it("REQ-ADM-002: AC1 an admin rerun is a new run that reuses the completed steps and repeats only the failed ones", async () => {
+    let down = true;
+    const flaky: AgentStep = {
+      ...stubStep("competition"),
+      run: (input) =>
+        down
+          ? Promise.reject(new Error("the competition agent is not available"))
+          : stubStep("competition").run(input),
+    };
+    const h = setup({ competition: flaky });
+    await handleCandidateRun(h.Deps, candidateRunEnvelope(CANDIDATE));
+    down = false;
+    // The rerun as the admin API stores it (ADR 0166).
+    h.Database.Raw.prepare(
+      `INSERT INTO pipeline_run (id, candidate_id, status, started_at, rerun_of, reuse_completed)
+       VALUES ('pr_rerun', ?, 'running', ?, ?, 1)`,
+    ).run(CANDIDATE, NOW, `pr_${CANDIDATE}`);
+    await h.Deps.Candidate?.Workflow.create({
+      id: "pr_rerun",
+      params: { PipelineRunId: "pr_rerun" },
+    });
+
+    expect(rows(h, "SELECT agent, pipeline_run_id FROM agent_output ORDER BY agent")).toEqual([
+      { agent: "Competition", pipeline_run_id: "pr_rerun" },
+      { agent: "MarketAnalysis", pipeline_run_id: `pr_${CANDIDATE}` },
+      { agent: "ProblemDiscovery", pipeline_run_id: `pr_${CANDIDATE}` },
+      { agent: "Relevance", pipeline_run_id: `pr_${CANDIDATE}` },
+      { agent: "ResearchAnalyst", pipeline_run_id: `pr_${CANDIDATE}` },
+      { agent: "StartupGenerator", pipeline_run_id: "pr_rerun" },
+    ]);
+    expect(
+      rows(
+        h,
+        "SELECT step_name FROM pipeline_step WHERE pipeline_run_id = 'pr_rerun' AND status = 'complete' ORDER BY step_name",
+      ),
+    ).toEqual([
+      { step_name: "competition" },
+      { step_name: "scoring" },
+      { step_name: "startup_generator" },
+    ]);
+    // AC3: the earlier run and its failed step stay in the history.
+    expect(
+      rows(
+        h,
+        "SELECT status FROM pipeline_step WHERE pipeline_run_id = ? AND step_name = 'competition'",
+        `pr_${CANDIDATE}`,
+      ),
+    ).toEqual([{ status: "failed" }]);
+    expect(rows(h, "SELECT pipeline_status FROM opportunity")).toEqual([
+      { pipeline_status: "complete" },
+    ]);
+    expect(h.Count("score")).toBe(1);
+  });
+
+  it("REQ-ADM-002: AC2, AC3 a rerun from the start repeats every step and keeps the earlier outputs and score", async () => {
+    const h = setup();
+    await handleCandidateRun(h.Deps, candidateRunEnvelope(CANDIDATE));
+    h.Clock.Now = "2026-11-24T10:00:00.000Z";
+    h.Database.Raw.prepare(
+      `INSERT INTO pipeline_run (id, candidate_id, status, started_at, rerun_of, reuse_completed)
+       VALUES ('pr_fresh', ?, 'running', ?, ?, 0)`,
+    ).run(CANDIDATE, h.Clock.Now, `pr_${CANDIDATE}`);
+    await h.Deps.Candidate?.Workflow.create({
+      id: "pr_fresh",
+      params: { PipelineRunId: "pr_fresh" },
+    });
+    expect(h.Count("agent_output")).toBe(12);
+    expect(h.Count("score")).toBe(2);
+    const [opportunity] = rows(h, "SELECT current_score_id FROM opportunity");
+    const [latest] = rows(h, "SELECT id FROM score ORDER BY created_at DESC, rowid DESC LIMIT 1");
+    expect(opportunity?.current_score_id).toBe(latest?.id);
+  });
+
   it("REQ-PROC-007: AC1 an output that breaks its contract is not stored", async () => {
     const broken: AgentStep = {
       ...stubStep("market_analysis"),

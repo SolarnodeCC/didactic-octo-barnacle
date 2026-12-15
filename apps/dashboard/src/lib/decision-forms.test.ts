@@ -4,6 +4,7 @@ import {
   isAdmin,
   submitDecision,
   submitReview,
+  submitRerun,
   submitVisibility,
 } from "./decision-forms";
 
@@ -148,5 +149,32 @@ describe("REQ-ADM-001: hide and unhide form", () => {
       Ok: false,
       Message: "Your role cannot do this, or your session changed. Reload.",
     });
+  });
+});
+
+describe("REQ-ADM-002: rerun form", () => {
+  it("REQ-ADM-002 AC1, AC2: continues a failed run, or starts a complete one from the first step", async () => {
+    const failed = fakeFetch(Response.json({ CandidateId: "c 1" }, { status: 202 }));
+    expect(await submitRerun("c 1", false, "  Prompt fixed. ", failed.fetcher)).toEqual({
+      Ok: true,
+    });
+    expect(failed.calls[1]).toEqual({
+      url: "/admin/candidates/c%201/rerun",
+      body: { Reason: "Prompt fixed." },
+    });
+    const complete = fakeFetch(Response.json({ CandidateId: "c_1" }, { status: 202 }));
+    await submitRerun("c_1", true, "", complete.fetcher);
+    expect(complete.calls[1]).toEqual({
+      url: "/admin/candidates/c_1/rerun",
+      body: { FromStart: true },
+    });
+  });
+
+  it("REQ-ADM-002 AC4: shows the API's reason when the day's budget is spent", async () => {
+    const message = "The daily model budget is reached. Try again tomorrow.";
+    const { fetcher } = fakeFetch(
+      Response.json({ Error: { Code: "unavailable", Message: message } }, { status: 503 }),
+    );
+    expect(await submitRerun("c_1", false, "", fetcher)).toEqual({ Ok: false, Message: message });
   });
 });

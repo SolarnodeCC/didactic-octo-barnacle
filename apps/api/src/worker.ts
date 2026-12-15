@@ -5,6 +5,7 @@ import { authConfig, type AuthVars } from "./auth/config.js";
 import { AuthLimiter } from "./auth/limiter-object.js";
 import { type RateLimiter } from "./auth/limits.js";
 import { resendMailer } from "./auth/mail.js";
+import { type CandidateRuns } from "./auth/deps.js";
 import { handleAuth, isAuthPath, type AuthDeps } from "./auth/routes.js";
 import { handleDataRequest, isDataPath, type DataDeps } from "./data/routes.js";
 import { createSearchPort } from "./data/search-port.js";
@@ -30,6 +31,10 @@ export type Env = AuthVars & {
   AI?: CallModelDeps["Ai"];
   /** The publication vectors, read by search only. */
   PUBLICATION_VECTORS?: VectorIndex;
+  /** The candidate Workflow of the pipeline Worker, for admin reruns (ADR 0166). */
+  CANDIDATE_WORKFLOW?: {
+    create(options: { id: string; params: { PipelineRunId: string } }): Promise<unknown>;
+  };
 };
 
 type ExecutionContextLike = { waitUntil(task: Promise<unknown>): void };
@@ -52,6 +57,17 @@ export function authDeps(env: Env, ctx: ExecutionContextLike, request: Request):
     NewId: () => crypto.randomUUID(),
     Defer: (task) => ctx.waitUntil(task),
     Log: (event, fields) => console.log(JSON.stringify({ Event: event, ...fields })),
+    Runs: candidateRuns(env),
+  };
+}
+
+function candidateRuns(env: Env): CandidateRuns | null {
+  const workflow = env.CANDIDATE_WORKFLOW;
+  if (workflow === undefined) return null;
+  return {
+    start: async (pipelineRunId) => {
+      await workflow.create({ id: pipelineRunId, params: { PipelineRunId: pipelineRunId } });
+    },
   };
 }
 

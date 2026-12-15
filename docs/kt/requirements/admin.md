@@ -32,7 +32,7 @@ An admin can rerun a failed or incomplete candidate. This is optional: failed ca
 
 - Phase: 4
 - Priority: must
-- Status: planned
+- Status: in-progress
 - Source: Readiness assessment; runbook "A model provider is down"
 - Depends on: REQ-API-005, REQ-AGENT-007
 - Acceptance criteria:
