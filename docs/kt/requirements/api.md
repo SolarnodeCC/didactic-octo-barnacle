@@ -15,7 +15,7 @@ The API returns scored opportunities with sorting, filtering, and pagination.
 
 - Phase: 4
 - Priority: must
-- Status: planned
+- Status: in-progress
 - Source: REQ-DASH-002
 - Acceptance criteria:
   1. The list supports the sort order and filters of REQ-DASH-002.
@@ -30,7 +30,7 @@ The API returns one opportunity with everything it was built from.
 
 - Phase: 4
 - Priority: must
-- Status: planned
+- Status: in-progress
 - Source: overview principle Reliability
 - Acceptance criteria:
   1. The response holds the category values and their explanation (REQ-SCORE-004), every agent output with its model and prompt version, and the source publication (one per opportunity, ADR 0015) with the related publications used as context.
@@ -58,7 +58,7 @@ The API accepts reviews of scores. With opportunity status (REQ-DASH-004), it is
 
 - Phase: 4
 - Priority: should
-- Status: planned
+- Status: in-progress
 - Source: REQ-SCORE-007
 - Depends on: REQ-API-001, REQ-API-002, REQ-SCORE-007, REQ-NFR-012
 - Acceptance criteria:

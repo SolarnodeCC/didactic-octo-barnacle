@@ -24,7 +24,8 @@ export type ErrorCode =
   | "conflict"
   | "rate_limited"
   | "gone"
-  | "method_not_allowed";
+  | "method_not_allowed"
+  | "internal_error";
 
 export const STATUS: Record<ErrorCode, number> = {
   unauthorized: 401,
@@ -35,6 +36,7 @@ export const STATUS: Record<ErrorCode, number> = {
   rate_limited: 429,
   gone: 410,
   method_not_allowed: 405,
+  internal_error: 500,
 };
 
 export function json(body: unknown, status = 200, cookies: string[] = []): Response {

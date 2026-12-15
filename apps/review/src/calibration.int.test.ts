@@ -274,8 +274,9 @@ describe("REQ-SCORE-006: the blind calibration ranking in the review tool", () =
     const scans = recorded.Sql.filter((sql) => /^\s*(SELECT|WITH)/u.test(sql)).flatMap((sql) =>
       queryPlan(fixture.Raw, sql).filter((line) => FULL_SCAN.test(line)),
     );
-    // Only three full reads remain, each by design: the draw reads every opportunity to sample
-    // at random, the open-set check reads the few calibration sets, and `n` is the score CTE.
-    expect(new Set(scans)).toEqual(new Set(["SCAN calibration_set", "SCAN o", "SCAN n"]));
+    // Only two full reads remain, each by design: the open-set check reads the few calibration
+    // sets, and `n` is the score CTE. The draw reads opportunities through
+    // `opportunity_status_score_idx` (migration 0028).
+    expect(new Set(scans)).toEqual(new Set(["SCAN calibration_set", "SCAN n"]));
   });
 });

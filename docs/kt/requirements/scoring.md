@@ -100,7 +100,7 @@ An analyst can confirm or dispute the score of an opportunity. The review is sto
 
 - Phase: 4
 - Priority: should
-- Status: planned
+- Status: in-progress
 - Source: KT review of a comparable internal governance platform (indicative versus reviewed scores) and ADR 0007
 - Depends on: REQ-SCORE-004, REQ-NFR-012
 - Acceptance criteria:

@@ -3,6 +3,7 @@ import { DEFAULT_AUTH_CONFIG, type AuthConfig } from "../auth/config.js";
 import { countHit, isOver, type CounterStorage, type RateLimiter } from "../auth/limits.js";
 import { type MailMessage } from "../auth/mail.js";
 import { handleAuth, type AuthDeps } from "../auth/routes.js";
+import { handleDataRequest, isDataPath } from "../data/routes.js";
 
 /**
  * A test bench for the auth routes: the real migrations on SQLite in memory, a clock the test
@@ -122,10 +123,10 @@ export function bench(config: Partial<AuthConfig> = {}) {
         payload = JSON.stringify(body);
       }
       for (const [name, value] of Object.entries(options.Headers ?? {})) headers.set(name, value);
-      const response = await handleAuth(
-        new Request(`${SITE}${path}`, { method, headers, body: payload }),
-        deps,
-      );
+      const request = new Request(`${SITE}${path}`, { method, headers, body: payload });
+      const response = isDataPath(path)
+        ? await handleDataRequest(request, deps)
+        : await handleAuth(request, deps);
       store(response.headers);
       const text = await response.text();
       let parsed: unknown = null;
