@@ -711,14 +711,44 @@ export function isAuthPath(path: string): boolean {
   return path.startsWith("/auth/") || path.startsWith("/admin/") || path === "/admin";
 }
 
+function matchesPath(pattern: string, path: string): boolean {
+  return (
+    pattern === path ||
+    new RegExp(`^${pattern.replace(/:id/u, "[A-Za-z0-9_-]{1,100}")}$`, "u").test(path)
+  );
+}
+
+/**
+ * A request that no `AUTH_ROUTES` entry lists reaches no handler (REQ-ADM-004 AC1): an admin
+ * path still answers 401 without a session and 404 to other roles, so it reveals nothing.
+ */
+async function unlisted(
+  request: Request,
+  known: boolean,
+  isAdminPath: boolean,
+  deps: AuthDeps,
+): Promise<Response> {
+  if (isAdminPath) {
+    const principal = await authenticate(request, { ...deps });
+    if (principal === null) return fail("unauthorized", "sign in first");
+    if (principal.Kind !== "user" || principal.Role !== "admin") {
+      return fail("not_found", "no such route");
+    }
+  }
+  return known
+    ? fail("method_not_allowed", "this method is not allowed here")
+    : fail("not_found", "no such route");
+}
+
 export async function handleAuth(request: Request, deps: AuthDeps): Promise<Response> {
   const path = new URL(request.url).pathname.replace(/\/+$/u, "");
   const method = request.method;
-  const known = AUTH_ROUTES.some(
-    (route) =>
-      route.Path === path ||
-      new RegExp(`^${route.Path.replace(/:id/u, "[A-Za-z0-9_-]{1,100}")}$`, "u").test(path),
+  const known = AUTH_ROUTES.some((entry) => matchesPath(entry.Path, path));
+  const route = AUTH_ROUTES.find(
+    (entry) => entry.Method === method && matchesPath(entry.Path, path),
   );
+  const isAdminPath = path === "/admin" || path.startsWith("/admin/");
+  if (route === undefined) return unlisted(request, known, isAdminPath, deps);
 
   if (path === "/auth/csrf" && method === "GET") {
     const existing = readCookie(request, CSRF_COOKIE);
@@ -751,20 +781,18 @@ export async function handleAuth(request: Request, deps: AuthDeps): Promise<Resp
     return continuePost(request, body, deps);
   }
 
+  // The fixture decides who may call the route (REQ-ADM-004, REQ-NFR-012 AC4).
   const principal = await authenticate(request, { ...deps });
-  const isAdminPath = path === "/admin" || path.startsWith("/admin/");
-  if (principal === null) {
-    return known || isAdminPath
-      ? fail("unauthorized", "sign in first")
-      : fail("not_found", "no such route");
-  }
-
-  if (isAdminPath) {
+  if (principal === null) return fail("unauthorized", "sign in first");
+  if (route.Access === "admin") {
     // A non-admin learns nothing about admin paths (api routes, error codes).
     if (principal.Kind !== "user" || principal.Role !== "admin") {
       return fail("not_found", "no such route");
     }
     return admin(request, path, body, principal, deps);
+  }
+  if (route.Access === "user" && principal.Kind !== "user") {
+    return fail("forbidden", "create your account first");
   }
 
   if (path === "/auth/me" && method === "GET") {
