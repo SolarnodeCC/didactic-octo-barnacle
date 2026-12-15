@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { FakeBucket } from "./test/fake-bucket.js";
 import { FakeQueue } from "./test/fake-queue.js";
 import { makeWork } from "./test/harness.js";
+import { type OpenAlexWork } from "./collectors/openalex/types.js";
 import { createTestDatabase, type TestDatabase } from "./test/sqlite-d1.js";
 import worker, { CandidateWorkflow, type Env } from "./worker.js";
 import { candidateRunEnvelope } from "./queue/deps.js";
@@ -20,6 +21,15 @@ let database: TestDatabase;
 let queue: FakeQueue;
 let documentQueue: FakeQueue;
 let logs: string[];
+
+/**
+ * A work published a week before today. The Worker runs on the real clock, and a run skips
+ * works older than its earliest date, so a fixed fixture date would fall out of scope in time.
+ */
+function recentWork(n: number): OpenAlexWork {
+  const day = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+  return { ...makeWork(n), publication_date: day };
+}
 
 function makeEnv(overrides: Partial<Env> = {}): Env {
   return {
@@ -86,7 +96,7 @@ describe("REQ-NFR-002: collector Worker entry", () => {
   });
 
   it("REQ-DATA-001: the OpenAlex cron fetches with the API key and the queue handler stores the works", async () => {
-    const fetchStub = stubOpenAlex([makeWork(1), makeWork(2)]);
+    const fetchStub = stubOpenAlex([recentWork(1), recentWork(2)]);
     const env = makeEnv();
 
     await worker.scheduled({ cron: OPENALEX_CRON }, env);
@@ -105,7 +115,7 @@ describe("REQ-NFR-002: collector Worker entry", () => {
   });
 
   it("REQ-NFR-016: without the erasure key the page is dead-lettered, the run fails, and nothing is stored", async () => {
-    stubOpenAlex([makeWork(1)]);
+    stubOpenAlex([recentWork(1)]);
     const env = makeEnv({ ERASURE_HASH_KEY: undefined });
 
     await worker.scheduled({ cron: OPENALEX_CRON }, env);
