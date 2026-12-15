@@ -8,6 +8,7 @@ import {
   StartupGeneratorOutputSchema,
 } from "@roi/models";
 import { type ReactNode } from "react";
+import { DecisionForm, ScoreReviewForm } from "./decision-forms";
 import {
   CATEGORY_KEYS,
   CATEGORY_LABEL,
@@ -68,7 +69,13 @@ function asText(value: unknown): string {
   return JSON.stringify(value) ?? "—";
 }
 
-export function OpportunityDetailBody({ detail }: { detail: OpportunityDetailView }) {
+export function OpportunityDetailBody({
+  detail,
+  canAct,
+}: {
+  detail: OpportunityDetailView;
+  canAct: boolean;
+}) {
   const concept = StartupGeneratorOutputSchema.safeParse(outputOf(detail, "startup_generator"));
   const market = MarketAnalysisOutputSchema.safeParse(outputOf(detail, "market_analysis"));
   const competition = CompetitionOutputSchema.safeParse(outputOf(detail, "competition"));
@@ -244,6 +251,9 @@ export function OpportunityDetailBody({ detail }: { detail: OpportunityDetailVie
 
       <Section id="review" title="Score review">
         <p>State: {REVIEW_LABEL[detail.Review.State]}</p>
+        {canAct && detail.ScoreId !== null ? (
+          <ScoreReviewForm opportunityId={detail.Id} scoreId={detail.ScoreId} />
+        ) : null}
         <History
           entries={detail.Review.History.map((entry) => ({
             Id: entry.Id,
@@ -257,6 +267,7 @@ export function OpportunityDetailBody({ detail }: { detail: OpportunityDetailVie
 
       <Section id="decision" title="Decision">
         <p>Status: {DECISION_LABEL[detail.Decision.Status]}</p>
+        {canAct ? <DecisionForm opportunityId={detail.Id} /> : null}
         <History
           entries={detail.Decision.History.map((entry) => ({
             Id: entry.Id,

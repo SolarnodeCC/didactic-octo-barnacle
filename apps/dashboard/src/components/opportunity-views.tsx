@@ -1,5 +1,6 @@
 import { type OpportunityDetailView, type OpportunityListItem } from "@roi/models";
 import { type ApiRead } from "../lib/data";
+import { canWrite } from "../lib/decision-forms";
 import { type ListFilters, isSearch, pageHref } from "../lib/list-query";
 import { type SignedInUser } from "../lib/me";
 import { OpportunityDetailBody } from "./detail";
@@ -124,7 +125,7 @@ export function OpportunityDetailView({
             </>
           ) : null}
         </p>
-        <OpportunityDetailBody detail={detail} />
+        <OpportunityDetailBody detail={detail} canAct={canWrite(me.User.Role)} />
       </Page>
     </SignedInShell>
   );

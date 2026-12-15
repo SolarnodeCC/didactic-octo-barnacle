@@ -189,3 +189,40 @@ describe("REQ-DASH-001: the opportunity detail page", () => {
     expect(html).not.toContain("/brief");
   });
 });
+
+const VIEWER: SignedInUser = { ...ME, User: { ...ME.User, Role: "viewer" } };
+
+describe("REQ-SCORE-007, REQ-DASH-004: the review and decision forms", () => {
+  it("REQ-SCORE-007 AC6, REQ-DASH-004 AC1: an analyst gets both forms, labelled and accessible", async () => {
+    const { document, violations } = await checkAccessibility(
+      page(<OpportunityDetailView me={ME} detail={exampleDetail()} />),
+    );
+    expect(violations).toEqual([]);
+    const review = document.querySelector("section[aria-labelledby=review] form");
+    expect(review?.querySelectorAll("input[name=review-state]")).toHaveLength(2);
+    expect(review?.querySelector("textarea#review-reason")?.getAttribute("maxlength")).toBe("500");
+    const decision = document.querySelector("section[aria-labelledby=decision] form");
+    expect(
+      [...(decision?.querySelectorAll("#decision-status option") ?? [])].map((o) => o.textContent),
+    ).toEqual(["Pursued", "Parked", "Rejected"]);
+  });
+
+  it("REQ-SCORE-007 AC6, REQ-DASH-004 AC1, REQ-NFR-012: a viewer sees the panels but no form", async () => {
+    const { document } = await checkAccessibility(
+      page(<OpportunityDetailView me={VIEWER} detail={exampleDetail()} />),
+    );
+    expect(document.querySelectorAll("form textarea, form select")).toHaveLength(0);
+    expect(document.body.textContent).toContain("State: Disputed");
+    expect(document.body.textContent).toContain("Status: Undecided");
+  });
+
+  it("REQ-SCORE-007 AC1: an opportunity without a score has no review form", async () => {
+    const detail = exampleDetail();
+    detail.ScoreId = null;
+    const { document } = await checkAccessibility(
+      page(<OpportunityDetailView me={ME} detail={detail} />),
+    );
+    expect(document.querySelector("#review-reason")).toBeNull();
+    expect(document.querySelector("#decision-status")).not.toBeNull();
+  });
+});

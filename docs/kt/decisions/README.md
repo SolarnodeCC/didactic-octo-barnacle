@@ -169,6 +169,7 @@ One decision per file, numbered in order: `NNNN-short-title.md`. A decision is n
 | [0158](0158-data-api-contract-and-error-reference.md) | The data API contract and the error reference | Proposed |
 | [0159](0159-dashboard-foundation-on-workers.md) | The dashboard foundation on Workers: versions, a nonce policy, and the Worker edge | Proposed |
 | [0160](0160-dashboard-opportunity-list-and-detail.md) | The dashboard's opportunity list and detail read the data API on the server | Proposed |
+| [0161](0161-dashboard-review-and-decision-forms.md) | The detail page writes score reviews and decisions from the browser | Proposed |
 
 ## When an ADR is needed
 
