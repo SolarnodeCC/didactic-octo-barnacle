@@ -6,7 +6,8 @@
   "bin": {
     "roi-bootstrap": "./dist/bootstrap-cli.js",
     "roi-measure": "./dist/measure-cli.js",
-    "roi-release-plan": "./dist/release/plan-cli.js"
+    "roi-release-plan": "./dist/release/plan-cli.js",
+    "roi-restore-drill": "./dist/restore-drill-cli.js"
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
@@ -18,7 +19,8 @@
     "bootstrap": "node ./dist/bootstrap-cli.js",
     "migrations:list": "node ./dist/list-migrations.js",
     "measure": "node ./dist/measure-cli.js",
-    "release-plan": "node ./dist/release/plan-cli.js"
+    "release-plan": "node ./dist/release/plan-cli.js",
+    "restore-drill": "node ./dist/restore-drill-cli.js"
   },
   "dependencies": {
     "@roi/models": "workspace:*",
