@@ -109,3 +109,20 @@ export function pageHref(filters: ListFilters, cursor: string | null): string {
 export function hasFilters(filters: ListFilters): boolean {
   return query({ ...filters, Cursor: null }, null, false).toString() !== "";
 }
+
+/** The date range of the trends page (REQ-DASH-003 AC3), as months `YYYY-MM`. */
+export type TrendsRange = { From: string | null; To: string | null };
+
+const MONTH = /^\d{4}-(?:0[1-9]|1[0-2])$/u;
+
+export function parseTrendsRange(params: SearchParams): TrendsRange {
+  return { From: single(params, "from", MONTH, 7), To: single(params, "to", MONTH, 7) };
+}
+
+export function apiTrendsPath(range: TrendsRange): string {
+  const query = new URLSearchParams();
+  if (range.From !== null) query.set("from", range.From);
+  if (range.To !== null) query.set("to", range.To);
+  const text = query.toString();
+  return text === "" ? "/api/v1/trends" : `/api/v1/trends?${text}`;
+}

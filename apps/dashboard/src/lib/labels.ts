@@ -84,3 +84,12 @@ export function formatDate(value: string | null): string {
     timeZone: "UTC",
   });
 }
+
+/** A month `YYYY-MM` as "Oct 2026"; the value is a calendar month, so no time zone applies. */
+export function formatMonth(month: string): string {
+  const [year = "", number = "1"] = month.split("-");
+  const name = new Intl.DateTimeFormat("en-GB", { month: "short", timeZone: "UTC" }).format(
+    new Date(Date.UTC(2000, Number(number) - 1, 1)),
+  );
+  return `${name} ${year}`;
+}

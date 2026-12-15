@@ -195,6 +195,10 @@ Migration 0028 is `infrastructure/cloudflare/migrations/0028_score_review.sql` (
 
 Migration 0029 is `infrastructure/cloudflare/migrations/0029_opportunity_decision.sql` (ADR 0156; REQ-DASH-004). It adds `opportunity_decision`: one row per decision, with the organization key, the opportunity, the score that was current then, the user (cleared when the account is deleted), the status (`pursued`, `parked`, or `rejected`), an optional note of at most 500 characters, and the time. Its index serves the status and history per opportunity. It is expand-only.
 
+## Migration 0030: primary topic of a publication
+
+Migration 0030 is `infrastructure/cloudflare/migrations/0030_publication_primary_topic.sql` (ADR 0164; REQ-DASH-003). It adds `publication.primary_topic` (the primary OpenAlex topic, or null), `publication.primary_topic_checked` (0 until the recovery cron has read the stored OpenAlex record), the covering index `publication_published_topic_idx` on `(published_at, retracted, primary_topic)` for the trend counts, and the partial index `publication_topic_unchecked_idx` for the rows still to fill. It is expand-only.
+
 ## Search calls in `model_call`
 
 From ADR 0157, the data API records each search embedding as a `model_call` row with `run_kind` `processing`, `run_id` `api-search-<day>`, and `step_name` `search`. That run ID names no `processing_run` row. Its cost counts toward the day's `budget_day`, and `search_query` stays empty: the query text is never stored. No migration is needed.

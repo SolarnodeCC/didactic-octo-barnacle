@@ -51,6 +51,7 @@ type PublicationRow = {
   language: string | null;
   has_storable_pdf: number;
   title_author_key: string | null;
+  primary_topic: string | null;
 };
 
 type AuthorshipRow = {
@@ -60,7 +61,7 @@ type AuthorshipRow = {
 };
 
 const PUBLICATION_COLUMNS =
-  "id, title, abstract, published_at, doi, arxiv_id, arxiv_version, citation_count, completeness, retracted, topics_json, missing_fields_json, language, has_storable_pdf, title_author_key";
+  "id, title, abstract, published_at, doi, arxiv_id, arxiv_version, citation_count, completeness, retracted, topics_json, missing_fields_json, language, has_storable_pdf, title_author_key, primary_topic";
 
 const PLACEHOLDER_TITLE = "Untitled";
 
@@ -339,6 +340,8 @@ export async function upsertMappedRecord(
     language: pick(existing?.language ?? null, incoming.Language, refresh),
     has_storable_pdf: existing?.has_storable_pdf || incoming.HasStorablePdf ? 1 : 0,
     title_author_key: incomingKey ?? existing?.title_author_key ?? null,
+    // The OpenAlex topic is kept when a later arXiv record, which has none, updates the row.
+    primary_topic: incoming.PrimaryTopic ?? existing?.primary_topic ?? null,
   };
 
   const publicationId = existing?.id ?? `pub_${deps.NewId()}`;
@@ -351,7 +354,7 @@ export async function upsertMappedRecord(
     statements.push(
       db
         .prepare(
-          `INSERT INTO publication (${PUBLICATION_COLUMNS}, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          `INSERT INTO publication (${PUBLICATION_COLUMNS}, primary_topic_checked, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)`,
         )
         .bind(
           publicationId,
@@ -369,6 +372,7 @@ export async function upsertMappedRecord(
           row.language,
           row.has_storable_pdf,
           row.title_author_key,
+          row.primary_topic,
           now,
           now,
         ),
@@ -377,7 +381,7 @@ export async function upsertMappedRecord(
     statements.push(
       db
         .prepare(
-          "UPDATE publication SET title = ?, abstract = ?, published_at = ?, doi = ?, arxiv_id = ?, arxiv_version = ?, citation_count = ?, completeness = ?, retracted = ?, topics_json = ?, missing_fields_json = ?, language = ?, has_storable_pdf = ?, title_author_key = ?, updated_at = ? WHERE id = ?",
+          "UPDATE publication SET title = ?, abstract = ?, published_at = ?, doi = ?, arxiv_id = ?, arxiv_version = ?, citation_count = ?, completeness = ?, retracted = ?, topics_json = ?, missing_fields_json = ?, language = ?, has_storable_pdf = ?, title_author_key = ?, primary_topic = ?, updated_at = ? WHERE id = ?",
         )
         .bind(
           row.title,
@@ -394,6 +398,7 @@ export async function upsertMappedRecord(
           row.language,
           row.has_storable_pdf,
           row.title_author_key,
+          row.primary_topic,
           now,
           publicationId,
         ),

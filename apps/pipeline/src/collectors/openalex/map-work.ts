@@ -100,6 +100,7 @@ export function mapOpenAlexWork(work: OpenAlexWork, fetchedAt: string): MappedOp
       RetractionFlag: Boolean(work.is_retracted),
       Language: work.language ?? null,
       HasStorablePdf: Boolean(pdfUrl && pdfLicense),
+      PrimaryTopic: work.primary_topic?.display_name || work.topics?.[0]?.display_name || null,
     },
     SourceRecord: {
       Source: "openalex",

@@ -31,6 +31,7 @@ describe("REQ-DATA-005: metadata extraction completeness", () => {
       RetractionFlag: false,
       Language: "en",
       HasStorablePdf: false,
+      PrimaryTopic: null,
       CreatedAt: "2026-01-15T12:00:00Z",
       UpdatedAt: "2026-01-15T12:00:00Z",
     });

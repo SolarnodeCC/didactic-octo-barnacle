@@ -17,6 +17,8 @@ export const PublicationSchema = z.object({
   ArxivId: ArxivIdSchema.nullable(),
   ArxivVersion: z.number().int().positive().nullable(),
   Topics: z.array(z.string().min(1)),
+  /** The primary OpenAlex topic, for topic trends (REQ-DASH-003); null without an OpenAlex record. */
+  PrimaryTopic: z.string().min(1).nullable(),
   CitationCount: z.number().int().nonnegative(),
   Completeness: CompletenessSchema,
   MissingFields: z.array(z.string().min(1)),

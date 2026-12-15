@@ -2,10 +2,12 @@ import { describe, expect, it } from "vitest";
 import {
   apiListPath,
   apiMatrixPath,
+  apiTrendsPath,
   hasFilters,
   isSearch,
   pageHref,
   parseFilters,
+  parseTrendsRange,
 } from "./list-query";
 
 describe("REQ-DASH-002: list filters in the URL", () => {
@@ -60,5 +62,17 @@ describe("REQ-DASH-010 AC4: the matrix path", () => {
     const filters = parseFilters({ band: ["High", "Low"], q: "battery", cursor: "abc" });
     expect(apiMatrixPath(filters)).toBe("/api/v1/matrix?band=High%2CLow");
     expect(apiMatrixPath(parseFilters({}))).toBe("/api/v1/matrix");
+  });
+});
+
+describe("REQ-DASH-003: the trends range in the URL", () => {
+  it("REQ-DASH-003 AC3: reads months and drops values the API would refuse", () => {
+    expect(parseTrendsRange({ from: "2026-01", to: ["2026-06", "2026-07"] })).toEqual({
+      From: "2026-01",
+      To: "2026-06",
+    });
+    expect(parseTrendsRange({ from: "2026-13", to: "2026-6" })).toEqual({ From: null, To: null });
+    expect(apiTrendsPath({ From: "2026-01", To: null })).toBe("/api/v1/trends?from=2026-01");
+    expect(apiTrendsPath({ From: null, To: null })).toBe("/api/v1/trends");
   });
 });
