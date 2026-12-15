@@ -1,8 +1,18 @@
+import { readFileSync, readdirSync } from "node:fs";
+
 import { describe, expect, it } from "vitest";
 
 import { DEFAULT_PROCESSING_CONFIG } from "../processing-config.js";
 
-import { affectedEvalSteps, benchmarkModel, planEvals, stepsForPath } from "./eval-plan.js";
+import {
+  VIEW_SCHEMA_FILES,
+  affectedEvalSteps,
+  benchmarkModel,
+  planEvals,
+  stepsForPath,
+} from "./eval-plan.js";
+
+const MODELS_SRC = new URL("../../../../packages/models/src/", import.meta.url);
 
 describe("REQ-TEST-004: the evals a pull request needs (ADR 0143)", () => {
   it("REQ-TEST-004: AC1 a prompt change runs the evals of its step only", () => {
@@ -24,6 +34,42 @@ describe("REQ-TEST-004: the evals a pull request needs (ADR 0143)", () => {
     ]) {
       expect(affectedEvalSteps([path])).toHaveLength(8);
     }
+  });
+
+  it("REQ-TEST-004: AC1 a view schema of the API, the dashboard, or the review tool runs no eval", () => {
+    expect(
+      affectedEvalSteps([
+        "packages/models/src/auth.ts",
+        "packages/models/src/data-api.ts",
+        "packages/models/src/home.ts",
+        "packages/models/src/index.ts",
+        "packages/models/src/rescore.ts",
+      ]),
+    ).toEqual([]);
+    // A file the steps read, or one not listed yet, still runs every step.
+    expect(affectedEvalSteps(["packages/models/src/opportunity.ts"])).toHaveLength(8);
+    expect(affectedEvalSteps(["packages/models/src/new-contract.ts"])).toHaveLength(8);
+    expect(
+      affectedEvalSteps(["packages/models/src/data-api.ts", "packages/models/src/agents.ts"]),
+    ).toHaveLength(8);
+  });
+
+  it("REQ-TEST-004: AC1 no other file of packages/models imports a view schema", () => {
+    const views = new Set(VIEW_SCHEMA_FILES);
+    const offenders: string[] = [];
+    for (const file of readdirSync(MODELS_SRC)) {
+      const name = file.replace(/\.ts$/u, "");
+      if (!file.endsWith(".ts") || file.includes(".test.") || views.has(name)) {
+        continue;
+      }
+      const source = readFileSync(new URL(file, MODELS_SRC), "utf8");
+      for (const match of source.matchAll(/from\s+"\.\/([\w-]+)\.js"/gu)) {
+        if (views.has(match[1] ?? "")) {
+          offenders.push(file + " imports " + (match[1] ?? ""));
+        }
+      }
+    }
+    expect(offenders).toEqual([]);
   });
 
   it("REQ-TEST-004: AC1 a golden-set change runs its step and the steps built on its labels", () => {
