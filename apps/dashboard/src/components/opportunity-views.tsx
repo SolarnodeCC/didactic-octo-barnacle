@@ -31,9 +31,15 @@ export function OpportunitiesView({
         <FilterBar filters={filters} action="/opportunities" />
         {result.Kind === "ok" ? (
           result.Items.length === 0 ? (
-            <EmptyState title="No opportunities match these filters">
-              Clear a filter or widen the publication dates.
-            </EmptyState>
+            searching ? (
+              <EmptyState title="No opportunities match this description">
+                Try other words, or clear a filter.
+              </EmptyState>
+            ) : (
+              <EmptyState title="No opportunities match these filters">
+                Clear a filter or widen the publication dates.
+              </EmptyState>
+            )
           ) : (
             <>
               <p role="status" className="text-sm text-muted">

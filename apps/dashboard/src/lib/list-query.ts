@@ -26,6 +26,8 @@ export type ListFilters = {
   PublishedFrom: string | null;
   PublishedTo: string | null;
   Query: string | null;
+  /** Set when the URL has a query outside 3 to 300 characters; `Query` is then null (REQ-DASH-015 AC3). */
+  QueryInvalid: boolean;
   Cursor: string | null;
 };
 
@@ -56,14 +58,26 @@ export function parseFilters(params: SearchParams): ListFilters {
     DecisionStatus: values(params, "decisionStatus", DECISIONS),
     PublishedFrom: single(params, "publishedFrom", DATE, 10),
     PublishedTo: single(params, "publishedTo", DATE, 10),
-    Query: single(params, "q", ANY, 300),
+    Query: searchQuery(params),
+    QueryInvalid: rawQuery(params).length > 0 && searchQuery(params) === null,
     Cursor: single(params, "cursor", ANY, 500),
   };
 }
 
-/** True when the list is searched by meaning (REQ-API-006): a query of at least 3 characters. */
+function rawQuery(params: SearchParams): string {
+  const raw = params.q;
+  return (Array.isArray(raw) ? raw[0] : raw)?.trim() ?? "";
+}
+
+/** The search query when it has 3 to 300 characters, the bounds of REQ-API-006 AC1. */
+function searchQuery(params: SearchParams): string | null {
+  const query = rawQuery(params);
+  return query.length >= 3 && query.length <= 300 ? query : null;
+}
+
+/** True when the list is searched by meaning (REQ-API-006): a query of 3 to 300 characters. */
 export function isSearch(filters: ListFilters): boolean {
-  return filters.Query !== null && filters.Query.length >= 3;
+  return filters.Query !== null;
 }
 
 function query(filters: ListFilters, cursor: string | null, joined: boolean): URLSearchParams {

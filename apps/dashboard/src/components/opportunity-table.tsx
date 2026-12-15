@@ -14,12 +14,19 @@ export function OpportunityTable({
   items: (OpportunityListItem & { Similarity?: number })[];
   caption: string;
 }) {
+  // Search results carry their similarity, shown as text (REQ-DASH-015 AC1).
+  const similarity = items.some((item) => item.Similarity !== undefined);
   return (
     <div className="overflow-x-auto rounded border border-line bg-white">
       <table className="w-full border-collapse text-left">
         <caption className="sr-only">{caption}</caption>
         <thead className="border-b border-line text-sm text-muted">
           <tr>
+            {similarity ? (
+              <th scope="col" className="px-3 py-2">
+                Similarity
+              </th>
+            ) : null}
             <th scope="col" className="px-3 py-2">
               Score
             </th>
@@ -43,6 +50,11 @@ export function OpportunityTable({
         <tbody>
           {items.map((item) => (
             <tr key={item.Id} className="border-b border-line align-top last:border-b-0">
+              {similarity ? (
+                <td className="px-3 py-3 text-sm whitespace-nowrap">
+                  {item.Similarity === undefined ? "—" : item.Similarity.toFixed(2)}
+                </td>
+              ) : null}
               <td className="px-3 py-3">
                 <ScoreBadge band={item.Band} score={item.Score} />
               </td>

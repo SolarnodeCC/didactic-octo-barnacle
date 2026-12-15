@@ -231,7 +231,7 @@ A user can search opportunities by describing a problem or technology in words.
 
 - Phase: 4
 - Priority: should
-- Status: planned
+- Status: in-progress
 - Source: Readiness assessment; REQ-PROC-003
 - Depends on: REQ-API-006, REQ-DASH-002
 - Acceptance criteria:

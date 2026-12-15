@@ -55,6 +55,25 @@ describe("REQ-DASH-002: list filters in the URL", () => {
     expect(isSearch(filters)).toBe(true);
     expect(apiListPath(filters)).toBe("/api/v1/opportunities/search?band=High&q=focus+time");
   });
+
+  it("REQ-DASH-015 AC3: a query outside 3 to 300 characters is flagged and not sent", () => {
+    for (const q of ["ab", " x ", "y".repeat(301)]) {
+      const filters = parseFilters({ q, band: "High" });
+      expect(filters.QueryInvalid).toBe(true);
+      expect(filters.Query).toBeNull();
+      expect(isSearch(filters)).toBe(false);
+      expect(apiListPath(filters)).toBe("/api/v1/opportunities?band=High");
+    }
+    expect(parseFilters({ q: "y".repeat(300) }).QueryInvalid).toBe(false);
+  });
+
+  it("REQ-DASH-015 AC2: an empty query is the score ranking, with no message", () => {
+    for (const params of [{}, { q: "" }, { q: "   " }]) {
+      const filters = parseFilters(params);
+      expect(filters.QueryInvalid).toBe(false);
+      expect(isSearch(filters)).toBe(false);
+    }
+  });
 });
 
 describe("REQ-DASH-010 AC4: the matrix path", () => {
