@@ -247,7 +247,7 @@ The opportunity detail page shows the evidence level of each element, the readin
 
 - Phase: 4
 - Priority: should
-- Status: planned
+- Status: in-progress
 - Source: ADR 0040 and [evidence levels](../evidence-and-readiness.md)
 - Depends on: REQ-DASH-001, REQ-API-002, REQ-SCORE-008
 - Acceptance criteria:

@@ -2,6 +2,7 @@ import {
   type DecisionFilter,
   type Industry,
   type InputMode,
+  type ReadinessView,
   type ReviewState,
   type ScoreCategories,
 } from "@roi/models";
@@ -56,6 +57,33 @@ export const CATEGORY_LABEL: Readonly<Record<CategoryKey, string>> = {
   CompetitiveGap: "Competitive gap",
   TechnicalFeasibility: "Technical feasibility",
   StrategicRelevance: "Strategic relevance",
+};
+
+/** The five elements of the evidence levels, in the order of the validation brief (ADR 0040). */
+export type EvidenceElement = keyof ReadinessView["Levels"];
+
+export const EVIDENCE_ELEMENTS: readonly EvidenceElement[] = [
+  "Problem",
+  "Customer",
+  "Market",
+  "ReasonToWin",
+  "WhyNow",
+];
+
+export const EVIDENCE_ELEMENT_LABEL: Readonly<Record<EvidenceElement, string>> = {
+  Problem: "Problem",
+  Customer: "Customer",
+  Market: "Market",
+  ReasonToWin: "Reason to win",
+  WhyNow: "Why now",
+};
+
+/** The name of each level, so a level never depends on color (REQ-DASH-016 AC4). */
+export const EVIDENCE_LEVEL_LABEL: Readonly<Record<ReadinessView["Levels"]["Problem"], string>> = {
+  E0: "Absent",
+  E1: "Assumption",
+  E2: "Documentary evidence",
+  E3: "Validated by a person",
 };
 
 /** A date of the API (`YYYY-MM-DD…`) as `14 Dec 2026`, or a dash when there is none. */
