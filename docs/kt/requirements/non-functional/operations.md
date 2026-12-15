@@ -42,7 +42,7 @@ The dashboard and the API meet stated availability and latency targets.
 
 - Phase: 4
 - Priority: should
-- Status: planned
+- Status: in-progress
 - Source: Readiness assessment
 - Depends on: REQ-API-001, REQ-DASH-002
 - Acceptance criteria:

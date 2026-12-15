@@ -3,7 +3,7 @@ title: Phase 4 schema
 owner: "@SolarnodeCC"
 status: draft
 last_reviewed: 2026-12-15
-related: [REQ-NFR-015, REQ-SCORE-003, REQ-ACC-001, REQ-SCORE-007, REQ-DASH-004, REQ-DASH-011, REQ-ADM-001, REQ-ADM-002, REQ-DASH-008, REQ-ADM-003, REQ-NFR-020]
+related: [REQ-NFR-015, REQ-NFR-017, REQ-SCORE-003, REQ-ACC-001, REQ-SCORE-007, REQ-DASH-004, REQ-DASH-011, REQ-ADM-001, REQ-ADM-002, REQ-DASH-008, REQ-ADM-003, REQ-NFR-020]
 ---
 
 # Phase 4 schema
@@ -55,3 +55,7 @@ Migration 0034 is `infrastructure/cloudflare/migrations/0034_rescore_job.sql` (A
 ## Migration 0035: retention
 
 Migration 0035 is `infrastructure/cloudflare/migrations/0035_retention.sql` (ADR 0171; REQ-NFR-015). It adds the table `retention_run` (`id`, `day` unique, `status` `running`, `succeeded`, or `failed`, `started_at`, `ended_at`, `counts_json`, `failures_json`), the table `model_call_day` with the daily totals of model calls older than 12 months (keyed by day, run kind, step, agent, model, call kind, and currency), and indexes on `ingestion_run (started_at)`, `user_session (created_at)`, `sign_in_link (created_at)`, `sign_in_link (invitation_id)`, `audit_event (created_at)`, `invitation (updated_at)`, and `account_webhook_event (received_at)`. It is expand-only.
+
+## Migration 0036: latest output of an agent
+
+Migration 0036 is `infrastructure/cloudflare/migrations/0036_agent_output_candidate_agent_index.sql` (ADR 0172; REQ-NFR-017). It adds the index `agent_output_candidate_agent_idx` on `agent_output (candidate_id, agent, created_at)`, so the opportunity list, its industry filter, and the detail read the latest output of one agent for a candidate by one index lookup. It is expand-only.
