@@ -207,6 +207,10 @@ Migration 0031 is `infrastructure/cloudflare/migrations/0031_admin_action.sql` (
 
 Migration 0032 is `infrastructure/cloudflare/migrations/0032_pipeline_run_rerun.sql` (ADR 0166; REQ-ADM-002). It adds `pipeline_run.rerun_of`, the run an admin rerun follows, and `reuse_completed`, which is 1 when the rerun reuses the steps completed in that chain and 0 for a rerun from the first step. Existing runs get null and 0. It is expand-only.
 
+## Migration 0033: agent output index
+
+Migration 0033 is `infrastructure/cloudflare/migrations/0033_agent_output_created_index.sql` (ADR 0168; REQ-DASH-008). It adds the index `agent_output_created_idx` on `agent_output (created_at)`, so the usage view reads the repair share of a range of days without scanning the table. It is expand-only.
+
 ## Search calls in `model_call`
 
 From ADR 0157, the data API records each search embedding as a `model_call` row with `run_kind` `processing`, `run_id` `api-search-<day>`, and `step_name` `search`. That run ID names no `processing_run` row. Its cost counts toward the day's `budget_day`, and `search_query` stays empty: the query text is never stored. No migration is needed.

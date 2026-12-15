@@ -470,6 +470,19 @@ export {
   type TrendsResponse,
 } from "./trends.js";
 export {
+  USAGE_DEFAULT_DAYS,
+  USAGE_MAX_DAYS,
+  UsageQuerySchema,
+  UsageResponseSchema,
+  UsageTotalsSchema,
+  daySpan,
+  daysBetween,
+  shiftDay,
+  type UsageQuery,
+  type UsageResponse,
+  type UsageTotals,
+} from "./usage.js";
+export {
   RerunCandidateRequestSchema,
   RerunCandidateResponseSchema,
   stepSources,

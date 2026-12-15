@@ -176,6 +176,7 @@ One decision per file, numbered in order: `NNNN-short-title.md`. A decision is n
 | [0165](0165-admin-hide-and-unhide.md) | Admins hide and unhide an opportunity, recorded in admin_action | Proposed |
 | [0166](0166-admin-rerun-of-a-candidate.md) | An admin rerun is a new pipeline run that reuses the completed steps | Proposed |
 | [0167](0167-role-matrix-gates-dispatch.md) | The role matrix fixture gates dispatch and is checked against the route catalog | Proposed |
+| [0168](0168-usage-and-cost-view.md) | The usage and cost view sums model_call per day, step, and agent for admins | Proposed |
 
 ## When an ADR is needed
 

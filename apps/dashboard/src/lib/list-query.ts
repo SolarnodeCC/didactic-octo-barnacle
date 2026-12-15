@@ -126,3 +126,18 @@ export function apiTrendsPath(range: TrendsRange): string {
   const text = query.toString();
   return text === "" ? "/api/v1/trends" : `/api/v1/trends?${text}`;
 }
+
+/** The date range of the usage page (REQ-DASH-008); days the API would refuse are dropped. */
+export type UsageRange = { From: string | null; To: string | null };
+
+export function parseUsageRange(params: SearchParams): UsageRange {
+  return { From: single(params, "from", DATE, 10), To: single(params, "to", DATE, 10) };
+}
+
+export function apiUsagePath(range: UsageRange): string {
+  const query = new URLSearchParams();
+  if (range.From !== null) query.set("from", range.From);
+  if (range.To !== null) query.set("to", range.To);
+  const text = query.toString();
+  return text === "" ? "/admin/usage" : `/admin/usage?${text}`;
+}

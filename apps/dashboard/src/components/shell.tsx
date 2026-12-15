@@ -37,7 +37,7 @@ export function SignedInShell({
   children,
 }: {
   me: SignedInUser;
-  current?: "home" | "opportunities" | "matrix" | "trends";
+  current?: "home" | "opportunities" | "matrix" | "trends" | "usage";
   children: ReactNode;
 }) {
   return (
@@ -57,6 +57,11 @@ export function SignedInShell({
             <NavLink href="/trends" active={current === "trends"}>
               Trends
             </NavLink>
+            {me.User.Role === "admin" ? (
+              <NavLink href="/admin/usage" active={current === "usage"}>
+                Usage
+              </NavLink>
+            ) : null}
           </nav>
           <nav aria-label="Account" className="flex items-center gap-4">
             <span className="text-sm text-muted">

@@ -117,7 +117,7 @@ Admins can see how much the platform spends on model calls and where.
 
 - Phase: 4
 - Priority: should
-- Status: planned
+- Status: in-progress
 - Source: KT review of a comparable internal governance platform (token use and cost transparency)
 - Depends on: REQ-NFR-011, REQ-NFR-012
 - Acceptance criteria:
