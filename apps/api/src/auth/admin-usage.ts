@@ -22,29 +22,35 @@ import { type SqlDatabase } from "../sql.js";
 
 type TotalsRow = {
   calls: number;
-  input_tokens: number | null;
-  output_tokens: number | null;
+  tokens_in: number | null;
+  tokens_out: number | null;
   cost: number | null;
   estimated_cost: number | null;
 };
 
 const DAY_SQL = `
 SELECT substr(created_at, 1, 10) AS day,
-       COUNT(*) AS calls, SUM(input_tokens) AS input_tokens, SUM(output_tokens) AS output_tokens,
+       COUNT(*) AS calls,
+       SUM(input_tokens)
+       AS tokens_in, SUM(output_tokens) AS tokens_out,
        SUM(cost_amount) AS cost, SUM(CASE WHEN estimated = 1 THEN cost_amount ELSE 0 END)
        AS estimated_cost
 FROM model_call WHERE created_at >= ? AND created_at < ?
 GROUP BY day`;
 const STEP_SQL = `
 SELECT step_name AS name,
-       COUNT(*) AS calls, SUM(input_tokens) AS input_tokens, SUM(output_tokens) AS output_tokens,
+       COUNT(*) AS calls,
+       SUM(input_tokens)
+       AS tokens_in, SUM(output_tokens) AS tokens_out,
        SUM(cost_amount) AS cost, SUM(CASE WHEN estimated = 1 THEN cost_amount ELSE 0 END)
        AS estimated_cost
 FROM model_call WHERE created_at >= ? AND created_at < ?
 GROUP BY step_name ORDER BY cost DESC, step_name`;
 const AGENT_SQL = `
 SELECT agent AS name,
-       COUNT(*) AS calls, SUM(input_tokens) AS input_tokens, SUM(output_tokens) AS output_tokens,
+       COUNT(*) AS calls,
+       SUM(input_tokens)
+       AS tokens_in, SUM(output_tokens) AS tokens_out,
        SUM(cost_amount) AS cost, SUM(CASE WHEN estimated = 1 THEN cost_amount ELSE 0 END)
        AS estimated_cost,
        SUM(CASE WHEN outcome = 'invalid-output' THEN 1 ELSE 0 END) AS invalid
@@ -68,8 +74,8 @@ export const USAGE_QUERIES = [DAY_SQL, STEP_SQL, AGENT_SQL, REPAIR_SQL, PER_OPPO
 function totals(row: TotalsRow | undefined): UsageTotals {
   return {
     Calls: row?.calls ?? 0,
-    InputTokens: row?.input_tokens ?? 0,
-    OutputTokens: row?.output_tokens ?? 0,
+    InputTokens: row?.tokens_in ?? 0,
+    OutputTokens: row?.tokens_out ?? 0,
     Cost: row?.cost ?? 0,
     EstimatedCost: row?.estimated_cost ?? 0,
   };
