@@ -19,6 +19,9 @@ __pycache__/
 benchmark-out/
 .slice/
 .load/
+# Output of the dashboard's end-to-end tests (ADR 0177).
+test-results/
+playwright-report/
 
 # Corepack shims written into the checkout by `corepack enable --install-directory .`.
 /pnpm

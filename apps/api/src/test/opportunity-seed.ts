@@ -1,4 +1,7 @@
+import { readFileSync } from "node:fs";
+
 import type Database from "better-sqlite3";
+import { parse } from "yaml";
 
 /**
  * Stores scored opportunities as the candidate pipeline does, for the data API tests: a
@@ -165,4 +168,53 @@ export function addScore(
   raw
     .prepare("UPDATE opportunity SET current_score_id = ? WHERE id = ?")
     .run(scoreId, opportunityId);
+}
+
+/** The worked example of the KT documents: every agent output of one opportunity. */
+export const example = parse(
+  readFileSync(
+    new URL("../../../../docs/kt/examples/context-switching-opportunity.yaml", import.meta.url),
+    "utf8",
+  ),
+) as { Agents: Record<string, Record<string, unknown> & { Evidence?: unknown[] }> };
+
+/** Replaces the seeded agent outputs of `id` with the example's six outputs and evidence. */
+export function useExampleOutputs(raw: Database.Database, id: string): void {
+  raw.prepare("DELETE FROM agent_output WHERE candidate_id = ?").run(`cand_${id}`);
+  for (const [agent, section] of Object.entries(example.Agents)) {
+    const { Evidence = [], ...output } = section;
+    const outputId = `ao_${agent}_${id}`;
+    raw
+      .prepare(
+        `INSERT INTO agent_output (id, pipeline_run_id, candidate_id, agent, envelope_json, output_json, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, '2026-12-01T10:00:00.000Z')`,
+      )
+      .run(
+        outputId,
+        `pr_${id}`,
+        `cand_${id}`,
+        agent,
+        JSON.stringify({ Model: "m", PromptVersion: "p", Output: output }),
+        JSON.stringify(output),
+      );
+    Evidence.forEach((item, index) => {
+      const evidence = item as Record<string, string | null>;
+      raw
+        .prepare(
+          `INSERT INTO evidence (id, agent_output_id, field, kind, quote, publication_id, url, note, retrieved_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        )
+        .run(
+          `ev_${outputId}_${index}`,
+          outputId,
+          evidence.Field ?? "",
+          evidence.Kind ?? "none-found",
+          evidence.Quote ?? null,
+          evidence.PublicationId ?? null,
+          evidence.Url ?? null,
+          evidence.Note ?? null,
+          evidence.RetrievedAt ?? null,
+        );
+    });
+  }
 }

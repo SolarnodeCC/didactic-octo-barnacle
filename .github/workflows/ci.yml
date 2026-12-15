@@ -45,3 +45,31 @@ jobs:
       # (ADR 0132).
       - name: Run the toolchain lane
         run: bash ops/ci/toolchain.sh
+
+  # The dashboard's end-to-end tests in a browser (ADR 0177); the commands live in ops/ci/e2e.sh.
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Enable Corepack and pnpm
+        run: |
+          corepack enable
+          corepack prepare pnpm@10.18.2 --activate
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: ".nvmrc"
+          cache: pnpm
+
+      - name: Bind pnpm to Node 24
+        run: |
+          corepack enable
+          node --version
+          pnpm --version
+
+      - name: Run the e2e lane
+        run: bash ops/ci/e2e.sh
