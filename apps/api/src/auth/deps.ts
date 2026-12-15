@@ -3,6 +3,9 @@ import { type AuthConfig } from "./config.js";
 import { type RateLimiter } from "./limits.js";
 import { type Mailer } from "./mail.js";
 
+/** Starts a candidate Workflow instance of the pipeline Worker for a stored pipeline run. */
+export type CandidateRuns = { start(pipelineRunId: string): Promise<void> };
+
 /** What the auth and admin routes need from the Worker; tests pass their own. */
 export type AuthDeps = {
   Db: SqlDatabase;
@@ -19,4 +22,6 @@ export type AuthDeps = {
   /** Runs work after the response (`ctx.waitUntil`), so timing does not reveal an account. */
   Defer: (task: Promise<unknown>) => void;
   Log: (event: string, fields: Record<string, string | number>) => void;
+  /** Null or absent where the candidate Workflow is not bound: reruns answer 503 (ADR 0166). */
+  Runs?: CandidateRuns | null;
 };

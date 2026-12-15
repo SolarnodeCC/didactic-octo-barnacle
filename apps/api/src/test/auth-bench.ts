@@ -47,6 +47,9 @@ export function bench(config: Partial<AuthConfig> = {}) {
   // Every search embeds its query once; a test replaces the replies to script failures.
   let searchAi = new FakeWorkersAi(Array.from({ length: 200 }, () => ({ Kind: "embedding" })));
   let searchOn = true;
+  /** The pipeline runs the rerun route started; `runsDown` makes the start fail. */
+  const startedRuns: string[] = [];
+  let runsDown = false;
   const deps: DataDeps = {
     Db: database.Db,
     Config: { ...DEFAULT_AUTH_CONFIG, BootstrapAdminEmail: OWNER, ...config },
@@ -71,6 +74,13 @@ export function bench(config: Partial<AuthConfig> = {}) {
       logs.push(JSON.stringify({ Event: event, ...fields }));
     },
     Search: null,
+    Runs: {
+      start: (pipelineRunId) => {
+        if (runsDown) return Promise.reject(new Error("the pipeline Worker is not reachable"));
+        startedRuns.push(pipelineRunId);
+        return Promise.resolve();
+      },
+    },
   };
   const searchPort = createSearchPort({
     Db: database.Db,
@@ -204,6 +214,10 @@ export function bench(config: Partial<AuthConfig> = {}) {
 
   return {
     deps,
+    startedRuns,
+    setRunsDown: (down: boolean) => {
+      runsDown = down;
+    },
     raw: database.Raw,
     mails,
     logs,

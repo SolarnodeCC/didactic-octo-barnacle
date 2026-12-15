@@ -174,6 +174,8 @@ One decision per file, numbered in order: `NNNN-short-title.md`. A decision is n
 | [0163](0163-home-summary.md) | Home reads one summary route, and the last visit is the user's previous session | Proposed |
 | [0164](0164-trends-by-primary-topic.md) | Trends count by month of publication and by the stored primary OpenAlex topic | Proposed |
 | [0165](0165-admin-hide-and-unhide.md) | Admins hide and unhide an opportunity, recorded in admin_action | Proposed |
+| [0166](0166-admin-rerun-of-a-candidate.md) | An admin rerun is a new pipeline run that reuses the completed steps | Proposed |
+| [0167](0167-role-matrix-gates-dispatch.md) | The role matrix fixture gates dispatch and is checked against the route catalog | Proposed |
 
 ## When an ADR is needed
 

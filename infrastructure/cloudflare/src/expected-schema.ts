@@ -312,6 +312,8 @@ export const EXPECTED_PHASE2_TABLES: ExpectedTable[] = [
       "ended_at",
       "cost_amount",
       "cost_currency",
+      "rerun_of",
+      "reuse_completed",
     ],
   },
   {

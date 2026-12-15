@@ -75,7 +75,7 @@ Ten work packages over the 51 phase 4 requirements of the [roadmap](../roadmap.m
 ## WP7: Admin operations
 
 - Hide and unhide, rerun a failed candidate (REQ-AGENT-016 AC4 waits for this), rescore under a new score model version, the role matrix of the auth and admin routes, the usage and cost view, and pipeline health.
-- Started on 2026-12-15. Step 1: hide and unhide with the `admin_action` record, the hidden notice for admins, and the form on the detail page ([ADR 0165](../decisions/0165-admin-hide-and-unhide.md)). Open: rerun, rescore, the full role matrix, usage and cost, and pipeline health.
+- Started on 2026-12-15. Step 1: hide and unhide with the `admin_action` record, the hidden notice for admins, and the form on the detail page ([ADR 0165](../decisions/0165-admin-hide-and-unhide.md)). Step 2: an admin rerun of a candidate as a new pipeline run that reuses the completed steps, with the cross-script Workflow binding and the form on the detail page ([ADR 0166](../decisions/0166-admin-rerun-of-a-candidate.md)). Step 3: the role matrix: the fixture gates dispatch, every route is called as each role, and the fixtures match the route catalog ([ADR 0167](../decisions/0167-role-matrix-gates-dispatch.md)). Open: rescore, usage and cost, and pipeline health.
 - **Exit:** an admin hides and reruns an opportunity in staging, and a user without the role is refused.
 
 ## WP8: Privacy and service levels

@@ -285,3 +285,29 @@ describe("REQ-ADM-001: hide and unhide on the detail page", () => {
     expect(document.querySelector("#visibility-reason")).toBeNull();
   });
 });
+
+describe("REQ-ADM-002: rerun on the detail page", () => {
+  it("REQ-ADM-002 AC1, AC2: an admin can continue an incomplete run or rerun a complete one from the start", async () => {
+    const complete = await checkAccessibility(
+      page(<OpportunityDetailView me={ADMIN} detail={exampleDetail()} />),
+    );
+    expect(complete.violations).toEqual([]);
+    const buttons = [
+      ...complete.document.querySelectorAll("section[aria-labelledby=administration] button"),
+    ].map((button) => button.textContent);
+    expect(buttons).toEqual(["Hide opportunity", "Run again from the start"]);
+
+    const detail = exampleDetail();
+    detail.PipelineStatus = "incomplete";
+    const incomplete = await checkAccessibility(
+      page(<OpportunityDetailView me={ADMIN} detail={detail} />),
+    );
+    expect(incomplete.document.querySelector("#rerun-reason")).not.toBeNull();
+    expect(incomplete.document.body.textContent).toContain("Run again");
+
+    const analyst = await checkAccessibility(
+      page(<OpportunityDetailView me={ME} detail={exampleDetail()} />),
+    );
+    expect(analyst.document.querySelector("#rerun-reason")).toBeNull();
+  });
+});

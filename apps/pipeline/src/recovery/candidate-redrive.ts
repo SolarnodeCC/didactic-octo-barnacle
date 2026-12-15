@@ -73,7 +73,10 @@ export async function redriveCandidates(deps: PipelineDeps, day: string): Promis
      FROM redrive r
      JOIN candidate c ON c.id = r.item_id
      JOIN publication p ON p.id = c.publication_id
-     LEFT JOIN pipeline_run pr ON pr.candidate_id = c.id
+     -- The latest run: an admin rerun is a new run of the same candidate (ADR 0166).
+     LEFT JOIN pipeline_run pr ON pr.id = (
+       SELECT id FROM pipeline_run WHERE candidate_id = c.id ORDER BY started_at DESC, id DESC LIMIT 1
+     )
      WHERE r.item_kind = 'candidate' AND r.final = 0
        -- A scored or hidden candidate is done; a retracted one goes no further (REQ-DATA-008).
        AND NOT EXISTS (

@@ -6,6 +6,7 @@ import {
   NOTE_MAX,
   submitDecision,
   submitReview,
+  submitRerun,
   submitVisibility,
   type WriteOutcome,
 } from "../lib/decision-forms";
@@ -191,6 +192,44 @@ export function VisibilityForm({
       ) : null}
       <button type="submit" disabled={phase === "sending"} className={BUTTON}>
         {phase === "sending" ? "Saving…" : hidden ? "Show again" : "Hide opportunity"}
+      </button>
+    </form>
+  );
+}
+
+export function RerunForm({ candidateId, complete }: { candidateId: string; complete: boolean }) {
+  const { phase, message, run } = useWrite();
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const reason = text(event.currentTarget, "rerun-reason");
+    await run(() => submitRerun(candidateId, complete, reason));
+  }
+  return (
+    <form onSubmit={submit} className="space-y-3" noValidate>
+      <div className="space-y-1">
+        <label htmlFor="rerun-reason" className="block font-semibold text-ink">
+          {`Reason for running it again (optional, at most ${NOTE_MAX} characters)`}
+        </label>
+        <textarea
+          id="rerun-reason"
+          name="rerun-reason"
+          rows={2}
+          maxLength={NOTE_MAX}
+          className={FIELD}
+        />
+      </div>
+      <p className="text-sm text-muted">
+        {complete
+          ? "Every step runs again from the first one. The current outputs and score stay until the new run scores it."
+          : "The run continues from the first step that did not complete, and reuses the completed ones."}
+      </p>
+      {phase === "failed" ? (
+        <p role="alert" className="text-ink">
+          {message}
+        </p>
+      ) : null}
+      <button type="submit" disabled={phase === "sending"} className={BUTTON}>
+        {phase === "sending" ? "Starting…" : complete ? "Run again from the start" : "Run again"}
       </button>
     </form>
   );

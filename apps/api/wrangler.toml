@@ -32,6 +32,14 @@ index_name = "roi-publications-local"
 [ai]
 binding = "AI"
 
+# Rerun a candidate (REQ-ADM-002, ADR 0166): the candidate Workflow of the pipeline Worker,
+# bound across scripts, so an admin's rerun starts a new instance there.
+[[workflows]]
+name = "roi-candidate-local"
+binding = "CANDIDATE_WORKFLOW"
+class_name = "CandidateWorkflow"
+script_name = "roi-pipeline"
+
 [[d1_databases]]
 binding = "DB"
 database_name = "roi-local"
@@ -52,6 +60,12 @@ index_name = "roi-publications-preview"
 
 [env.preview.ai]
 binding = "AI"
+
+[[env.preview.workflows]]
+name = "roi-candidate-preview"
+binding = "CANDIDATE_WORKFLOW"
+class_name = "CandidateWorkflow"
+script_name = "roi-pipeline-preview"
 
 [[env.preview.d1_databases]]
 binding = "DB"
