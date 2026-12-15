@@ -1,0 +1,22 @@
+import { type SqlDatabase } from "../sql.js";
+import { type AuthConfig } from "./config.js";
+import { type RateLimiter } from "./limits.js";
+import { type Mailer } from "./mail.js";
+
+/** What the auth and admin routes need from the Worker; tests pass their own. */
+export type AuthDeps = {
+  Db: SqlDatabase;
+  Config: AuthConfig;
+  Limiter: RateLimiter;
+  /** Null when email is not configured: links are then not sent, and that is logged. */
+  Mailer: Mailer | null;
+  /** The signing secret of the Resend webhook (`whsec_…`); null turns the webhook off. */
+  WebhookSecret: string | null;
+  /** The site's origin, for links in emails and the `Origin` check. */
+  SiteOrigin: string;
+  Now: () => number;
+  NewId: () => string;
+  /** Runs work after the response (`ctx.waitUntil`), so timing does not reveal an account. */
+  Defer: (task: Promise<unknown>) => void;
+  Log: (event: string, fields: Record<string, string | number>) => void;
+};

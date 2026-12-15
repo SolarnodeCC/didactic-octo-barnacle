@@ -162,6 +162,7 @@ One decision per file, numbered in order: `NNNN-short-title.md`. A decision is n
 | [0151](0151-scoring-engine-starts-before-the-phase-3-exit.md) | The scoring engine starts before the phase 3 exit, with score model version 1 | Proposed |
 | [0152](0152-score-calibration-method.md) | Score calibration compares a blind owner ranking with one score model version | Proposed |
 | [0153](0153-accounts-core-before-the-hostnames.md) | The accounts core is built in apps/api before the product hostnames are chosen | Proposed |
+| [0154](0154-account-self-service-and-delivery-reports.md) | Account settings, deletion, and Resend delivery reports in the accounts core | Proposed |
 
 ## When an ADR is needed
 

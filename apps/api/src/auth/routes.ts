@@ -5,19 +5,38 @@ import {
   SignInRequestSchema,
   UpdateUserRequestSchema,
   type AuditEventView,
+  type InvitationDelivery,
   type InvitationState,
   type InvitationView,
   type MeResponse,
   type UserRole,
   type UserView,
 } from "@roi/models";
-import { type z } from "zod";
-
-import { type SqlDatabase } from "../sql.js";
+import { deleteMe, listSessions, revokeOtherSessions, updateMe } from "./account.js";
 import { type AuthConfig } from "./config.js";
 import { CSRF_COOKIE, csrfCookie, readCookie } from "./cookies.js";
-import { AUTH_LIMITS, type RateLimiter } from "./limits.js";
-import { invitationMail, signInMail, type Mailer } from "./mail.js";
+import { type AuthDeps } from "./deps.js";
+import {
+  audit,
+  auditTarget,
+  clientIp,
+  CSRF_MAX_AGE_SECONDS,
+  deliver,
+  fail,
+  GENERIC_SIGN_IN,
+  HEADERS,
+  intact,
+  iso,
+  json,
+  LINK_NOT_VALID,
+  linkUrl,
+  parse,
+  readBody,
+  type Body,
+} from "./http.js";
+import { AUTH_LIMITS } from "./limits.js";
+import { invitationMail, signInMail, type MailMessage } from "./mail.js";
+import { handleResendWebhook } from "./resend-webhook.js";
 import { OrgScope } from "./scoped.js";
 import {
   authenticate,
@@ -35,22 +54,9 @@ import { constantTimeEqual, hashToken, newToken } from "./tokens.js";
  * matrix that the tests check (REQ-NFR-012 AC4).
  */
 
-export type AuthDeps = {
-  Db: SqlDatabase;
-  Config: AuthConfig;
-  Limiter: RateLimiter;
-  /** Null when email is not configured: links are then not sent, and that is logged. */
-  Mailer: Mailer | null;
-  /** The site's origin, for links in emails and the `Origin` check. */
-  SiteOrigin: string;
-  Now: () => number;
-  NewId: () => string;
-  /** Runs work after the response (`ctx.waitUntil`), so timing does not reveal an account. */
-  Defer: (task: Promise<unknown>) => void;
-  Log: (event: string, fields: Record<string, string | number>) => void;
-};
+export type { AuthDeps };
 
-export type Access = "public" | "invited" | "user" | "admin";
+export type Access = "public" | "provider" | "invited" | "user" | "admin";
 
 /** The routes of this module and who may call them: the fixture of the role matrix. */
 export const AUTH_ROUTES: readonly { Method: string; Path: string; Access: Access }[] = [
@@ -61,6 +67,11 @@ export const AUTH_ROUTES: readonly { Method: string; Path: string; Access: Acces
   { Method: "POST", Path: "/auth/account", Access: "invited" },
   { Method: "POST", Path: "/auth/sign-out", Access: "invited" },
   { Method: "GET", Path: "/auth/me", Access: "invited" },
+  { Method: "PATCH", Path: "/auth/me", Access: "user" },
+  { Method: "DELETE", Path: "/auth/me", Access: "user" },
+  { Method: "GET", Path: "/auth/me/sessions", Access: "user" },
+  { Method: "POST", Path: "/auth/me/sessions/revoke-others", Access: "user" },
+  { Method: "POST", Path: "/auth/webhooks/resend", Access: "provider" },
   { Method: "GET", Path: "/admin/invitations", Access: "admin" },
   { Method: "POST", Path: "/admin/invitations", Access: "admin" },
   { Method: "POST", Path: "/admin/invitations/:id/resend", Access: "admin" },
@@ -70,158 +81,34 @@ export const AUTH_ROUTES: readonly { Method: string; Path: string; Access: Acces
   { Method: "GET", Path: "/admin/audit", Access: "admin" },
 ];
 
-const HEADERS: Readonly<Record<string, string>> = {
-  "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'",
-  "X-Content-Type-Options": "nosniff",
-  "Referrer-Policy": "no-referrer",
-  "Cache-Control": "no-store",
-};
-
-/** The error codes of [api routes](docs/kt/architecture/api-routes.md#error-codes). */
-type ErrorCode =
-  | "unauthorized"
-  | "forbidden"
-  | "not_found"
-  | "validation_error"
-  | "conflict"
-  | "rate_limited"
-  | "gone"
-  | "method_not_allowed";
-
-const STATUS: Record<ErrorCode, number> = {
-  unauthorized: 401,
-  forbidden: 403,
-  not_found: 404,
-  validation_error: 400,
-  conflict: 409,
-  rate_limited: 429,
-  gone: 410,
-  method_not_allowed: 405,
-};
-
-function json(body: unknown, status = 200, cookies: string[] = []): Response {
-  const headers = new Headers({ ...HEADERS, "Content-Type": "application/json; charset=utf-8" });
-  for (const cookie of cookies) headers.append("Set-Cookie", cookie);
-  return new Response(body === null ? null : JSON.stringify(body), { status, headers });
-}
-
-function fail(code: ErrorCode, message: string): Response {
-  return json({ Error: { Code: code, Message: message } }, STATUS[code]);
-}
-
-const GENERIC_SIGN_IN = {
-  Message: "If an account or invitation exists for this address, a link is on its way.",
-};
-const LINK_NOT_VALID = "This link is no longer valid. Ask for a new one.";
-const BODY_LIMIT = 8 * 1024;
-const CSRF_MAX_AGE_SECONDS = 24 * 60 * 60;
-
-const iso = (ms: number) => new Date(ms).toISOString();
-
-function clientIp(request: Request): string {
-  return (request.headers.get("CF-Connecting-IP") ?? "unknown").slice(0, 64);
-}
-
-type Body = { Fields: Record<string, unknown>; Form: boolean };
-
-/** A JSON object or an HTML form body of at most 8 KiB. */
-async function readBody(request: Request): Promise<Body | null> {
-  const text = await request.text();
-  if (text.length > BODY_LIMIT) return null;
-  if ((request.headers.get("Content-Type") ?? "").startsWith("application/x-www-form-urlencoded")) {
-    return { Fields: Object.fromEntries(new URLSearchParams(text)), Form: true };
-  }
-  if (text.trim() === "") return { Fields: {}, Form: false };
-  try {
-    const parsed: unknown = JSON.parse(text);
-    return typeof parsed === "object" && parsed !== null && !Array.isArray(parsed)
-      ? { Fields: Object.fromEntries(Object.entries(parsed)), Form: false }
-      : null;
-  } catch {
-    return null;
-  }
-}
-
-/**
- * Request integrity of a state-changing request (REQ-NFR-014): the `Origin` is the site, and the
- * CSRF token in the `X-CSRF-Token` header (or the form field `csrf`) equals the CSRF cookie.
- */
-function intact(request: Request, body: Body, siteOrigin: string): boolean {
-  if (request.headers.get("Origin") !== siteOrigin) return false;
-  const cookie = readCookie(request, CSRF_COOKIE);
-  const field = body.Fields.csrf;
-  const given = request.headers.get("X-CSRF-Token") ?? (typeof field === "string" ? field : null);
-  return cookie !== null && given !== null && constantTimeEqual(cookie, given);
-}
-
-function parse<T>(schema: z.ZodType<T>, fields: Record<string, unknown>): T | Response {
-  const { csrf: _csrf, ...rest } = fields;
-  const parsed = schema.safeParse(rest);
-  return parsed.success
-    ? parsed.data
-    : fail("validation_error", parsed.error.issues.map((issue) => issue.message).join("; "));
-}
-
-/**
- * Writes an account event to `audit_event` (REQ-ACC-009, ADR 0019): opaque IDs only, never a
- * name, an address, or a token. `system` is the actor of the bootstrap invitation.
- */
-async function audit(
-  scope: OrgScope,
-  deps: AuthDeps,
-  actorId: string | null,
-  action: string,
-  targetId: string | null,
-): Promise<void> {
-  await scope.run(
-    `INSERT INTO audit_event (organization_id, id, actor_id_opaque, action, created_at, meta_json)
-     VALUES (:org, ?, ?, ?, ?, ?)`,
-    deps.NewId(),
-    actorId ?? "system",
-    action,
-    iso(deps.Now()),
-    JSON.stringify(targetId === null ? {} : { TargetId: targetId }),
-  );
-}
-
-function auditTarget(metaJson: string): string | null {
-  try {
-    const meta: unknown = JSON.parse(metaJson);
-    if (typeof meta === "object" && meta !== null && "TargetId" in meta) {
-      return typeof meta.TargetId === "string" ? meta.TargetId : null;
-    }
-  } catch {
-    return null;
-  }
-  return null;
-}
-
-function linkUrl(deps: AuthDeps, token: string): string {
-  return `${deps.SiteOrigin}/auth/link/continue?token=${token}`;
-}
-
-/** Sends an email after the response; a failure is logged without the address or the link. */
-function deliver(deps: AuthDeps, kind: string, mail: Parameters<Mailer["send"]>[0]): Promise<void> {
-  if (deps.Mailer === null) {
-    deps.Log("auth.mail_not_configured", { Kind: kind });
-    return Promise.resolve();
-  }
-  return deps.Mailer.send(mail).catch((caught: unknown) => {
-    deps.Log("auth.mail_failed", {
-      Kind: kind,
-      Reason: caught instanceof Error ? caught.message : "unknown",
-    });
-  });
-}
-
 type InvitationRow = {
   id: string;
   email: string;
   role: UserRole;
   status: "pending" | "accepted" | "revoked";
+  delivery_state: InvitationDelivery | null;
   expires_at: string;
   created_at: string;
 };
+
+/**
+ * Sends an invitation email and records the provider's ID and `sent`, or `failed`, on the
+ * invitation; the Resend webhook later records a bounce or a complaint (REQ-ACC-007 AC3).
+ */
+async function deliverInvitation(
+  scope: OrgScope,
+  deps: AuthDeps,
+  invitationId: string,
+  mail: MailMessage,
+): Promise<void> {
+  const result = await deliver(deps, "invitation", mail);
+  await scope.run(
+    "UPDATE invitation SET delivery_email_id = ?, delivery_state = ? WHERE organization_id = :org AND id = ?",
+    result === "failed" ? null : result.Id,
+    result === "failed" ? "failed" : "sent",
+    invitationId,
+  );
+}
 
 function invitationView(row: InvitationRow, now: number): InvitationView {
   const state: InvitationState =
@@ -231,6 +118,7 @@ function invitationView(row: InvitationRow, now: number): InvitationView {
     Email: row.email,
     Role: row.role,
     State: state,
+    Delivery: row.delivery_state,
     ExpiresAt: row.expires_at,
     CreatedAt: row.created_at,
   };
@@ -364,7 +252,12 @@ async function bootstrapAdmin(email: string, scope: OrgScope, deps: AuthDeps): P
   if (existing === null || existing.users > 0 || existing.pending > 0) return;
   const id = await insertInvitation(scope, deps, email, "admin", null);
   await audit(scope, deps, null, "invitation.bootstrap", id.Id);
-  await deliver(deps, "invitation", invitationMail(email, "admin", linkUrl(deps, id.Token)));
+  await deliverInvitation(
+    scope,
+    deps,
+    id.Id,
+    invitationMail(email, "admin", linkUrl(deps, id.Token)),
+  );
 }
 
 async function insertInvitation(
@@ -613,7 +506,7 @@ async function admin(
 
   if (path === "/admin/invitations" && method === "GET") {
     const rows = await scope.all<InvitationRow>(
-      `SELECT id, email, role, status, expires_at, created_at FROM invitation
+      `SELECT id, email, role, status, delivery_state, expires_at, created_at FROM invitation
        WHERE organization_id = :org ORDER BY created_at DESC LIMIT 500`,
     );
     return json({ Invitations: rows.map((row) => invitationView(row, now)) });
@@ -649,14 +542,15 @@ async function admin(
     const created = await insertInvitation(scope, deps, parsed.Email, parsed.Role, admin.UserId);
     await audit(scope, deps, admin.UserId, "invitation.created", created.Id);
     deps.Defer(
-      deliver(
+      deliverInvitation(
+        scope,
         deps,
-        "invitation",
+        created.Id,
         invitationMail(parsed.Email, parsed.Role, linkUrl(deps, created.Token)),
       ),
     );
     const row = await scope.first<InvitationRow>(
-      "SELECT id, email, role, status, expires_at, created_at FROM invitation WHERE organization_id = :org AND id = ?",
+      `SELECT id, email, role, status, delivery_state, expires_at, created_at FROM invitation WHERE organization_id = :org AND id = ?`,
       created.Id,
     );
     return row === null
@@ -668,7 +562,7 @@ async function admin(
   if (action !== null && method === "POST") {
     const id = action[1] ?? "";
     const row = await scope.first<InvitationRow>(
-      "SELECT id, email, role, status, expires_at, created_at FROM invitation WHERE organization_id = :org AND id = ?",
+      `SELECT id, email, role, status, delivery_state, expires_at, created_at FROM invitation WHERE organization_id = :org AND id = ?`,
       id,
     );
     if (row === null) return fail("not_found", "no such invitation");
@@ -698,11 +592,16 @@ async function admin(
       );
       await audit(scope, deps, admin.UserId, "invitation.resent", id);
       deps.Defer(
-        deliver(deps, "invitation", invitationMail(row.email, row.role, linkUrl(deps, token))),
+        deliverInvitation(
+          scope,
+          deps,
+          id,
+          invitationMail(row.email, row.role, linkUrl(deps, token)),
+        ),
       );
     }
     const updated = await scope.first<InvitationRow>(
-      "SELECT id, email, role, status, expires_at, created_at FROM invitation WHERE organization_id = :org AND id = ?",
+      `SELECT id, email, role, status, delivery_state, expires_at, created_at FROM invitation WHERE organization_id = :org AND id = ?`,
       id,
     );
     return updated === null
@@ -820,6 +719,10 @@ export async function handleAuth(request: Request, deps: AuthDeps): Promise<Resp
   if (path === "/auth/link/continue" && method === "GET") {
     return continueGet(request);
   }
+  if (path === "/auth/webhooks/resend" && method === "POST") {
+    // Signed by the provider instead of a CSRF token (ADR 0154).
+    return handleResendWebhook(request, deps);
+  }
 
   let body: Body | null = null;
   if (method !== "GET" && method !== "HEAD") {
@@ -859,6 +762,17 @@ export async function handleAuth(request: Request, deps: AuthDeps): Promise<Resp
   }
   if (path === "/auth/account" && method === "POST" && body !== null) {
     return createAccount(request, body, principal, deps);
+  }
+  if (path === "/auth/me" || path.startsWith("/auth/me/")) {
+    if (principal.Kind !== "user") return fail("forbidden", "create your account first");
+    if (path === "/auth/me" && method === "PATCH" && body !== null) {
+      return updateMe(body, principal, deps);
+    }
+    if (path === "/auth/me" && method === "DELETE") return deleteMe(request, principal, deps);
+    if (path === "/auth/me/sessions" && method === "GET") return listSessions(principal, deps);
+    if (path === "/auth/me/sessions/revoke-others" && method === "POST") {
+      return revokeOtherSessions(principal, deps);
+    }
   }
   if (path === "/auth/sign-out" && method === "POST") {
     const cookie = await endRequestSession(request, deps);

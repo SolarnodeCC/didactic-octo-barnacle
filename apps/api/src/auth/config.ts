@@ -37,9 +37,9 @@ export const DEFAULT_AUTH_CONFIG: AuthConfig = {
 };
 
 /** A positive whole number of hours from a variable, or the default. */
-function hours(value: string | undefined, fallbackMs: number): number {
+function hours(value: string | undefined, defaultMs: number): number {
   const parsed = Number(value);
-  return value && Number.isInteger(parsed) && parsed > 0 ? parsed * HOUR_MS : fallbackMs;
+  return value && Number.isInteger(parsed) && parsed > 0 ? parsed * HOUR_MS : defaultMs;
 }
 
 export type AuthVars = {
