@@ -2,7 +2,7 @@ import { type ReactNode } from "react";
 import { type SignedInUser } from "../lib/me";
 import { SignOutButton } from "./sign-out-button";
 
-/** The frame of every page: a skip link, the site name, and the main landmark. */
+/** The frame of every page: a skip link, the site name, the main landmark, and the footer. */
 export function Frame({ children, header }: { children: ReactNode; header?: ReactNode }) {
   return (
     <>
@@ -23,6 +23,7 @@ export function Frame({ children, header }: { children: ReactNode; header?: Reac
       <main id="main" tabIndex={-1} className="pb-16">
         {children}
       </main>
+      <LegalFooter />
     </>
   );
 }
@@ -102,5 +103,27 @@ function NavLink({
     >
       {children}
     </a>
+  );
+}
+
+/** The terms, the privacy policy, and support, linked from every page (REQ-ACC-011 AC1). */
+export function LegalFooter() {
+  return (
+    <footer className="border-t border-line bg-white">
+      <nav
+        aria-label="Legal"
+        className="mx-auto flex w-full max-w-5xl flex-wrap gap-4 px-6 py-3 text-sm"
+      >
+        <a href="/legal/terms" className="text-accent">
+          Terms of use
+        </a>
+        <a href="/legal/privacy" className="text-accent">
+          Privacy policy
+        </a>
+        <a href="/support" className="text-accent">
+          Support
+        </a>
+      </nav>
+    </footer>
   );
 }

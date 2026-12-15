@@ -181,6 +181,7 @@ One decision per file, numbered in order: `NNNN-short-title.md`. A decision is n
 | [0170](0170-rescore-job-and-active-score-model.md) | A rescore is a job the recovery cron runs, and a model becomes active only when it covers every scored opportunity | Proposed |
 | [0171](0171-daily-retention-job.md) | A daily retention run of the recovery cron deletes records past their period in bounded batches | Proposed |
 | [0172](0172-latency-check-on-10000-opportunities.md) | An integration test checks the list and detail latency on 10,000 seeded opportunities | Proposed |
+| [0173](0173-legal-pages-as-drafts-with-a-support-variable.md) | The legal pages ship as marked drafts, and the support address is a Worker variable | Proposed |
 
 ## When an ADR is needed
 

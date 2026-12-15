@@ -18,7 +18,7 @@ export function CreateAccountForm({ termsVersion }: { termsVersion: string }) {
     if (typeof name !== "string") return;
     if (form.get("terms") !== "on") {
       setState("failed");
-      setMessage("Accept the terms and the privacy notice to create the account.");
+      setMessage("Accept the terms and the privacy policy to create the account.");
       return;
     }
     setState("sending");
@@ -53,7 +53,15 @@ export function CreateAccountForm({ termsVersion }: { termsVersion: string }) {
       <div className="flex items-start gap-2">
         <input id="terms" name="terms" type="checkbox" required className="mt-1" />
         <label htmlFor="terms" className="text-ink">
-          I accept the terms of use and the privacy notice (version {termsVersion}).
+          I accept the{" "}
+          <a href="/legal/terms" className="text-accent underline underline-offset-2">
+            terms of use
+          </a>{" "}
+          and the{" "}
+          <a href="/legal/privacy" className="text-accent underline underline-offset-2">
+            privacy policy
+          </a>{" "}
+          (version {termsVersion}).
         </label>
       </div>
       {state === "failed" ? (
