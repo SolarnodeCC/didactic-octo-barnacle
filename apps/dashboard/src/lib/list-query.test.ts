@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { apiListPath, hasFilters, isSearch, pageHref, parseFilters } from "./list-query";
+import {
+  apiListPath,
+  apiMatrixPath,
+  hasFilters,
+  isSearch,
+  pageHref,
+  parseFilters,
+} from "./list-query";
 
 describe("REQ-DASH-002: list filters in the URL", () => {
   it("REQ-DASH-002 AC2: reads all five filters and sends lists to the API comma-separated", () => {
@@ -45,5 +52,13 @@ describe("REQ-DASH-002: list filters in the URL", () => {
     const filters = parseFilters({ q: " focus time ", band: "High" });
     expect(isSearch(filters)).toBe(true);
     expect(apiListPath(filters)).toBe("/api/v1/opportunities/search?band=High&q=focus+time");
+  });
+});
+
+describe("REQ-DASH-010 AC4: the matrix path", () => {
+  it("REQ-DASH-010 AC4: sends the list filters without a query or a cursor", () => {
+    const filters = parseFilters({ band: ["High", "Low"], q: "battery", cursor: "abc" });
+    expect(apiMatrixPath(filters)).toBe("/api/v1/matrix?band=High%2CLow");
+    expect(apiMatrixPath(parseFilters({}))).toBe("/api/v1/matrix");
   });
 });

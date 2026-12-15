@@ -15,6 +15,8 @@ export type SeedOptions = {
   Industries?: string[];
   StartupName?: string;
   Status?: "complete" | "incomplete" | "hidden";
+  /** Category values that differ from the defaults. */
+  Categories?: Partial<typeof CATEGORIES>;
 };
 
 function band(score: number): string {
@@ -112,7 +114,7 @@ export function seedOpportunity(raw: Database.Database, options: SeedOptions): v
     NOW,
   );
   if (status !== "incomplete") {
-    addScore(raw, id, `sc_${id}`, score);
+    addScore(raw, id, `sc_${id}`, score, false, options.Categories);
   }
 }
 
@@ -142,6 +144,7 @@ export function addScore(
   scoreId: string,
   score: number,
   explained = false,
+  categories: Partial<typeof CATEGORIES> = {},
 ): void {
   raw
     .prepare(
@@ -151,7 +154,7 @@ export function addScore(
     .run(
       scoreId,
       opportunityId,
-      JSON.stringify(CATEGORIES),
+      JSON.stringify({ ...CATEGORIES, ...categories }),
       explained ? JSON.stringify(EXPLANATION) : "{}",
       score,
       score,

@@ -430,3 +430,19 @@ export {
   type ScoreReviewView,
   type SearchOpportunitiesQuery,
 } from "./data-api.js";
+export {
+  MATRIX_CONFIG,
+  MATRIX_MAX_POINTS,
+  MATRIX_QUADRANTS,
+  MatrixConfigSchema,
+  MatrixPointSchema,
+  MatrixQuadrantSchema,
+  MatrixQuerySchema,
+  MatrixResponseSchema,
+  quadrantOf,
+  type MatrixConfig,
+  type MatrixPoint,
+  type MatrixQuadrant,
+  type MatrixQuery,
+  type MatrixResponse,
+} from "./matrix.js";

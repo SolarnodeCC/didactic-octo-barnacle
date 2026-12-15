@@ -13,7 +13,16 @@ import { DECISION_LABEL, INDUSTRY_LABEL, REVIEW_LABEL } from "../lib/labels";
  * review state, and decision status, plus the search box. A plain GET form, so the filters live
  * in the URL and work without scripts.
  */
-export function FilterBar({ filters, action }: { filters: ListFilters; action: string }) {
+export function FilterBar({
+  filters,
+  action,
+  search = true,
+}: {
+  filters: ListFilters;
+  action: string;
+  /** False where search by meaning does not apply, such as the priority matrix. */
+  search?: boolean;
+}) {
   return (
     <form
       method="get"
@@ -22,23 +31,25 @@ export function FilterBar({ filters, action }: { filters: ListFilters; action: s
       aria-label="Filter opportunities"
       className="space-y-4 rounded border border-line bg-white p-4"
     >
-      <div className="space-y-1">
-        <label htmlFor="q" className="block font-semibold">
-          Search by meaning
-        </label>
-        <input
-          id="q"
-          name="q"
-          type="search"
-          defaultValue={filters.Query ?? ""}
-          maxLength={300}
-          aria-describedby="q-hint"
-          className="w-full rounded border border-line px-3 py-2"
-        />
-        <p id="q-hint" className="text-sm text-muted">
-          At least 3 characters. Results are ranked by how close the research is to your words.
-        </p>
-      </div>
+      {search ? (
+        <div className="space-y-1">
+          <label htmlFor="q" className="block font-semibold">
+            Search by meaning
+          </label>
+          <input
+            id="q"
+            name="q"
+            type="search"
+            defaultValue={filters.Query ?? ""}
+            maxLength={300}
+            aria-describedby="q-hint"
+            className="w-full rounded border border-line px-3 py-2"
+          />
+          <p id="q-hint" className="text-sm text-muted">
+            At least 3 characters. Results are ranked by how close the research is to your words.
+          </p>
+        </div>
+      ) : null}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <div className="space-y-1">
           <label htmlFor="industry" className="block font-semibold">

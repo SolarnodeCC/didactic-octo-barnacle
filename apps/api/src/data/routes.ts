@@ -2,6 +2,7 @@ import {
   CreateDecisionRequestSchema,
   CreateScoreReviewRequestSchema,
   ListOpportunitiesQuerySchema,
+  MatrixQuerySchema,
   OpportunityDetailViewSchema,
   ReadinessViewSchema,
   ScoreExplanationSchema,
@@ -20,6 +21,7 @@ import { renderBrief } from "./brief.js";
 import { calibrationExport, InvalidStoredExportLine } from "./calibration-export.js";
 import { createDecision, decisionPanel } from "./decisions.js";
 import { decodeCursor, InvalidStoredListItem, listOpportunities } from "./list.js";
+import { matrix } from "./matrix.js";
 import { createReview, reviewPanel } from "./reviews.js";
 import {
   decodeSearchCursor,
@@ -53,6 +55,7 @@ export const DATA_ROUTES: readonly {
   },
   { Method: "POST", Path: "/api/v1/opportunities/:id/reviews", Roles: ["analyst", "admin"] },
   { Method: "POST", Path: "/api/v1/opportunities/:id/status", Roles: ["analyst", "admin"] },
+  { Method: "GET", Path: "/api/v1/matrix", Roles: ["viewer", "analyst", "admin"] },
   { Method: "GET", Path: "/api/v1/calibration/export", Roles: ["analyst", "admin"] },
 ];
 
@@ -156,6 +159,13 @@ export async function handleDataRequest(request: Request, deps: DataDeps): Promi
         return fail("validation_error", "the cursor is not valid");
       }
       return json(await listOpportunities(scope, query, cursor));
+    }
+
+    if (path === "/api/v1/matrix") {
+      if (method !== "GET") return fail("method_not_allowed", "only GET is allowed here");
+      const query = parse(MatrixQuerySchema, Object.fromEntries(url.searchParams));
+      if (query instanceof Response) return query;
+      return json(await matrix(scope, query));
     }
 
     if (path === "/api/v1/opportunities/search") {

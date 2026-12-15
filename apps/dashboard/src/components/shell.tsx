@@ -37,7 +37,7 @@ export function SignedInShell({
   children,
 }: {
   me: SignedInUser;
-  current?: "home" | "opportunities";
+  current?: "home" | "opportunities" | "matrix";
   children: ReactNode;
 }) {
   return (
@@ -50,6 +50,9 @@ export function SignedInShell({
             </NavLink>
             <NavLink href="/opportunities" active={current === "opportunities"}>
               Opportunities
+            </NavLink>
+            <NavLink href="/matrix" active={current === "matrix"}>
+              Priority matrix
             </NavLink>
           </nav>
           <nav aria-label="Account" className="flex items-center gap-4">

@@ -152,7 +152,7 @@ The dashboard plots opportunities by Market Potential and Technical Feasibility.
 
 - Phase: 4
 - Priority: should
-- Status: planned
+- Status: in-progress
 - Source: KT review of a comparable internal governance platform (priority matrix)
 - Depends on: REQ-DASH-002, REQ-API-001
 - Acceptance criteria:
