@@ -1,13 +1,24 @@
-import { OpportunityDetailViewSchema, type OpportunityListResponse } from "@roi/models";
+import {
+  CalibrationExportLineSchema,
+  OpportunityDetailViewSchema,
+  type OpportunityListResponse,
+} from "@roi/models";
 import { describe, expect, it } from "vitest";
 
 import { DATA_ROUTES } from "./routes.js";
 import { bench } from "../test/auth-bench.js";
-import { addScore, seedOpportunity } from "../test/opportunity-seed.js";
+import { addScore, EXPLANATION, READINESS, seedOpportunity } from "../test/opportunity-seed.js";
 
 type ErrorBody = { Error: { Code: string } };
 const code = (body: unknown) => (body as ErrorBody).Error.Code;
 const list = (body: unknown) => body as OpportunityListResponse;
+
+/** A valid body for each write route of the data API. */
+function bodyFor(path: string, id: string): object | undefined {
+  if (path.endsWith("/reviews")) return { ScoreId: `sc_${id}`, State: "confirmed" };
+  if (path.endsWith("/status")) return { Status: "parked" };
+  return undefined;
+}
 
 /** An admin, an analyst, and a viewer, with a small ranked corpus. */
 async function setup() {
@@ -72,6 +83,7 @@ describe("REQ-API-001: list opportunities", () => {
         StrategicRelevance: 90,
       },
       ReviewState: "unreviewed",
+      DecisionStatus: "undecided",
       Publication: { Id: "pub_o_a", Title: "Publication of o_a", PublishedAt: "2026-10-01" },
     });
     // No readiness label, evidence level, or brief in the list (ADR 0040).
@@ -274,7 +286,7 @@ describe("REQ-NFR-007, REQ-NFR-012, REQ-NFR-018: access to the data API", () => 
     await b.openLink(invited, b.lastToken("new@example.com"));
     for (const route of DATA_ROUTES) {
       const path = route.Path.replace(":id", "o_a");
-      const body = route.Method === "GET" ? undefined : { ScoreId: "sc_o_a", State: "confirmed" };
+      const body = bodyFor(route.Path, "o_a");
       expect(
         (await anonymous.send(route.Method, path, body)).Status,
         `${route.Method} ${path}`,
@@ -291,7 +303,7 @@ describe("REQ-NFR-007, REQ-NFR-012, REQ-NFR-018: access to the data API", () => 
     for (const route of DATA_ROUTES) {
       for (const [role, who] of Object.entries(clients)) {
         const path = route.Path.replace(":id", "o_e");
-        const body = route.Method === "GET" ? undefined : { ScoreId: "sc_o_e", State: "confirmed" };
+        const body = bodyFor(route.Path, "o_e");
         const status = (await who.send(route.Method, path, body)).Status;
         const allowed = route.Roles.some((allowedRole) => allowedRole === role);
         expect(status < 400, `${role} ${route.Method} ${path}: ${status}`).toBe(allowed);
@@ -330,5 +342,177 @@ describe("REQ-NFR-007, REQ-NFR-012, REQ-NFR-018: access to the data API", () => 
       (await viewer.send("GET", "/api/v1/opportunities?reviewState=disputed")).Body,
     );
     expect(disputed.Items).toEqual([]);
+  });
+});
+
+describe("REQ-DASH-004: decision status", () => {
+  it("REQ-DASH-004: an analyst records a decision; the latest is the status, the history keeps the rest, and the score does not change", async () => {
+    const { b, analyst, admin, viewer } = await setup();
+    const post = (who: typeof admin, body: object) =>
+      who.send("POST", "/api/v1/opportunities/o_b/status", body);
+    expect(code((await post(viewer, { Status: "pursued" })).Body)).toBe("forbidden");
+    expect(code((await post(analyst, { Status: "won" })).Body)).toBe("validation_error");
+    expect(code((await post(analyst, { Status: "parked", Note: "x".repeat(501) })).Body)).toBe(
+      "validation_error",
+    );
+    expect(
+      code(
+        (await admin.send("POST", "/api/v1/opportunities/o_x/status", { Status: "parked" })).Body,
+      ),
+    ).toBe("not_found");
+    expect(
+      code(
+        (await admin.send("POST", "/api/v1/opportunities/o_hidden/status", { Status: "parked" }))
+          .Body,
+      ),
+    ).toBe("not_found");
+
+    const parked = await post(analyst, { Status: "parked", Note: "Wait for the pilot." });
+    expect(parked.Status).toBe(201);
+    expect(parked.Body).toMatchObject({
+      Status: "parked",
+      ScoreId: "sc_o_b",
+      User: { Name: "an" },
+    });
+    b.advance(60_000);
+    await post(admin, { Status: "pursued" });
+
+    const detail = OpportunityDetailViewSchema.parse(
+      (await viewer.send("GET", "/api/v1/opportunities/o_b")).Body,
+    );
+    expect(detail.Decision.Status).toBe("pursued");
+    expect(detail.Decision.History.map((entry) => [entry.Status, entry.Note])).toEqual([
+      ["pursued", null],
+      ["parked", "Wait for the pilot."],
+    ]);
+    expect(b.raw.prepare("SELECT final_score FROM score WHERE id = 'sc_o_b'").get()).toEqual({
+      final_score: 75,
+    });
+    const ranked = list((await viewer.send("GET", "/api/v1/opportunities")).Body);
+    expect(ranked.Items.map((entry) => entry.Id)).toEqual(["o_a", "o_b", "o_d", "o_c", "o_e"]);
+  });
+
+  it("REQ-DASH-004: the list filters by decision status, with undecided for no decision", async () => {
+    const { analyst, viewer } = await setup();
+    await analyst.send("POST", "/api/v1/opportunities/o_a/status", { Status: "rejected" });
+    await analyst.send("POST", "/api/v1/opportunities/o_c/status", { Status: "pursued" });
+    const ids = async (query: string) =>
+      list((await viewer.send("GET", `/api/v1/opportunities?${query}`)).Body).Items.map((entry) => [
+        entry.Id,
+        entry.DecisionStatus,
+      ]);
+    expect(await ids("decisionStatus=pursued,rejected")).toEqual([
+      ["o_a", "rejected"],
+      ["o_c", "pursued"],
+    ]);
+    expect(await ids("decisionStatus=undecided")).toEqual([
+      ["o_b", "undecided"],
+      ["o_d", "undecided"],
+      ["o_e", "undecided"],
+    ]);
+  });
+
+  it("REQ-ACC-008: a deleted user leaves their decisions with a deleted-user marker", async () => {
+    const { analyst, viewer } = await setup();
+    await analyst.send("POST", "/api/v1/opportunities/o_e/status", { Status: "parked" });
+    expect((await analyst.send("DELETE", "/auth/me")).Status).toBe(204);
+    const detail = OpportunityDetailViewSchema.parse(
+      (await viewer.send("GET", "/api/v1/opportunities/o_e")).Body,
+    );
+    expect(detail.Decision).toMatchObject({ Status: "parked", History: [{ User: null }] });
+  });
+
+  it("REQ-NFR-018: decisions of another organization are neither shown nor filtered on", async () => {
+    const { b, viewer } = await setup();
+    b.raw.exec(`
+      INSERT INTO organization (id, name, created_at) VALUES ('org_b', 'B', '2026-12-14T00:00:00.000Z');
+      INSERT INTO opportunity_decision (id, organization_id, opportunity_id, score_id, user_id, status, note, created_at)
+      VALUES ('dec_b', 'org_b', 'o_e', 'sc_o_e', NULL, 'rejected', NULL, '2026-12-14T09:00:00.000Z');
+    `);
+    const detail = OpportunityDetailViewSchema.parse(
+      (await viewer.send("GET", "/api/v1/opportunities/o_e")).Body,
+    );
+    expect(detail.Decision).toEqual({ Status: "undecided", History: [] });
+    const rejected = list(
+      (await viewer.send("GET", "/api/v1/opportunities?decisionStatus=rejected")).Body,
+    );
+    expect(rejected.Items).toEqual([]);
+  });
+});
+
+describe("REQ-SCORE-004, REQ-SCORE-008: explanation and readiness in the detail", () => {
+  it("REQ-SCORE-004: the detail holds the explanation and readiness of the current score, and null for a score without them", async () => {
+    const { b, viewer } = await setup();
+    const before = OpportunityDetailViewSchema.parse(
+      (await viewer.send("GET", "/api/v1/opportunities/o_c")).Body,
+    );
+    expect(before).toMatchObject({ Explanation: null, Readiness: null });
+    addScore(b.raw, "o_c", "sc_o_c_2", 75, true);
+    const after = OpportunityDetailViewSchema.parse(
+      (await viewer.send("GET", "/api/v1/opportunities/o_c")).Body,
+    );
+    expect(after.ScoreId).toBe("sc_o_c_2");
+    expect(after.Explanation).toEqual(EXPLANATION);
+    expect(after.Readiness).toEqual(READINESS);
+    // The list still carries no readiness (ADR 0040).
+    expect(JSON.stringify((await viewer.send("GET", "/api/v1/opportunities")).Body)).not.toMatch(
+      /Readiness|Levels/u,
+    );
+  });
+
+  it("REQ-SCORE-008: a stored readiness that does not match the contract fails closed", async () => {
+    const { b, viewer } = await setup();
+    addScore(b.raw, "o_c", "sc_o_c_2", 75, true);
+    b.raw
+      .prepare("UPDATE score SET readiness_json = '{\"Label\":\"great\"}' WHERE id = 'sc_o_c_2'")
+      .run();
+    const response = await viewer.send("GET", "/api/v1/opportunities/o_c");
+    expect(code(response.Body)).toBe("internal_error");
+    expect(response.Text).not.toMatch(/great/u);
+  });
+});
+
+describe("REQ-SCORE-007, REQ-DASH-004: calibration export", () => {
+  it("REQ-SCORE-007: exports disputed reviews and decisions with their score as JSON lines, without users, for analysts and admins only", async () => {
+    const { b, analyst, viewer } = await setup();
+    await analyst.send("POST", "/api/v1/opportunities/o_b/reviews", {
+      ScoreId: "sc_o_b",
+      State: "confirmed",
+    });
+    b.advance(1_000);
+    await analyst.send("POST", "/api/v1/opportunities/o_c/reviews", {
+      ScoreId: "sc_o_c",
+      State: "disputed",
+      Reason: "Too optimistic.",
+    });
+    b.advance(1_000);
+    await analyst.send("POST", "/api/v1/opportunities/o_a/status", {
+      Status: "pursued",
+      Note: "Pilot.",
+    });
+    b.raw.exec(`
+      INSERT INTO organization (id, name, created_at) VALUES ('org_b', 'B', '2026-12-14T00:00:00.000Z');
+      INSERT INTO opportunity_decision (id, organization_id, opportunity_id, score_id, user_id, status, note, created_at)
+      VALUES ('dec_b', 'org_b', 'o_e', 'sc_o_e', NULL, 'rejected', NULL, '2026-12-14T09:00:00.000Z');
+    `);
+
+    expect(code((await viewer.send("GET", "/api/v1/calibration/export")).Body)).toBe("forbidden");
+    const exported = await analyst.send("GET", "/api/v1/calibration/export");
+    expect(exported.Status).toBe(200);
+    expect(exported.Headers.get("Content-Type")).toMatch(/^application\/x-ndjson/u);
+    const lines = exported.Text.trim()
+      .split("\n")
+      .map((line) => CalibrationExportLineSchema.parse(JSON.parse(line)));
+    expect(lines.map((line) => [line.Kind, line.OpportunityId, line.Judgment, line.Text])).toEqual([
+      ["review", "o_c", "disputed", "Too optimistic."],
+      ["decision", "o_a", "pursued", "Pilot."],
+    ]);
+    expect(lines[0]).toMatchObject({
+      ScoreId: "sc_o_c",
+      ScoreModelVersion: "v1",
+      OpportunityScore: 75,
+      Band: "High",
+    });
+    expect(exported.Text).not.toMatch(/an@example\.com|"User"|"Name"/u);
   });
 });

@@ -190,3 +190,7 @@ Migration 0027 is `infrastructure/cloudflare/migrations/0027_account_email_deliv
 ## Migration 0028: score review
 
 Migration 0028 is `infrastructure/cloudflare/migrations/0028_score_review.sql` (ADR 0155; REQ-SCORE-007, REQ-API-004). It adds `score_review`: one row per review, with the organization key, the opportunity, the score it applies to, the user (cleared when the account is deleted), the state (`confirmed` or `disputed`), a reason of at most 500 characters that a dispute requires, and the time. Its indexes serve the review state per score and the history per opportunity. It also adds `opportunity_status_score_idx` on `opportunity (pipeline_status, current_score_id)`. It is expand-only.
+
+## Migration 0029: opportunity decision
+
+Migration 0029 is `infrastructure/cloudflare/migrations/0029_opportunity_decision.sql` (ADR 0156; REQ-DASH-004). It adds `opportunity_decision`: one row per decision, with the organization key, the opportunity, the score that was current then, the user (cleared when the account is deleted), the status (`pursued`, `parked`, or `rejected`), an optional note of at most 500 characters, and the time. Its index serves the status and history per opportunity. It is expand-only.

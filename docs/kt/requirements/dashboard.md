@@ -71,7 +71,7 @@ Analysts and admins can record what happened to an opportunity.
 
 - Phase: 4
 - Priority: should
-- Status: planned
+- Status: in-progress
 - Source: overview long-term objective (feedback on pursued opportunities); OQ-027
 - Depends on: REQ-DASH-001, REQ-NFR-012
 - Acceptance criteria:

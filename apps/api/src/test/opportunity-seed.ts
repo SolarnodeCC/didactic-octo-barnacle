@@ -116,19 +116,49 @@ export function seedOpportunity(raw: Database.Database, options: SeedOptions): v
   }
 }
 
-/** Adds a score of score model v1 and makes it the current score of the opportunity. */
+/** The explanation and readiness a v1 score stores (REQ-SCORE-004, REQ-SCORE-008). */
+export const EXPLANATION = Object.fromEntries(
+  Object.entries(CATEGORIES).map(([key, value]) => [
+    key,
+    {
+      Value: value,
+      Fields: [{ Step: "research_analyst", Field: "Novelty", Value: 60, Evidence: [] }],
+    },
+  ]),
+);
+export const READINESS = {
+  Levels: { Problem: "E2", Customer: "E2", Market: "E1", ReasonToWin: "E2", WhyNow: "E0" },
+  Label: "assumed",
+};
+
+/**
+ * Adds a score of score model v1 and makes it the current score of the opportunity. With
+ * `explained`, the score stores an explanation and readiness as the scoring step does; without,
+ * it stores neither, as a score of `placeholder-0` did.
+ */
 export function addScore(
   raw: Database.Database,
   opportunityId: string,
   scoreId: string,
   score: number,
+  explained = false,
 ): void {
   raw
     .prepare(
-      `INSERT INTO score (id, opportunity_id, score_model_id, categories_json, explanation_json, weighted_sum, final_score, band, estimate_based, created_at)
-       VALUES (?, ?, 'sm_v1', ?, '{}', ?, ?, ?, 0, ?)`,
+      `INSERT INTO score (id, opportunity_id, score_model_id, categories_json, explanation_json, weighted_sum, final_score, band, estimate_based, readiness_json, created_at)
+       VALUES (?, ?, 'sm_v1', ?, ?, ?, ?, ?, 0, ?, ?)`,
     )
-    .run(scoreId, opportunityId, JSON.stringify(CATEGORIES), score, score, band(score), NOW);
+    .run(
+      scoreId,
+      opportunityId,
+      JSON.stringify(CATEGORIES),
+      explained ? JSON.stringify(EXPLANATION) : "{}",
+      score,
+      score,
+      band(score),
+      explained ? JSON.stringify(READINESS) : null,
+      NOW,
+    );
   raw
     .prepare("UPDATE opportunity SET current_score_id = ? WHERE id = ?")
     .run(scoreId, opportunityId);

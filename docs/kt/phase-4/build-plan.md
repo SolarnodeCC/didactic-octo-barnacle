@@ -57,7 +57,7 @@ Ten work packages over the 51 phase 4 requirements of the [roadmap](../roadmap.m
 
 - The versioned read API: list and detail with provenance, search by meaning on the vector store, and the score review write (ADR 0021, ADR 0007).
 - Contract tests on the versioned schema (REQ-API-003).
-- Started on 2026-12-14 at the owner's request ([ADR 0155](../decisions/0155-data-api-list-detail-and-score-review.md), migration 0028). Step 1: the list with its filters and cursor, the detail with the review panel, and the score review write, behind a session, in local and preview only. Later steps: the decision status filter, search by meaning, the explanation, evidence levels, readiness label, and brief in the detail, and the review export.
+- Started on 2026-12-14 at the owner's request ([ADR 0155](../decisions/0155-data-api-list-detail-and-score-review.md), migration 0028). Step 1: the list with its filters and cursor, the detail with the review panel, and the score review write, behind a session, in local and preview only. Step 2 ([ADR 0156](../decisions/0156-decision-status-export-and-detail-explanation.md), migration 0029): the decision status write and filter, the explanation and readiness of the current score in the detail, and the calibration export. Later steps: search by meaning and the opportunity brief route.
 - **Exit:** the API serves ranked, filtered, and explained opportunities to a signed-in user in staging, and refuses an anonymous request.
 
 ## WP5: Dashboard foundation

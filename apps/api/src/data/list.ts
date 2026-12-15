@@ -1,4 +1,5 @@
 import {
+  DecisionFilterSchema,
   IndustrySchema,
   ScoreBandSchema,
   ScoreCategoriesSchema,
@@ -14,7 +15,7 @@ import { type OrgScope } from "../auth/scoped.js";
 /**
  * The ranked list (REQ-API-001, REQ-DASH-002, ADR 0155): complete opportunities with a current
  * score, by score and then by publication date (newest first), filtered by industry, band,
- * publication date, and review state, one cursor page at a time. Hidden and incomplete
+ * publication date, review state, and decision status, one cursor page at a time. Hidden and incomplete
  * opportunities are never listed. The SQL is fixed; each filter is a bound JSON array or date
  * that is null when unused.
  */
@@ -56,9 +57,13 @@ type ListRow = {
   industries_json: string | null;
   startup_name: string | null;
   review_state: string | null;
+  decision_status: string | null;
 };
 
-/** The review state of a score is the state of its latest review in the organization. */
+/**
+ * The review state of a score is the state of its latest review in the organization, and the
+ * decision status of an opportunity is its latest decision there.
+ */
 const LIST_SQL = `
 SELECT o.id, c.finding, s.final_score, s.band, s.categories_json,
        p.id AS publication_id, p.title, p.published_at,
@@ -70,7 +75,10 @@ SELECT o.id, c.finding, s.final_score, s.band, s.categories_json,
          ORDER BY a.created_at DESC LIMIT 1) AS startup_name,
        (SELECT r.state FROM score_review r
          WHERE r.organization_id = :org AND r.score_id = s.id
-         ORDER BY r.created_at DESC, r.rowid DESC LIMIT 1) AS review_state
+         ORDER BY r.created_at DESC, r.rowid DESC LIMIT 1) AS review_state,
+       (SELECT d.status FROM opportunity_decision d
+         WHERE d.organization_id = :org AND d.opportunity_id = o.id
+         ORDER BY d.created_at DESC, d.rowid DESC LIMIT 1) AS decision_status
 FROM opportunity o
 JOIN score s ON s.id = o.current_score_id
 JOIN candidate c ON c.id = o.candidate_id
@@ -88,6 +96,11 @@ WHERE o.pipeline_status = 'complete'
           WHERE r.organization_id = :org AND r.score_id = s.id
           ORDER BY r.created_at DESC, r.rowid DESC LIMIT 1),
         'unreviewed') IN (SELECT value FROM json_each(?)))
+  AND (? IS NULL OR COALESCE(
+        (SELECT d.status FROM opportunity_decision d
+          WHERE d.organization_id = :org AND d.opportunity_id = o.id
+          ORDER BY d.created_at DESC, d.rowid DESC LIMIT 1),
+        'undecided') IN (SELECT value FROM json_each(?)))
   AND (? IS NULL
        OR s.final_score < ?
        OR (s.final_score = ? AND COALESCE(p.published_at, '') < ?)
@@ -106,7 +119,16 @@ function item(row: ListRow): OpportunityListItem | null {
     .array(IndustrySchema)
     .safeParse(row.industries_json === null ? [] : JSON.parse(row.industries_json));
   const review = ReviewStateSchema.safeParse(row.review_state ?? "unreviewed");
-  if (!categories.success || !band.success || !industries.success || !review.success) return null;
+  const decision = DecisionFilterSchema.safeParse(row.decision_status ?? "undecided");
+  if (
+    !categories.success ||
+    !band.success ||
+    !industries.success ||
+    !review.success ||
+    !decision.success
+  ) {
+    return null;
+  }
   return {
     Id: row.id,
     Title: row.finding,
@@ -116,6 +138,7 @@ function item(row: ListRow): OpportunityListItem | null {
     Band: band.data,
     Categories: categories.data,
     ReviewState: review.data,
+    DecisionStatus: decision.data,
     Publication: { Id: row.publication_id, Title: row.title, PublishedAt: row.published_at },
   };
 }
@@ -131,6 +154,7 @@ export async function listOpportunities(
   const band = jsonList(query.band);
   const industry = jsonList(query.industry);
   const review = jsonList(query.reviewState);
+  const decision = jsonList(query.decisionStatus);
   const from = query.publishedFrom ?? null;
   const to = query.publishedTo ?? null;
   const rows = await scope.all<ListRow>(
@@ -145,6 +169,8 @@ export async function listOpportunities(
     industry,
     review,
     review,
+    decision,
+    decision,
     cursor === null ? null : 1,
     cursor?.S ?? null,
     cursor?.S ?? null,
