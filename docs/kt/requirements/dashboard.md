@@ -13,7 +13,7 @@ A web dashboard shows the scored opportunities.
 
 - Phase: 4
 - Priority: must
-- Status: planned
+- Status: in-progress
 - Source: README roadmap phase 4 and Technology Stack (Next.js on Workers, ADR 0012)
 - Depends on: REQ-API-001, REQ-API-002
 - Acceptance criteria:
@@ -30,7 +30,7 @@ Opportunities can be ranked and filtered.
 
 - Phase: 4
 - Priority: must
-- Status: planned
+- Status: in-progress
 - Source: README roadmap phase 4
 - Acceptance criteria:
   1. Opportunities are sorted by score by default, and ties are sorted by publication date, newest first.

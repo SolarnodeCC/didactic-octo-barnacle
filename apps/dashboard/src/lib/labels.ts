@@ -1,0 +1,65 @@
+import {
+  type DecisionFilter,
+  type Industry,
+  type ReviewState,
+  type ScoreCategories,
+} from "@roi/models";
+
+/** Words people read for the codes of the data API. */
+
+export const INDUSTRY_LABEL: Readonly<Record<Industry, string>> = {
+  automotive: "Automotive",
+  "aerospace-defense": "Aerospace and defense",
+  "consumer-retail": "Consumer and retail",
+  "energy-utilities": "Energy and utilities",
+  banking: "Banking",
+  insurance: "Insurance",
+  "public-sector": "Public sector",
+  "life-sciences": "Life sciences",
+  other: "Other",
+};
+
+export const REVIEW_LABEL: Readonly<Record<ReviewState, string>> = {
+  unreviewed: "Not reviewed",
+  confirmed: "Confirmed",
+  disputed: "Disputed",
+};
+
+export const DECISION_LABEL: Readonly<Record<DecisionFilter, string>> = {
+  undecided: "Undecided",
+  pursued: "Pursued",
+  parked: "Parked",
+  rejected: "Rejected",
+};
+
+export type CategoryKey = keyof ScoreCategories;
+
+/** The five categories in the order of the scoring documentation (REQ-SCORE-004). */
+export const CATEGORY_KEYS: readonly CategoryKey[] = [
+  "ScientificNovelty",
+  "MarketPotential",
+  "CompetitiveGap",
+  "TechnicalFeasibility",
+  "StrategicRelevance",
+];
+
+export const CATEGORY_LABEL: Readonly<Record<CategoryKey, string>> = {
+  ScientificNovelty: "Scientific novelty",
+  MarketPotential: "Market potential",
+  CompetitiveGap: "Competitive gap",
+  TechnicalFeasibility: "Technical feasibility",
+  StrategicRelevance: "Strategic relevance",
+};
+
+/** A date of the API (`YYYY-MM-DD…`) as `14 Dec 2026`, or a dash when there is none. */
+export function formatDate(value: string | null): string {
+  if (value === null) return "—";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return value;
+  return date.toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+}

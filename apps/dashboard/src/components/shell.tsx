@@ -31,19 +31,57 @@ export function Frame({ children, header }: { children: ReactNode; header?: Reac
  * The signed-in shell (REQ-DASH-001): navigation and the account menu. The user's name is
  * text a person typed, so it is rendered as text like any other.
  */
-export function SignedInShell({ me, children }: { me: SignedInUser; children: ReactNode }) {
+export function SignedInShell({
+  me,
+  current,
+  children,
+}: {
+  me: SignedInUser;
+  current?: "home" | "opportunities";
+  children: ReactNode;
+}) {
   return (
     <Frame
       header={
-        <nav aria-label="Account" className="flex items-center gap-4">
-          <span className="text-sm text-muted">
-            <span className="break-anywhere">{me.User.Name}</span> · {me.User.Role}
-          </span>
-          <SignOutButton />
-        </nav>
+        <div className="flex flex-wrap items-center gap-6">
+          <nav aria-label="Main" className="flex items-center gap-4">
+            <NavLink href="/" active={current === "home"}>
+              Home
+            </NavLink>
+            <NavLink href="/opportunities" active={current === "opportunities"}>
+              Opportunities
+            </NavLink>
+          </nav>
+          <nav aria-label="Account" className="flex items-center gap-4">
+            <span className="text-sm text-muted">
+              <span className="break-anywhere">{me.User.Name}</span> · {me.User.Role}
+            </span>
+            <SignOutButton />
+          </nav>
+        </div>
       }
     >
       {children}
     </Frame>
+  );
+}
+
+function NavLink({
+  href,
+  active,
+  children,
+}: {
+  href: string;
+  active: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <a
+      href={href}
+      aria-current={active ? "page" : undefined}
+      className={active ? "font-semibold text-ink underline underline-offset-4" : "text-accent"}
+    >
+      {children}
+    </a>
   );
 }
