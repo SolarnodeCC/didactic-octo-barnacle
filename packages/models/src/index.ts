@@ -470,6 +470,25 @@ export {
   type TrendsResponse,
 } from "./trends.js";
 export {
+  USAGE_DEFAULT_DAYS,
+  USAGE_MAX_DAYS,
+  UsageQuerySchema,
+  UsageResponseSchema,
+  UsageTotalsSchema,
+  daySpan,
+  daysBetween,
+  shiftDay,
+  type UsageQuery,
+  type UsageResponse,
+  type UsageTotals,
+} from "./usage.js";
+export {
+  PIPELINE_BUDGET_STOP_DAYS,
+  PIPELINE_FAILURES_SHOWN,
+  PipelineHealthSchema,
+  type PipelineHealth,
+} from "./pipeline-health.js";
+export {
   RerunCandidateRequestSchema,
   RerunCandidateResponseSchema,
   stepSources,
