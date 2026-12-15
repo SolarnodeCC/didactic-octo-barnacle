@@ -180,6 +180,7 @@ One decision per file, numbered in order: `NNNN-short-title.md`. A decision is n
 | [0169](0169-pipeline-health-view.md) | The pipeline health view reads the last runs, counts, and budget stops for admins | Proposed |
 | [0170](0170-rescore-job-and-active-score-model.md) | A rescore is a job the recovery cron runs, and a model becomes active only when it covers every scored opportunity | Proposed |
 | [0171](0171-daily-retention-job.md) | A daily retention run of the recovery cron deletes records past their period in bounded batches | Proposed |
+| [0172](0172-latency-check-on-10000-opportunities.md) | An integration test checks the list and detail latency on 10,000 seeded opportunities | Proposed |
 
 ## When an ADR is needed
 
