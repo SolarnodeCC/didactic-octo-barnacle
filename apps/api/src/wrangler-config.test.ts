@@ -18,3 +18,16 @@ describe("REQ-NFR-021: data API Worker exposure (ADR 0058)", () => {
     expect(wrangler).toMatch(/^\[env\.preview\]$/m);
   });
 });
+
+describe("REQ-ACC-005: auth rate-limit binding (ADR 0017, ADR 0153)", () => {
+  it("REQ-ACC-005: binds the AuthLimiter Durable Object in local and preview, with a SQLite migration", () => {
+    expect(wrangler).toMatch(/^new_sqlite_classes = \["AuthLimiter"\]$/m);
+    expect(wrangler).toMatch(
+      /^\[\[durable_objects\.bindings\]\]\nname = "AUTH_LIMITER"\nclass_name = "AuthLimiter"$/m,
+    );
+    expect(wrangler).toMatch(
+      /^\[\[env\.preview\.durable_objects\.bindings\]\]\nname = "AUTH_LIMITER"\nclass_name = "AuthLimiter"$/m,
+    );
+    expect(wrangler).not.toMatch(/RESEND_API_KEY\s*=/);
+  });
+});

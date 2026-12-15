@@ -16,7 +16,7 @@ An account can be created only from a valid invitation.
 
 - Phase: 4
 - Priority: must
-- Status: planned
+- Status: in-progress
 - Source: product decision to go public with invitation-only access
 - Depends on: REQ-ACC-002
 - Acceptance criteria:
@@ -31,7 +31,7 @@ An administrator invites a person by email and assigns a role.
 
 - Phase: 4
 - Priority: must
-- Status: planned
+- Status: in-progress
 - Source: product decision to go public with invitation-only access
 - Acceptance criteria:
   1. Only an administrator can create, resend, or revoke an invitation.
@@ -48,7 +48,7 @@ An invited person opens the invitation link, is signed in, and completes an acco
 
 - Phase: 4
 - Priority: must
-- Status: planned
+- Status: in-progress
 - Source: product decision to go public with invitation-only access
 - Depends on: REQ-ACC-002, REQ-ACC-004
 - Acceptance criteria:
@@ -65,7 +65,7 @@ An existing user signs in with a link sent by email.
 
 - Phase: 4
 - Priority: must
-- Status: planned
+- Status: in-progress
 - Source: product decision to go public with invitation-only access
 - Acceptance criteria:
   1. A sign-in link works once and expires after 15 minutes. Only its hash is stored.
@@ -82,7 +82,7 @@ Link requests and invitation use are rate limited.
 
 - Phase: 4
 - Priority: must
-- Status: planned
+- Status: in-progress
 - Source: KT review of security
 - Acceptance criteria:
   1. Sign-in link requests are limited to 5 per hour per email address and 20 per hour per IP address.
@@ -96,7 +96,7 @@ An administrator can remove access immediately, and the platform always keeps on
 
 - Phase: 4
 - Priority: must
-- Status: planned
+- Status: in-progress
 - Source: REQ-NFR-007 acceptance criterion on revocation
 - Acceptance criteria:
   1. The roles are defined in REQ-NFR-012. Only an admin can invite, change a role, or deactivate a user.
@@ -110,7 +110,7 @@ Invitation and sign-in emails are sent through Resend from a verified domain.
 
 - Phase: 4
 - Priority: must
-- Status: planned
+- Status: in-progress
 - Source: product decision to use Resend for magic links
 - Acceptance criteria:
   1. The sending domain (`wispel.cc`, ADR 0026) is verified with SPF, DKIM, and DMARC before launch.
@@ -140,7 +140,7 @@ Security-relevant account events are recorded.
 
 - Phase: 4
 - Priority: should
-- Status: planned
+- Status: in-progress
 - Source: KT review of security
 - Acceptance criteria:
   1. Invitation created, resent, revoked, and accepted; sign-in; role change; deactivation; account deletion; and the admin operations of REQ-ADM-001 to REQ-ADM-003 are recorded with the actor and the time.

@@ -21,7 +21,8 @@
     "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
-    "@roi/models": "workspace:*"
+    "@roi/models": "workspace:*",
+    "zod": "^4.1.12"
   },
   "devDependencies": {
     "@types/better-sqlite3": "^7.6.13",
