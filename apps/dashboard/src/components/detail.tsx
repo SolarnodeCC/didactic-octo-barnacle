@@ -8,7 +8,7 @@ import {
   StartupGeneratorOutputSchema,
 } from "@roi/models";
 import { type ReactNode } from "react";
-import { DecisionForm, ScoreReviewForm } from "./decision-forms";
+import { DecisionForm, ScoreReviewForm, VisibilityForm } from "./decision-forms";
 import {
   CATEGORY_KEYS,
   CATEGORY_LABEL,
@@ -16,6 +16,7 @@ import {
   INPUT_MODE_LABEL,
   REVIEW_LABEL,
   formatDate,
+  formatDateTime,
 } from "../lib/labels";
 import { ExternalLink, ScoreBadge, SourceText } from "./primitives";
 
@@ -73,9 +74,12 @@ function asText(value: unknown): string {
 export function OpportunityDetailBody({
   detail,
   canAct,
+  canAdminister = false,
 }: {
   detail: OpportunityDetailView;
   canAct: boolean;
+  /** Admins hide and unhide (REQ-ADM-001); only they ever read a hidden opportunity. */
+  canAdminister?: boolean;
 }) {
   const concept = StartupGeneratorOutputSchema.safeParse(outputOf(detail, "startup_generator"));
   const market = MarketAnalysisOutputSchema.safeParse(outputOf(detail, "market_analysis"));
@@ -83,8 +87,24 @@ export function OpportunityDetailBody({
   const score = detail.Score;
   const incomplete = detail.PipelineStatus !== "complete";
 
+  const hidden = detail.Hidden;
   return (
     <div className="space-y-6">
+      {hidden === null ? null : (
+        <div role="status" className="rounded border-2 border-ink bg-white p-4">
+          <p className="font-semibold">Hidden: no other user sees this opportunity.</p>
+          {hidden.Cause === "retracted" ? (
+            <p>Its publication was retracted, so it stays hidden.</p>
+          ) : (
+            <p>
+              Hidden by {hidden.User?.Name ?? "a deleted user"}
+              {hidden.HiddenAt === null ? "" : ` on ${formatDateTime(hidden.HiddenAt)}`}
+              {hidden.Reason === null ? "." : ": "}
+              {hidden.Reason === null ? null : <SourceText text={hidden.Reason} />}
+            </p>
+          )}
+        </div>
+      )}
       <div className="flex flex-wrap items-center gap-3" aria-label="Score">
         {score === null ? (
           <Label>Not scored</Label>
@@ -283,6 +303,12 @@ export function OpportunityDetailBody({
           }))}
         />
       </Section>
+
+      {canAdminister && hidden?.Cause !== "retracted" ? (
+        <Section id="administration" title="Administration">
+          <VisibilityForm opportunityId={detail.Id} hidden={hidden !== null} />
+        </Section>
+      ) : null}
 
       <Section id="agents" title="Agent outputs">
         {detail.AgentOutputs.map((output) => (

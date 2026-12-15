@@ -50,11 +50,13 @@ export class InvalidStoredOpportunity extends Error {}
 /**
  * The opportunity as the read route returns it (ADR 0058): its publication, its candidate, the
  * agent outputs of its latest pipeline run with their evidence, and its current score. Null for
- * an unknown ID and for a hidden opportunity, which is out of every listing (REQ-DATA-008 AC2).
+ * an unknown ID and for a hidden opportunity, which is out of every listing (REQ-DATA-008 AC2),
+ * unless `includeHidden` is set: an admin reads a hidden one with a notice (REQ-ADM-001 AC2).
  */
 export async function loadOpportunityDetail(
   db: SqlDatabase,
   opportunityId: string,
+  includeHidden = false,
 ): Promise<OpportunityDetail | null> {
   const row = await db
     .prepare(
@@ -71,7 +73,7 @@ export async function loadOpportunityDetail(
     )
     .bind(opportunityId)
     .first<OpportunityRow>();
-  if (row === null || row.pipeline_status === "hidden") {
+  if (row === null || (row.pipeline_status === "hidden" && !includeHidden)) {
     return null;
   }
 

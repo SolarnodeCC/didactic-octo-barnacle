@@ -80,6 +80,25 @@ describe("REQ-NFR-013, REQ-NFR-014: dashboard edge", () => {
     expect(await signIn?.text()).toBe('{"Email":"a@example.com"}');
   });
 
+  it("REQ-ADM-001: an admin write goes to the API, and an admin page stays a page", async () => {
+    const { env, render, apiRequests, pageRequests } = setup();
+    await handle(
+      new Request(`${SITE}/admin/opportunities/o_a/hide`, {
+        method: "POST",
+        body: JSON.stringify({ Reason: "Duplicate." }),
+      }),
+      env,
+      render,
+    );
+    await handle(new Request(`${SITE}/admin/pipeline`), env, render);
+    expect(apiRequests.map((request) => new URL(request.url).pathname)).toEqual([
+      "/admin/opportunities/o_a/hide",
+    ]);
+    expect(pageRequests.map((request) => new URL(request.url).pathname)).toEqual([
+      "/admin/pipeline",
+    ]);
+  });
+
   it("REQ-DASH-014 AC2: the home page returns to the page requested before sign-in", async () => {
     const { env, render, pageRequests } = setup();
     const response = await handle(

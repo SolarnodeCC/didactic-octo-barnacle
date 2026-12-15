@@ -16,7 +16,7 @@ An admin can hide an opportunity from ranking and show it again.
 
 - Phase: 4
 - Priority: must
-- Status: planned
+- Status: in-progress
 - Source: Readiness assessment; runbook "Bad output reached the dashboard"
 - Depends on: REQ-API-005, REQ-SCORE-005
 - Acceptance criteria:

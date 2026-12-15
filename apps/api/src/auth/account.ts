@@ -114,6 +114,10 @@ export async function deleteMe(
       user.UserId,
     ),
     scope.prepare(
+      "UPDATE admin_action SET user_id = NULL WHERE organization_id = :org AND user_id = ?",
+      user.UserId,
+    ),
+    scope.prepare(
       "UPDATE invitation SET invited_by = NULL WHERE organization_id = :org AND invited_by = ?",
       user.UserId,
     ),

@@ -16,6 +16,7 @@ import {
 import { type AuthDeps } from "../auth/deps.js";
 import { fail, HEADERS, intact, iso, json, parse, readBody } from "../auth/http.js";
 import { OrgScope } from "../auth/scoped.js";
+import { hiddenNotice } from "../auth/admin-opportunities.js";
 import { authenticate } from "../auth/session.js";
 import { InvalidStoredOpportunity, loadOpportunityDetail } from "../opportunity.js";
 import { renderBrief } from "./brief.js";
@@ -127,14 +128,22 @@ export type DataDeps = AuthDeps & {
   Search: SearchPort | null;
 };
 
-/** The detail view of an opportunity, or null when it is unknown or hidden (REQ-API-002). */
-async function detailView(scope: OrgScope, id: string): Promise<OpportunityDetailView | null> {
-  const opportunity = await loadOpportunityDetail(scope.Db, id);
+/**
+ * The detail view of an opportunity, or null when it is unknown, or hidden and `includeHidden`
+ * is not set (REQ-API-002); an admin reads a hidden one with its notice (REQ-ADM-001 AC2).
+ */
+async function detailView(
+  scope: OrgScope,
+  id: string,
+  includeHidden: boolean,
+): Promise<OpportunityDetailView | null> {
+  const opportunity = await loadOpportunityDetail(scope.Db, id, includeHidden);
   if (opportunity === null) return null;
   const score = await currentScoreDetail(scope.Db, id);
   return OpportunityDetailViewSchema.parse({
     ...opportunity,
     ...score,
+    Hidden: await hiddenNotice(scope, id),
     Review: await reviewPanel(scope, id, score.ScoreId),
     Decision: await decisionPanel(scope, id),
   });
@@ -212,14 +221,14 @@ export async function handleDataRequest(request: Request, deps: DataDeps): Promi
     const detail = OPPORTUNITY.exec(path);
     if (detail !== null) {
       if (method !== "GET") return fail("method_not_allowed", "only GET is allowed here");
-      const view = await detailView(scope, detail[1] ?? "");
+      const view = await detailView(scope, detail[1] ?? "", principal.Role === "admin");
       return view === null ? fail("not_found", "no such opportunity") : json(view);
     }
 
     const brief = BRIEF.exec(path);
     if (brief !== null) {
       if (method !== "GET") return fail("method_not_allowed", "only GET is allowed here");
-      const view = await detailView(scope, brief[1] ?? "");
+      const view = await detailView(scope, brief[1] ?? "", false);
       if (view === null) return fail("not_found", "no such opportunity");
       if (view.PipelineStatus !== "complete" || view.Score === null) {
         return fail("conflict", "an incomplete opportunity has no brief");
