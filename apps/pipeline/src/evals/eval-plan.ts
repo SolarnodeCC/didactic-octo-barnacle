@@ -47,6 +47,28 @@ const PROMPT_FILES: Record<string, readonly EvalStep[]> = {
   "startup-generator": ["startup-generator"],
 };
 
+/**
+ * Files of `packages/models/src`, without `.ts`, that hold only the schemas of API responses,
+ * dashboard and review-tool views, and the account routes. No model-backed step reads them, so a
+ * change to them runs no eval (ADR 0143, amended 2026-12-15). `index.ts` only re-exports. The
+ * admin view schemas of phase 4 WP7 are listed before they land. Every other file of the package
+ * still runs every step, including a new one, until it is listed here.
+ */
+export const VIEW_SCHEMA_FILES: readonly string[] = [
+  "auth",
+  "calibration-review",
+  "data-api",
+  "home",
+  "index",
+  "matrix",
+  "pipeline-health",
+  "rerun",
+  "rescore",
+  "review",
+  "trends",
+  "usage",
+];
+
 function isTest(path: string): boolean {
   return /\.(int\.)?test\.ts$|\.contract\.test\.ts$/u.test(path);
 }
@@ -65,9 +87,10 @@ export function stepsForPath(path: string): readonly EvalStep[] {
     // The configured models and prompt versions of every step live here.
     return ALL;
   }
-  if (/^packages\/models\/src\/.+\.ts$/u.test(path)) {
-    // The contracts and `callModel` every step runs through.
-    return ALL;
+  const modelsFile = /^packages\/models\/src\/(.+)\.ts$/u.exec(path);
+  if (modelsFile) {
+    // The contracts and `callModel` every step runs through; view schemas reach no step.
+    return VIEW_SCHEMA_FILES.includes(modelsFile[1] ?? "") ? [] : ALL;
   }
   if (/^agents\/extraction\/src\/.+\.ts$/u.test(path)) {
     // The eval runners and the benchmark command.
