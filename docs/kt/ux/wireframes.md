@@ -176,6 +176,6 @@ Point shapes show the band in addition to color (REQ-DASH-010).
 │ (print stylesheet)            │  └────────────────────────────────┘
 └───────────────────────────────┘
 ┌ Not found / Session expired / Error ──────────────────────────────┐
-│ Plain message · [ Sign in ] or [ Home ] · referenceId when error   │
+│ Plain message · [ Sign in ] or [ Home ] · ReferenceId when error   │
 └────────────────────────────────────────────────────────────────────┘
 ```

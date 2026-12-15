@@ -166,6 +166,7 @@ One decision per file, numbered in order: `NNNN-short-title.md`. A decision is n
 | [0155](0155-data-api-list-detail-and-score-review.md) | The first step of the data API: list, detail, and score review behind a session | Proposed |
 | [0156](0156-decision-status-export-and-detail-explanation.md) | Decision status, the calibration export, and the score explanation in the data API | Proposed |
 | [0157](0157-search-and-brief-in-the-data-api.md) | Search by meaning and the opportunity brief in the data API | Proposed |
+| [0158](0158-data-api-contract-and-error-reference.md) | The data API contract and the error reference | Proposed |
 
 ## When an ADR is needed
 
