@@ -57,13 +57,13 @@ export function drillDatabaseName(at: Date): string {
   return `${DRILL_PREFIX}${at.toISOString().replace(/[-:]/gu, "").replace(/\..*$/u, "").toLowerCase()}`;
 }
 
-const CountSchema = z.object({ n: z.number() });
+/** A row of one number, such as the answer of `SELECT COUNT(*)`. */
+const CountRowSchema = z.record(z.string(), z.number());
 
 async function count(port: DrillPort, id: string, phase: string): Promise<number> {
-  const rows = await port.query(id, "SELECT COUNT(*) AS n FROM drill_marker WHERE phase = ?", [
-    phase,
-  ]);
-  return CountSchema.parse(rows[0] ?? { n: -1 }).n;
+  const rows = await port.query(id, "SELECT COUNT(*) FROM drill_marker WHERE phase = ?", [phase]);
+  const values = Object.values(CountRowSchema.parse(rows[0] ?? {}));
+  return values[0] ?? -1;
 }
 
 function message(error: unknown): string {
