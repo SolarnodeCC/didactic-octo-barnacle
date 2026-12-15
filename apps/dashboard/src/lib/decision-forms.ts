@@ -1,8 +1,10 @@
 import {
+  ActivateScoreModelRequestSchema,
   CreateDecisionRequestSchema,
   CreateScoreReviewRequestSchema,
   HideOpportunityRequestSchema,
   RerunCandidateRequestSchema,
+  RescoreRequestSchema,
   UnhideOpportunityRequestSchema,
   type DecisionStatus,
   type UserRole,
@@ -152,5 +154,33 @@ export async function submitRerun(
   if (result.Status === 404) {
     return { Ok: false, Message: "Your role cannot do this, or your session changed. Reload." };
   }
+  return failure(result.Status, result.Message, result.Message);
+}
+
+/** Starts a rescore under a score model version (REQ-ADM-003, ADR 0170). */
+export async function submitRescore(
+  version: string,
+  fetcher: typeof fetch = fetch,
+): Promise<WriteOutcome> {
+  const request = RescoreRequestSchema.safeParse({ ScoreModelVersion: version });
+  if (!request.success) return { Ok: false, Message: "Choose a score model." };
+  const result = await callApi("/admin/opportunities/rescore", "POST", request.data, fetcher);
+  if (result.Ok) return { Ok: true };
+  if (result.Status === 404) return { Ok: false, Message: result.Message };
+  return failure(result.Status, result.Message, "A rescore is already running. Reload to see it.");
+}
+
+/**
+ * Makes a score model the active one (REQ-ADM-003 AC3, ADR 0170). The API refuses while a
+ * rescore runs or while the model does not cover every scored opportunity, and says which.
+ */
+export async function submitActivate(
+  version: string,
+  fetcher: typeof fetch = fetch,
+): Promise<WriteOutcome> {
+  const request = ActivateScoreModelRequestSchema.safeParse({ Version: version });
+  if (!request.success) return { Ok: false, Message: "Choose a score model." };
+  const result = await callApi("/admin/score-models/active", "PATCH", request.data, fetcher);
+  if (result.Ok) return { Ok: true };
   return failure(result.Status, result.Message, result.Message);
 }

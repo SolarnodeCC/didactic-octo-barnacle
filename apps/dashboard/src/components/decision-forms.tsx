@@ -6,7 +6,9 @@ import {
   NOTE_MAX,
   submitDecision,
   submitReview,
+  submitActivate,
   submitRerun,
+  submitRescore,
   submitVisibility,
   type WriteOutcome,
 } from "../lib/decision-forms";
@@ -232,5 +234,49 @@ export function RerunForm({ candidateId, complete }: { candidateId: string; comp
         {phase === "sending" ? "Starting…" : complete ? "Run again from the start" : "Run again"}
       </button>
     </form>
+  );
+}
+
+/** Starts a rescore under one score model version (REQ-ADM-003, ADR 0170). */
+export function RescoreButton({ version, disabled }: { version: string; disabled: boolean }) {
+  const { phase, message, run } = useWrite();
+  return (
+    <div className="space-y-1">
+      <button
+        type="button"
+        disabled={disabled || phase === "sending"}
+        onClick={() => run(() => submitRescore(version))}
+        className={BUTTON}
+      >
+        {phase === "sending" ? "Starting…" : `Rescore under ${version}`}
+      </button>
+      {phase === "failed" ? (
+        <p role="alert" className="text-ink">
+          {message}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+/** Makes one score model the active one; every ranking moves to it at once (REQ-ADM-003 AC3). */
+export function ActivateButton({ version, disabled }: { version: string; disabled: boolean }) {
+  const { phase, message, run } = useWrite();
+  return (
+    <div className="space-y-1">
+      <button
+        type="button"
+        disabled={disabled || phase === "sending"}
+        onClick={() => run(() => submitActivate(version))}
+        className={BUTTON}
+      >
+        {phase === "sending" ? "Switching…" : `Make ${version} active`}
+      </button>
+      {phase === "failed" ? (
+        <p role="alert" className="text-ink">
+          {message}
+        </p>
+      ) : null}
+    </div>
   );
 }

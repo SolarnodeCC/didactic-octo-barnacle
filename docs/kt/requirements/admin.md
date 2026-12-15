@@ -49,7 +49,7 @@ An admin can rescore stored opportunities after the score model changes.
 
 - Phase: 4
 - Priority: should
-- Status: planned
+- Status: in-progress
 - Source: Readiness assessment; [scoring](../scoring.md) versioning
 - Depends on: REQ-SCORE-003, REQ-API-005
 - Acceptance criteria:

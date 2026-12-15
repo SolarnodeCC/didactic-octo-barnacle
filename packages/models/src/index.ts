@@ -489,6 +489,23 @@ export {
   type PipelineHealth,
 } from "./pipeline-health.js";
 export {
+  RESCORE_FAILURES_KEPT,
+  ActivateScoreModelRequestSchema,
+  RescoreCountsSchema,
+  RescoreFailureSchema,
+  RescoreJobSchema,
+  RescoreRequestSchema,
+  RescoreStartedResponseSchema,
+  ScoreModelsResponseSchema,
+  type ActivateScoreModelRequest,
+  type RescoreCounts,
+  type RescoreFailure,
+  type RescoreJob,
+  type RescoreRequest,
+  type RescoreStartedResponse,
+  type ScoreModelsResponse,
+} from "./rescore.js";
+export {
   RerunCandidateRequestSchema,
   RerunCandidateResponseSchema,
   stepSources,

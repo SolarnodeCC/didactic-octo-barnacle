@@ -71,6 +71,7 @@ Hidden and incomplete opportunities are excluded from list, search, home, trends
 | GET | `/admin/audit` | admin | Time-ordered audit events | REQ-ACC-009 |
 | POST | `/admin/opportunities/:id/hide` | admin | Body: `{ reason }` | REQ-ADM-001 |
 | POST | `/admin/opportunities/:id/unhide` | admin | Body: `{ reason }` | REQ-ADM-001 |
+| GET | `/admin/score-models` | admin | Score models with their coverage, and the latest rescore jobs | REQ-ADM-003 |
 | POST | `/admin/opportunities/rescore` | admin | Body: `{ scoreModelVersion }` starts a rescore job | REQ-ADM-003 |
 | PATCH | `/admin/score-models/active` | admin | Body: `{ version }` | REQ-ADM-003 |
 | POST | `/admin/queue/replay` | admin | Body: `{ messageId }` replays a dead-lettered message | REQ-DATA-011 |

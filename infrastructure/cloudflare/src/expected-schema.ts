@@ -494,4 +494,19 @@ export const EXPECTED_PHASE2_TABLES: ExpectedTable[] = [
       "created_at",
     ],
   },
+  {
+    name: "rescore_job",
+    columns: [
+      "id",
+      "score_model_id",
+      "status",
+      "cursor",
+      "counts_json",
+      "failures_json",
+      "requested_by",
+      "created_at",
+      "updated_at",
+      "ended_at",
+    ],
+  },
 ];

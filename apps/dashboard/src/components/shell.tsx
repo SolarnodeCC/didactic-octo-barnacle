@@ -37,7 +37,7 @@ export function SignedInShell({
   children,
 }: {
   me: SignedInUser;
-  current?: "home" | "opportunities" | "matrix" | "trends" | "usage" | "pipeline";
+  current?: "home" | "opportunities" | "matrix" | "trends" | "usage" | "pipeline" | "scoring";
   children: ReactNode;
 }) {
   return (
@@ -64,6 +64,9 @@ export function SignedInShell({
                 </NavLink>
                 <NavLink href="/admin/usage" active={current === "usage"}>
                   Usage
+                </NavLink>
+                <NavLink href="/admin/scoring" active={current === "scoring"}>
+                  Scoring
                 </NavLink>
               </>
             ) : null}

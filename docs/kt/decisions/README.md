@@ -178,6 +178,7 @@ One decision per file, numbered in order: `NNNN-short-title.md`. A decision is n
 | [0167](0167-role-matrix-gates-dispatch.md) | The role matrix fixture gates dispatch and is checked against the route catalog | Proposed |
 | [0168](0168-usage-and-cost-view.md) | The usage and cost view sums model_call per day, step, and agent for admins | Proposed |
 | [0169](0169-pipeline-health-view.md) | The pipeline health view reads the last runs, counts, and budget stops for admins | Proposed |
+| [0170](0170-rescore-job-and-active-score-model.md) | A rescore is a job the recovery cron runs, and a model becomes active only when it covers every scored opportunity | Proposed |
 
 ## When an ADR is needed
 
