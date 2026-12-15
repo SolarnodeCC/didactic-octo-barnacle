@@ -155,7 +155,7 @@ Severity: **SEV1** production down or data loss risk; **SEV2** ingestion or pipe
 
 ## Backup and recovery (planned)
 
-D1 Time Travel restores the database to an earlier point. Targets are a recovery point of 24 hours and a recovery time of 4 hours, tested once with a restore drill before launch (REQ-NFR-017). After a restore, apply the list of erasures made since the restore point (REQ-NFR-015). R2 objects can be rebuilt from the sources. Vectors can be rebuilt from stored publications (REQ-PROC-001).
+D1 Time Travel restores the database to an earlier point. Targets are a recovery point of 24 hours and a recovery time of 4 hours, tested once with a restore drill before launch (REQ-NFR-017). The drill restores a bookmark on a scratch database and never touches an environment database ([ADR 0174](decisions/0174-d1-restore-drill-on-a-scratch-database.md)). After a restore, apply the list of erasures made since the restore point (REQ-NFR-015). R2 objects can be rebuilt from the sources. Vectors can be rebuilt from stored publications (REQ-PROC-001).
 
 ## Secrets
 
