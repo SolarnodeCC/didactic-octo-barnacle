@@ -42,11 +42,18 @@ export function FilterBar({
             type="search"
             defaultValue={filters.Query ?? ""}
             maxLength={300}
-            aria-describedby="q-hint"
+            aria-describedby={filters.QueryInvalid ? "q-error q-hint" : "q-hint"}
+            aria-invalid={filters.QueryInvalid ? true : undefined}
             className="w-full rounded border border-line px-3 py-2"
           />
+          {filters.QueryInvalid ? (
+            <p id="q-error" className="text-sm font-semibold text-ink">
+              Enter 3 to 300 characters.
+            </p>
+          ) : null}
           <p id="q-hint" className="text-sm text-muted">
-            At least 3 characters. Results are ranked by how close the research is to your words.
+            3 to 300 characters. Results are ranked by how close the research is to your words.
+            Clear the search to return to the score ranking.
           </p>
         </div>
       ) : null}

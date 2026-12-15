@@ -129,6 +129,78 @@ describe("REQ-DASH-002: the opportunity list page", () => {
   });
 });
 
+describe("REQ-DASH-015: search by meaning", () => {
+  it("REQ-DASH-015 AC1, AC4, REQ-DASH-006 AC1: results show their similarity as text, closest first", async () => {
+    const html = page(
+      <OpportunitiesView
+        me={ME}
+        filters={parseFilters({ q: "focus time", band: "High" })}
+        result={{
+          Kind: "ok",
+          Items: [
+            { ...item("opp_1", 72), Similarity: 0.8312 },
+            { ...item("opp_2", 91), Similarity: 0.5 },
+          ],
+          Next: null,
+        }}
+      />,
+    );
+    const { document, violations } = await checkAccessibility(html);
+    expect(violations).toEqual([]);
+    const search = document.querySelector<HTMLInputElement>("input#q");
+    expect(document.querySelector('label[for="q"]')?.textContent).toBe("Search by meaning");
+    expect(search?.getAttribute("type")).toBe("search");
+    expect(search?.getAttribute("value")).toBe("focus time");
+    expect(document.querySelector("thead th")?.textContent).toBe("Similarity");
+    const rows = [...document.querySelectorAll("tbody tr")].map(
+      (row) => row.querySelector("td")?.textContent,
+    );
+    expect(rows).toEqual(["0.83", "0.50"]);
+    expect(document.querySelector('[role="status"]')?.textContent).toContain(
+      "closest to your search first",
+    );
+  });
+
+  it("REQ-DASH-015 AC2: without a query the list has no similarity column", () => {
+    const html = page(
+      <OpportunitiesView
+        me={ME}
+        filters={parseFilters({ band: "High" })}
+        result={{ Kind: "ok", Items: [item("opp_1", 91)], Next: null }}
+      />,
+    );
+    expect(html).not.toContain("Similarity");
+    expect(html).toContain("highest score first");
+  });
+
+  it("REQ-DASH-015 AC3: a search with no results shows the search empty state", () => {
+    const html = page(
+      <OpportunitiesView
+        me={ME}
+        filters={parseFilters({ q: "quantum gardening" })}
+        result={{ Kind: "ok", Items: [], Next: null }}
+      />,
+    );
+    expect(html).toContain("No opportunities match this description");
+  });
+
+  it("REQ-DASH-015 AC3, REQ-DASH-006: a query that is too short shows the validation message", async () => {
+    const html = page(
+      <OpportunitiesView
+        me={ME}
+        filters={parseFilters({ q: "ab" })}
+        result={{ Kind: "ok", Items: [item("opp_1", 91)], Next: null }}
+      />,
+    );
+    const { document, violations } = await checkAccessibility(html);
+    expect(violations).toEqual([]);
+    const search = document.querySelector("input#q");
+    expect(search?.getAttribute("aria-invalid")).toBe("true");
+    expect(search?.getAttribute("aria-describedby")).toBe("q-error q-hint");
+    expect(document.getElementById("q-error")?.textContent).toBe("Enter 3 to 300 characters.");
+  });
+});
+
 describe("REQ-DASH-001: the opportunity detail page", () => {
   it("REQ-DASH-001 AC1, AC2, REQ-DASH-006 AC1: shows score, categories, concept, steps, and source", async () => {
     const { document, violations } = await checkAccessibility(

@@ -14,7 +14,12 @@ export default async function MatrixPage({
   searchParams: Promise<SearchParams>;
 }) {
   const me = await requireUser();
-  const filters = { ...parseFilters(await searchParams), Query: null, Cursor: null };
+  const filters = {
+    ...parseFilters(await searchParams),
+    Query: null,
+    QueryInvalid: false,
+    Cursor: null,
+  };
   const read = await readFromPage(apiMatrixPath(filters), MatrixResponseSchema);
   if (read.Kind === "signed-out") return redirectToSignIn();
   if (read.Kind === "not-found") notFound();
