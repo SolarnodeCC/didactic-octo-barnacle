@@ -61,7 +61,8 @@ Ten work packages. Each one is a pull request or a short series, and names its R
 - Both agents use the search tool of WP1 for sourced figures and verified competitors (ADR 0013).
 - Built on 2026-12-03 ([ADR 0129](../decisions/0129-market-and-competition-search-in-two-steps.md)): the two-step search flow and its prompts, the `Source` field and its contract rules, 132 recorded searches, golden sets of 33 entries each with labels drafted by Claude, and the eval runner on code checks only, which answers OQ-020 for both agents. REQ-AGENT-013 AC4 is checked by both evals.
 - Labels cross-checked blind on 2026-12-04, and the owner decided the SAM, Saturation, and competitor readings ([ADR 0130](../decisions/0130-market-golden-set-blind-cross-check.md)).
-- The owner confirmed all 66 entries on 2026-12-14 without changes. Next: a benchmark round on the AI Gateway `roi-evals` (created on 2026-12-05) picks each agent's model (OQ-036).
+- The owner confirmed all 66 entries on 2026-12-14 without changes.
+- The benchmark step of both agents, built on 2026-12-16 ([ADR 0179](../decisions/0179-market-and-competition-benchmark-step.md)): `roi-benchmark --step market` replays the recorded searches and reports the failed checks per run; the eval job of pull requests runs both. Next: the round on the AI Gateway `roi-evals` picks each agent's model (OQ-036).
 - **Exit:** each agent meets its threshold.
 
 ## WP5: Startup Generator and validation brief

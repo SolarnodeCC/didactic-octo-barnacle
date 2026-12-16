@@ -18,6 +18,8 @@ const BenchmarkStepSchema = z.enum([
   "research-analyst",
   "problem-discovery",
   "relevance",
+  "market-analysis",
+  "competition",
   "startup-generator",
 ]);
 
@@ -88,6 +90,7 @@ const RunSummarySchema = z.object({
   JudgeErrors: count.exactOptional(),
   CriteriaPassed: count.exactOptional(),
   CriteriaJudged: count.exactOptional(),
+  FailureCounts: z.record(z.string(), count).exactOptional(),
 });
 
 const JudgeCallRecordSchema: z.ZodType<JudgeCallRecord> = z.object({

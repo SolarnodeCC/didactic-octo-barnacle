@@ -116,7 +116,7 @@ async function freeze<E extends Refs>(
   dir: string,
   entry: E,
   manifests: ReadonlyMap<string, SearchRecordingManifest>,
-  store: RecordingStore,
+  store: RecordingStore | null,
 ): Promise<E & Frozen> {
   const { Candidate0, ...ctx } = frozenMarketContext(dir, entry);
   const results: SearchResult[] = [];
@@ -125,7 +125,9 @@ async function freeze<E extends Refs>(
     if (manifest === undefined) {
       throw new Error(`${entry.id} names ${id}, which has no manifest`);
     }
-    results.push(...(await loadRecording(manifest, store)));
+    if (store !== null) {
+      results.push(...(await loadRecording(manifest, store)));
+    }
   }
   return {
     ...entry,
@@ -136,18 +138,24 @@ async function freeze<E extends Refs>(
   };
 }
 
+/**
+ * The Market Analysis set with its recorded results. With a null store no recording is replayed
+ * and every entry has no results: a dry run answers with the labels, which cite none, and needs
+ * no access to the private bucket (ADR 0179).
+ */
 export async function loadMarketAnalysisSet(
   manifests: ReadonlyMap<string, SearchRecordingManifest>,
-  store: RecordingStore,
+  store: RecordingStore | null,
   dir: string = MARKET_EVALS_DIR,
 ): Promise<MarketAnalysisEntry[]> {
   const entries = loadEntries(dir, "market-analysis", MarketAnalysisEntrySchema);
   return Promise.all(entries.map((entry) => freeze(dir, entry, manifests, store)));
 }
 
+/** The Competition set with its recorded results; a null store replays none, as above. */
 export async function loadCompetitionSet(
   manifests: ReadonlyMap<string, SearchRecordingManifest>,
-  store: RecordingStore,
+  store: RecordingStore | null,
   dir: string = MARKET_EVALS_DIR,
 ): Promise<CompetitionEntry[]> {
   const entries = loadEntries(dir, "competition", CompetitionEntrySchema);

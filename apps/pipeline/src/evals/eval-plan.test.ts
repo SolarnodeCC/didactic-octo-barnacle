@@ -105,7 +105,7 @@ describe("REQ-TEST-004: the evals a pull request needs (ADR 0143)", () => {
     expect(stepsForPath("agents/extraction/src/eval.test.ts")).toEqual([]);
   });
 
-  it("REQ-TEST-004: AC1 each step runs on its configured model; a step without a runner is listed only", () => {
+  it("REQ-TEST-004: AC1 each step runs on its configured model, Market Analysis and Competition included (ADR 0179)", () => {
     const plan = planEvals(
       ["packages/prompts/src/triage.ts", "packages/prompts/src/competition.ts"],
       DEFAULT_PROCESSING_CONFIG,
@@ -117,7 +117,12 @@ describe("REQ-TEST-004: the evals a pull request needs (ADR 0143)", () => {
         PromptVersion: "triage@2",
         Runnable: true,
       },
-      { Step: "competition", Model: null, PromptVersion: "competition@1", Runnable: false },
+      {
+        Step: "competition",
+        Model: "@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+        PromptVersion: "competition@1",
+        Runnable: true,
+      },
     ]);
     expect(
       benchmarkModel({ Model: "@cf/a/b", PromptVersion: null, OutputMode: "json-schema" }),

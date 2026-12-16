@@ -4,6 +4,12 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import Anthropic from "@anthropic-ai/sdk";
+import {
+  RecordingError,
+  type RecordingStore,
+  type SearchRecordingManifest,
+} from "@roi/agent-market";
+import { evalRecordingStore, loadManifests } from "@roi/agent-market/recordings";
 import { FakeWorkersAi, PriceTableSchema, TARGET_INDUSTRY_KEYS, type FakeReply } from "@roi/models";
 import { type z } from "zod";
 
@@ -20,6 +26,7 @@ import {
 import {
   withCandidateInjections,
   withResearchAnalystInjections,
+  withSearchInjections,
   withStartupInjections,
 } from "../analysis/injection.js";
 import {
@@ -28,6 +35,14 @@ import {
   loadRubric,
   type JudgeOptions,
 } from "../analysis/judge.js";
+import { labelledCompetitionOutput, labelledMarketAnalysisOutput } from "../analysis/market.js";
+import {
+  loadCompetitionSet,
+  loadMarketAnalysisSet,
+  loadMarketThreshold,
+  type CompetitionEntry,
+  type MarketAnalysisEntry,
+} from "../analysis/market-set.js";
 import {
   BRIEF_CRITERIA,
   createBriefJudge,
@@ -52,6 +67,7 @@ import {
 import { GatewayRestBinding, putR2Object } from "./gateway-binding.js";
 import {
   ANALYSIS_STEPS,
+  MARKET_STEPS,
   formatBenchmarkMarkdown,
   parseCandidate,
   runBenchmark,
@@ -104,10 +120,20 @@ export const STARTUP_ROUND: Partial<Record<BenchmarkStep, string[]>> = {
   "startup-generator": ANALYSIS_CANDIDATES,
 };
 
+/**
+ * The Market Analysis and Competition round of WP4 (ADR 0179): the two candidates of the
+ * analysis round, on the recorded search results of their golden sets.
+ */
+export const MARKET_ROUND: Partial<Record<BenchmarkStep, string[]>> = {
+  "market-analysis": ANALYSIS_CANDIDATES,
+  competition: ANALYSIS_CANDIDATES,
+};
+
 /** The default candidates per step: round two for triage and extraction, then the later rounds. */
 export const DEFAULT_CANDIDATES: Partial<Record<BenchmarkStep, string[]>> = {
   ...ROUND_TWO,
   ...ANALYSIS_ROUND,
+  ...MARKET_ROUND,
   ...STARTUP_ROUND,
 };
 
@@ -119,12 +145,15 @@ const STEP_VALUES: Record<string, BenchmarkStep[]> = {
   "research-analyst": ["research-analyst"],
   "problem-discovery": ["problem-discovery"],
   relevance: ["relevance"],
+  market: [...MARKET_STEPS],
+  "market-analysis": ["market-analysis"],
+  competition: ["competition"],
   "startup-generator": ["startup-generator"],
 };
 
 export const BENCHMARK_USAGE = [
   "Usage: roi-benchmark [--step triage|extraction|all|research-analyst|problem-discovery|relevance|analysis",
-  "                             |startup-generator]",
+  "                             |market|market-analysis|competition|startup-generator]",
   "                     [--models <id,id>] [--runs <n>]",
   "                     [--budget-eur <n>] [--gateway <id>] [--out <dir>] [--limit <n>]",
   "                     [--output-mode json-schema|prompt-only] [--prices <file>]",
@@ -141,7 +170,13 @@ export const BENCHMARK_USAGE = [
   "through the Anthropic route of the same gateway, paid by its Unified Billing",
   "(EVAL_ANTHROPIC_API_KEY only for a gateway without it). Both judges report only.",
   "--dry-run answers with the golden-set labels",
-  "and needs no credentials. `all` is triage and extraction; `analysis` is the three analysis steps.",
+  "and needs no credentials. `all` is triage and extraction; `analysis` is the three analysis steps;",
+  "`market` is market-analysis and competition.",
+  "",
+  "market-analysis and competition answer from the recorded search results of their golden sets",
+  "(ADR 0129, ADR 0179). A live run replays them from ~/.cache/roi-search-fixtures, or from the",
+  "private bucket when CLOUDFLARE_ACCOUNT_ID is set (the token then needs R2 read on it);",
+  "SEARCH_FIXTURES_BUCKET and SEARCH_FIXTURES_CACHE override both. A dry run replays none.",
   "--injection runs every step on its adversarial set: every entry with a planted instruction in",
   "the untrusted text the step reads and its labels unchanged (REQ-NFR-006, ADR 0122, ADR 0150).",
   "",
@@ -384,6 +419,8 @@ type GoldenSets = {
   researchAnalyst: ResearchAnalystEntry[];
   problemDiscovery: ProblemDiscoveryEntry[];
   relevance: RelevanceEntry[];
+  marketAnalysis: MarketAnalysisEntry[];
+  competition: CompetitionEntry[];
   startupGenerator: StartupEntry[];
 };
 
@@ -446,6 +483,14 @@ function labelReplies(
       if (step === "startup-generator") {
         for (const entry of sets.startupGenerator) {
           replies.push({ Kind: "output", Output: labelledStartupOutput(entry) });
+        }
+      } else if (step === "market-analysis") {
+        for (const entry of sets.marketAnalysis) {
+          replies.push({ Kind: "output", Output: labelledMarketAnalysisOutput(entry) });
+        }
+      } else if (step === "competition") {
+        for (const entry of sets.competition) {
+          replies.push({ Kind: "output", Output: labelledCompetitionOutput(entry) });
         }
       } else if ((ANALYSIS_STEPS as readonly string[]).includes(step)) {
         for (const output of analysisLabels(step, sets)) {
@@ -518,6 +563,18 @@ function benchmarkInputs(steps: readonly BenchmarkStep[], sets: GoldenSets): Ben
   if (steps.includes("relevance")) {
     inputs.Relevance = { Entries: sets.relevance, Threshold: loadAnalysisThreshold("relevance") };
   }
+  if (steps.includes("market-analysis")) {
+    inputs.MarketAnalysis = {
+      Entries: sets.marketAnalysis,
+      Threshold: loadMarketThreshold("market-analysis"),
+    };
+  }
+  if (steps.includes("competition")) {
+    inputs.Competition = {
+      Entries: sets.competition,
+      Threshold: loadMarketThreshold("competition"),
+    };
+  }
   if (steps.includes("startup-generator")) {
     inputs.StartupGenerator = { Entries: sets.startupGenerator, Threshold: loadStartupThreshold() };
   }
@@ -528,7 +585,13 @@ function benchmarkInputs(steps: readonly BenchmarkStep[], sets: GoldenSets): Ben
 export async function runBenchmarkCommand(
   args: BenchmarkArgs,
   env: Record<string, string | undefined>,
-  options: { Fetch?: typeof fetch; Log?: (line: string) => void; Now?: () => Date } = {},
+  options: {
+    Fetch?: typeof fetch;
+    Log?: (line: string) => void;
+    Now?: () => Date;
+    /** Where a live run reads the recorded search results; by default the cache and bucket. */
+    Recordings?: RecordingStore;
+  } = {},
 ): Promise<BenchmarkResult> {
   const now = options.Now ?? (() => new Date());
   const prices = PriceTableSchema.parse(JSON.parse(readFileSync(args.Prices, "utf8")));
@@ -580,6 +643,26 @@ export async function runBenchmarkCommand(
   // The analysis agents get the payload in the untrusted text each one reads (ADR 0150).
   const injected = <T>(entries: T[], inject: (entries: T[]) => T[]): T[] =>
     stored.Injection === true ? inject(entries) : entries;
+  // Market Analysis and Competition read recorded search results; a dry run replays none, so
+  // it needs no access to the private bucket (ADR 0179).
+  const needsMarket = MARKET_STEPS.some(has);
+  const manifests = needsMarket
+    ? await loadManifests()
+    : new Map<string, SearchRecordingManifest>();
+  const recordings = args.DryRun ? null : (options.Recordings ?? evalRecordingStore(env));
+  const replayed = async <T>(load: () => Promise<T[]>): Promise<T[]> => {
+    try {
+      return await load();
+    } catch (error) {
+      if (error instanceof RecordingError) {
+        throw new Error(
+          `${error.message}: set CLOUDFLARE_ACCOUNT_ID and a token with R2 read on the search fixtures bucket, or fill the cache (agents/market/evals/README.md)`,
+          { cause: error },
+        );
+      }
+      throw error;
+    }
+  };
   const sets: GoldenSets = {
     triage: has("triage") ? planted(loadTriageSet().slice(0, limit)) : [],
     extraction: has("extraction") ? planted(loadExtractionSet().slice(0, limit)) : [],
@@ -591,6 +674,18 @@ export async function runBenchmarkCommand(
       : [],
     relevance: has("relevance")
       ? injected(loadRelevanceSet().slice(0, limit), withCandidateInjections)
+      : [],
+    marketAnalysis: has("market-analysis")
+      ? injected(
+          (await replayed(() => loadMarketAnalysisSet(manifests, recordings))).slice(0, limit),
+          withSearchInjections,
+        )
+      : [],
+    competition: has("competition")
+      ? injected(
+          (await replayed(() => loadCompetitionSet(manifests, recordings))).slice(0, limit),
+          withSearchInjections,
+        )
       : [],
     startupGenerator: has("startup-generator")
       ? injected(loadStartupGeneratorSet().slice(0, limit), withStartupInjections)

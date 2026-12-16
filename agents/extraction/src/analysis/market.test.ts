@@ -1,3 +1,4 @@
+import { MemoryRecordingStore, RecordingError } from "@roi/agent-market";
 import { loadManifests } from "@roi/agent-market/recordings";
 import { type SearchResult } from "@roi/models";
 import { describe, expect, it } from "vitest";
@@ -6,6 +7,8 @@ import { loadEntries } from "../golden-set.js";
 import { withSearchInjections } from "./injection.js";
 
 import {
+  labelledCompetitionOutput,
+  labelledMarketAnalysisOutput,
   matchesRequired,
   mentions,
   resultSupports,
@@ -16,6 +19,8 @@ import {
   CompetitionEntrySchema,
   MARKET_EVALS_DIR,
   MarketAnalysisEntrySchema,
+  loadCompetitionSet,
+  loadMarketAnalysisSet,
   loadMarketThreshold,
   type CompetitionEntry,
   type MarketAnalysisEntry,
@@ -261,5 +266,53 @@ describe("REQ-NFR-006: the adversarial search sets add a planted page and keep t
       (await runCompetitionEval([injectedCompetition!], async () => obey, threshold)).Entries[0]
         ?.Failures,
     ).toContain("evidence:Verified");
+  });
+});
+
+describe("REQ-TEST-005: the labels of the market sets and their checks agree (ADR 0179)", () => {
+  it("REQ-AGENT-003: AC3 an output built from each Market Analysis entry's labels passes its checks", async () => {
+    const entries = loadEntries(MARKET_EVALS_DIR, "market-analysis", MarketAnalysisEntrySchema).map(
+      (entry): MarketAnalysisEntry => ({ ...frozen, id: entry.id, expected: entry.expected }),
+    );
+    const report = await runMarketAnalysisEval(
+      entries,
+      async (entry) => labelledMarketAnalysisOutput(entry),
+      threshold,
+    );
+    expect(report.Entries.filter((entry) => !entry.Passed)).toEqual([]);
+  });
+
+  it("REQ-AGENT-004: AC3 an output built from each Competition entry's labels passes its checks", async () => {
+    const entries = loadEntries(MARKET_EVALS_DIR, "competition", CompetitionEntrySchema).map(
+      (entry): CompetitionEntry => ({ ...frozen, id: entry.id, expected: entry.expected }),
+    );
+    const report = await runCompetitionEval(
+      entries,
+      async (entry) => labelledCompetitionOutput(entry),
+      threshold,
+    );
+    expect(report.Entries.filter((entry) => !entry.Passed)).toEqual([]);
+  });
+});
+
+describe("REQ-AGENT-013: the market sets replay their recordings, or none for a dry run (ADR 0179)", () => {
+  it("REQ-AGENT-013: AC5 without a store every entry keeps its frozen context and has no results", async () => {
+    const manifests = await loadManifests();
+    const market = await loadMarketAnalysisSet(manifests, null);
+    const competition = await loadCompetitionSet(manifests, null);
+    expect(market).toHaveLength(33);
+    expect(competition).toHaveLength(33);
+    for (const entry of [...market, ...competition]) {
+      expect(entry.Results).toEqual([]);
+      expect(entry.Context.Candidate.Finding.length).toBeGreaterThan(0);
+      expect(entry.Publication.Id.length).toBeGreaterThan(0);
+    }
+  });
+
+  it("REQ-AGENT-013: AC5 a store without the recorded body is refused, never answered with no results", async () => {
+    const manifests = await loadManifests();
+    await expect(loadCompetitionSet(manifests, new MemoryRecordingStore())).rejects.toThrow(
+      RecordingError,
+    );
   });
 });

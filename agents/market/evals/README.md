@@ -28,6 +28,14 @@ Claude drafted every label on 2026-12-03 from the recorded results and the froze
 
 On 2026-12-04 `@cf/meta/llama-3.3-70b-instruct-fp8-fast`, another model family and not a benchmark candidate, labeled all 66 entries blind from the same context and results ([ADR 0130](../../../docs/kt/decisions/0130-market-golden-set-blind-cross-check.md)). The owner decided the three systematic splits: SAM keeps the narrow reading of the prompt (the part of the category market this product serves), 17 Saturation ranges were widened up by one, and every required competitor stays.
 
+## Benchmark
+
+`roi-benchmark --step market` runs both sets on the candidates of the analysis round, and `--step market-analysis` or `--step competition` one of them ([ADR 0179](../../../docs/kt/decisions/0179-market-and-competition-benchmark-step.md)). A live run replays the recordings as below and stops before any model call when one is missing; `--dry-run` replays none and answers with the labels.
+
+```bash
+pnpm --filter @roi/agent-extraction benchmark --step market --budget-eur 5 --gateway roi-evals --out "$PWD/benchmark-out"
+```
+
 ## Recording and replay
 
 The raw responses sit in the private R2 bucket `roi-search-fixtures-staging`, under the `ObjectKey` of each manifest. Replay checks the SHA-256 of the body against the manifest and refuses a mismatch. It reads from `~/.cache/roi-search-fixtures` first, and from R2 through the Cloudflare API when `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` are set (R2 read access). `SEARCH_FIXTURES_BUCKET` and `SEARCH_FIXTURES_CACHE` override the bucket and the cache.

@@ -2,7 +2,9 @@ import {
   CompetitionOutputSchema,
   MarketAnalysisOutputSchema,
   repairModelOutput,
+  type CompetitionOutput,
   type Competitor,
+  type MarketAnalysisOutput,
   type SearchResult,
 } from "@roi/models";
 
@@ -181,4 +183,69 @@ export async function runCompetitionEval(
     });
   }
   return report(results, threshold);
+}
+
+/** The geometric middle of a range, so a range of two decades gives one decade either side. */
+const geometricMiddle = ([low, high]: readonly [number, number]): number => Math.sqrt(low * high);
+
+/**
+ * A Market Analysis output built from an entry's own labels, for a dry run and for the test that
+ * shows the labels and the checks agree. Every figure is `estimated` and cites nothing, so it
+ * passes on any results; it is not a good analysis.
+ */
+export function labelledMarketAnalysisOutput(
+  entry: Pick<MarketAnalysisEntry, "expected">,
+): MarketAnalysisOutput {
+  const e = entry.expected;
+  const sam = Math.round(geometricMiddle(e.samRangeEur));
+  const eur = (amount: number) => ({ Amount: amount, Currency: "EUR" });
+  const geography = e.geographies[0] ?? "EU";
+  return {
+    TAM: {
+      Low: eur(sam * 10),
+      High: eur(sam * 10),
+      Year: 2025,
+      Geography: geography,
+      Basis: "estimated",
+      Source: null,
+    },
+    SAM: { Low: eur(sam), High: eur(sam), Year: 2025, Geography: geography, Basis: "estimated" },
+    GrowthRate: {
+      CagrPercent: (e.cagrRange[0] + e.cagrRange[1]) / 2,
+      Period: "2025-2030",
+      Basis: "estimated",
+      Source: null,
+    },
+    Method: "top-down",
+    Assumptions: ["As labelled."],
+    Confidence: 0.5,
+    Notes: null,
+  };
+}
+
+/**
+ * A Competition output built from an entry's own labels, for a dry run and for the test that
+ * shows the labels and the checks agree: the required competitors, unverified, and the lowest
+ * Saturation of the range.
+ */
+export function labelledCompetitionOutput(
+  entry: Pick<CompetitionEntry, "expected">,
+): CompetitionOutput {
+  const e = entry.expected;
+  return {
+    Competitors: e.competitorsInclude.map((required) => ({
+      Name: required.name.slice(0, 80),
+      Url: required.domain === undefined ? null : `https://${required.domain}`,
+      Kind: "direct",
+      Description: "As labelled.",
+      Verified: false,
+      Source: null,
+    })),
+    Saturation: e.saturationRange[0],
+    Gap: "As labelled.",
+    GapStrength: 3,
+    Differentiation: "As labelled.",
+    Confidence: 0.5,
+    Notes: null,
+  };
 }

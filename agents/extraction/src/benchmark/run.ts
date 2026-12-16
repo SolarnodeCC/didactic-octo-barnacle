@@ -35,7 +35,11 @@ import {
   type ResearchAnalystEntry,
 } from "../analysis/golden-set.js";
 import { type JudgeBudget, type JudgeCallRecord } from "../analysis/judge.js";
+import { runCompetitionEval, runMarketAnalysisEval } from "../analysis/market.js";
+import { type CompetitionEntry, type MarketAnalysisEntry } from "../analysis/market-set.js";
 import {
+  competitionModelFn,
+  marketAnalysisModelFn,
   problemDiscoveryModelFn,
   relevanceModelFn,
   researchAnalystModelFn,
@@ -57,10 +61,15 @@ export type BenchmarkStep =
   | "research-analyst"
   | "problem-discovery"
   | "relevance"
+  | "market-analysis"
+  | "competition"
   | "startup-generator";
 
 /** The analysis agents benchmarked before phase 3 (ADR 0093). */
 export const ANALYSIS_STEPS = ["research-analyst", "problem-discovery", "relevance"] as const;
+
+/** The two agents that answer from recorded search results (ADR 0129, ADR 0179). */
+export const MARKET_STEPS = ["market-analysis", "competition"] as const;
 
 /** A candidate of a round: a pinned model, with a reasoning setting when not its default. */
 export type Candidate = { Label: string; Model: string; Reasoning?: ReasoningSetting };
@@ -112,6 +121,8 @@ export type BenchmarkInputs = {
   ResearchAnalyst?: { Entries: ResearchAnalystEntry[]; Threshold: Threshold };
   ProblemDiscovery?: { Entries: ProblemDiscoveryEntry[]; Threshold: Threshold };
   Relevance?: { Entries: RelevanceEntry[]; Threshold: Threshold };
+  MarketAnalysis?: { Entries: MarketAnalysisEntry[]; Threshold: Threshold };
+  Competition?: { Entries: CompetitionEntry[]; Threshold: Threshold };
   StartupGenerator?: { Entries: StartupEntry[]; Threshold: Threshold };
 };
 
@@ -185,6 +196,12 @@ export type RunSummary = {
   /** Startup Generator: rubric criteria the judge passed, of those it judged (ADR 0138). */
   CriteriaPassed?: number;
   CriteriaJudged?: number;
+  /**
+   * Market Analysis and Competition: how many entries failed each code check (`sam`, `growth`,
+   * `geography`, `competitor:0`, `saturation`, `evidence:Source`, ...), so the round shows why a
+   * model falls short (ADR 0179).
+   */
+  FailureCounts?: Record<string, number>;
 };
 
 /** How one item of a run ended in `callModel`, without its output. */
@@ -419,6 +436,17 @@ function checkpointKey(step: BenchmarkStep, model: string, run: number): string 
   return `${step}|${model}|${run}`;
 }
 
+/** How many entries of a report failed each check, a check counted once per entry. */
+export function failureCounts(report: EvalReport): Record<string, number> {
+  const counts: Record<string, number> = {};
+  for (const entry of report.Entries) {
+    for (const failure of new Set(entry.Failures)) {
+      counts[failure] = (counts[failure] ?? 0) + 1;
+    }
+  }
+  return counts;
+}
+
 export async function runBenchmark(
   plan: BenchmarkPlan,
   inputs: BenchmarkInputs,
@@ -586,6 +614,28 @@ export async function runBenchmark(
             CriteriaJudged: sg.CriteriaJudged,
             JudgeErrors: sg.JudgeErrors,
           };
+        } else if (step === "market-analysis" || step === "competition") {
+          if (step === "market-analysis") {
+            const set = need(inputs.MarketAnalysis, step);
+            report = await runMarketAnalysisEval(
+              set.Entries,
+              marketAnalysisModelFn(options),
+              set.Threshold,
+            );
+          } else {
+            const set = need(inputs.Competition, step);
+            report = await runCompetitionEval(
+              set.Entries,
+              competitionModelFn(options),
+              set.Threshold,
+            );
+          }
+          summary = {
+            Run: run,
+            PassRate: report.PassRate,
+            ThresholdPassed: report.Passed,
+            FailureCounts: failureCounts(report),
+          };
         } else {
           let extraction: RunSummary["Extraction"];
           if (step === "extraction") {
@@ -658,6 +708,11 @@ export async function runBenchmark(
     TotalCostEur: usage.SpentEur,
     BudgetReached: usage.Refused > 0,
   };
+}
+
+function formatFailureCounts(counts: Record<string, number> | undefined): string {
+  const entries = Object.entries(counts ?? {}).sort(([a], [b]) => a.localeCompare(b));
+  return entries.length === 0 ? "none" : entries.map(([check, n]) => `${check} ${n}`).join(", ");
 }
 
 function pct(value: number): string {
@@ -781,6 +836,24 @@ export function formatBenchmarkMarkdown(result: BenchmarkResult, plan: Benchmark
       ...pd.map(
         (s) =>
           `| \`${s.Model}\` | ${s.Runs.map((r) => `${r.FactsPresent ?? 0}/${r.FactsJudged ?? 0}`).join(", ")} | ${s.Runs.reduce((sum, r) => sum + (r.JudgeErrors ?? 0), 0)} |`,
+      ),
+    );
+  }
+  const market = result.Summaries.filter((s) =>
+    (MARKET_STEPS as readonly string[]).includes(s.Step),
+  );
+  if (market.length > 0) {
+    lines.push(
+      "",
+      "## Market Analysis and Competition checks",
+      "",
+      "Entries that failed each code check, per run, on the recorded search results (ADR 0129, ADR 0179). The query step is not graded.",
+      "",
+      "| Step | Model | Failed checks per run |",
+      "|---|---|---|",
+      ...market.map(
+        (s) =>
+          `| ${s.Step} | \`${s.Model}\` | ${s.Runs.map((r) => formatFailureCounts(r.FailureCounts)).join("; ")} |`,
       ),
     );
   }
