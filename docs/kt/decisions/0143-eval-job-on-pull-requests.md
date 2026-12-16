@@ -2,14 +2,14 @@
 title: "0143: The eval job on pull requests"
 owner: "@SolarnodeCC"
 status: draft
-last_reviewed: 2026-12-06
+last_reviewed: 2026-12-15
 related: [REQ-TEST-004, REQ-TEST-005, REQ-NFR-021]
 ---
 
 # 0143: The eval job on pull requests
 
 - Decision status: Proposed
-- Date: 2026-12-06
+- Date: 2026-12-06, amended 2026-12-15 (view schemas of `packages/models` run no eval)
 - Builds on: [ADR 0006](0006-evals-in-pull-requests.md) (live evals only for branches in this repository)
 - Amends: rules 4 and 12 of the hardening check ([ADR 0033](0033-repository-hardening-guardrails.md), [ADR 0074](0074-ci-secret-scoping-and-response-caps.md)) for one workflow
 - Changes: `.github/workflows/evals.yml`, `ops/ci/evals.sh`, the eval planner in `apps/pipeline/src/evals`, the `--gate` and `--no-judge` options of the benchmark command, the confirmation fields of the golden sets, and `scripts/check-hardening.py`
@@ -37,7 +37,7 @@ For the hardening rules, the options were a `workflow_dispatch` run from `main` 
 
 - **Affected steps.** `planEvals` in `apps/pipeline/src/evals/eval-plan.ts` maps each changed path to the steps it affects:
   - a prompt file to its step, and a shared prompt file to every step;
-  - `processing-config.ts`, `packages/models/src`, `agents/extraction/src`, and the extraction fixtures to every step;
+  - `processing-config.ts`, `packages/models/src`, `agents/extraction/src`, and the extraction fixtures to every step, except the view schemas of `packages/models/src` named in `VIEW_SCHEMA_FILES` (the API responses, the dashboard and review-tool views, the account routes, and the re-exports of `index.ts`), which run none (amended 2026-12-15);
   - a golden set or threshold to its step, plus the steps that read it (extraction feeds every later step; every analysis and market set feeds the Startup Generator);
   - `agents/market` to Market Analysis, Competition, and the Startup Generator, and `agents/startup` to the Startup Generator;
   - tests and every other path to none.
@@ -55,3 +55,12 @@ For the hardening rules, the options were a `workflow_dispatch` run from `main` 
 - An eval pull request costs up to EUR 3 per affected step, and the Startup Generator takes about an hour for three runs.
 - The nightly eval run of ADR 0006 does not exist yet. It is added when the candidate pipeline runs on staging (WP9).
 - WP4 adds benchmark steps for Market Analysis and Competition, and then sets them runnable in `RUNNABLE_STEPS`.
+
+## Amendment of 2026-12-15: view schemas run no eval
+
+Phase 4 adds one schema file per API route or view to `packages/models/src`. Each of them, and every new `export` line in `index.ts`, ran all six runnable steps: up to an hour, up to EUR 18, and an approval of the `evals` environment, for a pull request that changes no prompt, model, or contract a step reads. Six pull requests of the phase 4 stack did so.
+
+- `VIEW_SCHEMA_FILES` in `eval-plan.ts` lists the files of `packages/models/src` that hold only API, view, or account schemas. A change to one of them maps to no step.
+- Every other file of the package still maps to every step, including a file not listed yet, so a new contract fails safe.
+- A test fails when a file outside the list imports one on the list, because a step could then read it.
+- A pull request that changes a view schema and a contract still runs every step.
