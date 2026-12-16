@@ -44,3 +44,10 @@ describe("REQ-NFR-014: callApi", () => {
     expect(result.Ok).toBe(false);
   });
 });
+
+describe("REQ-NFR-013 AC3: client parsing under the content security policy", () => {
+  it("REQ-NFR-013 AC3: Zod parses without trying new Function, which the policy refuses", async () => {
+    const { z } = await import("zod");
+    expect(z.config().jitless).toBe(true);
+  });
+});

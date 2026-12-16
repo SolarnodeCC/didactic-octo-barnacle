@@ -1,64 +1,12 @@
-import { readFileSync } from "node:fs";
-
 import { describe, expect, it } from "vitest";
-import { parse } from "yaml";
 
 import { escapeHtml } from "./brief.js";
 import { DATA_ROUTES } from "./routes.js";
 import { bench } from "../test/auth-bench.js";
-import { addScore, seedOpportunity } from "../test/opportunity-seed.js";
+import { addScore, example, seedOpportunity, useExampleOutputs } from "../test/opportunity-seed.js";
 
 type ErrorBody = { Error: { Code: string } };
 const code = (body: unknown) => (body as ErrorBody).Error.Code;
-
-/** The worked example of the KT documents: every agent output of one opportunity. */
-const example = parse(
-  readFileSync(
-    new URL("../../../../docs/kt/examples/context-switching-opportunity.yaml", import.meta.url),
-    "utf8",
-  ),
-) as { Agents: Record<string, Record<string, unknown> & { Evidence?: unknown[] }> };
-
-/** Replaces the seeded agent outputs of `id` with the example's six outputs and evidence. */
-function useExampleOutputs(raw: ReturnType<typeof bench>["raw"], id: string): void {
-  raw.prepare("DELETE FROM agent_output WHERE candidate_id = ?").run(`cand_${id}`);
-  for (const [agent, section] of Object.entries(example.Agents)) {
-    const { Evidence = [], ...output } = section;
-    const outputId = `ao_${agent}_${id}`;
-    raw
-      .prepare(
-        `INSERT INTO agent_output (id, pipeline_run_id, candidate_id, agent, envelope_json, output_json, created_at)
-         VALUES (?, ?, ?, ?, ?, ?, '2026-12-01T10:00:00.000Z')`,
-      )
-      .run(
-        outputId,
-        `pr_${id}`,
-        `cand_${id}`,
-        agent,
-        JSON.stringify({ Model: "m", PromptVersion: "p", Output: output }),
-        JSON.stringify(output),
-      );
-    Evidence.forEach((item, index) => {
-      const evidence = item as Record<string, string | null>;
-      raw
-        .prepare(
-          `INSERT INTO evidence (id, agent_output_id, field, kind, quote, publication_id, url, note, retrieved_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-        )
-        .run(
-          `ev_${outputId}_${index}`,
-          outputId,
-          evidence.Field ?? "",
-          evidence.Kind ?? "none-found",
-          evidence.Quote ?? null,
-          evidence.PublicationId ?? null,
-          evidence.Url ?? null,
-          evidence.Note ?? null,
-          evidence.RetrievedAt ?? null,
-        );
-    });
-  }
-}
 
 async function setup() {
   const b = bench();

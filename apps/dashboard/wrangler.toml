@@ -31,3 +31,13 @@ vars = { ENVIRONMENT = "preview" }
 [[env.preview.services]]
 binding = "API"
 service = "roi-api-preview"
+
+# The end-to-end tests (REQ-DASH-006, ADR 0177): `wrangler dev` on this machine only, never
+# deployed, with the API Worker's `e2e` environment behind the binding.
+[env.e2e]
+name = "roi-dashboard-e2e"
+vars = { ENVIRONMENT = "e2e" }
+
+[[env.e2e.services]]
+binding = "API"
+service = "roi-api-e2e"

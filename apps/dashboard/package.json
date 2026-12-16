@@ -9,11 +9,14 @@
     "test": "vitest run",
     "test:unit": "vitest run --project unit",
     "test:integration": "vitest run --project integration",
+    "test:e2e": "playwright test",
     "test:coverage": "vitest run --coverage",
     "dev": "next dev",
     "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview"
   },
   "dependencies": {
+    "@fontsource-variable/source-sans-3": "5.3.2",
+    "@fontsource-variable/source-serif-4": "5.3.2",
     "@opennextjs/cloudflare": "1.21.0",
     "@roi/models": "workspace:*",
     "next": "16.5.1",
@@ -22,6 +25,7 @@
     "zod": "^4.1.12"
   },
   "devDependencies": {
+    "@playwright/test": "1.66.0",
     "@tailwindcss/postcss": "4.3.5",
     "@types/jsdom": "^30.0.0",
     "@types/react": "^19.3.0",

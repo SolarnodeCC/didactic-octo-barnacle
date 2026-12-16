@@ -1,15 +1,15 @@
 @import "tailwindcss";
 
-/* The design tokens of ADR 0024. */
+/* The design tokens of ADR 0024. The variable font files are self-hosted (ADR 0176). */
 @theme {
-  --font-sans: "Source Sans 3", "Segoe UI", sans-serif;
-  --font-display: "Source Serif 4", Georgia, serif;
+  --font-sans: "Source Sans 3 Variable", "Source Sans 3", "Segoe UI", sans-serif;
+  --font-display: "Source Serif 4 Variable", "Source Serif 4", Georgia, serif;
   --color-bg: #f7f5f2;
   --color-ink: #1a1a1a;
   --color-muted: #5c5c5c;
   --color-accent: #0b6e4f;
   --color-line: #d9d4cc;
-  --color-band-low: #6b7280;
+  --color-band-low: #636a75;
   --color-band-medium: #2563eb;
   --color-band-high: #0b6e4f;
   --color-band-exceptional: #9a3412;

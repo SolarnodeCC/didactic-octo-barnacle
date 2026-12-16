@@ -13,7 +13,7 @@ import subprocess
 import unittest
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
-LANES = ("fast", "config", "toolchain")
+LANES = ("fast", "config", "toolchain", "e2e")
 
 
 def read(relative: str) -> str:
@@ -42,11 +42,12 @@ class CiLanesTest(unittest.TestCase):
     def test_req_test_009_every_lane_is_a_script_in_ops_ci(self) -> None:
         for lane in LANES:
             self.assertTrue((REPO / "ops" / "ci" / f"{lane}.sh").is_file(), lane)
-        self.assertIn("fast | config | toolchain)", read("scripts/ci-local.sh"))
+        self.assertIn("fast | config | toolchain | e2e)", read("scripts/ci-local.sh"))
 
     def test_req_test_009_the_required_checks_run_their_lane(self) -> None:
         self.assertIn("run: bash ops/ci/config.sh", read(".github/workflows/config.yml"))
         self.assertIn("run: bash ops/ci/toolchain.sh", read(".github/workflows/ci.yml"))
+        self.assertIn("run: bash ops/ci/e2e.sh", read(".github/workflows/ci.yml"))
 
     def test_req_test_009_the_local_entry_points_run_the_same_lanes(self) -> None:
         scripts = json.loads(read("package.json"))["scripts"]

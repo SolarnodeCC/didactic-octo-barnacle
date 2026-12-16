@@ -23,8 +23,8 @@
       "purpose": "the read route of the thin slice"
     },
     "apps/dashboard/": {
-      "command": "pnpm --filter @roi/dashboard run test:unit && pnpm --filter @roi/dashboard run test:integration",
-      "purpose": "the dashboard edge, safe rendering, and the accessibility check of its views"
+      "command": "pnpm --filter @roi/dashboard run test:unit && pnpm --filter @roi/dashboard run test:integration && bash ops/ci/e2e.sh",
+      "purpose": "the dashboard edge, safe rendering, the accessibility check of its views, and the end-to-end flows in a browser"
     },
     "apps/review/": {
       "command": "pnpm --filter @roi/review run test:unit && pnpm --filter @roi/review run test:integration",

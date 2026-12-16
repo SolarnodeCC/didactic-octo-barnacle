@@ -36,9 +36,13 @@ export default tseslint.config(
     },
   },
   {
-    // The owner review tool's single-page app (ADR 0115) and the dashboard's client components
-    // (ADR 0159) run in the browser.
-    files: ["apps/review/web/**/*.{ts,tsx}", "apps/dashboard/src/**/*.{ts,tsx}"],
+    // The owner review tool's single-page app (ADR 0115), the dashboard's client components
+    // (ADR 0159), and the page functions of its end-to-end tests (ADR 0177) run in the browser.
+    files: [
+      "apps/review/web/**/*.{ts,tsx}",
+      "apps/dashboard/src/**/*.{ts,tsx}",
+      "apps/dashboard/e2e/**/*.ts",
+    ],
     languageOptions: {
       globals: {
         ...globals.browser,
