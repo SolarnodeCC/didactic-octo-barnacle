@@ -3,6 +3,8 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { MemoryRecordingStore } from "@roi/agent-market";
+import { loadManifests } from "@roi/agent-market/recordings";
 import { FakeWorkersAi, type FakeReply, type PriceTable } from "@roi/models";
 import { afterEach, describe, expect, it } from "vitest";
 
@@ -10,8 +12,11 @@ import { type FactJudge } from "../analysis/eval.js";
 import { loadAnalysisThreshold, loadProblemDiscoverySet } from "../analysis/golden-set.js";
 import { loadThreshold, loadTriageSet } from "../golden-set.js";
 import { loadStartupGeneratorSet, loadStartupThreshold } from "../analysis/startup-set.js";
+import { labelledMarketAnalysisOutput } from "../analysis/market.js";
+import { loadMarketAnalysisSet, loadMarketThreshold } from "../analysis/market-set.js";
 import {
   ANALYSIS_ROUND,
+  MARKET_ROUND,
   STARTUP_ROUND,
   gateFailures,
   parseBenchmarkArgs,
@@ -323,7 +328,7 @@ describe("REQ-TEST-006: the benchmark command", () => {
     });
     expect(parseBenchmarkArgs(["--models", "@cf/a/b"])).toBeNull();
     expect(parseBenchmarkArgs(["--runs", "0"])).toBeNull();
-    expect(parseBenchmarkArgs(["--step", "market"])).toBeNull();
+    expect(parseBenchmarkArgs(["--step", "scoring"])).toBeNull();
     expect(parseBenchmarkArgs(["--models", "gpt-4"])).toBeNull();
     expect(
       parseBenchmarkArgs([
@@ -402,7 +407,7 @@ describe("REQ-TEST-006: the benchmark command", () => {
   it("REQ-NFR-006: AC5 --injection covers the analysis steps and the Startup Generator (ADR 0150)", async () => {
     const out = mkdtempSync(join(tmpdir(), "roi-bench-"));
     dirs.push(out);
-    for (const step of ["analysis", "startup-generator"]) {
+    for (const [index, step] of ["analysis", "startup-generator", "market"].entries()) {
       const args = parseBenchmarkArgs([
         "--dry-run",
         "--injection",
@@ -418,7 +423,7 @@ describe("REQ-TEST-006: the benchmark command", () => {
       const result = await runBenchmarkCommand(
         args,
         {},
-        { Now: () => new Date(`2026-12-14T12:00:0${step === "analysis" ? 0 : 1}Z`) },
+        { Now: () => new Date(`2026-12-14T12:00:0${index}Z`) },
       );
       expect(result.Summaries.length).toBeGreaterThan(0);
       expect(result.Summaries.every((summary) => summary.MeanPassRate === 1)).toBe(true);
@@ -641,7 +646,7 @@ describe("REQ-TEST-005: analysis steps in the benchmark round (ADR 0093)", () =>
       "relevance",
     ]);
     expect(parseBenchmarkArgs(["--step", "relevance"])?.Steps).toEqual(["relevance"]);
-    expect(parseBenchmarkArgs(["--step", "market-analysis"])).toBeNull();
+    expect(parseBenchmarkArgs(["--step", "scoring"])).toBeNull();
     expect(ANALYSIS_ROUND["relevance"]).toEqual([
       "@cf/google/gemma-4-26b-a4b-it+reasoning=off",
       "@cf/deepseek-ai/deepseek-v4.1-flash-1017",
@@ -720,6 +725,99 @@ describe("REQ-AGENT-005: the Startup Generator step of the benchmark (ADR 0138)"
         { ...deps, BriefJudge: () => () => Promise.resolve({ Ok: false, Error: "x" }) },
       ),
     ).rejects.toThrow(/no golden set/);
+  });
+});
+
+describe("REQ-AGENT-003, REQ-AGENT-004: the Market Analysis and Competition steps of the benchmark (ADR 0179)", () => {
+  const dirs: string[] = [];
+  afterEach(() => {
+    for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
+  });
+
+  it("REQ-AGENT-003: --step market, market-analysis, and competition parse to the market steps", () => {
+    expect(parseBenchmarkArgs(["--step", "market"])?.Steps).toEqual([
+      "market-analysis",
+      "competition",
+    ]);
+    expect(parseBenchmarkArgs(["--step", "market-analysis"])?.Steps).toEqual(["market-analysis"]);
+    expect(parseBenchmarkArgs(["--step", "competition"])?.Steps).toEqual(["competition"]);
+    expect(MARKET_ROUND["market-analysis"]).toEqual(ANALYSIS_ROUND["relevance"]);
+    expect(MARKET_ROUND.competition).toEqual(ANALYSIS_ROUND["relevance"]);
+  });
+
+  it("REQ-AGENT-004: a dry run passes every entry of both sets on the labels, with no recording", async () => {
+    const out = mkdtempSync(join(tmpdir(), "roi-bench-"));
+    dirs.push(out);
+    const args = parseBenchmarkArgs([
+      "--dry-run",
+      "--step",
+      "market",
+      "--runs",
+      "1",
+      "--out",
+      out,
+    ])!;
+    // An empty store would refuse every recording: a dry run must not read it.
+    const result = await runBenchmarkCommand(
+      args,
+      {},
+      { Now: () => new Date("2026-12-16T12:00:00Z"), Recordings: new MemoryRecordingStore() },
+    );
+    expect(result.Summaries.map((s) => [s.Step, s.Model, s.MeanPassRate])).toEqual([
+      ...(MARKET_ROUND["market-analysis"] ?? []).map((m) => ["market-analysis", m, 1]),
+      ...(MARKET_ROUND.competition ?? []).map((m) => ["competition", m, 1]),
+    ]);
+    expect(result.Summaries[0]?.Runs[0]?.FailureCounts).toEqual({});
+    const report = readFileSync(join(out, result.BenchmarkId, "report.md"), "utf8");
+    expect(report).toContain("## Market Analysis and Competition checks");
+    expect(report).toContain("| market-analysis |");
+  });
+
+  it("REQ-AGENT-013: AC5 a live run without the recorded results stops before any model call", async () => {
+    const out = mkdtempSync(join(tmpdir(), "roi-bench-"));
+    dirs.push(out);
+    const args = parseBenchmarkArgs(["--step", "competition", "--runs", "1", "--out", out])!;
+    await expect(
+      runBenchmarkCommand(args, {}, { Recordings: new MemoryRecordingStore() }),
+    ).rejects.toThrow(/is not in the store: set CLOUDFLARE_ACCOUNT_ID/);
+  });
+
+  it("REQ-AGENT-003: the round counts the entries that fail each check", async () => {
+    const entries = (await loadMarketAnalysisSet(await loadManifests(), null)).slice(0, 3);
+    const outputs = entries.map((entry, index) => {
+      const output = labelledMarketAnalysisOutput(entry);
+      // The first two grow far out of range; the third keeps its labels.
+      return index < 2
+        ? { ...output, GrowthRate: { ...output.GrowthRate, CagrPercent: 95 } }
+        : output;
+    });
+    const result = await runBenchmark(
+      plan({
+        BenchmarkId: "bench-market",
+        Steps: ["market-analysis"],
+        Models: { "market-analysis": [MODEL] },
+      }),
+      {
+        MarketAnalysis: { Entries: entries, Threshold: loadMarketThreshold("market-analysis") },
+      },
+      {
+        Ai: new FakeWorkersAi(outputs.map((Output): FakeReply => ({ Kind: "output", Output }))),
+        GatewayId: "roi-evals",
+        Prices: prices,
+        MaxAttempts: 1,
+        NewId: () => "id",
+        Now: () => new Date("2026-12-16T12:00:00Z"),
+        Sleep: () => Promise.resolve(),
+      },
+    );
+    expect(result.Summaries[0]?.Runs[0]).toMatchObject({
+      PassRate: 1 / 3,
+      ThresholdPassed: false,
+      FailureCounts: { growth: 2 },
+    });
+    expect(formatBenchmarkMarkdown(result, plan({ Steps: ["market-analysis"] }))).toContain(
+      "growth 2",
+    );
   });
 });
 

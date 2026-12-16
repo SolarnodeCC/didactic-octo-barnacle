@@ -31,7 +31,7 @@ plan_field() {
     const runnable = plan.Evals.filter((e) => e.Runnable);
     if (field === "steps") console.log(JSON.stringify(runnable.map((e) => e.Step)));
     if (field === "model") console.log(runnable.find((e) => e.Step === process.argv[3])?.Model ?? "");
-    if (field === "table") for (const e of plan.Evals) console.log(`| ${e.Step} | ${e.Model === null ? "no runner yet (WP4)" : "`" + e.Model + "`"} | ${e.PromptVersion ?? ""} |`);
+    if (field === "table") for (const e of plan.Evals) console.log(`| ${e.Step} | ${e.Model === null ? "no benchmark step" : "`" + e.Model + "`"} | ${e.PromptVersion ?? ""} |`);
   ' "$@"
 }
 

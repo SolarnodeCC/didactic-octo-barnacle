@@ -187,6 +187,7 @@ One decision per file, numbered in order: `NNNN-short-title.md`. A decision is n
 | [0176](0176-self-hosted-variable-fonts.md) | The dashboard serves the fonts of ADR 0024 as self-hosted variable fonts | Proposed |
 | [0177](0177-end-to-end-tests-against-the-worker-build.md) | The dashboard's end-to-end tests run in Chromium against the Worker build, as the e2e check | Proposed |
 | [0178](0178-legal-texts-need-no-approval-for-a-non-commercial-platform.md) | The legal texts need no owner approval or legal review, because the platform is non-commercial | Proposed |
+| [0179](0179-market-and-competition-benchmark-step.md) | Market Analysis and Competition get a benchmark step on their recorded searches | Proposed |
 
 ## When an ADR is needed
 

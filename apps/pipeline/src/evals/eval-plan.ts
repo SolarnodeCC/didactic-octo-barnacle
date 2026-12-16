@@ -4,8 +4,8 @@ import { type ProcessingConfig } from "../processing-config.js";
 
 /**
  * The model-backed steps of the golden sets, in pipeline order (REQ-TEST-004, REQ-TEST-005,
- * REQ-TEST-006). Market Analysis and Competition have golden sets but no benchmark step yet
- * (WP4), so the eval job lists them and does not run them (ADR 0143).
+ * REQ-TEST-006). Every one has a benchmark step since Market Analysis and Competition got theirs
+ * (ADR 0179); a step without one would be listed and not run (ADR 0143).
  */
 export const EVAL_STEPS = [
   "triage",
@@ -27,6 +27,8 @@ export const RUNNABLE_STEPS: readonly EvalStep[] = [
   "research-analyst",
   "problem-discovery",
   "relevance",
+  "market-analysis",
+  "competition",
   "startup-generator",
 ];
 

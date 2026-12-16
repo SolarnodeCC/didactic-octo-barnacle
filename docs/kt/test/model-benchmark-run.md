@@ -71,6 +71,8 @@ pnpm --filter @roi/agent-extraction benchmark --limit 3 --runs 1 --out "$PWD/ben
 pnpm --filter @roi/agent-extraction benchmark --r2-bucket roi-documents-staging --out "$PWD/benchmark-out"
 # The analysis round (ADR 0093): Research Analyst, Problem Discovery, and Relevance.
 pnpm --filter @roi/agent-extraction benchmark --step analysis --budget-eur 5 --out "$PWD/benchmark-out"
+# Market Analysis and Competition on their recorded searches (ADR 0179).
+pnpm --filter @roi/agent-extraction benchmark --step market --budget-eur 5 --gateway roi-evals --out "$PWD/benchmark-out"
 # One step with other candidates.
 pnpm --filter @roi/agent-extraction benchmark --step triage --models @cf/zai-org/glm-4.7-flash,@cf/qwen/qwen3.8-27b
 ```
