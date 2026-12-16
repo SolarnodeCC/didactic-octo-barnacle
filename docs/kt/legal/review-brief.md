@@ -30,7 +30,7 @@ Answer yes/no with conditions for each:
 
 ## Launch questions (before production)
 
-6. Draft or approve terms of use, privacy policy, author notice, and support contact text (REQ-ACC-011).
+6. Draft or approve terms of use, privacy policy, author notice, and support contact text (REQ-ACC-011). Not applicable since 2026-12-16: the platform is non-commercial ([ADR 0178](../decisions/0178-legal-texts-need-no-approval-for-a-non-commercial-platform.md)).
 7. Confirm retention periods in [privacy](../architecture/privacy.md).
 8. Confirm DPAs (or equivalent) for Cloudflare, OpenAI, Anthropic, Resend, and Tavily (the search provider, ADR 0126).
 9. Confirm whether transient processing of non-redistributable full text (without storage) is allowed; if no, keep abstract-first permanently for those works.
@@ -43,7 +43,8 @@ Answer yes/no with conditions for each:
 | Questions | Answer | Conditions |
 |---|---|---|
 | 1 to 5 (phase-2 gate) | Approved, reported by `@SolarnodeCC` on 2026-11-06 | None recorded |
-| 6 to 12 (launch) | _pending_ | |
+| 6 (launch) | Not applicable, 2026-12-16: the platform is non-commercial (ADR 0178) | |
+| 7 to 12 (launch) | _pending_ | |
 
 Under ADR 0049 the pipeline sends abstracts to Workers AI, not to OpenAI or Anthropic. Question 4 covers the Anthropic eval judge; model processing by Cloudflare falls under the Cloudflare agreement of question 8.
 

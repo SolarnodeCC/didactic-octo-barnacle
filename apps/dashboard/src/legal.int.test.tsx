@@ -133,12 +133,13 @@ describe("REQ-ACC-011: legal pages and support contact", () => {
     expect(html).toContain("6 months");
   });
 
-  it("REQ-ACC-011, REQ-DASH-006 AC1: the terms page shows its version and date and says it is a draft", async () => {
+  it("REQ-ACC-011, REQ-DASH-006 AC1: the terms page shows its version and date and says it is a non-commercial tool", async () => {
     const { document, violations } = await checkAccessibility(page(<TermsView />));
     expect(violations).toEqual([]);
     const text = document.body.textContent ?? "";
     expect(text).toContain(`Version ${TERMS.Version}, 15 Dec 2026`);
-    expect(document.querySelector('[role="note"]')?.textContent).toContain("Draft");
+    expect(document.querySelector('[role="note"]')?.textContent).toContain("non-commercial");
+    expect(document.querySelector('[role="note"]')?.textContent).not.toContain("Draft");
   });
 
   it("REQ-ACC-011 AC1: support shows the configured address as a mail link, or says none is set", async () => {

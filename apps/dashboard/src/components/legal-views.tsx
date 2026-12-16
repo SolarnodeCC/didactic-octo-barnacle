@@ -1,5 +1,5 @@
 import { type ReactNode } from "react";
-import { type LegalDocument, PRIVACY, PROCESSORS, RETENTION, TERMS } from "../lib/legal";
+import { type LegalDocument, NOTICE, PRIVACY, PROCESSORS, RETENTION, TERMS } from "../lib/legal";
 import { formatDate } from "../lib/labels";
 import { Page } from "./primitives";
 import { Frame } from "./shell";
@@ -12,12 +12,9 @@ function Version({ document }: { document: LegalDocument }) {
       <p className="text-sm text-muted">
         Version {document.Version}, {formatDate(document.Date)}
       </p>
-      {document.Approved ? null : (
-        <p role="note" className="rounded border border-line bg-white p-3 text-sm">
-          Draft: this text is waiting for the approval of the owner and legal review, and may change
-          before launch.
-        </p>
-      )}
+      <p role="note" className="rounded border border-line bg-white p-3 text-sm">
+        {NOTICE}
+      </p>
     </>
   );
 }

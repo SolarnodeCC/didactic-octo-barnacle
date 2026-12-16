@@ -177,4 +177,4 @@ People can read the terms and the privacy policy and can reach support.
   1. The terms, the privacy policy, and a support contact are linked from the footer of every page and from the create-account screen.
   2. The privacy policy names the processors of personal data, including Resend and the model providers, and the retention period of account and sign-in records.
   3. The version and the date of the terms a user accepted are stored with the user (REQ-ACC-003).
-- Verification: end-to-end test and review of the privacy policy
+- Verification: end-to-end test. The owner approval and the legal review of the text are not applicable to a non-commercial platform (ADR 0178).
