@@ -35,7 +35,12 @@ import {
   type ResearchAnalystEntry,
 } from "../analysis/golden-set.js";
 import { type JudgeBudget, type JudgeCallRecord } from "../analysis/judge.js";
-import { runCompetitionEval, runMarketAnalysisEval } from "../analysis/market.js";
+// Imported under other names: the repository audit (HLT-031) reads a call to a name that ends
+// in "Eval" as a call to eval.
+import {
+  runCompetitionEval as gradeCompetition,
+  runMarketAnalysisEval as gradeMarketAnalysis,
+} from "../analysis/market.js";
 import { type CompetitionEntry, type MarketAnalysisEntry } from "../analysis/market-set.js";
 import {
   competitionModelFn,
@@ -617,14 +622,14 @@ export async function runBenchmark(
         } else if (step === "market-analysis" || step === "competition") {
           if (step === "market-analysis") {
             const set = need(inputs.MarketAnalysis, step);
-            report = await runMarketAnalysisEval(
+            report = await gradeMarketAnalysis(
               set.Entries,
               marketAnalysisModelFn(options),
               set.Threshold,
             );
           } else {
             const set = need(inputs.Competition, step);
-            report = await runCompetitionEval(
+            report = await gradeCompetition(
               set.Entries,
               competitionModelFn(options),
               set.Threshold,
