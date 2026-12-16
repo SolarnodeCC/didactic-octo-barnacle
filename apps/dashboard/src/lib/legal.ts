@@ -1,7 +1,8 @@
 /**
  * The text of the legal pages (REQ-ACC-011). The processors and retention periods mirror
- * docs/kt/architecture/privacy.md, and a test fails when the two differ. The text is a draft
- * until the owner and legal approve it; the pages say so while `Approved` is false.
+ * docs/kt/architecture/privacy.md, and a test fails when the two differ. The platform is
+ * non-commercial, so the text needs no approval of the owner and no legal review (ADR 0178); the
+ * pages say what they are instead.
  */
 
 export type LegalDocument = {
@@ -9,12 +10,15 @@ export type LegalDocument = {
   Version: string;
   /** The date of this version, `YYYY-MM-DD`. */
   Date: string;
-  Approved: boolean;
 };
 
-export const TERMS: LegalDocument = { Version: "terms-1", Date: "2026-12-15", Approved: false };
+/** What the terms and privacy pages say about themselves (ADR 0178). */
+export const NOTICE =
+  "This platform is a non-commercial research tool for invited users. This page describes how it works; it is not a commercial contract and has had no legal review.";
 
-export const PRIVACY: LegalDocument = { Version: "privacy-1", Date: "2026-12-15", Approved: false };
+export const TERMS: LegalDocument = { Version: "terms-1", Date: "2026-12-15" };
+
+export const PRIVACY: LegalDocument = { Version: "privacy-1", Date: "2026-12-15" };
 
 export type Processor = { Name: string; Purpose: string; Data: string };
 
