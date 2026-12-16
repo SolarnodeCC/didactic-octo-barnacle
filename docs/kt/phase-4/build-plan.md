@@ -87,5 +87,5 @@ Ten work packages over the 51 phase 4 requirements of the [roadmap](../roadmap.m
 ## WP9: Exit
 
 - The launch checklist in [operations](../operations.md), the legal launch items, and the D1 restore test.
-- Started on 2026-12-15. Step 1: the D1 restore drill command on a scratch database, with its report for the exit evidence ([ADR 0174](../decisions/0174-d1-restore-drill-on-a-scratch-database.md)). Open: one passing run of the drill, the owner-approved legal text, and the rest of the launch checklist.
+- Started on 2026-12-15. Step 1: the D1 restore drill command on a scratch database, with its report for the exit evidence ([ADR 0174](../decisions/0174-d1-restore-drill-on-a-scratch-database.md)). Step 2: the [exit evidence](exit-evidence.md) file, with the status of each work package exit and launch checklist item, and every phase 4 requirement `in-progress`. Open: one passing run of the drill, the owner-approved legal text, and the rest of the launch checklist.
 - **Exit:** the phase 4 exit criteria of the [roadmap](../roadmap.md#exit-criteria) are met.
