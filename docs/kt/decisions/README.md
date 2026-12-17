@@ -189,6 +189,7 @@ One decision per file, numbered in order: `NNNN-short-title.md`. A decision is n
 | [0178](0178-legal-texts-need-no-approval-for-a-non-commercial-platform.md) | The legal texts need no owner approval or legal review, because the platform is non-commercial | Proposed |
 | [0179](0179-market-and-competition-benchmark-step.md) | Market Analysis and Competition get a benchmark step on their recorded searches | Proposed |
 | [0180](0180-wp4-round-selects-the-market-analysis-model.md) | The WP4 round selects the Market Analysis model; Competition stays open | Proposed |
+| [0181](0181-wp4-round-two-on-the-second-prompts.md) | WP4 round two on the second prompts; Competition is one entry short | Proposed |
 
 ## When an ADR is needed
 
