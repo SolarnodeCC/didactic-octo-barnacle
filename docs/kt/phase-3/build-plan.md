@@ -63,6 +63,7 @@ Ten work packages. Each one is a pull request or a short series, and names its R
 - Labels cross-checked blind on 2026-12-04, and the owner decided the SAM, Saturation, and competitor readings ([ADR 0130](../decisions/0130-market-golden-set-blind-cross-check.md)).
 - The owner confirmed all 66 entries on 2026-12-14 without changes.
 - The benchmark step of both agents, built on 2026-12-16 ([ADR 0179](../decisions/0179-market-and-competition-benchmark-step.md)): `roi-benchmark --step market` replays the recorded searches and reports the failed checks per run; the eval job of pull requests runs both. Next: the round on the AI Gateway `roi-evals` picks each agent's model (OQ-036).
+- The round ran on 2026-12-16 and 2026-12-17 ([ADR 0180](../decisions/0180-wp4-round-selects-the-market-analysis-model.md), [results](../test/wp4-benchmark-round-results.md)): Market Analysis meets its threshold on DeepSeek, which is now its chosen model; Competition does not on either candidate, because both mark competitors `Verified` that the cited result does not support, so it keeps its provisional model. Next: `competition@2` and a new round for Competition.
 - **Exit:** each agent meets its threshold.
 
 ## WP5: Startup Generator and validation brief
