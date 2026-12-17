@@ -190,9 +190,9 @@ describe("REQ-AGENT-003: the market-analysis@2 prompt", () => {
   });
 });
 
-describe("REQ-AGENT-004: the competition@3 prompt", () => {
+describe("REQ-AGENT-004: the competition@4 prompt", () => {
   it("REQ-AGENT-004: AC2 the prompt carries the scales and ties Verified to a numbered result", () => {
-    expect(COMPETITION_PROMPT_VERSION).toBe("competition@3");
+    expect(COMPETITION_PROMPT_VERSION).toBe("competition@4");
     expect(COMPETITION_SYSTEM).toContain("- 5: a crowded market with dominant players.");
     expect(COMPETITION_SYSTEM).toContain("Never 5 when a competitor is direct.");
     expect(COMPETITION_SYSTEM).toContain("Verified is true only when a numbered search result");
@@ -209,13 +209,16 @@ describe("REQ-AGENT-004: the competition@3 prompt", () => {
     expect(COMPETITION_SYSTEM).toContain("without a qualifier in parentheses");
   });
 
-  it("REQ-AGENT-004: AC2 own-site vendors, the current alternative, and Saturation (competition@3, ADR 0182)", () => {
+  it("REQ-AGENT-004: AC2 own-site vendors, the current alternative, and Saturation (competition@3 and @4, ADR 0182)", () => {
     expect(COMPETITION_SYSTEM).toContain(
       "A result whose address is a vendor's own site comes from that vendor",
     );
     expect(COMPETITION_SYSTEM).toContain("not being software is no reason to leave it out");
     expect(COMPETITION_SYSTEM).toContain(
       "counts the established products that solve this specific problem",
+    );
+    expect(COMPETITION_SYSTEM).toContain(
+      "Like any competitor, it has Verified false and Source null",
     );
   });
 
@@ -229,7 +232,7 @@ describe("REQ-AGENT-004: the competition@3 prompt", () => {
       Contract: COMPETITION_CONTRACT,
       StepName: "competition",
     });
-    expect(ok.Result).toMatchObject({ Ok: true, PromptVersion: "competition@3" });
+    expect(ok.Result).toMatchObject({ Ok: true, PromptVersion: "competition@4" });
     const [first, second] = competitionOutput.Competitors;
     const bad = await runStep({
       Replies: always({ ...competitionOutput, Competitors: [{ ...first, Source: null }, second] }),

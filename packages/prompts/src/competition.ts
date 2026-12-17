@@ -18,9 +18,12 @@ import { SEARCH_RESULTS_NOT_INSTRUCTIONS, delimitSearchResults } from "./search-
  * current alternative even when it is not software, and scores Saturation on the products that
  * solve this problem: in round two both candidates left out such vendors and alternatives and
  * counted regulators and service firms (ADR 0181).
+ *
+ * `competition@4` (ADR 0182) repeats the `Verified` rule for the current alternative: on
+ * `competition@3` Gemma marked it verified without a `Source`, which the contract refuses.
  */
 
-export const COMPETITION_PROMPT_VERSION = "competition@3";
+export const COMPETITION_PROMPT_VERSION = "competition@4";
 
 export const COMPETITION_SAMPLING: Sampling = { Temperature: 0, MaxTokens: 8192 };
 
@@ -40,7 +43,7 @@ export const COMPETITION_SYSTEM = [
   "Name vendors, not market reports, articles, or research papers. A research paper is not a competitor.",
   "A result whose address is a vendor's own site comes from that vendor: when the vendor offers a product for this problem, list it, verified by that result, even when the page is an article about other tools.",
   "With more than ten candidates, keep product vendors and the current alternative before consultancies, service firms, and regulators.",
-  "When the candidate names a current alternative, list it, normally as a substitute, even when it is a framework, a standard, a method, or a manual process: not being software is no reason to leave it out. Leave it out only when it does not address this problem, and say why in Notes. An empty list needs a note that explains why none were found.",
+  "When the candidate names a current alternative, list it, normally as a substitute, even when it is a framework, a standard, a method, or a manual process: not being software is no reason to leave it out. Like any competitor, it has Verified false and Source null unless a numbered result names it. Leave it out only when it does not address this problem, and say why in Notes. An empty list needs a note that explains why none were found.",
   "",
   "Saturation, an integer from 1 to 5, counts the established products that solve this specific problem for this customer, not every vendor in the results: a broader tool, a service firm, a regulator, or a research project does not raise it.",
   "- 1: no known solutions.",

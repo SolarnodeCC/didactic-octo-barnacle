@@ -120,7 +120,7 @@ describe("REQ-TEST-004: the evals a pull request needs (ADR 0143)", () => {
       {
         Step: "competition",
         Model: "@cf/google/gemma-4-26b-a4b-it+reasoning=off",
-        PromptVersion: "competition@3",
+        PromptVersion: "competition@4",
         Runnable: true,
       },
     ]);

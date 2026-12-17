@@ -210,7 +210,7 @@ export const DEFAULT_PROCESSING_CONFIG: ProcessingConfig = {
     // Provisional until a WP4 round meets the threshold; Gemma since ADR 0181 (OQ-036).
     competition: {
       Model: GEMMA,
-      PromptVersion: "competition@3",
+      PromptVersion: "competition@4",
       OutputMode: "json-schema",
       Reasoning: { Thinking: false },
     },

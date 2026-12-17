@@ -123,7 +123,7 @@ describe("REQ-NFR-005: processing configuration", () => {
         },
         competition: {
           Model: "@cf/google/gemma-4-26b-a4b-it",
-          PromptVersion: "competition@3",
+          PromptVersion: "competition@4",
           OutputMode: "json-schema",
           Reasoning: { Thinking: false },
         },
