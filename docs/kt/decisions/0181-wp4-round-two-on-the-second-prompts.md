@@ -56,7 +56,7 @@ Proposed for the owner, who accepts it by merging the pull request:
 3. **The owner answered the three questions on 2026-12-17:**
    - **Labels stay.** The four entries keep the labels of ADR 0130: Saturation `[1, 2]` on 002 and 005, and Fraud.net (016) and Datacreds (035) stay required.
    - **Gemma becomes Competition's provisional model**: `@cf/google/gemma-4-26b-a4b-it` with thinking off, on `competition@2`. On this prompt it scores higher than DeepSeek in every run and costs about a tenth as much. The step stays open, so the choice is not final.
-   - **Next.** The labels stay and no candidate passed, so `competition@3` follows, with a Competition-only round on both candidates.
+   - **Next.** The labels stay and no candidate passed, so `competition@3` follows, with a Competition-only round on both candidates ([ADR 0182](0182-wp4-competition-selects-gemma-on-competition-four.md)).
 
 ## Consequences
 

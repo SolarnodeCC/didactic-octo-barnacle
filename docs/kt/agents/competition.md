@@ -25,7 +25,7 @@ Requirement: REQ-AGENT-004. Feeds the Competitive Gap category (see [scoring](..
 
 ## Steps
 
-The agent runs in two steps ([ADR 0129](../decisions/0129-market-and-competition-search-in-two-steps.md)). The query step `search-queries@1` proposes one to three searches for vendors and products; the Worker runs them through the search tool. The answer step `competition@2` ([ADR 0181](../decisions/0181-wp4-round-two-on-the-second-prompts.md)) reads the inputs and the numbered results and answers in the contract below.
+The agent runs in two steps ([ADR 0129](../decisions/0129-market-and-competition-search-in-two-steps.md)). The query step `search-queries@1` proposes one to three searches for vendors and products; the Worker runs them through the search tool. The answer step `competition@4` ([ADR 0182](../decisions/0182-wp4-competition-selects-gemma-on-competition-four.md)) reads the inputs and the numbered results and answers in the contract below.
 
 ## Output contract
 
@@ -63,8 +63,11 @@ Source: integer 1..50?                      # the number of the search result; r
 - `GapStrength` 5 is only valid when `Competitors` has no `Kind: direct` entry. A listed direct competitor means at least one existing solution addresses the problem, so `GapStrength` is at most 4. The contract refuses the combination.
 - A competitor is `Verified: true` only when a search result supports it, and `Source` then names that result. The pipeline turns the number into `external-url` evidence with the result's URL and retrieval time. A competitor from model knowledge has `Verified: false`. A result supports a competitor when its title or snippet names it or its address is the competitor's own site; a list article supports only the competitors its title or snippet names (ADR 0181).
 - `Name` is the product or company as the result writes it, without a qualifier in parentheses; the parent company goes in `Description` (ADR 0181).
+- A result on a vendor's own site comes from that vendor: when the vendor offers a product for the problem, it is listed, verified by that result (ADR 0182).
+- With more than ten candidates, product vendors and the current alternative come before consultancies, service firms, and regulators (ADR 0182).
+- `Saturation` counts the established products that solve this specific problem for this customer; a broader tool, a service firm, a regulator, or a research project does not raise it (ADR 0182).
 - An empty competitor list needs a note that explains why none were found.
-- When the candidate has a `CurrentAlternative`, it appears in `Competitors`, normally with `Kind: substitute`, or `Notes` says why it is not a competitor. It is `Verified: true` only when a search result supports it (ADR 0070).
+- When the candidate has a `CurrentAlternative`, it appears in `Competitors`, normally with `Kind: substitute`, also when it is a framework, a standard, a method, or a manual process; it is left out only when it does not address the problem, and `Notes` then says why (ADR 0182). It is `Verified: true` only when a search result supports it (ADR 0070).
 
 ## Evals
 

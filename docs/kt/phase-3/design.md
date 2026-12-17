@@ -18,7 +18,7 @@ How the [phase 3 solution](solution.md) is built. The decisions are in the ADRs 
 | Agent steps | `apps/pipeline/src/candidate/agents/` (`createAgentSteps`) | ADR 0134, ADR 0138 |
 | Model-call limit | `ModelLimiter` Durable Object, `apps/pipeline/src/limiter/`; `Limiter` in `callModel` | ADR 0135 |
 | Search tool | `agents/market` (`createSearchTool`, `tavilySearch`) | ADR 0126, ADR 0129 |
-| Prompts | `packages/prompts` (`research-analyst@3`, `problem-discovery@1`, `relevance@5`, `search-queries@1`, `market-analysis@2`, `competition@2`, `startup-generator@1`) | the agent documents |
+| Prompts | `packages/prompts` (`research-analyst@3`, `problem-discovery@1`, `relevance@5`, `search-queries@1`, `market-analysis@2`, `competition@4`, `startup-generator@1`) | the agent documents |
 | Candidate re-drive | `redrive-candidates` step of the admission cron | ADR 0127, ADR 0136 |
 | Evals | `agents/*/evals`, the benchmark command in `agents/extraction` | ADR 0060, ADR 0072, ADR 0006 |
 
