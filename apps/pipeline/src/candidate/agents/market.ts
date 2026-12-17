@@ -149,7 +149,7 @@ function cited(field: string, result: SearchResult): Evidence {
 }
 
 /**
- * Market Analysis (REQ-AGENT-003, `market-analysis@1`): search for market size and growth, then
+ * Market Analysis (REQ-AGENT-003, `market-analysis@2`): search for market size and growth, then
  * answer from the numbered results. A sourced figure's `Source` becomes `external-url` evidence
  * (REQ-AGENT-013 AC4).
  */
@@ -201,7 +201,7 @@ export function marketAnalysisStep(deps: MarketStepDeps): AgentStep {
 const MAX_GAP_SOURCES = 3;
 
 /**
- * Competition (REQ-AGENT-004, `competition@1`): search for vendors and products, then answer.
+ * Competition (REQ-AGENT-004, `competition@4`): search for vendors and products, then answer.
  * A verified competitor's `Source` becomes `external-url` evidence for that competitor; `Gap`
  * cites the results of verified competitors, or is `none-found` when none was verified.
  */
