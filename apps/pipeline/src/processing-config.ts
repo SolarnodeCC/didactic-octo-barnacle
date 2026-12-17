@@ -207,7 +207,7 @@ export const DEFAULT_PROCESSING_CONFIG: ProcessingConfig = {
       PromptVersion: "market-analysis@2",
       OutputMode: "json-schema",
     },
-    // Provisional until a WP4 round meets the threshold; Gemma since ADR 0181 (OQ-036).
+    // Chosen by WP4 round four on competition@4 (ADR 0182, OQ-036).
     competition: {
       Model: GEMMA,
       PromptVersion: "competition@4",
