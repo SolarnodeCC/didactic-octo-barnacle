@@ -204,10 +204,10 @@ export const DEFAULT_PROCESSING_CONFIG: ProcessingConfig = {
     },
     market_analysis: {
       Model: DEEPSEEK,
-      PromptVersion: "market-analysis@1",
+      PromptVersion: "market-analysis@2",
       OutputMode: "json-schema",
     },
-    competition: { Model: DEEPSEEK, PromptVersion: "competition@1", OutputMode: "json-schema" },
+    competition: { Model: DEEPSEEK, PromptVersion: "competition@2", OutputMode: "json-schema" },
     relevance: { Model: DEEPSEEK, PromptVersion: "relevance@5", OutputMode: "json-schema" },
     // Provisional until the benchmark round of WP5 picks the model (ADR 0138, OQ-036).
     startup_generator: {

@@ -118,12 +118,12 @@ describe("REQ-NFR-005: processing configuration", () => {
         },
         market_analysis: {
           Model: "@cf/deepseek-ai/deepseek-v4.1-flash-1017",
-          PromptVersion: "market-analysis@1",
+          PromptVersion: "market-analysis@2",
           OutputMode: "json-schema",
         },
         competition: {
           Model: "@cf/deepseek-ai/deepseek-v4.1-flash-1017",
-          PromptVersion: "competition@1",
+          PromptVersion: "competition@2",
           OutputMode: "json-schema",
         },
         relevance: {
