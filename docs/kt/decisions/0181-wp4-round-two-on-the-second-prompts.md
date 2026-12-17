@@ -8,9 +8,9 @@ related: [REQ-AGENT-003, REQ-AGENT-004, REQ-AGENT-013, REQ-TEST-005, REQ-NFR-011
 
 # 0181: WP4 round two on the second prompts; Competition is one entry short
 
-- Decision status: Proposed
+- Decision status: Proposed; the owner answered the questions of decision 3 on 2026-12-17
 - Date: 2026-12-17
-- Changes: the prompts `market-analysis@2` and `competition@2`; the prompt versions of `model.market_analysis` and `model.competition` in [defaults](../architecture/defaults.md) and the pipeline configuration; the Rules of [Market Analysis](../agents/market-analysis.md) and [Competition](../agents/competition.md)
+- Changes: the prompts `market-analysis@2` and `competition@2`; the prompt versions of `model.market_analysis` and `model.competition`, and the provisional model of `model.competition`, in [defaults](../architecture/defaults.md) and the pipeline configuration; the Rules of [Market Analysis](../agents/market-analysis.md) and [Competition](../agents/competition.md)
 - Builds on: [ADR 0130](0130-market-golden-set-blind-cross-check.md), [ADR 0180](0180-wp4-round-selects-the-market-analysis-model.md)
 
 ## Context
@@ -52,11 +52,11 @@ Round two ran both agents on these prompts, with both candidates, three runs, th
 Proposed for the owner, who accepts it by merging the pull request:
 
 1. **`market-analysis@2` replaces `market-analysis@1`.** Market Analysis stays on DeepSeek, chosen in ADR 0180; the round shows that the choice holds on the new prompt.
-2. **`competition@2` replaces `competition@1`.** Both candidates are better on it. Competition stays open (decision rule 5 of the [model benchmark plan](../test/model-benchmark-plan.md)): no candidate meets the threshold in every run. Its provisional model stays DeepSeek in this pull request.
-3. **Three questions for the owner** decide the next Competition round:
-   - **Label review** of the four entries above, under [ADR 0072](0072-one-owner-reviews-the-golden-sets-with-agents.md): should 002 and 005 allow Saturation 3, and should Fraud.net (016) and Datacreds (035) stay required? The owner's earlier answer stands until changed. A change counts only if the owner would make it without the round, so that the threshold is not met by moving labels.
-   - **Provisional model.** On `competition@2`, Gemma scores higher than DeepSeek in every run and costs about a tenth as much. Should it replace DeepSeek as the provisional model until the step is decided?
-   - **Next round.** A Competition-only round on the answered labels, with both candidates, as in this ADR. If the labels stay and no candidate passes, `competition@3` would target the required competitors that both candidates leave out: a vendor whose own article lists others, and a current alternative.
+2. **`competition@2` replaces `competition@1`.** Both candidates are better on it. Competition stays open (decision rule 5 of the [model benchmark plan](../test/model-benchmark-plan.md)): no candidate meets the threshold in every run. Its provisional model is decided under decision 3.
+3. **The owner answered the three questions on 2026-12-17:**
+   - **Labels stay.** The four entries keep the labels of ADR 0130: Saturation `[1, 2]` on 002 and 005, and Fraud.net (016) and Datacreds (035) stay required.
+   - **Gemma becomes Competition's provisional model**: `@cf/google/gemma-4-26b-a4b-it` with thinking off, on `competition@2`. On this prompt it scores higher than DeepSeek in every run and costs about a tenth as much. The step stays open, so the choice is not final.
+   - **Next.** The labels stay and no candidate passed, so `competition@3` follows, with a Competition-only round on both candidates.
 
 ## Consequences
 

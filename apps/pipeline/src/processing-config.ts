@@ -207,7 +207,13 @@ export const DEFAULT_PROCESSING_CONFIG: ProcessingConfig = {
       PromptVersion: "market-analysis@2",
       OutputMode: "json-schema",
     },
-    competition: { Model: DEEPSEEK, PromptVersion: "competition@2", OutputMode: "json-schema" },
+    // Provisional until a WP4 round meets the threshold; Gemma since ADR 0181 (OQ-036).
+    competition: {
+      Model: GEMMA,
+      PromptVersion: "competition@2",
+      OutputMode: "json-schema",
+      Reasoning: { Thinking: false },
+    },
     relevance: { Model: DEEPSEEK, PromptVersion: "relevance@5", OutputMode: "json-schema" },
     // Provisional until the benchmark round of WP5 picks the model (ADR 0138, OQ-036).
     startup_generator: {
