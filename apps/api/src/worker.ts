@@ -94,7 +94,7 @@ export function dataDeps(env: Env, ctx: ExecutionContextLike, request: Request):
 
 /**
  * The data API Worker: the auth and admin routes (ADR 0018, ADR 0153) and the data API for signed-in
- * users (ADR 0155). Local and preview only until the staging decision (OQ-035).
+ * users (ADR 0155). Staging has no public route; the dashboard forwards to this Worker (ADR 0182).
  */
 export default {
   fetch(request: Request, env: Env, ctx: ExecutionContextLike): Promise<Response> {

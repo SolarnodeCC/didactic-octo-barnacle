@@ -17,6 +17,8 @@ class HardeningTest(ScriptTestCase):
         ".github",
         "infrastructure/cloudflare/wrangler.toml",
         "apps/review/wrangler.toml",
+        "apps/api/wrangler.toml",
+        "apps/dashboard/wrangler.toml",
         "package.json",
         "ops/ci",
     )
@@ -162,10 +164,12 @@ class HardeningTest(ScriptTestCase):
 
     def test_req_nfr_007_fails_on_a_route_of_an_unlisted_app_worker(self) -> None:
         self.write(
-            "apps/api/wrangler.toml",
-            'name = "api"\n\n[env.production]\nroutes = [{ pattern = "api.example.org", custom_domain = true }]\n',
+            "apps/pipeline/wrangler.toml",
+            'name = "pipeline"\nworkers_dev = false\npreview_urls = false\n\n[env.production]\nroutes = [{ pattern = "pipeline.example.org", custom_domain = true }]\n',
         )
-        self.assert_fails_with("apps/api/wrangler.toml: `routes` in env.production exposes a Worker")
+        self.assert_fails_with(
+            "apps/pipeline/wrangler.toml: `routes` in env.production exposes a Worker"
+        )
 
     def test_req_nfr_007_allows_the_route_of_a_worker_listed_as_authenticated(self) -> None:
         self.write(

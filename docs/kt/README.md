@@ -25,7 +25,7 @@ The documents in `docs/kt/` are the source of truth for the Research Opportunity
 8. [Requirements](requirements/README.md): numbered, testable requirements.
 9. [UX specification](ux/README.md): screen inventory, journeys, screen states, and wireframes.
 10. [Test strategy](test/README.md): how requirements are verified.
-11. [Operations](operations.md): checks, CI, environments, deployment, monitoring, and secrets handling.
+11. [Operations](operations.md): checks, CI, environments, deployment, monitoring, and secrets handling. [Staging product deploy](staging-product.md): the dashboard and the API at `staging.wispel.cc`.
 12. [Decisions](decisions/README.md): architecture decision records (ADRs).
 13. [Open questions](open-questions.md): decisions still to be made, with a proposal and a deadline phase.
 14. [Legal](legal/README.md): legal review brief and launch DPAs.

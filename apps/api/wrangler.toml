@@ -1,7 +1,7 @@
-# The data API of the thin slice (ADR 0058, REQ-PROC-007): one read-only route,
-# GET /api/v1/opportunities/:id, without authentication. It is deployed to local and preview
-# only, and preview holds fixture data only. Staging and production get no section until phase 4
-# adds authentication; the release plan checks that.
+# The data API (ADR 0153 to ADR 0158): auth, admin, and data routes behind a session.
+# Local and preview hold fixture data. Staging binds the staging database and has no public
+# route: the dashboard forwards `/api/` and `/auth/` through the service binding (ADR 0182).
+# Production gets no section until its hostname is named.
 name = "roi-api"
 main = "src/worker.ts"
 compatibility_date = "2026-10-01"
@@ -88,4 +88,34 @@ class_name = "AuthLimiter"
 binding = "DB"
 database_name = "roi-local"
 database_id = "00000000-0000-0000-0000-000000000001"
+migrations_dir = "../../infrastructure/cloudflare/migrations"
+
+# Staging (ADR 0182). No route and no workers.dev address. SITE_ORIGIN is the dashboard
+# hostname, because the browser talks only to that site. AUTH_BOOTSTRAP_ADMIN_EMAIL is
+# passed by `Product deploy` from the GitHub environment variable of the same purpose;
+# it is not stored in this file. The candidate Workflow is not bound: staging's pipeline
+# Worker does not export it yet, so an admin rerun answers 503.
+[env.staging]
+name = "roi-api-staging"
+vars = { ENVIRONMENT = "staging", AUTH_MAIL_FROM = "sign-in@qesto.cc", SITE_ORIGIN = "https://staging.wispel.cc" }
+
+[env.staging.observability]
+enabled = true
+head_sampling_rate = 1
+
+[[env.staging.durable_objects.bindings]]
+name = "AUTH_LIMITER"
+class_name = "AuthLimiter"
+
+[[env.staging.vectorize]]
+binding = "PUBLICATION_VECTORS"
+index_name = "roi-publications-staging"
+
+[env.staging.ai]
+binding = "AI"
+
+[[env.staging.d1_databases]]
+binding = "DB"
+database_name = "roi-staging"
+database_id = "e613e0ae-e79e-43c4-83e1-a44eb7307c7e"
 migrations_dir = "../../infrastructure/cloudflare/migrations"

@@ -1,7 +1,7 @@
 # The dashboard (REQ-NFR-022, ADR 0012): a Next.js app built with the OpenNext adapter. It serves
 # the pages and forwards `/api/` and `/auth/` to the API Worker through the service binding `API`,
 # so that the dashboard and the API are one site and share the session cookie (ADR 0016).
-# Deployed to local and preview only until OQ-035 names the hostnames (ADR 0159).
+# Local and preview have no public route. Staging is served at `staging.wispel.cc` (ADR 0182).
 name = "roi-dashboard"
 main = "worker.ts"
 compatibility_date = "2026-10-01"
@@ -41,3 +41,18 @@ vars = { ENVIRONMENT = "e2e" }
 [[env.e2e.services]]
 binding = "API"
 service = "roi-api-e2e"
+
+# Staging (ADR 0182): one site. `/api/` and `/auth/` go to the API Worker of the same
+# environment. SUPPORT_EMAIL stays unset until the owner chooses one (ADR 0173).
+[env.staging]
+name = "roi-dashboard-staging"
+routes = [{ pattern = "staging.wispel.cc", custom_domain = true }]
+vars = { ENVIRONMENT = "staging" }
+
+[env.staging.observability]
+enabled = true
+head_sampling_rate = 1
+
+[[env.staging.services]]
+binding = "API"
+service = "roi-api-staging"
