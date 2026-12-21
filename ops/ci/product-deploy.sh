@@ -1,0 +1,70 @@
+#!/usr/bin/env bash
+# Deploy the data API and the dashboard to staging (ADR 0182). Called by
+# `.github/workflows/product-deploy.yml` from `main` only. The workflow passes the
+# staging secrets and the bootstrap address through the environment.
+
+set -euo pipefail
+
+ROI_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+cd "$ROI_ROOT"
+
+require_green_checks() {
+  local check conclusion
+  for check in parse toolchain e2e; do
+    conclusion=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/check-runs?check_name=$check&filter=latest" --jq '.check_runs | sort_by(.completed_at) | last | .conclusion')
+    if [ "$conclusion" != "success" ]; then
+      printf 'The check %s has no successful run for %s (found: %s)\n' "$check" "$GITHUB_SHA" "${conclusion:-none}" >&2
+      exit 1
+    fi
+  done
+}
+
+require_mail_and_bootstrap() {
+  if [ -z "${RESEND_API_KEY:-}" ]; then
+    printf 'Set RESEND_API_KEY in the secrets of the environment staging\n' >&2
+    exit 1
+  fi
+  if [[ ! "${BOOTSTRAP_ADMIN_EMAIL:-}" =~ ^[^[:space:]@]+@[^[:space:]@]+\.[^[:space:]@]+$ ]]; then
+    printf 'Set STAGING_BOOTSTRAP_ADMIN_EMAIL to the address that may claim the first admin account\n' >&2
+    exit 1
+  fi
+}
+
+write_api_secrets() {
+  local secrets_file="$1"
+  umask 077
+  node -e 'const out = {}; for (const key of ["RESEND_API_KEY", "RESEND_WEBHOOK_SECRET"]) { if (process.env[key]) out[key] = process.env[key]; } process.stdout.write(JSON.stringify(out));' > "$secrets_file"
+}
+
+deploy() {
+  local secrets_file="${RUNNER_TEMP:-/tmp}/api-secrets.json"
+  trap 'rm -f "$secrets_file"' EXIT
+
+  corepack enable
+  corepack prepare pnpm@10.18.2 --activate
+  pnpm install --frozen-lockfile
+  pnpm build
+
+  write_api_secrets "$secrets_file"
+  (
+    cd apps/api
+    pnpm exec wrangler deploy --env staging \
+      --secrets-file "$secrets_file" \
+      --var "AUTH_BOOTSTRAP_ADMIN_EMAIL:$BOOTSTRAP_ADMIN_EMAIL" \
+      --message "Deploy ${GITHUB_SHA::7} from GitHub Actions"
+  )
+  rm -f "$secrets_file"
+
+  (
+    cd apps/dashboard
+    pnpm exec wrangler deploy --env staging \
+      --message "Deploy ${GITHUB_SHA::7} from GitHub Actions"
+  )
+
+  pnpm --filter @roi/api exec wrangler deployments list --env staging
+  pnpm --filter @roi/dashboard exec wrangler deployments list --env staging
+}
+
+require_green_checks
+require_mail_and_bootstrap
+deploy

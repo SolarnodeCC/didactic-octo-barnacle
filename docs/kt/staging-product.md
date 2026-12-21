@@ -8,7 +8,7 @@ related: [REQ-NFR-007, REQ-NFR-022, REQ-ACC-001, REQ-ACC-007]
 
 # Staging product deploy
 
-The dashboard and the data API are deployed to staging at `staging.wispel.cc` by `.github/workflows/product-deploy.yml` (by hand, from `main`, environment `staging`, [ADR 0182](decisions/0182-staging-product-site.md)). The API Worker has no public route. The dashboard forwards `/api/` and `/auth/` to it. Preview and production hostnames stay open (OQ-035).
+The dashboard and the data API are deployed to staging at `staging.wispel.cc` by `.github/workflows/product-deploy.yml`, which runs `ops/ci/product-deploy.sh` (by hand, from `main`, environment `staging`, [ADR 0182](decisions/0182-staging-product-site.md)). The API Worker has no public route. The dashboard forwards `/api/` and `/auth/` to it. Preview and production hostnames stay open (OQ-035).
 
 Run `Staging deploy` first, so the staging database has the current migrations. Then run `Product deploy`.
 
