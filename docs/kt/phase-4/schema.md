@@ -2,8 +2,8 @@
 title: Phase 4 schema
 owner: "@SolarnodeCC"
 status: draft
-last_reviewed: 2026-12-15
-related: [REQ-NFR-015, REQ-NFR-017, REQ-SCORE-003, REQ-ACC-001, REQ-SCORE-007, REQ-DASH-004, REQ-DASH-011, REQ-ADM-001, REQ-ADM-002, REQ-DASH-008, REQ-ADM-003, REQ-NFR-020]
+last_reviewed: 2026-12-21
+related: [REQ-NFR-015, REQ-NFR-017, REQ-NFR-008, REQ-NFR-023, REQ-SCORE-003, REQ-ACC-001, REQ-SCORE-007, REQ-DASH-004, REQ-DASH-011, REQ-ADM-001, REQ-ADM-002, REQ-DASH-008, REQ-ADM-003, REQ-NFR-020]
 ---
 
 # Phase 4 schema
@@ -59,3 +59,7 @@ Migration 0035 is `infrastructure/cloudflare/migrations/0035_retention.sql` (ADR
 ## Migration 0036: latest output of an agent
 
 Migration 0036 is `infrastructure/cloudflare/migrations/0036_agent_output_candidate_agent_index.sql` (ADR 0172; REQ-NFR-017). It adds the index `agent_output_candidate_agent_idx` on `agent_output (candidate_id, agent, created_at)`, so the opportunity list, its industry filter, and the detail read the latest output of one agent for a candidate by one index lookup. It is expand-only.
+
+## Migration 0037: daily processing report indexes
+
+Migration 0037 is `infrastructure/cloudflare/migrations/0037_processing_report_run_indexes.sql` (ADR 0180; REQ-NFR-008, REQ-NFR-023). It adds the indexes `triage_decision_run_idx` on `triage_decision (run_id)`, `extraction_result_run_idx` on `extraction_result (run_id)`, and `candidate_extraction_result_idx` on `candidate (extraction_result_id)`. The daily processing report then reads the decisions, extractions, and candidates of its own run. Without them, staging D1 scanned those tables and the admission report step failed on the CPU time limit. It is expand-only.
