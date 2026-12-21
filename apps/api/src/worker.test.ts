@@ -40,6 +40,48 @@ describe("REQ-ACC-007, REQ-ACC-005: auth wiring of the Worker", () => {
     void configured.Limiter.hit("sign-in:ip:1", 20);
     expect(keys).toEqual(["sign-in:ip:1"]);
   });
+
+  it("REQ-ACC-007: sends account mail through fetch bound to the global scope", async () => {
+    const original = globalThis.fetch;
+    const calls: string[] = [];
+    const workersFetch: typeof fetch = function (this: unknown, input) {
+      if (this !== undefined && this !== globalThis) {
+        throw new TypeError("Illegal invocation: function called with incorrect `this` reference.");
+      }
+      calls.push(String(input));
+      return Promise.resolve(new Response(JSON.stringify({ id: "email_1" }), { status: 200 }));
+    };
+    globalThis.fetch = workersFetch;
+    try {
+      const env: Env = {
+        DB: db,
+        ENVIRONMENT: "local",
+        AUTH_LIMITER: {
+          getByName: () => ({
+            hit: () => Promise.resolve(true),
+            over: () => Promise.resolve(false),
+          }),
+        },
+        RESEND_API_KEY: "k",
+        AUTH_MAIL_FROM: "sign-in@wispel.cc",
+      };
+      const mailer = authDeps(
+        env,
+        { waitUntil: () => undefined },
+        new Request("https://local.test/"),
+      ).Mailer;
+      expect(mailer).not.toBeNull();
+      await mailer?.send({
+        To: "a@example.com",
+        Subject: "Your Wispel sign-in link",
+        Text: "link",
+        Html: "<p>link</p>",
+      });
+      expect(calls).toEqual(["https://api.resend.com/emails"]);
+    } finally {
+      globalThis.fetch = original;
+    }
+  });
 });
 
 describe("REQ-API-006: search wiring of the Worker (ADR 0157)", () => {

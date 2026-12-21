@@ -39,6 +39,9 @@ export type Env = AuthVars & {
 
 type ExecutionContextLike = { waitUntil(task: Promise<unknown>): void };
 
+// Not `fetch` itself: calling it detached from the global scope fails in Workers.
+const workerFetch: typeof fetch = (input, init) => fetch(input, init);
+
 /** The dependencies of the auth and admin routes in the Workers runtime. */
 export function authDeps(env: Env, ctx: ExecutionContextLike, request: Request): AuthDeps {
   const apiKey = env.RESEND_API_KEY?.trim();
@@ -50,7 +53,8 @@ export function authDeps(env: Env, ctx: ExecutionContextLike, request: Request):
       hit: (key, limit) => env.AUTH_LIMITER.getByName(key).hit(key, limit),
       over: (key, limit) => env.AUTH_LIMITER.getByName(key).over(key, limit),
     },
-    Mailer: apiKey && from ? resendMailer({ ApiKey: apiKey, From: from, Fetch: fetch }) : null,
+    Mailer:
+      apiKey && from ? resendMailer({ ApiKey: apiKey, From: from, Fetch: workerFetch }) : null,
     WebhookSecret: env.RESEND_WEBHOOK_SECRET?.trim() || null,
     SiteOrigin: env.SITE_ORIGIN?.trim() || new URL(request.url).origin,
     Now: () => Date.now(),
