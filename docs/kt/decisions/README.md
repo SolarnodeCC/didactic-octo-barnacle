@@ -190,6 +190,7 @@ One decision per file, numbered in order: `NNNN-short-title.md`. A decision is n
 | [0179](0179-market-and-competition-benchmark-step.md) | Market Analysis and Competition get a benchmark step on their recorded searches | Proposed |
 | [0180](0180-processing-report-reads-one-run-by-index.md) | The daily processing report reads one run by index | Proposed |
 | [0181](0181-phase-1-measure-reads-covering-indexes.md) | The phase 1 measure reads covering indexes and pages abstract length | Proposed |
+| [0182](0182-staging-product-site.md) | Staging serves the dashboard and the API at staging.wispel.cc | Proposed |
 
 ## When an ADR is needed
 

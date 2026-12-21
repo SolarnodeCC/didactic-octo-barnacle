@@ -19,7 +19,7 @@ Questions that block or shape the build. Each has a proposal and the phase by wh
 
 | ID | Question | Proposal | Decide before |
 |---|---|---|---|
-| OQ-035 | Which hostnames do staging and preview use under `wispel.cc`, and does the API or admin area get its own subdomain? | Keep one site per environment on one registrable domain (ADR 0016); name the hostnames when the first environment is deployed, then record them in operations. The owner confirmed on 2026-11-10 that this is decided in phase 4. The staging review tool uses `review.wispel.cc` (ADR 0116); the product hostnames stay open | before phase 4 launch checklist |
+| OQ-035 | Which hostnames do preview and production use under `wispel.cc`, and does the API or admin area get its own subdomain? | Keep one site per environment on one registrable domain (ADR 0016). Staging is answered: the product is `staging.wispel.cc`, and the API has no separate hostname ([ADR 0182](decisions/0182-staging-product-site.md)). The staging review tool uses `review.wispel.cc` (ADR 0116). Preview and production stay open | before phase 4 launch checklist |
 
 ## Answered
 

@@ -12,10 +12,11 @@ describe("REQ-NFR-021: data API Worker exposure (ADR 0058)", () => {
     expect(wrangler).not.toMatch(/^\s*(workers_dev|preview_urls)\s*=\s*true/m);
   });
 
-  it("REQ-NFR-021: has no staging or production section and no route until phase 4 adds authentication", () => {
-    expect(wrangler).not.toMatch(/^\[env\.(staging|production)/m);
+  it("REQ-NFR-021: has no production section and no public route (ADR 0182)", () => {
+    expect(wrangler).not.toMatch(/^\[env\.production/m);
     expect(wrangler).not.toMatch(/^\s*routes?\s*=/m);
     expect(wrangler).toMatch(/^\[env\.preview\]$/m);
+    expect(wrangler).toMatch(/^\[env\.staging\]$/m);
   });
 });
 
@@ -28,7 +29,11 @@ describe("REQ-ACC-005: auth rate-limit binding (ADR 0017, ADR 0153)", () => {
     expect(wrangler).toMatch(
       /^\[\[env\.preview\.durable_objects\.bindings\]\]\nname = "AUTH_LIMITER"\nclass_name = "AuthLimiter"$/m,
     );
+    expect(wrangler).toMatch(
+      /^\[\[env\.staging\.durable_objects\.bindings\]\]\nname = "AUTH_LIMITER"\nclass_name = "AuthLimiter"$/m,
+    );
     expect(wrangler).not.toMatch(/RESEND_API_KEY\s*=/);
+    expect(wrangler).not.toMatch(/AUTH_BOOTSTRAP_ADMIN_EMAIL\s*=/);
   });
 });
 
@@ -42,6 +47,10 @@ describe("REQ-API-006: search bindings (ADR 0157)", () => {
     );
     expect(wrangler).toMatch(/^\[ai\]\nbinding = "AI"$/m);
     expect(wrangler).toMatch(/^\[env\.preview\.ai\]\nbinding = "AI"$/m);
+    expect(wrangler).toMatch(
+      /^\[\[env\.staging\.vectorize\]\]\nbinding = "PUBLICATION_VECTORS"\nindex_name = "roi-publications-staging"$/m,
+    );
+    expect(wrangler).toMatch(/^\[env\.staging\.ai\]\nbinding = "AI"$/m);
   });
 });
 
@@ -52,6 +61,18 @@ describe("REQ-ADM-002: candidate Workflow binding (ADR 0166)", () => {
     );
     expect(wrangler).toMatch(
       /^\[\[env\.preview\.workflows\]\]\nname = "roi-candidate-preview"\nbinding = "CANDIDATE_WORKFLOW"\nclass_name = "CandidateWorkflow"\nscript_name = "roi-pipeline-preview"$/m,
+    );
+    expect(wrangler).not.toMatch(/roi-candidate-staging/);
+  });
+});
+
+describe("REQ-NFR-007: staging API bindings (ADR 0182)", () => {
+  it("REQ-NFR-007: binds the staging database, the site origin, and the qesto sender", () => {
+    expect(wrangler).toMatch(
+      /^vars = \{ ENVIRONMENT = "staging", AUTH_MAIL_FROM = "sign-in@qesto.cc", SITE_ORIGIN = "https:\/\/staging\.wispel\.cc" \}$/m,
+    );
+    expect(wrangler).toMatch(
+      /^\[\[env\.staging\.d1_databases\]\]\nbinding = "DB"\ndatabase_name = "roi-staging"\ndatabase_id = "e613e0ae-e79e-43c4-83e1-a44eb7307c7e"$/m,
     );
   });
 });
