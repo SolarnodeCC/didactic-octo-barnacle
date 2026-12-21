@@ -6,7 +6,7 @@ import Database from "better-sqlite3";
 import { describe, expect, it } from "vitest";
 
 import { parseCostAssumptions, type CostAssumptions } from "./estimate.js";
-import { MEASUREMENT_QUERIES } from "./queries.js";
+import { MEASUREMENT_QUERIES, qualityPageSql } from "./queries.js";
 import { buildReport, collectMeasurements, formatMarkdown, type Row } from "./report.js";
 import { describeWranglerFailure, parseWranglerRows } from "../measure-cli.js";
 import { applyMigrations } from "../migrations.js";
@@ -247,6 +247,73 @@ describe("REQ-DATA-009: measuring ingestion volume", () => {
     });
   });
 
+  it("REQ-DATA-009: quality pages keep the same shares as one read of every source record", async () => {
+    const db = freshDb();
+    seed(db);
+    const paged = await collectMeasurements(
+      (sql) => Promise.resolve(db.prepare(sql).all() as Row[]),
+      2,
+    );
+    const whole = await measure(db);
+    expect(paged.quality_by_source).toEqual(whole.quality_by_source);
+  });
+
+  it("REQ-DATA-009: a second record of the same source counts the publication once", async () => {
+    const db = freshDb();
+    seed(db);
+    db.prepare(
+      "INSERT INTO source_record (id, publication_id, source, source_work_id, fetched_at) VALUES ('s7', 'p1', 'openalex', 'W1b', ?)",
+    ).run(NOW);
+    const quality = (await measure(db)).quality_by_source.find(
+      (row) => row["source"] === "openalex",
+    );
+    // Joined lengths are 400, 800, 400, and 400 again for the second p1 record. The null abstract stays out of the mean.
+    expect(quality).toMatchObject({ publications: 4, with_abstract: 3, avg_abstract_chars: 500 });
+  });
+
+  it("REQ-DATA-009: corpus reads use the covering indexes and a bounded quality page", () => {
+    const db = freshDb();
+    const plan = (sql: string) =>
+      (db.prepare(`EXPLAIN QUERY PLAN ${sql}`).all() as Array<{ detail: string }>)
+        .map((row) => row.detail)
+        .join("\n");
+    const volume = MEASUREMENT_QUERIES.find(
+      (query) => query.Name === "publications_per_publication_day",
+    );
+    const license = MEASUREMENT_QUERIES.find((query) => query.Name === "documents_by_license");
+    const overview = MEASUREMENT_QUERIES.find((query) => query.Name === "overview");
+    expect(volume).toBeDefined();
+    expect(license).toBeDefined();
+    expect(overview).toBeDefined();
+    const volumePlan = plan(volume?.Sql ?? "");
+    expect(volumePlan).toContain("COVERING INDEX publication_measure_published_idx");
+    expect(volumePlan).toContain("COVERING INDEX source_record_measure_idx");
+    expect(volumePlan).not.toMatch(/SEARCH p USING INDEX sqlite_autoindex_publication_1/);
+    expect(plan(license?.Sql ?? "")).toContain("COVERING INDEX document_license_idx");
+    const overviewPlan = plan(overview?.Sql ?? "");
+    expect(overviewPlan).toContain("COVERING INDEX publication_created_at_idx");
+    expect(overviewPlan).not.toMatch(/^SEARCH publication$/m);
+    const page = qualityPageSql("");
+    expect(page).toMatch(/LIMIT 500$/);
+    expect(plan(page)).not.toMatch(/SCAN publication/);
+  });
+
+  it("REQ-NFR-020: a failed measure names the query and fails the workflow step", async () => {
+    await expect(
+      collectMeasurements((sql) => {
+        if (sql.includes("publication_measure_published_idx")) {
+          return Promise.reject(new Error("D1 DB is overloaded"));
+        }
+        return Promise.resolve([]);
+      }),
+    ).rejects.toThrow(/Measurement publications_per_publication_day failed/);
+    const root = join(dirname(fileURLToPath(import.meta.url)), "../../../..");
+    for (const file of ["staging-measure.yml", "staging-scheduled.yml"]) {
+      const workflow = readFileSync(join(root, ".github/workflows", file), "utf8");
+      expect(workflow, file).toContain("set -o pipefail");
+    }
+  });
+
   it("REQ-DATA-009: reports PDF outcomes, dead letters, flagged duplicates, alerts, and erasures", async () => {
     const db = freshDb();
     seed(db);
@@ -425,6 +492,13 @@ describe("REQ-NFR-020: reading wrangler output", () => {
   it("REQ-NFR-020: tells the operator to run Staging deploy when the tables are missing", () => {
     const error = Object.assign(new Error("Command failed"), {
       stderr: "D1_ERROR: no such table: ingestion_run: SQLITE_ERROR",
+    });
+    expect(describeWranglerFailure(error)).toContain("Staging deploy");
+  });
+
+  it("REQ-NFR-020: tells the operator to apply migrations when a measure index is missing", () => {
+    const error = Object.assign(new Error("Command failed"), {
+      stderr: "D1_ERROR: no such index: publication_measure_published_idx: SQLITE_ERROR",
     });
     expect(describeWranglerFailure(error)).toContain("Staging deploy");
   });

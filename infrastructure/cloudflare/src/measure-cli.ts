@@ -65,7 +65,9 @@ export function describeWranglerFailure(error: unknown): string {
   const text = output || (typeof failure.message === "string" ? failure.message : String(error));
   const hint = /no such table/i.test(text)
     ? "\nThe database has no tables yet. Run the workflow `Staging deploy` with migrations on, then measure again."
-    : "";
+    : /no such index/i.test(text)
+      ? "\nThe database is missing a measure index. Run the workflow `Staging deploy` with migrations on, then measure again."
+      : "";
   return `Measuring failed. Wrangler said:\n${text}${hint}`;
 }
 
