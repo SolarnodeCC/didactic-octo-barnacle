@@ -81,7 +81,7 @@ Ten work packages over the 51 phase 4 requirements of the [roadmap](../roadmap.m
 ## WP8: Privacy and service levels
 
 - Data retention and deletion jobs, and the service level targets with their alerts.
-- Started on 2026-12-15. Step 1: the daily retention run of the recovery cron, with the run report, the daily totals of old model calls, and the indexes of migration 0035 ([ADR 0171](../decisions/0171-daily-retention-job.md)). Step 2: the latency check of the list and detail on 10,000 seeded opportunities, and the index of migration 0036 it showed was missing ([ADR 0172](../decisions/0172-latency-check-on-10000-opportunities.md)). The API now runs in staging. Open: the availability target and its alert.
+- Started on 2026-12-15. Step 1: the daily retention run of the recovery cron, with the run report, the daily totals of old model calls, and the indexes of migration 0035 ([ADR 0171](../decisions/0171-daily-retention-job.md)). Step 2: the latency check of the list and detail on 10,000 seeded opportunities, and the index of migration 0036 it showed was missing ([ADR 0172](../decisions/0172-latency-check-on-10000-opportunities.md)). The API now runs in staging, and the retention run of 2026-12-21 succeeded ([exit evidence](exit-evidence.md)). Open: the availability target and its alert.
 - **Exit:** the retention jobs run in staging, and a breach of a service level target raises an alert.
 
 ## WP9: Exit
