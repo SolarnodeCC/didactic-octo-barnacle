@@ -21,4 +21,6 @@ Before the first deploy, the owner:
 
 After the deploy, the bootstrap address requests a sign-in link at `https://staging.wispel.cc/sign-in`. That request creates the first admin invitation while the organization has no user (ADR 0153). An admin rerun stays unavailable until the pipeline Worker binds the candidate Workflow.
 
+`Product deploy` first succeeded on 2026-12-21 from `4798324`. An anonymous `GET /api/v1/opportunities` then answered 401. The first admin invitation was requested the same day and is still pending until that address opens the link.
+
 The first authentication pull request still needs the security review in [security](architecture/security.md#before-the-first-authentication-pull-request-merges) before it merges (ADR 0123).
