@@ -1,12 +1,12 @@
 ---
-title: "0180: The WP4 round selects the Market Analysis model; Competition stays open"
+title: "0183: The WP4 round selects the Market Analysis model; Competition stays open"
 owner: "@SolarnodeCC"
 status: draft
 last_reviewed: 2026-12-17
 related: [REQ-AGENT-003, REQ-AGENT-004, REQ-AGENT-013, REQ-TEST-005, REQ-NFR-011]
 ---
 
-# 0180: The WP4 round selects the Market Analysis model; Competition stays open
+# 0183: The WP4 round selects the Market Analysis model; Competition stays open
 
 - Decision status: Proposed
 - Date: 2026-12-17

@@ -11,8 +11,8 @@ import { SEARCH_RESULTS_NOT_INSTRUCTIONS, delimitSearchResults } from "./search-
  * numbered search result in `Source` (REQ-AGENT-013 AC4). The default currency is EUR and the
  * default geography the EU (OQ-011).
  *
- * `market-analysis@2` (ADR 0181) states that `Amount` is in whole currency units: in the WP4
- * round both candidates sometimes answered in millions (ADR 0180).
+ * `market-analysis@2` (ADR 0184) states that `Amount` is in whole currency units: in the WP4
+ * round both candidates sometimes answered in millions (ADR 0183).
  */
 
 export const MARKET_ANALYSIS_PROMPT_VERSION = "market-analysis@2";

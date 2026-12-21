@@ -159,7 +159,7 @@ describe("REQ-AGENT-003: the market-analysis@2 prompt", () => {
     expect(user).toContain("Problem Discovery: problem: Outages cost capacity.");
   });
 
-  it("REQ-AGENT-003: AC2 amounts are in whole currency units (market-analysis@2, ADR 0181)", () => {
+  it("REQ-AGENT-003: AC2 amounts are in whole currency units (market-analysis@2, ADR 0184)", () => {
     expect(MARKET_ANALYSIS_SYSTEM).toContain("Amount is in whole currency units");
     expect(MARKET_ANALYSIS_SYSTEM).toContain("EUR 25 million is 25000000, not 25.");
   });
@@ -199,7 +199,7 @@ describe("REQ-AGENT-004: the competition@4 prompt", () => {
     expect(COMPETITION_SYSTEM).toContain("When the candidate names a current alternative");
   });
 
-  it("REQ-AGENT-013: AC4 the model checks the cited result before Verified (competition@2, ADR 0181)", () => {
+  it("REQ-AGENT-013: AC4 the model checks the cited result before Verified (competition@2, ADR 0184)", () => {
     expect(COMPETITION_SYSTEM).toContain(
       "Before you set Verified true, read the result you cite again",
     );
@@ -209,7 +209,7 @@ describe("REQ-AGENT-004: the competition@4 prompt", () => {
     expect(COMPETITION_SYSTEM).toContain("without a qualifier in parentheses");
   });
 
-  it("REQ-AGENT-004: AC2 own-site vendors, the current alternative, and Saturation (competition@3 and @4, ADR 0182)", () => {
+  it("REQ-AGENT-004: AC2 own-site vendors, the current alternative, and Saturation (competition@3 and @4, ADR 0185)", () => {
     expect(COMPETITION_SYSTEM).toContain(
       "A result whose address is a vendor's own site comes from that vendor",
     );

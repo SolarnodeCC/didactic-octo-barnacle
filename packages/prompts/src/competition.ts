@@ -10,16 +10,16 @@ import { SEARCH_RESULTS_NOT_INSTRUCTIONS, delimitSearchResults } from "./search-
  * ADR 0129). A competitor is `Verified` only when it cites the numbered search result that
  * supports it in `Source` (REQ-AGENT-013 AC4).
  *
- * `competition@2` (ADR 0181) makes the model check the cited result before it sets `Verified`,
+ * `competition@2` (ADR 0184) makes the model check the cited result before it sets `Verified`,
  * and asks for the name as the result writes it, without a qualifier in parentheses: in the WP4
- * round both candidates marked competitors verified on results that did not name them (ADR 0180).
+ * round both candidates marked competitors verified on results that did not name them (ADR 0183).
  *
- * `competition@3` (ADR 0182) lists the vendor whose own site a result comes from, keeps the
+ * `competition@3` (ADR 0185) lists the vendor whose own site a result comes from, keeps the
  * current alternative even when it is not software, and scores Saturation on the products that
  * solve this problem: in round two both candidates left out such vendors and alternatives and
- * counted regulators and service firms (ADR 0181).
+ * counted regulators and service firms (ADR 0184).
  *
- * `competition@4` (ADR 0182) repeats the `Verified` rule for the current alternative: on
+ * `competition@4` (ADR 0185) repeats the `Verified` rule for the current alternative: on
  * `competition@3` Gemma marked it verified without a `Source`, which the contract refuses.
  */
 

@@ -39,6 +39,9 @@ export type Env = AuthVars & {
 
 type ExecutionContextLike = { waitUntil(task: Promise<unknown>): void };
 
+// Not `fetch` itself: calling it detached from the global scope fails in Workers.
+const workerFetch: typeof fetch = (input, init) => fetch(input, init);
+
 /** The dependencies of the auth and admin routes in the Workers runtime. */
 export function authDeps(env: Env, ctx: ExecutionContextLike, request: Request): AuthDeps {
   const apiKey = env.RESEND_API_KEY?.trim();
@@ -50,7 +53,8 @@ export function authDeps(env: Env, ctx: ExecutionContextLike, request: Request):
       hit: (key, limit) => env.AUTH_LIMITER.getByName(key).hit(key, limit),
       over: (key, limit) => env.AUTH_LIMITER.getByName(key).over(key, limit),
     },
-    Mailer: apiKey && from ? resendMailer({ ApiKey: apiKey, From: from, Fetch: fetch }) : null,
+    Mailer:
+      apiKey && from ? resendMailer({ ApiKey: apiKey, From: from, Fetch: workerFetch }) : null,
     WebhookSecret: env.RESEND_WEBHOOK_SECRET?.trim() || null,
     SiteOrigin: env.SITE_ORIGIN?.trim() || new URL(request.url).origin,
     Now: () => Date.now(),
@@ -94,7 +98,7 @@ export function dataDeps(env: Env, ctx: ExecutionContextLike, request: Request):
 
 /**
  * The data API Worker: the auth and admin routes (ADR 0018, ADR 0153) and the data API for signed-in
- * users (ADR 0155). Local and preview only until the staging decision (OQ-035).
+ * users (ADR 0155). Staging has no public route; the dashboard forwards to this Worker (ADR 0182).
  */
 export default {
   fetch(request: Request, env: Env, ctx: ExecutionContextLike): Promise<Response> {

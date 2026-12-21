@@ -188,9 +188,12 @@ One decision per file, numbered in order: `NNNN-short-title.md`. A decision is n
 | [0177](0177-end-to-end-tests-against-the-worker-build.md) | The dashboard's end-to-end tests run in Chromium against the Worker build, as the e2e check | Proposed |
 | [0178](0178-legal-texts-need-no-approval-for-a-non-commercial-platform.md) | The legal texts need no owner approval or legal review, because the platform is non-commercial | Proposed |
 | [0179](0179-market-and-competition-benchmark-step.md) | Market Analysis and Competition get a benchmark step on their recorded searches | Proposed |
-| [0180](0180-wp4-round-selects-the-market-analysis-model.md) | The WP4 round selects the Market Analysis model; Competition stays open | Proposed |
-| [0181](0181-wp4-round-two-on-the-second-prompts.md) | WP4 round two on the second prompts; Competition is one entry short | Proposed |
-| [0182](0182-wp4-competition-selects-gemma-on-competition-four.md) | Competition selects Gemma on competition@4 | Proposed |
+| [0180](0180-processing-report-reads-one-run-by-index.md) | The daily processing report reads one run by index | Proposed |
+| [0181](0181-phase-1-measure-reads-covering-indexes.md) | The phase 1 measure reads covering indexes and pages abstract length | Proposed |
+| [0182](0182-staging-product-site.md) | Staging serves the dashboard and the API at staging.wispel.cc | Proposed |
+| [0183](0183-wp4-round-selects-the-market-analysis-model.md) | The WP4 round selects the Market Analysis model; Competition stays open | Proposed |
+| [0184](0184-wp4-round-two-on-the-second-prompts.md) | WP4 round two on the second prompts; Competition is one entry short | Proposed |
+| [0185](0185-wp4-competition-selects-gemma-on-competition-four.md) | Competition selects Gemma on competition@4 | Proposed |
 
 ## When an ADR is needed
 

@@ -17,8 +17,8 @@ Proposal for the owner: WP1, WP3, and WP5 depend on no phase 3 result except the
 | Gate | State on 2026-12-14 | Owner | Target | Evidence that closes it |
 | --- | --- | --- | --- | --- |
 | Phase 3 exit | Open: the agents are built; the label review, the WP4 and WP5 benchmark rounds, WP6, and the WP9 golden-set run are open ([exit evidence](../phase-3/exit-evidence.md)) | Lead engineer | to set in WP0 | The phase 3 exit evidence complete |
-| OQ-035: product hostnames | Open | `@SolarnodeCC` | before WP3 in staging | The hostnames in [operations](../operations.md) |
-| Resend sending works | Open: alert e-mails fail with HTTP 403 since at least 2026-12-13 | `@SolarnodeCC` | before WP3 | A delivered test e-mail from staging |
+| OQ-035: product hostnames | Staging answered: `staging.wispel.cc` ([ADR 0182](../decisions/0182-staging-product-site.md)). Preview and production stay open | `@SolarnodeCC` | before WP3 in staging | The hostnames in [staging product](../staging-product.md) |
+| Resend sending works | Staging account mail uses `sign-in@qesto.cc` (ADR 0182). Alert mail already uses `alerts@qesto.cc` (ADR 0149). `wispel.cc` stays open for production | `@SolarnodeCC` | before WP3 | A delivered sign-in e-mail from staging |
 | Requirement and design documents approved | Draft | Product owner | to set in WP0 | WP0: the phase 4 documents `approved` |
 | Daily budget calibrated | Open: the formula of ADR 0023 needs the measured cost per complete opportunity of phase 3 (OQ-021) | Lead engineer | the phase 3 WP9 run | The calibrated budget recorded before scoring goes live |
 

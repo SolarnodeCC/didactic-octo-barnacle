@@ -8,7 +8,7 @@ related: [REQ-AGENT-004, REQ-AGENT-013, REQ-NFR-011, REQ-TEST-005]
 
 # WP4 Competition rounds three and four: results
 
-Competition ran on 17 December 2026 on `competition@3` and `competition@4`, after the owner kept the labels and made Gemma the provisional model ([ADR 0181](../decisions/0181-wp4-round-two-on-the-second-prompts.md)). [ADR 0182](../decisions/0182-wp4-competition-selects-gemma-on-competition-four.md) draws the conclusions. This page holds the report summary; the raw responses and the recorded search results are not committed (ADR 0039).
+Competition ran on 17 December 2026 on `competition@3` and `competition@4`, after the owner kept the labels and made Gemma the provisional model ([ADR 0184](../decisions/0184-wp4-round-two-on-the-second-prompts.md)). [ADR 0185](../decisions/0185-wp4-competition-selects-gemma-on-competition-four.md) draws the conclusions. This page holds the report summary; the raw responses and the recorded search results are not committed (ADR 0039).
 
 ## How it ran
 

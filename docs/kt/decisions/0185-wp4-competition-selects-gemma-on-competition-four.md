@@ -1,12 +1,12 @@
 ---
-title: "0182: Competition selects Gemma on competition@4"
+title: "0185: Competition selects Gemma on competition@4"
 owner: "@SolarnodeCC"
 status: draft
 last_reviewed: 2026-12-17
 related: [REQ-AGENT-004, REQ-AGENT-013, REQ-TEST-005, REQ-NFR-011]
 ---
 
-# 0182: Competition selects Gemma on competition@4
+# 0185: Competition selects Gemma on competition@4
 
 - Decision status: Proposed
 - Date: 2026-12-17
@@ -16,11 +16,11 @@ related: [REQ-AGENT-004, REQ-AGENT-013, REQ-TEST-005, REQ-NFR-011]
   - `model.competition` in [defaults](../architecture/defaults.md) and the pipeline configuration;
   - the Rules of [Competition](../agents/competition.md);
   - the row of OQ-036 in [open questions](../open-questions.md).
-- Builds on: [ADR 0130](0130-market-golden-set-blind-cross-check.md), [ADR 0180](0180-wp4-round-selects-the-market-analysis-model.md), [ADR 0181](0181-wp4-round-two-on-the-second-prompts.md)
+- Builds on: [ADR 0130](0130-market-golden-set-blind-cross-check.md), [ADR 0183](0183-wp4-round-selects-the-market-analysis-model.md), [ADR 0184](0184-wp4-round-two-on-the-second-prompts.md)
 
 ## Context
 
-After round two the owner kept the four Competition labels of ADR 0130 and made Gemma Competition's provisional model ([ADR 0181](0181-wp4-round-two-on-the-second-prompts.md)). Gemma had passed two runs on `competition@2` and was one entry short in the third. A diagnostic run on `competition@2` showed three causes on the entries that both candidates missed ([results](../test/wp4-competition-rounds-three-and-four-results.md)):
+After round two the owner kept the four Competition labels of ADR 0130 and made Gemma Competition's provisional model ([ADR 0184](0184-wp4-round-two-on-the-second-prompts.md)). Gemma had passed two runs on `competition@2` and was one entry short in the third. A diagnostic run on `competition@2` showed three causes on the entries that both candidates missed ([results](../test/wp4-competition-rounds-three-and-four-results.md)):
 
 - The current alternative was left out when it was not software.
 - The vendor whose own site a result is on was not listed.

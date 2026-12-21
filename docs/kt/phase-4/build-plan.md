@@ -2,7 +2,7 @@
 title: Phase 4 build plan
 owner: "@SolarnodeCC"
 status: draft
-last_reviewed: 2026-12-14
+last_reviewed: 2026-12-21
 related: [REQ-SCORE-001, REQ-SCORE-002, REQ-SCORE-003, REQ-SCORE-004, REQ-SCORE-005, REQ-SCORE-006, REQ-SCORE-007, REQ-SCORE-008, REQ-API-001, REQ-API-002, REQ-API-003, REQ-API-004, REQ-API-005, REQ-API-006, REQ-DASH-001, REQ-DASH-002, REQ-DASH-003, REQ-DASH-004, REQ-DASH-006, REQ-DASH-007, REQ-DASH-008, REQ-DASH-009, REQ-DASH-010, REQ-DASH-011, REQ-DASH-012, REQ-DASH-014, REQ-DASH-015, REQ-DASH-016, REQ-ACC-001, REQ-ACC-002, REQ-ACC-003, REQ-ACC-004, REQ-ACC-005, REQ-ACC-006, REQ-ACC-007, REQ-ACC-008, REQ-ACC-009, REQ-ACC-010, REQ-ACC-011, REQ-ADM-001, REQ-ADM-002, REQ-ADM-003, REQ-ADM-004, REQ-NFR-007, REQ-NFR-012, REQ-NFR-013, REQ-NFR-014, REQ-NFR-015, REQ-NFR-017, REQ-NFR-018, REQ-NFR-022]
 ---
 
@@ -27,7 +27,7 @@ Ten work packages over the 51 phase 4 requirements of the [roadmap](../roadmap.m
 
 - Re-review the phase 4 requirement files, [scoring](../scoring.md), the [UX specification](../ux/README.md), and [API routes](../architecture/api-routes.md) against the ADRs since 2026-11-07, then mark them `approved` ([Definition of Ready](../roadmap.md#definition-of-ready-for-a-phase)).
 - Write the solution, design, schema, and exit evidence files of this plan.
-- Answer OQ-035: the product hostnames of staging and production under `wispel.cc`.
+- Answer OQ-035: staging is `staging.wispel.cc` (ADR 0182). Preview and production stay open.
 - **Exit:** every phase 4 document is `approved`, and each gate in [dependencies](dependencies.md) has an owner and a date.
 
 ## WP1: Scoring engine
@@ -57,7 +57,7 @@ Ten work packages over the 51 phase 4 requirements of the [roadmap](../roadmap.m
 
 - The versioned read API: list and detail with provenance, search by meaning on the vector store, and the score review write (ADR 0021, ADR 0007).
 - Contract tests on the versioned schema (REQ-API-003).
-- Started on 2026-12-14 at the owner's request ([ADR 0155](../decisions/0155-data-api-list-detail-and-score-review.md), migration 0028). Step 1: the list with its filters and cursor, the detail with the review panel, and the score review write, behind a session, in local and preview only. Step 2 ([ADR 0156](../decisions/0156-decision-status-export-and-detail-explanation.md), migration 0029): the decision status write and filter, the explanation and readiness of the current score in the detail, and the calibration export. Step 3 ([ADR 0157](../decisions/0157-search-and-brief-in-the-data-api.md)): search by meaning on the current index, recorded under the day's model budget, and the print-ready brief. Step 4 ([ADR 0158](../decisions/0158-data-api-contract-and-error-reference.md)): a schema in `packages/models` for every response, the error reference, and the contract test over every route. Open for the exit: the staging deploy after OQ-035.
+- Started on 2026-12-14 at the owner's request ([ADR 0155](../decisions/0155-data-api-list-detail-and-score-review.md), migration 0028). Step 1: the list with its filters and cursor, the detail with the review panel, and the score review write, behind a session, in local and preview only. Step 2 ([ADR 0156](../decisions/0156-decision-status-export-and-detail-explanation.md), migration 0029): the decision status write and filter, the explanation and readiness of the current score in the detail, and the calibration export. Step 3 ([ADR 0157](../decisions/0157-search-and-brief-in-the-data-api.md)): search by meaning on the current index, recorded under the day's model budget, and the print-ready brief. Step 4 ([ADR 0158](../decisions/0158-data-api-contract-and-error-reference.md)): a schema in `packages/models` for every response, the error reference, and the contract test over every route. The staging deploy of ADR 0182 ran on 2026-12-21, and an anonymous request is refused. Open for the exit: a signed-in user on staging.
 - **Exit:** the API serves ranked, filtered, and explained opportunities to a signed-in user in staging, and refuses an anonymous request.
 
 ## WP5: Dashboard foundation
@@ -81,11 +81,11 @@ Ten work packages over the 51 phase 4 requirements of the [roadmap](../roadmap.m
 ## WP8: Privacy and service levels
 
 - Data retention and deletion jobs, and the service level targets with their alerts.
-- Started on 2026-12-15. Step 1: the daily retention run of the recovery cron, with the run report, the daily totals of old model calls, and the indexes of migration 0035 ([ADR 0171](../decisions/0171-daily-retention-job.md)). Step 2: the latency check of the list and detail on 10,000 seeded opportunities, and the index of migration 0036 it showed was missing ([ADR 0172](../decisions/0172-latency-check-on-10000-opportunities.md)). Open: the availability target and its alert, which need the API in staging.
+- Started on 2026-12-15. Step 1: the daily retention run of the recovery cron, with the run report, the daily totals of old model calls, and the indexes of migration 0035 ([ADR 0171](../decisions/0171-daily-retention-job.md)). Step 2: the latency check of the list and detail on 10,000 seeded opportunities, and the index of migration 0036 it showed was missing ([ADR 0172](../decisions/0172-latency-check-on-10000-opportunities.md)). The API now runs in staging, and the retention run of 2026-12-21 succeeded ([exit evidence](exit-evidence.md)). Open: the availability target and its alert.
 - **Exit:** the retention jobs run in staging, and a breach of a service level target raises an alert.
 
 ## WP9: Exit
 
 - The launch checklist in [operations](../operations.md), the legal launch items, and the D1 restore test.
-- Started on 2026-12-15. Step 1: the D1 restore drill command on a scratch database, with its report for the exit evidence ([ADR 0174](../decisions/0174-d1-restore-drill-on-a-scratch-database.md)). Step 2: the [exit evidence](exit-evidence.md) file, with the status of each work package exit and launch checklist item, and every phase 4 requirement `in-progress`. Open: one passing run of the drill, the owner-approved legal text, and the rest of the launch checklist.
+- Started on 2026-12-15. Step 1: the D1 restore drill command on a scratch database, with its report for the exit evidence ([ADR 0174](../decisions/0174-d1-restore-drill-on-a-scratch-database.md)). Step 2: the [exit evidence](exit-evidence.md) file, with the status of each work package exit and launch checklist item, and every phase 4 requirement `in-progress`. The restore drill passed on 2026-12-21 ([exit evidence](exit-evidence.md)). Open: the rest of the launch checklist.
 - **Exit:** the phase 4 exit criteria of the [roadmap](../roadmap.md#exit-criteria) are met.

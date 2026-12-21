@@ -8,7 +8,7 @@ related: [REQ-AGENT-003, REQ-AGENT-004, REQ-AGENT-013, REQ-NFR-011, REQ-TEST-005
 
 # WP4 benchmark round: results
 
-Market Analysis and Competition ran on 16 and 17 December 2026 with the benchmark step of [ADR 0179](../decisions/0179-market-and-competition-benchmark-step.md), on the golden sets the owner confirmed on 2026-12-14. [ADR 0180](../decisions/0180-wp4-round-selects-the-market-analysis-model.md) draws the conclusions. This page holds the report summary; the raw responses and the recorded search results are not committed (ADR 0039).
+Market Analysis and Competition ran on 16 and 17 December 2026 with the benchmark step of [ADR 0179](../decisions/0179-market-and-competition-benchmark-step.md), on the golden sets the owner confirmed on 2026-12-14. [ADR 0183](../decisions/0183-wp4-round-selects-the-market-analysis-model.md) draws the conclusions. This page holds the report summary; the raw responses and the recorded search results are not committed (ADR 0039).
 
 ## How it ran
 

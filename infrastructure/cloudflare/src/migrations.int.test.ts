@@ -58,6 +58,8 @@ describe("REQ-NFR-020: migrations hold columns required by packages/models", () 
       "0034_rescore_job.sql",
       "0035_retention.sql",
       "0036_agent_output_candidate_agent_index.sql",
+      "0037_processing_report_run_indexes.sql",
+      "0038_measure_covering_indexes.sql",
     ]);
   });
 
@@ -103,6 +105,8 @@ describe("REQ-NFR-020: migrations hold columns required by packages/models", () 
       "0034_rescore_job.sql",
       "0035_retention.sql",
       "0036_agent_output_candidate_agent_index.sql",
+      "0037_processing_report_run_indexes.sql",
+      "0038_measure_covering_indexes.sql",
     ]);
 
     for (const table of [...EXPECTED_PHASE1_TABLES, ...EXPECTED_PHASE2_TABLES]) {

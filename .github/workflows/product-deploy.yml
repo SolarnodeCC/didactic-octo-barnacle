@@ -1,0 +1,46 @@
+name: Product deploy
+
+# Deploy of the data API and the dashboard to staging at staging.wispel.cc, by hand from
+# main (ADR 0182, REQ-NFR-007, REQ-NFR-022). Run `Staging deploy` first. The commands live
+# in ops/ci/product-deploy.sh. The GitHub environment `staging` supplies:
+#   secrets: CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, RESEND_API_KEY,
+#            RESEND_WEBHOOK_SECRET (optional)
+#   variable: STAGING_BOOTSTRAP_ADMIN_EMAIL
+# See docs/kt/staging-product.md.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  checks: read
+
+concurrency:
+  group: product-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    # Only the reviewed code on main goes to staging.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    environment: staging
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: ".nvmrc"
+
+      - name: Deploy the API and the dashboard
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          RESEND_WEBHOOK_SECRET: ${{ secrets.RESEND_WEBHOOK_SECRET }}
+          BOOTSTRAP_ADMIN_EMAIL: ${{ vars.STAGING_BOOTSTRAP_ADMIN_EMAIL }}
+        run: bash ops/ci/product-deploy.sh

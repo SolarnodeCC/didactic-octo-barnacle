@@ -8,7 +8,7 @@ related: [REQ-AGENT-003, REQ-AGENT-004, REQ-AGENT-013, REQ-NFR-011, REQ-TEST-005
 
 # WP4 benchmark round two: results
 
-Market Analysis and Competition ran again on 17 December 2026 on `market-analysis@2` and `competition@2` ([ADR 0181](../decisions/0181-wp4-round-two-on-the-second-prompts.md)), the prompts written for the failure patterns of [round one](wp4-benchmark-round-results.md) ([ADR 0180](../decisions/0180-wp4-round-selects-the-market-analysis-model.md)). This page holds the report summary; the raw responses and the recorded search results are not committed (ADR 0039).
+Market Analysis and Competition ran again on 17 December 2026 on `market-analysis@2` and `competition@2` ([ADR 0184](../decisions/0184-wp4-round-two-on-the-second-prompts.md)), the prompts written for the failure patterns of [round one](wp4-benchmark-round-results.md) ([ADR 0183](../decisions/0183-wp4-round-selects-the-market-analysis-model.md)). This page holds the report summary; the raw responses and the recorded search results are not committed (ADR 0039).
 
 ## How it ran
 

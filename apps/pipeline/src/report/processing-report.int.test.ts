@@ -8,6 +8,7 @@ import {
   reportProcessingRuns,
   storedProcessingReport,
 } from "./processing-report.js";
+import { qualitySection } from "./quality.js";
 
 beforeEach(() => {
   vi.stubGlobal(
@@ -181,6 +182,66 @@ describe("REQ-AGENT-012: concurrency and wait in the run report", () => {
     seedDay(h);
     const report = await buildProcessingReport(h.Database.Db, RUN);
     expect(report?.Concurrency).toEqual({ Peak: null, WaitMs: 0, WaitedCalls: 0, Calls: 7 });
+  });
+});
+
+/** The SQL of every statement prepared on `db`. */
+function recordingDb(db: Harness["Database"]["Db"]): {
+  db: Harness["Database"]["Db"];
+  sql: string[];
+} {
+  const sql: string[] = [];
+  const recording = new Proxy(db, {
+    get(target, property) {
+      if (property === "prepare") {
+        return (text: string) => {
+          sql.push(text);
+          return target.prepare(text);
+        };
+      }
+      const value: unknown = Reflect.get(target, property);
+      return typeof value === "function"
+        ? (value as (...args: unknown[]) => unknown).bind(target)
+        : value;
+    },
+  });
+  return { db: recording, sql };
+}
+
+describe("REQ-NFR-008: the daily processing report reads one run by index (ADR 0180)", () => {
+  it("REQ-NFR-008: no statement of the daily report scans triage decisions, extractions, or candidates", async () => {
+    const h = createHarness();
+    seedDay(h);
+    const { db, sql } = recordingDb(h.Database.Db);
+    h.Deps.Db = db;
+
+    const report = await buildProcessingReport(db, RUN);
+    const quality = await qualitySection(h.Deps, {
+      RunId: RUN,
+      Day: DAY,
+      Counts: report?.Counts ?? {},
+    });
+
+    expect(report?.RunId).toBe(RUN);
+    expect(quality?.Metrics.length).toBeGreaterThan(0);
+    const plans = sql.map((text) => {
+      const parameters = (text.match(/\?/gu) ?? []).map(() => "x");
+      const plan = (
+        h.Database.Raw.prepare(`EXPLAIN QUERY PLAN ${text}`).all(...parameters) as Array<{
+          detail: string;
+        }>
+      )
+        .map((row) => row.detail)
+        .join("; ");
+      return { text, plan };
+    });
+    for (const { text, plan } of plans) {
+      expect(plan, text).not.toMatch(/\bSCAN (triage_decision|extraction_result|candidate)\b/u);
+    }
+    const plan = (needle: string) => plans.find(({ text }) => text.includes(needle))?.plan ?? "";
+    expect(plan("FROM triage_decision WHERE run_id")).toMatch(/triage_decision_run_idx/u);
+    expect(plan("FROM extraction_result e")).toMatch(/extraction_result_run_idx/u);
+    expect(plan("FROM candidate c")).toMatch(/candidate_extraction_result_idx/u);
   });
 });
 
