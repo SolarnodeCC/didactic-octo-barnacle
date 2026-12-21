@@ -1,22 +1,120 @@
 import { estimateCost, type CostAssumptions, type CostEstimate } from "./estimate.js";
-import { MEASUREMENT_QUERIES, type MeasurementName } from "./queries.js";
+import {
+  MEASURE_PAGE_SIZE,
+  MEASUREMENT_QUERIES,
+  qualityPageSql,
+  type MeasurementName,
+} from "./queries.js";
 
 export type Row = Record<string, unknown>;
 export type Measurements = Record<MeasurementName, Row[]>;
 
+const num = (value: unknown): number => (typeof value === "number" ? value : 0);
+const text = (value: unknown): string => (typeof value === "string" ? value : "");
+
+type QualityAcc = {
+  Publications: Set<string>;
+  WithAbstract: Set<string>;
+  Complete: Set<string>;
+  StorablePdf: Set<string>;
+  LengthSum: number;
+  LengthCount: number;
+  MaxLength: number | null;
+};
+
+function emptyQuality(): QualityAcc {
+  return {
+    Publications: new Set(),
+    WithAbstract: new Set(),
+    Complete: new Set(),
+    StorablePdf: new Set(),
+    LengthSum: 0,
+    LengthCount: 0,
+    MaxLength: null,
+  };
+}
+
+/**
+ * The quality figures of the former single query: publication counts are distinct per
+ * source, and the mean and max abstract length are taken over joined source records.
+ * A null abstract is left out of the mean; an empty abstract counts as length 0.
+ */
+export function aggregateQualityPages(pages: readonly Row[][]): Row[] {
+  const bySource = new Map<string, QualityAcc>();
+  for (const row of pages.flat()) {
+    const source = text(row["source"]);
+    const publicationId = text(row["publication_id"]);
+    const acc = bySource.get(source) ?? emptyQuality();
+    acc.Publications.add(publicationId);
+    const chars = row["abstract_chars"];
+    if (typeof chars === "number") {
+      if (chars > 0) {
+        acc.WithAbstract.add(publicationId);
+      }
+      acc.LengthSum += chars;
+      acc.LengthCount += 1;
+      acc.MaxLength = acc.MaxLength === null ? chars : Math.max(acc.MaxLength, chars);
+    }
+    if (row["completeness"] === "complete") {
+      acc.Complete.add(publicationId);
+    }
+    if (row["has_storable_pdf"] === 1) {
+      acc.StorablePdf.add(publicationId);
+    }
+    bySource.set(source, acc);
+  }
+  return [...bySource.entries()]
+    .sort(([left], [right]) => left.localeCompare(right))
+    .map(([source, acc]) => ({
+      source,
+      publications: acc.Publications.size,
+      with_abstract: acc.WithAbstract.size,
+      complete: acc.Complete.size,
+      storable_pdf: acc.StorablePdf.size,
+      avg_abstract_chars: acc.LengthCount > 0 ? Math.round(acc.LengthSum / acc.LengthCount) : null,
+      max_abstract_chars: acc.MaxLength,
+    }));
+}
+
+async function collectQuality(
+  execute: (sql: string) => Promise<Row[]>,
+  pageSize: number,
+): Promise<Row[]> {
+  const pages: Row[][] = [];
+  let afterId = "";
+  for (;;) {
+    const page = await execute(qualityPageSql(afterId, pageSize));
+    pages.push(page);
+    if (page.length < pageSize) {
+      return aggregateQualityPages(pages);
+    }
+    const lastId = text(page[page.length - 1]?.["id"]);
+    if (lastId === "" || lastId === afterId) {
+      throw new Error("A quality page did not advance.");
+    }
+    afterId = lastId;
+  }
+}
+
 /** Runs every query through `execute`, which returns the rows of one statement. */
 export async function collectMeasurements(
   execute: (sql: string) => Promise<Row[]>,
+  pageSize: number = MEASURE_PAGE_SIZE,
 ): Promise<Measurements> {
   const result = {} as Measurements;
   for (const query of MEASUREMENT_QUERIES) {
-    result[query.Name] = await execute(query.Sql);
+    try {
+      result[query.Name] =
+        query.Name === "quality_by_source"
+          ? await collectQuality(execute, pageSize)
+          : await execute(query.Sql);
+    } catch (error) {
+      const detail = error instanceof Error ? error.message : String(error);
+      throw new Error(`Measurement ${query.Name} failed. ${detail}`, { cause: error });
+    }
   }
   return result;
 }
-
-const num = (value: unknown): number => (typeof value === "number" ? value : 0);
-const text = (value: unknown): string => (typeof value === "string" ? value : "");
 
 export type SourceVolume = {
   Source: string;

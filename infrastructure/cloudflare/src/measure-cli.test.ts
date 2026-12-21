@@ -90,7 +90,9 @@ describe("REQ-NFR-005: measurement CLI", () => {
     );
 
     expect(await runMeasureCli(["--env", "staging", "--json-out", "phase1.json"], h.deps)).toBe(1);
-    expect(h.errors).toEqual(["Measuring failed. Wrangler said:\nno such table"]);
+    expect(h.errors).toEqual([
+      "Measurement runs_per_day failed. Measuring failed. Wrangler said:\nno such table",
+    ]);
     expect(h.logs).toEqual([]);
     expect(h.written.size).toBe(0);
   });

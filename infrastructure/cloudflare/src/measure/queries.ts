@@ -3,6 +3,10 @@
  * "Measure in phase 1"). The names are the keys of the results; the CLI runs them one by
  * one against D1, and the tests run the same text against a database with the real
  * migrations.
+ *
+ * Staging D1 has no table statistics, so the corpus reads name the covering indexes of
+ * migration 0038 (ADR 0181). Quality still needs each abstract length, and one query over
+ * every abstract overloads D1, so that measurement is a page of source records.
  */
 export type MeasurementQuery = { Name: MeasurementName; Sql: string };
 
@@ -14,6 +18,29 @@ export type MeasurementName =
   | "document_messages"
   | "dead_letters"
   | "overview";
+
+/** Source records read by one quality query. Each page loads that many publication rows. */
+export const MEASURE_PAGE_SIZE = 500;
+
+const SAFE_ID = /^[A-Za-z0-9_-]*$/;
+
+/**
+ * One page of the quality measurement, ordered by source-record id. `afterId` is empty on
+ * the first page. The id is limited to the characters the store uses, so it can be written
+ * into the statement that `wrangler d1 execute --command` runs.
+ */
+export function qualityPageSql(afterId: string, pageSize: number = MEASURE_PAGE_SIZE): string {
+  if (!SAFE_ID.test(afterId)) {
+    throw new Error("A quality page cursor is not a source-record id.");
+  }
+  if (!Number.isInteger(pageSize) || pageSize < 1) {
+    throw new Error("A quality page size must be a positive integer.");
+  }
+  return `SELECT s.id AS id, s.source AS source, p.id AS publication_id, p.completeness AS completeness,
+  p.has_storable_pdf AS has_storable_pdf, length(p.abstract) AS abstract_chars
+FROM source_record s JOIN publication p ON p.id = s.publication_id
+WHERE s.id > '${afterId}' ORDER BY s.id LIMIT ${pageSize}`;
+}
 
 export const MEASUREMENT_QUERIES: readonly MeasurementQuery[] = [
   {
@@ -28,24 +55,21 @@ FROM ingestion_run GROUP BY day, source ORDER BY day, source`,
   },
   {
     // The arrival rate by publication date does not depend on when we ingested, so the
-    // 90-day backfill of the first run already gives a daily rate.
+    // 90-day backfill of the first run already gives a daily rate. The covering indexes
+    // keep the read off the publication row, which holds the abstract.
     Name: "publications_per_publication_day",
     Sql: `SELECT p.published_at AS day, s.source AS source, COUNT(DISTINCT p.id) AS publications
-FROM publication p JOIN source_record s ON s.publication_id = p.id
+FROM publication p INDEXED BY publication_measure_published_idx
+JOIN source_record s INDEXED BY source_record_measure_idx ON s.publication_id = p.id
 WHERE p.published_at IS NOT NULL GROUP BY p.published_at, s.source ORDER BY p.published_at, s.source`,
   },
   {
     Name: "quality_by_source",
-    Sql: `SELECT s.source AS source, COUNT(DISTINCT p.id) AS publications,
-  COUNT(DISTINCT CASE WHEN p.abstract IS NOT NULL AND p.abstract <> '' THEN p.id END) AS with_abstract,
-  COUNT(DISTINCT CASE WHEN p.completeness = 'complete' THEN p.id END) AS complete,
-  COUNT(DISTINCT CASE WHEN p.has_storable_pdf = 1 THEN p.id END) AS storable_pdf,
-  ROUND(AVG(length(p.abstract))) AS avg_abstract_chars, MAX(length(p.abstract)) AS max_abstract_chars
-FROM publication p JOIN source_record s ON s.publication_id = p.id GROUP BY s.source ORDER BY s.source`,
+    Sql: qualityPageSql(""),
   },
   {
     Name: "documents_by_license",
-    Sql: "SELECT license, COUNT(*) AS documents FROM document GROUP BY license ORDER BY documents DESC",
+    Sql: "SELECT license, COUNT(*) AS documents FROM document INDEXED BY document_license_idx GROUP BY license ORDER BY documents DESC",
   },
   {
     Name: "document_messages",
