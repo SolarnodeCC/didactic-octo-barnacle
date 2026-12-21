@@ -37,8 +37,11 @@ write_api_secrets() {
 }
 
 deploy() {
-  local secrets_file="${RUNNER_TEMP:-/tmp}/api-secrets.json"
+  # Not local: the EXIT trap runs after this function returns.
+  secrets_file="${RUNNER_TEMP:-/tmp}/api-secrets.json"
   trap 'rm -f "$secrets_file"' EXIT
+  # OpenNext re-invokes Wrangler through a shell, which splits a --message value on spaces.
+  deploy_message="Deploy-${GITHUB_SHA::7}"
 
   corepack enable
   corepack prepare pnpm@10.18.2 --activate
@@ -51,14 +54,14 @@ deploy() {
     pnpm exec wrangler deploy --env staging \
       --secrets-file "$secrets_file" \
       --var "AUTH_BOOTSTRAP_ADMIN_EMAIL:$BOOTSTRAP_ADMIN_EMAIL" \
-      --message "Deploy ${GITHUB_SHA::7} from GitHub Actions"
+      --message "$deploy_message"
   )
   rm -f "$secrets_file"
 
   (
     cd apps/dashboard
     pnpm exec wrangler deploy --env staging \
-      --message "Deploy ${GITHUB_SHA::7} from GitHub Actions"
+      --message "$deploy_message"
   )
 
   pnpm --filter @roi/api exec wrangler deployments list --env staging
