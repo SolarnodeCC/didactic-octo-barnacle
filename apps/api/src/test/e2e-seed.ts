@@ -1,4 +1,5 @@
 import type Database from "better-sqlite3";
+import { CompetitionOutputSchema, StartupGeneratorOutputSchema } from "@roi/models";
 
 import { hashToken, newToken } from "../auth/tokens.js";
 import { addScore, seedOpportunity, useExampleOutputs } from "./opportunity-seed.js";
@@ -243,14 +244,25 @@ const HOSTILE_MARKUP = "<script>alert(1)</script>";
 const HOSTILE_FINDING = (HOSTILE_MARKUP + " javascript:alert(1) " + "x".repeat(280)).slice(0, 280);
 const HOSTILE_LONG = "x".repeat(400);
 
+function outputJson(raw: Database.Database, id: string): string {
+  const row: unknown = raw.prepare("SELECT output_json FROM agent_output WHERE id = ?").get(id);
+  if (typeof row !== "object" || row === null) throw new Error("missing agent output " + id);
+  if (!("output_json" in row) || typeof row.output_json !== "string") {
+    throw new Error("missing agent output " + id);
+  }
+  return row.output_json;
+}
+
+function parseJson(text: string): unknown {
+  const parsed: unknown = JSON.parse(text);
+  return parsed;
+}
+
 /** Completes agent outputs so the detail route accepts the row, and keeps the list name. */
 function openDetail(raw: Database.Database, id: string, startupName: string): void {
   useExampleOutputs(raw, id);
-  const startup = raw
-    .prepare("SELECT output_json FROM agent_output WHERE id = ?")
-    .get("ao_StartupGenerator_" + id) as { output_json: string } | undefined;
-  if (startup === undefined) return;
-  const output = JSON.parse(startup.output_json) as Record<string, unknown>;
+  const json = outputJson(raw, "ao_StartupGenerator_" + id);
+  const output = StartupGeneratorOutputSchema.parse(parseJson(json));
   output.StartupName = startupName;
   raw
     .prepare("UPDATE agent_output SET output_json = ? WHERE id = ?")
@@ -273,34 +285,26 @@ function seedHostile(raw: Database.Database): void {
   raw
     .prepare("UPDATE publication SET title = ? WHERE id = ?")
     .run(HOSTILE_LONG, "pub_" + E2E_HOSTILE_ID);
-  const startup = raw
-    .prepare("SELECT output_json FROM agent_output WHERE id = ?")
-    .get("ao_StartupGenerator_" + E2E_HOSTILE_ID) as { output_json: string } | undefined;
-  if (startup !== undefined) {
-    const output = JSON.parse(startup.output_json) as Record<string, unknown>;
-    output.StartupName = HOSTILE_MARKUP;
-    output.ValueProposition = HOSTILE_FINDING;
-    raw
-      .prepare("UPDATE agent_output SET output_json = ? WHERE id = ?")
-      .run(JSON.stringify(output), "ao_StartupGenerator_" + E2E_HOSTILE_ID);
+  const startup = StartupGeneratorOutputSchema.parse(
+    parseJson(outputJson(raw, "ao_StartupGenerator_" + E2E_HOSTILE_ID)),
+  );
+  startup.StartupName = HOSTILE_MARKUP;
+  startup.ValueProposition = HOSTILE_FINDING;
+  raw
+    .prepare("UPDATE agent_output SET output_json = ? WHERE id = ?")
+    .run(JSON.stringify(startup), "ao_StartupGenerator_" + E2E_HOSTILE_ID);
+  const competition = CompetitionOutputSchema.parse(
+    parseJson(outputJson(raw, "ao_Competition_" + E2E_HOSTILE_ID)),
+  );
+  const first = competition.Competitors[0];
+  if (first !== undefined) {
+    first.Name = HOSTILE_MARKUP;
+    first.Url = null;
+    first.Description = "javascript:alert(1) " + "x".repeat(180);
   }
-  const competition = raw
-    .prepare("SELECT output_json FROM agent_output WHERE id = ?")
-    .get("ao_Competition_" + E2E_HOSTILE_ID) as { output_json: string } | undefined;
-  if (competition !== undefined) {
-    const output = JSON.parse(competition.output_json) as {
-      Competitors?: { Name: string; Url: string | null; Description: string }[];
-    };
-    const first = output.Competitors?.[0];
-    if (first !== undefined) {
-      first.Name = HOSTILE_MARKUP;
-      first.Url = null;
-      first.Description = "javascript:alert(1) " + "x".repeat(180);
-    }
-    raw
-      .prepare("UPDATE agent_output SET output_json = ? WHERE id = ?")
-      .run(JSON.stringify(output), "ao_Competition_" + E2E_HOSTILE_ID);
-  }
+  raw
+    .prepare("UPDATE agent_output SET output_json = ? WHERE id = ?")
+    .run(JSON.stringify(competition), "ao_Competition_" + E2E_HOSTILE_ID);
 }
 
 /** Model calls and one ingestion run, so usage and pipeline health have figures to show. */

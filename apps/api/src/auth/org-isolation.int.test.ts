@@ -1,3 +1,4 @@
+import { OpportunityDetailViewSchema } from "@roi/models";
 import { describe, expect, it } from "vitest";
 
 import { bench } from "../test/auth-bench.js";
@@ -62,10 +63,9 @@ describe("REQ-NFR-018: two organizations", () => {
 
   it("REQ-NFR-018 AC4: a review and a decision of the other organization stay hidden, and a write stays in the caller's organization", async () => {
     const { b, analyst } = await world();
-    const detail = (await analyst.send("GET", "/api/v1/opportunities/o_iso")).Body as {
-      Review: { State: string; History: unknown[] };
-      Decision: { Status: string; History: unknown[] };
-    };
+    const detail = OpportunityDetailViewSchema.parse(
+      (await analyst.send("GET", "/api/v1/opportunities/o_iso")).Body,
+    );
     expect(detail.Review).toEqual({ State: "unreviewed", History: [] });
     expect(detail.Decision.Status).toBe("undecided");
     expect(detail.Decision.History).toEqual([]);
