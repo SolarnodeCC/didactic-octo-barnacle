@@ -239,7 +239,7 @@ describe("REQ-AGENT-007: the candidate pipeline with real agent steps", () => {
     expect(ai.Calls.every((call) => call.Options.gateway.id === "roi-test")).toBe(true);
   });
 
-  it("REQ-AGENT-014: AC3 each envelope stores the pinned model, prompt version, and output mode", async () => {
+  it("REQ-AGENT-014, REQ-AGENT-007 AC3: each envelope stores the pinned model, prompt version, and output mode", async () => {
     const { Harness: h } = setup();
     await handleCandidateRun(h.Deps, candidateRunEnvelope(CANDIDATE));
 
@@ -507,7 +507,7 @@ describe("REQ-AGENT-005: the Startup Generator step (ADR 0138)", () => {
 });
 
 describe("REQ-AGENT-016: a failed real step is recorded for the re-drive", () => {
-  it("REQ-AGENT-016: an invalid output fails the step as a content failure with its model and prompt", async () => {
+  it("REQ-AGENT-016, REQ-AGENT-009 AC2: an invalid output fails the step as a content failure with its model and prompt", async () => {
     const broken = output({ TAM: "large" });
     const { Harness: h } = setup({
       Replies: {

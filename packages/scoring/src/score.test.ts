@@ -78,6 +78,26 @@ describe("REQ-SCORE-001 to REQ-SCORE-005: the scoring engine", () => {
     }
   });
 
+  it("REQ-SCORE-003 AC3: a changed weight is a new model version, and the earlier score keeps its version", () => {
+    const first = scored(scoreOpportunity(exampleInput(), SCORE_MODEL_V1));
+    const next: ScoreModelDefinition = {
+      ...SCORE_MODEL_V1,
+      Version: "v2",
+      Weights: {
+        ScientificNovelty: 25,
+        MarketPotential: 20,
+        CompetitiveGap: 20,
+        TechnicalFeasibility: 15,
+        StrategicRelevance: 20,
+      },
+    };
+    const second = scored(scoreOpportunity(exampleInput(), next));
+    expect(first.ModelVersion).toBe("v1");
+    expect(second.ModelVersion).toBe("v2");
+    expect(second.FinalScore).not.toBe(first.FinalScore);
+    expect(scored(scoreOpportunity(exampleInput(), SCORE_MODEL_V1)).ModelVersion).toBe("v1");
+  });
+
   it("REQ-SCORE-001: AC4 the score keeps the five category values and the score model version", () => {
     const score = scored(scoreOpportunity(exampleInput(), SCORE_MODEL_V1));
     expect(score.ModelVersion).toBe("v1");

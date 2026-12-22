@@ -283,7 +283,7 @@ describe("REQ-PROC-007: the candidate pipeline with stub steps", () => {
     ]);
   });
 
-  it("REQ-PROC-007: AC1 a failed step is recorded and leaves the opportunity incomplete and unscored", async () => {
+  it("REQ-PROC-007, REQ-AGENT-007 AC4: a failed step is recorded and leaves the opportunity incomplete and unscored", async () => {
     const failing: AgentStep = {
       ...stubStep("competition"),
       run: () => Promise.reject(new Error("the competition agent is not available")),

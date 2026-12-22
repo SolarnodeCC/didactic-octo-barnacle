@@ -27,7 +27,7 @@ When a gate is added, record the name of its status check here and add it to the
 | `parse` | Configuration check, KT check, hardening check (REQ-NFR-021), workspace install |
 | `toolchain` | Dependency audit (REQ-NFR-021), lint, format check, typecheck, build, unit tests, integration tests, tests of the check scripts, traceability (REQ-TEST-001); also prints a coverage report that does not gate |
 | `eval-gate` | Evals of the steps a pull request affects (REQ-TEST-004, ADR 0143): passes when none is affected, fails when an eval falls below threshold, did not run, or the pull request comes from a fork; a required check of `main` since 2026-12-07 |
-| `e2e` | End-to-end tests of the dashboard in Chromium against the Worker build, with the accessibility check in the browser (ADR 0177); reports until it is added to the required checks of `main` |
+| `e2e` | End-to-end tests of the dashboard in Chromium against the Worker build, with the accessibility check in the browser, and a short Firefox and WebKit smoke (ADR 0177); reports until it is added to the required checks of `main` |
 | `jankurai` | Jankurai repository audit with a ratchet gate (REQ-TEST-008, ADR 0133): fails only on a regression against `agent/baselines/main.repo-score.json` |
 
 Dependency review is covered by `pnpm audit:ci` and Dependabot (ADR 0033); GitHub's dependency review action is added when the repository's dependency graph is on.
@@ -78,7 +78,7 @@ pnpm check:scripts
 pnpm check:traceability
 ```
 
-Its job `e2e` runs the lane `ops/ci/e2e.sh` (ADR 0177): install, build, Chromium, then `pnpm --filter @roi/dashboard run test:e2e`, which starts the dashboard and the API Worker in one `wrangler dev` with the `e2e` environment and a seeded local D1 database. Locally, `E2E_CHROMIUM` names an installed Chromium.
+Its job `e2e` runs the lane `ops/ci/e2e.sh` (ADR 0177): install, build, Chromium, Firefox, and WebKit, then `pnpm --filter @roi/dashboard run test:e2e`, which starts the dashboard and the API Worker in one `wrangler dev` with the `e2e` environment and a seeded local D1 database. Locally, `E2E_CHROMIUM` names an installed Chromium.
 
 `.github/workflows/evals.yml` runs on every pull request to `main` (ADR 0143). Its lane `ops/ci/evals.sh` is not part of `scripts/ci-local.sh`, because the eval step calls live models:
 

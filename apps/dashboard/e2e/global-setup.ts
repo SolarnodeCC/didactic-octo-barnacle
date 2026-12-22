@@ -1,5 +1,6 @@
 import { spawn, spawnSync } from "node:child_process";
 import { mkdirSync, openSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { request as httpsRequest } from "node:https";
 import { join } from "node:path";
 
 import { buildE2eSeed } from "../../api/src/test/e2e-seed.js";
@@ -18,13 +19,48 @@ function wrangler(args: string[]): void {
   if (result.status !== 0) throw new Error(`wrangler ${args[0] ?? ""} failed`);
 }
 
-async function waitFor(url: string, deadline: number): Promise<void> {
+function answers(url: string, ca: Buffer): Promise<boolean> {
+  return new Promise((resolve) => {
+    const request = httpsRequest(url, { ca }, (response) => {
+      response.resume();
+      resolve((response.statusCode ?? 500) < 400);
+    });
+    request.on("error", () => resolve(false));
+    request.end();
+  });
+}
+
+function writeLocalCert(directory: string): { Key: string; Cert: string } {
+  const key = join(directory, "e2e-key.pem");
+  const cert = join(directory, "e2e-cert.pem");
+  const result = spawnSync(
+    "openssl",
+    [
+      "req",
+      "-x509",
+      "-newkey",
+      "rsa:2048",
+      "-keyout",
+      key,
+      "-out",
+      cert,
+      "-days",
+      "2",
+      "-nodes",
+      "-subj",
+      "/CN=localhost",
+      "-addext",
+      "subjectAltName=DNS:localhost,IP:127.0.0.1",
+    ],
+    { stdio: "ignore" },
+  );
+  if (result.status !== 0) throw new Error("openssl could not write the e2e certificate");
+  return { Key: key, Cert: cert };
+}
+
+async function waitFor(url: string, ca: Buffer, deadline: number): Promise<void> {
   while (Date.now() < deadline) {
-    const ok = await fetch(url).then(
-      (response) => response.ok,
-      () => false,
-    );
-    if (ok) return;
+    if (await answers(url, ca)) return;
     await new Promise((resolve) => setTimeout(resolve, 500));
   }
   throw new Error(`${url} did not answer in time`);
@@ -32,12 +68,14 @@ async function waitFor(url: string, deadline: number): Promise<void> {
 
 /**
  * A fresh local D1 database with the migrations and the seed, then the dashboard and the API Worker
- * in one `wrangler dev` with the `e2e` environment. The sessions reach the tests in
- * `E2E_SESSIONS`; the returned function stops the Workers.
+ * in one `wrangler dev` on HTTPS with the `e2e` environment. The sessions reach the tests in
+ * `E2E_SESSIONS`, the ended session in `E2E_EXPIRED_SESSION`, and the one-time links in
+ * `E2E_LINKS`; the returned function stops the Workers.
  */
 export default async function globalSetup(): Promise<() => void> {
   rmSync(STATE, { recursive: true, force: true });
   mkdirSync(STATE, { recursive: true });
+  const tls = writeLocalCert(STATE);
   const target = ["-c", API_CONFIG, "-e", "e2e", "--persist-to", STATE];
   wrangler(["d1", "migrations", "apply", "roi-local", "--local", ...target]);
   const seed = await buildE2eSeed();
@@ -45,6 +83,8 @@ export default async function globalSetup(): Promise<() => void> {
   writeFileSync(seedFile, seed.Sql);
   wrangler(["d1", "execute", "roi-local", "--local", "--file", seedFile, ...target]);
   process.env.E2E_SESSIONS = JSON.stringify(seed.Sessions);
+  process.env.E2E_EXPIRED_SESSION = seed.ExpiredSession;
+  process.env.E2E_LINKS = JSON.stringify(seed.Links);
 
   // The Workers' output goes to a file and is printed only when they do not start.
   const logFile = join(STATE, "wrangler-dev.log");
@@ -63,6 +103,12 @@ export default async function globalSetup(): Promise<() => void> {
       "e2e",
       "--port",
       String(E2E_PORT),
+      "--local-protocol",
+      "https",
+      "--https-key-path",
+      tls.Key,
+      "--https-cert-path",
+      tls.Cert,
       "--persist-to",
       STATE,
     ],
@@ -72,7 +118,11 @@ export default async function globalSetup(): Promise<() => void> {
     if (server.pid !== undefined) process.kill(-server.pid, "SIGTERM");
   };
   try {
-    await waitFor(`http://localhost:${E2E_PORT}/sign-in`, Date.now() + 90_000);
+    await waitFor(
+      `https://localhost:${E2E_PORT}/sign-in`,
+      readFileSync(tls.Cert),
+      Date.now() + 90_000,
+    );
   } catch (caught) {
     stop();
     console.error(readFileSync(logFile, "utf8").slice(-8000));
