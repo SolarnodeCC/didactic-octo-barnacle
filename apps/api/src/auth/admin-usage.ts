@@ -1,4 +1,6 @@
 import {
+  AGENT_STEPS,
+  STEP_AGENTS,
   BUDGET_CURRENCY,
   USAGE_DEFAULT_DAYS,
   UsageQuerySchema,
@@ -70,6 +72,12 @@ const PER_OPPORTUNITY_SQL = `SELECT m.candidate_id, SUM(m.cost_amount) AS cost
 
 /** The SQL of the usage view, for the query-plan test. */
 export const USAGE_QUERIES = [DAY_SQL, STEP_SQL, AGENT_SQL, REPAIR_SQL, PER_OPPORTUNITY_SQL];
+
+/** A model call names the agent by its step, an agent output by its name in the envelope. */
+function agentName(stored: string): string {
+  const step = AGENT_STEPS.find((name) => name === stored);
+  return step === undefined ? stored : STEP_AGENTS[step];
+}
 
 function totals(row: TotalsRow | undefined): UsageTotals {
   return {
@@ -148,9 +156,10 @@ export async function usage(
     Days: perDay,
     Steps: steps.map((row) => ({ Step: row.name, ...totals(row) })),
     Agents: agents.map((row) => {
-      const repair = repairOf.get(row.name);
+      const agent = agentName(row.name);
+      const repair = repairOf.get(agent);
       return {
-        Agent: row.name,
+        Agent: agent,
         ...totals(row),
         InvalidShare: row.calls > 0 ? row.invalid / row.calls : null,
         RepairRate:

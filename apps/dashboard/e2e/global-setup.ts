@@ -70,7 +70,7 @@ async function waitFor(url: string, ca: Buffer, deadline: number): Promise<void>
  * A fresh local D1 database with the migrations and the seed, then the dashboard and the API Worker
  * in one `wrangler dev` on HTTPS with the `e2e` environment. The sessions reach the tests in
  * `E2E_SESSIONS`, the ended session in `E2E_EXPIRED_SESSION`, and the one-time links in
- * `E2E_LINKS`; the returned function stops the Workers.
+ * `E2E_LINKS`; `E2E_LOG` names the log of the Workers; the returned function stops the Workers.
  */
 export default async function globalSetup(): Promise<() => void> {
   rmSync(STATE, { recursive: true, force: true });
@@ -88,6 +88,7 @@ export default async function globalSetup(): Promise<() => void> {
 
   // The Workers' output goes to a file and is printed only when they do not start.
   const logFile = join(STATE, "wrangler-dev.log");
+  process.env.E2E_LOG = logFile;
   const log = openSync(logFile, "w");
   const server = spawn(
     "pnpm",
