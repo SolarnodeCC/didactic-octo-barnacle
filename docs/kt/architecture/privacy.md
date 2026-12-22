@@ -65,6 +65,8 @@ Authors are not users. The notice is a public page, linked from the footer, that
 | Stored PDFs and extracted text | kept while the license allows; removed with the publication |
 | Model call records | 12 months, then kept as daily totals in `model_call_day` |
 | Run reports (ingestion, processing, rescore, and retention runs) | 12 months |
+| Your name, email address, and role (users) | until the user deletes the account |
+| Your score reviews and decisions (users) | kept while the opportunity is kept; the user is replaced by a deleted-user marker after account deletion |
 | Sign-in records and sessions | 6 months |
 | Audit events | 6 months |
 | Invitations | 30 days after acceptance, revocation, or expiry |

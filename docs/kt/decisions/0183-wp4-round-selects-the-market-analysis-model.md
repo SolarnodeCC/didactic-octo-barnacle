@@ -1,14 +1,14 @@
 ---
 title: "0183: The WP4 round selects the Market Analysis model; Competition stays open"
 owner: "@SolarnodeCC"
-status: draft
-last_reviewed: 2026-12-17
+status: approved
+last_reviewed: 2026-12-22
 related: [REQ-AGENT-003, REQ-AGENT-004, REQ-AGENT-013, REQ-TEST-005, REQ-NFR-011]
 ---
 
 # 0183: The WP4 round selects the Market Analysis model; Competition stays open
 
-- Decision status: Proposed
+- Decision status: Accepted by the owner on 2026-12-22
 - Date: 2026-12-17
 - Answers: OQ-036 for Market Analysis; Competition stays open
 - Changes: `model.market_analysis` and `model.competition` in [defaults](../architecture/defaults.md); the row of OQ-036 in [open questions](../open-questions.md); the model table of the [agents](../agents/README.md)

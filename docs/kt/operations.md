@@ -122,7 +122,7 @@ Cron expressions (UTC) are in [defaults](architecture/defaults.md).
 | arXiv ingestion | daily 07:30 | REQ-DATA-009 |
 | Retraction check | weekly Sunday 08:00 (ADR 0140) | REQ-DATA-008 |
 | Retention job | daily 03:00 | REQ-NFR-015 |
-| Nightly evals | daily 02:00 | REQ-TEST-004 |
+| Weekly evals and model retirement report (waits for the owner to approve `evals`) | weekly Monday 02:00 (ADR 0188) | REQ-AGENT-014 |
 | Staging scheduled checks (drift, measure) | weekly Monday 05:17 | REQ-NFR-020 |
 | Production release (prefix of `main`) | weekly Tuesday 07:23 | REQ-NFR-020 |
 | OpenAlex scope sync (draft PR on changed IDs) | monthly, day 1 at 05:43 | REQ-DATA-001 |

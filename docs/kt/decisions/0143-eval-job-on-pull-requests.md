@@ -1,14 +1,14 @@
 ---
 title: "0143: The eval job on pull requests"
 owner: "@SolarnodeCC"
-status: draft
-last_reviewed: 2026-12-15
+status: approved
+last_reviewed: 2026-12-22
 related: [REQ-TEST-004, REQ-TEST-005, REQ-NFR-021]
 ---
 
 # 0143: The eval job on pull requests
 
-- Decision status: Proposed
+- Decision status: Accepted by the owner on 2026-12-22
 - Date: 2026-12-06, amended 2026-12-15 (view schemas of `packages/models` run no eval)
 - Builds on: [ADR 0006](0006-evals-in-pull-requests.md) (live evals only for branches in this repository)
 - Amends: rules 4 and 12 of the hardening check ([ADR 0033](0033-repository-hardening-guardrails.md), [ADR 0074](0074-ci-secret-scoping-and-response-caps.md)) for one workflow

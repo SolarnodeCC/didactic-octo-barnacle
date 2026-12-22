@@ -53,4 +53,4 @@ Golden sets are described in [AI evals](ai-evals.md). Use only the metadata and 
 
 ## Size
 
-Keep fixture files small. A large corpus for evals or load tests belongs in object storage, not in git; record the location in [operations](../operations.md). Pull request jobs that need no secrets can only read a public corpus, so a corpus in a private bucket is used by the eval and nightly jobs only.
+Keep fixture files small. A large corpus for evals or load tests belongs in object storage, not in git; record the location in [operations](../operations.md). Pull request jobs that need no secrets can only read a public corpus, so a corpus in a private bucket is used by the eval jobs only.
