@@ -63,6 +63,6 @@ flowchart LR
 The build ran ahead of the gates; the [build plan](build-plan.md) records it per work package. On 2026-12-06:
 
 - WP1 (search tool), WP2 (real orchestration, three pull requests), and WP3 (three agents at their thresholds) are built.
-- WP4 and WP5 are built up to their benchmark rounds, which wait for the owner's label review; their models are provisional (ADR 0134, ADR 0138).
+- WP4 has met its exit (ADR 0183 to ADR 0185). The WP5 benchmark round ran on 2026-12-22, and ADR 0188 proposes its model.
 - WP6, WP7, WP8, and WP9 are open. WP6 is built on 2026-12-14 up to its benchmark round with `--injection` (ADR 0150).
 - The real steps run locally and in preview. Staging binds no `CANDIDATE_WORKFLOW`, and nothing sends `candidate.run` after extraction yet; both belong to WP2's rollout after the phase 2 exit ([design](design.md#rollout)).

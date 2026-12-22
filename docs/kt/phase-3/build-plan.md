@@ -75,6 +75,7 @@ Ten work packages. Each one is a pull request or a short series, and names its R
 - The candidate pipeline runs the real `startup_generator` step since 2026-12-05, on DeepSeek, provisional until the round as for WP4 ([defaults](../architecture/defaults.md)). The step reads the five earlier outputs and stores no evidence for the brief (REQ-AGENT-015 AC2).
 - A live smoke run on 2026-12-05 (3 entries, 1 run, DeepSeek, AI Gateway `roi-evals`) passed 3 of 3 entries for EUR 0.019, at about 38 s per call. The three judge calls failed with a provider error, because the gateway's Anthropic route has no Unified Billing credit; they are reported only (ADR 0138).
 - The owner confirmed all 33 entries on 2026-12-14 without changes. Next: a benchmark round on the AI Gateway `roi-evals` picks the model (OQ-036).
+- The round ran on 2026-12-22 ([ADR 0188](../decisions/0188-wp5-round-selects-the-startup-generator-model.md), [results](../test/wp5-benchmark-round-results.md)): both candidates meet the threshold in every run, and the ADR proposes Gemma with thinking off, the cheapest.
 - **Exit:** the agent meets its threshold.
 
 ## WP6: Evidence checks and untrusted input

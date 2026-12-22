@@ -215,11 +215,12 @@ export const DEFAULT_PROCESSING_CONFIG: ProcessingConfig = {
       Reasoning: { Thinking: false },
     },
     relevance: { Model: DEEPSEEK, PromptVersion: "relevance@5", OutputMode: "json-schema" },
-    // Provisional until the benchmark round of WP5 picks the model (ADR 0138, OQ-036).
+    // Chosen by the WP5 benchmark round (ADR 0188, OQ-036).
     startup_generator: {
-      Model: DEEPSEEK,
+      Model: GEMMA,
       PromptVersion: "startup-generator@1",
       OutputMode: "json-schema",
+      Reasoning: { Thinking: false },
     },
   },
 };

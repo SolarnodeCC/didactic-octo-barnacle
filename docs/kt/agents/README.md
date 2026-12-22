@@ -48,4 +48,4 @@ The configured model of each step is in [defaults](../architecture/defaults.md) 
 | Relevance | `@cf/deepseek-ai/deepseek-v4.1-flash-1017` | `relevance@5` | 0.75, 0.05 (`agents/analysis/evals/relevance.threshold.json`) | chosen (ADR 0106) |
 | Market Analysis | `@cf/deepseek-ai/deepseek-v4.1-flash-1017` | `search-queries@1`, `market-analysis@2` | 0.75, 0.05 (`agents/market/evals/market-analysis.threshold.json`) | chosen (ADR 0183); no judge (ADR 0129) |
 | Competition | `@cf/google/gemma-4-26b-a4b-it`, thinking off | `search-queries@1`, `competition@4` | 0.75, 0.05 (`agents/market/evals/competition.threshold.json`) | chosen (ADR 0185); no judge (ADR 0129) |
-| Startup Generator | `@cf/deepseek-ai/deepseek-v4.1-flash-1017` | `startup-generator@1` | 0.70, 0.05 (`agents/startup/evals/startup-generator.threshold.json`) | provisional until the WP5 round; judge report-only (ADR 0138) |
+| Startup Generator | `@cf/google/gemma-4-26b-a4b-it`, thinking off | `startup-generator@1` | 0.70, 0.05 (`agents/startup/evals/startup-generator.threshold.json`) | chosen (ADR 0188); judge report-only (ADR 0138) |
