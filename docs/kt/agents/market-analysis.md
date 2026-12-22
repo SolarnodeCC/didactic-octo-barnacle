@@ -26,7 +26,7 @@ Requirement: REQ-AGENT-003. Feeds the Market Potential category (see [scoring](.
 
 ## Steps
 
-The agent runs in two steps ([ADR 0129](../decisions/0129-market-and-competition-search-in-two-steps.md)). The query step `search-queries@1` proposes one to three searches for market size and growth; the Worker runs them through the search tool. The answer step `market-analysis@1` reads the inputs and the numbered results and answers in the contract below.
+The agent runs in two steps ([ADR 0129](../decisions/0129-market-and-competition-search-in-two-steps.md)). The query step `search-queries@1` proposes one to three searches for market size and growth; the Worker runs them through the search tool. The answer step `market-analysis@2` ([ADR 0184](../decisions/0184-wp4-round-two-on-the-second-prompts.md)) reads the inputs and the numbered results and answers in the contract below.
 
 ## Output contract
 
@@ -58,6 +58,7 @@ Source: integer 1..50?                      # the number of the search result; r
 ## Rules
 
 - SAM is not larger than TAM in the same currency and geography.
+- Amounts are in whole currency units, never in thousands or millions (ADR 0184).
 - Figures are ranges, never a single number. Without a source, `Basis` is `estimated`. When TAM, SAM, and growth are all estimated, confidence is at most 0.5; the contract refuses a higher value.
 - A sourced figure names the result it comes from in `Source`. The pipeline turns that number into `external-url` evidence with the result's URL and retrieval time; the model never writes a URL as evidence.
 - Models have a knowledge cutoff. The agent can use the search tool (ADR 0013, REQ-AGENT-013); a figure it cannot source stays `estimated`, and the dashboard labels it as such (REQ-DASH-001).

@@ -10,9 +10,12 @@ import { SEARCH_RESULTS_NOT_INSTRUCTIONS, delimitSearchResults } from "./search-
  * REQ-AGENT-003, ADR 0129). TAM, SAM, and growth as ranges, each `sourced` only when it cites a
  * numbered search result in `Source` (REQ-AGENT-013 AC4). The default currency is EUR and the
  * default geography the EU (OQ-011).
+ *
+ * `market-analysis@2` (ADR 0184) states that `Amount` is in whole currency units: in the WP4
+ * round both candidates sometimes answered in millions (ADR 0183).
  */
 
-export const MARKET_ANALYSIS_PROMPT_VERSION = "market-analysis@1";
+export const MARKET_ANALYSIS_PROMPT_VERSION = "market-analysis@2";
 
 export const MARKET_ANALYSIS_SAMPLING: Sampling = { Temperature: 0, MaxTokens: 8192 };
 
@@ -27,7 +30,7 @@ export const MARKET_ANALYSIS_SYSTEM = [
   "You estimate the market for one candidate software opportunity: the total addressable market (TAM), the serviceable addressable market (SAM), and the yearly growth. You read the outputs of earlier steps and numbered web search results, not the publication.",
   "",
   "TAM: the yearly spend on software of the closest segment that solves this kind of problem. SAM: the part of the TAM this product could serve, for its named customer and geography. SAM is never larger than TAM.",
-  "Each figure is a range: Low and High, each an object {Amount, Currency}, with High at least Low and the same currency. Year: the year the figure applies to. Geography: where it applies, at most 60 characters.",
+  "Each figure is a range: Low and High, each an object {Amount, Currency}, with High at least Low and the same currency. Amount is in whole currency units, never in thousands or millions: EUR 25 million is 25000000, not 25. Year: the year the figure applies to. Geography: where it applies, at most 60 characters.",
   "Use EUR and the EU by default. Convert a USD figure at about 1.1 USD per EUR, and narrow a global figure to the EU (about a quarter to a third of a global software market) unless the customer is outside the EU; then name that country or region. Use global only when no narrower figure makes sense, and say so in Notes.",
   "GrowthRate: CagrPercent, a number from -50 to 100, for a Period such as 2026-2031.",
   "",

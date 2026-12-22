@@ -148,15 +148,20 @@ describe("REQ-AGENT-013: the search-queries@1 step (ADR 0129)", () => {
   });
 });
 
-describe("REQ-AGENT-003: the market-analysis@1 prompt", () => {
+describe("REQ-AGENT-003: the market-analysis@2 prompt", () => {
   it("REQ-AGENT-003: AC2 the prompt ties sourced figures to a numbered result and defaults to EUR and the EU", () => {
-    expect(MARKET_ANALYSIS_PROMPT_VERSION).toBe("market-analysis@1");
+    expect(MARKET_ANALYSIS_PROMPT_VERSION).toBe("market-analysis@2");
     expect(MARKET_ANALYSIS_SYSTEM).toContain("Basis is sourced only when a numbered search result");
     expect(MARKET_ANALYSIS_SYSTEM).toContain("Use EUR and the EU by default.");
     expect(MARKET_ANALYSIS_SYSTEM).toContain("at most 0.5 when no figure is sourced");
     const user = buildMarketAnalysisPrompt({ ...context, Results: results }).Prompt.User;
     expect(user).toContain("[1] Title: Grid monitoring market");
     expect(user).toContain("Problem Discovery: problem: Outages cost capacity.");
+  });
+
+  it("REQ-AGENT-003: AC2 amounts are in whole currency units (market-analysis@2, ADR 0184)", () => {
+    expect(MARKET_ANALYSIS_SYSTEM).toContain("Amount is in whole currency units");
+    expect(MARKET_ANALYSIS_SYSTEM).toContain("EUR 25 million is 25000000, not 25.");
   });
 
   it("REQ-AGENT-003: AC1 a valid output passes callModel and a sourced figure without Source fails", async () => {
@@ -173,7 +178,7 @@ describe("REQ-AGENT-003: the market-analysis@1 prompt", () => {
       Contract: MARKET_ANALYSIS_CONTRACT,
       StepName: "market_analysis",
     });
-    expect(ok.Result).toMatchObject({ Ok: true, PromptVersion: "market-analysis@1" });
+    expect(ok.Result).toMatchObject({ Ok: true, PromptVersion: "market-analysis@2" });
     const bad = await runStep({
       Replies: always({ ...marketOutput, TAM: { ...marketOutput.TAM, Source: null } }),
       Config: config,
@@ -185,13 +190,36 @@ describe("REQ-AGENT-003: the market-analysis@1 prompt", () => {
   });
 });
 
-describe("REQ-AGENT-004: the competition@1 prompt", () => {
+describe("REQ-AGENT-004: the competition@4 prompt", () => {
   it("REQ-AGENT-004: AC2 the prompt carries the scales and ties Verified to a numbered result", () => {
-    expect(COMPETITION_PROMPT_VERSION).toBe("competition@1");
+    expect(COMPETITION_PROMPT_VERSION).toBe("competition@4");
     expect(COMPETITION_SYSTEM).toContain("- 5: a crowded market with dominant players.");
     expect(COMPETITION_SYSTEM).toContain("Never 5 when a competitor is direct.");
     expect(COMPETITION_SYSTEM).toContain("Verified is true only when a numbered search result");
     expect(COMPETITION_SYSTEM).toContain("When the candidate names a current alternative");
+  });
+
+  it("REQ-AGENT-013: AC4 the model checks the cited result before Verified (competition@2, ADR 0184)", () => {
+    expect(COMPETITION_SYSTEM).toContain(
+      "Before you set Verified true, read the result you cite again",
+    );
+    expect(COMPETITION_SYSTEM).toContain(
+      "A list or comparison article supports only the competitors",
+    );
+    expect(COMPETITION_SYSTEM).toContain("without a qualifier in parentheses");
+  });
+
+  it("REQ-AGENT-004: AC2 own-site vendors, the current alternative, and Saturation (competition@3 and @4, ADR 0185)", () => {
+    expect(COMPETITION_SYSTEM).toContain(
+      "A result whose address is a vendor's own site comes from that vendor",
+    );
+    expect(COMPETITION_SYSTEM).toContain("not being software is no reason to leave it out");
+    expect(COMPETITION_SYSTEM).toContain(
+      "counts the established products that solve this specific problem",
+    );
+    expect(COMPETITION_SYSTEM).toContain(
+      "Like any competitor, it has Verified false and Source null",
+    );
   });
 
   it("REQ-AGENT-004: AC1 a valid output passes callModel and a verified competitor without Source fails", async () => {
@@ -204,7 +232,7 @@ describe("REQ-AGENT-004: the competition@1 prompt", () => {
       Contract: COMPETITION_CONTRACT,
       StepName: "competition",
     });
-    expect(ok.Result).toMatchObject({ Ok: true, PromptVersion: "competition@1" });
+    expect(ok.Result).toMatchObject({ Ok: true, PromptVersion: "competition@4" });
     const [first, second] = competitionOutput.Competitors;
     const bad = await runStep({
       Replies: always({ ...competitionOutput, Competitors: [{ ...first, Source: null }, second] }),

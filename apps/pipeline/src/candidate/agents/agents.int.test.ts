@@ -246,8 +246,8 @@ describe("REQ-AGENT-007: the candidate pipeline with real agent steps", () => {
     const expected: Array<[string, string, string]> = [
       ["ResearchAnalyst", "@cf/deepseek-ai/deepseek-v4.1-flash-1017", "research-analyst@3"],
       ["ProblemDiscovery", "@cf/google/gemma-4-26b-a4b-it", "problem-discovery@1"],
-      ["MarketAnalysis", "@cf/deepseek-ai/deepseek-v4.1-flash-1017", "market-analysis@1"],
-      ["Competition", "@cf/deepseek-ai/deepseek-v4.1-flash-1017", "competition@1"],
+      ["MarketAnalysis", "@cf/deepseek-ai/deepseek-v4.1-flash-1017", "market-analysis@2"],
+      ["Competition", "@cf/google/gemma-4-26b-a4b-it", "competition@4"],
       ["Relevance", "@cf/deepseek-ai/deepseek-v4.1-flash-1017", "relevance@5"],
       ["StartupGenerator", "@cf/deepseek-ai/deepseek-v4.1-flash-1017", "startup-generator@1"],
     ];
@@ -540,7 +540,7 @@ describe("REQ-AGENT-016: a failed real step is recorded for the re-drive", () =>
         step: "market_analysis",
         failure_class: "content",
         last_model: "@cf/deepseek-ai/deepseek-v4.1-flash-1017",
-        last_prompt_version: "market-analysis@1",
+        last_prompt_version: "market-analysis@2",
         count: 0,
         final: 0,
       },

@@ -119,8 +119,8 @@ describe("REQ-TEST-004: the evals a pull request needs (ADR 0143)", () => {
       },
       {
         Step: "competition",
-        Model: "@cf/deepseek-ai/deepseek-v4.1-flash-1017",
-        PromptVersion: "competition@1",
+        Model: "@cf/google/gemma-4-26b-a4b-it+reasoning=off",
+        PromptVersion: "competition@4",
         Runnable: true,
       },
     ]);
