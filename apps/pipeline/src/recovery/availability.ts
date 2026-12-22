@@ -30,14 +30,27 @@ function originOf(value: string | undefined): string | null {
   }
 }
 
+function probeHeaders(deps: PipelineDeps): Record<string, string> | undefined {
+  const id = deps.AccessClientId?.trim() ?? "";
+  const secret = deps.AccessClientSecret?.trim() ?? "";
+  if (id === "" || secret === "") return undefined;
+  return {
+    "CF-Access-Client-Id": id,
+    "CF-Access-Client-Secret": secret,
+  };
+}
+
 async function probeOne(
+  deps: PipelineDeps,
   fetchFn: NonNullable<PipelineDeps["Fetch"]>,
   url: string,
 ): Promise<{ Ok: boolean; Status: number | null }> {
   try {
+    const headers = probeHeaders(deps);
     const response = await fetchFn(url, {
       method: "GET",
       redirect: "manual",
+      ...(headers === undefined ? {} : { headers }),
       signal: AbortSignal.timeout(AVAILABILITY_TIMEOUT_MS),
     });
     return { Ok: true, Status: response.status };
@@ -57,7 +70,7 @@ export async function probeAvailability(deps: PipelineDeps): Promise<void> {
 
   const now = deps.Now();
   for (const target of TARGETS) {
-    const result = await probeOne(fetchFn, `${origin}${target.Path}`);
+    const result = await probeOne(deps, fetchFn, `${origin}${target.Path}`);
     const ok = result.Ok && result.Status !== null && target.Ok(result.Status);
     await deps.Db.prepare(
       "INSERT INTO availability_probe (id, probed_at, target, ok, status) VALUES (?, ?, ?, ?, ?)",

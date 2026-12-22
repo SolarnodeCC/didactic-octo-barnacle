@@ -23,6 +23,12 @@ class ProductDeployTest(unittest.TestCase):
         self.assertIn("trap 'rm -f \"$secrets_file\"' EXIT", SCRIPT)
         self.assertIsNone(re.search(r"from GitHub Actions", SCRIPT))
 
+    def test_req_nfr_007_product_deploy_requires_the_staging_access_settings(self) -> None:
+        self.assertIn("STAGING_ACCESS_TEAM_DOMAIN", SCRIPT)
+        self.assertIn("STAGING_ACCESS_AUD", SCRIPT)
+        self.assertIn('--var "ACCESS_TEAM_DOMAIN:$ACCESS_TEAM_DOMAIN"', SCRIPT)
+        self.assertIn('--var "ACCESS_AUD:$ACCESS_AUD"', SCRIPT)
+
 
 if __name__ == "__main__":
     unittest.main()

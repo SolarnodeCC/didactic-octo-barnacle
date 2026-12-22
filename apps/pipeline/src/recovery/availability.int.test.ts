@@ -57,6 +57,25 @@ describe("REQ-NFR-017: availability probe and alert", () => {
     expect(alerts[0]?.Summary).toContain("99.5%");
   });
 
+  it("REQ-NFR-017, REQ-NFR-007: the probe sends the Access service token when both values are set (ADR 0187)", async () => {
+    const h = createHarness();
+    withProbe(h, { "/sign-in": 200, "/api/v1/opportunities": 401 });
+    const seen: unknown[] = [];
+    h.Deps.AccessClientId = "probe-id";
+    h.Deps.AccessClientSecret = "probe-secret";
+    h.Deps.Fetch = (url, init) => {
+      seen.push(init?.headers ?? {});
+      const path = new URL(url).pathname;
+      const status = path === "/sign-in" ? 200 : 401;
+      return Promise.resolve(new Response("ok", { status }));
+    };
+    await probeAvailability(h.Deps);
+    expect(seen).toEqual([
+      { "CF-Access-Client-Id": "probe-id", "CF-Access-Client-Secret": "probe-secret" },
+      { "CF-Access-Client-Id": "probe-id", "CF-Access-Client-Secret": "probe-secret" },
+    ]);
+  });
+
   it("REQ-NFR-017: skips the probe when SITE_ORIGIN is unset", async () => {
     const h = createHarness();
     await probeAvailability(h.Deps);

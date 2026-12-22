@@ -52,6 +52,7 @@ Only authenticated users can use the dashboard and the API.
   2. Access is granted only to users created from an invitation (REQ-ACC-001) and can be revoked without a deployment (REQ-ACC-006).
   3. The dashboard and the API accept the same session (REQ-ACC-004).
   4. No route is served without authentication in staging or production. `scripts/check-hardening.py` refuses any Worker route outside local and preview unless the script lists the Worker with the ADR of its authentication, such as the owner review tool behind Cloudflare Access (ADR 0116). The first authentication pull request adds the dashboard and API to that list and gets a dedicated security review against the checklist in [security](../../architecture/security.md#before-the-first-authentication-pull-request-merges) (ADR 0123).
+  5. Staging serves `staging.wispel.cc` behind Cloudflare Access that allows only the owner. The dashboard Worker verifies the Access token on every request and refuses every request while Access is unconfigured. Product invitation sign-in still applies after Access (ADR 0187). `POST /auth/webhooks/resend` is the exception: Access bypasses that path, and the API still verifies the provider signature.
 - Verification: end-to-end test, `scripts/check-hardening.py`, and the security review of the first authentication pull request
 
 ### REQ-NFR-012: Roles

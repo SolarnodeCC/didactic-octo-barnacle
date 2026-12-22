@@ -195,6 +195,7 @@ One decision per file, numbered in order: `NNNN-short-title.md`. A decision is n
 | [0184](0184-wp4-round-two-on-the-second-prompts.md) | WP4 round two on the second prompts; Competition is one entry short | Proposed |
 | [0185](0185-wp4-competition-selects-gemma-on-competition-four.md) | Competition selects Gemma on competition@4 | Proposed |
 | [0186](0186-remaining-admin-surfaces-and-availability-probe.md) | Remaining admin surfaces, product bindings, and the availability probe | Proposed |
+| [0187](0187-staging-product-behind-cloudflare-access.md) | Staging product sits behind Cloudflare Access, and keeps invitation sign-in | Proposed |
 
 ## When an ADR is needed
 
