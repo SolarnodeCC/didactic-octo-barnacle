@@ -197,6 +197,7 @@ One decision per file, numbered in order: `NNNN-short-title.md`. A decision is n
 | [0186](0186-remaining-admin-surfaces-and-availability-probe.md) | Remaining admin surfaces, product bindings, and the availability probe | Proposed |
 | [0187](0187-manual-benchmark-round-in-evals.md) | A manual benchmark round in the evals environment | Proposed |
 | [0188](0188-weekly-eval-run-and-recorded-golden-set-review.md) | The eval run is weekly, and a golden-set change records the owner's review | Accepted |
+| [0190](0190-tests-replace-named-reviews-where-possible.md) | Tests replace the named reviews that a script can check | Accepted |
 
 ## When an ADR is needed
 

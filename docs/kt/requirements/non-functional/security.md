@@ -51,8 +51,8 @@ Only authenticated users can use the dashboard and the API.
   1. An unauthenticated request to the dashboard or the API is refused.
   2. Access is granted only to users created from an invitation (REQ-ACC-001) and can be revoked without a deployment (REQ-ACC-006).
   3. The dashboard and the API accept the same session (REQ-ACC-004).
-  4. No route is served without authentication in staging or production. `scripts/check-hardening.py` refuses any Worker route outside local and preview unless the script lists the Worker with the ADR of its authentication, such as the owner review tool behind Cloudflare Access (ADR 0116). The first authentication pull request adds the dashboard and API to that list and gets a dedicated security review against the checklist in [security](../../architecture/security.md#before-the-first-authentication-pull-request-merges) (ADR 0123).
-- Verification: end-to-end test, `scripts/check-hardening.py`, and the security review of the first authentication pull request
+  4. No route is served without authentication in staging or production. `scripts/check-hardening.py` refuses any Worker route outside local and preview unless the script lists the Worker with the ADR of its authentication, such as the owner review tool behind Cloudflare Access (ADR 0116). The first authentication pull request adds the dashboard and API to that list and each check of the checklist in [security](../../architecture/security.md#before-the-first-authentication-pull-request-merges) has an asserting test (ADR 0123, ADR 0190).
+- Verification: end-to-end test, `scripts/check-hardening.py`, and the integration tests of the authentication checks (ADR 0190)
 
 ### REQ-NFR-012: Roles
 

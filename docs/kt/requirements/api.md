@@ -50,7 +50,7 @@ Request and response shapes are defined once and versioned.
   1. Request and response schemas live in `packages/models` and are used by the API and the dashboard.
   2. Errors use one documented error shape: `{ Error: { Code, Message, ReferenceId } }` (PascalCase, ADR 0153, ADR 0158) with a stable `Code` per case and no stack trace.
   3. A breaking change gets a new API version; the previous version keeps working until the dashboard no longer uses it.
-- Verification: contract test
+- Verification: contract test, with the recorded contract of each version in `apps/api/contract-v1.txt` (ADR 0190)
 
 ### REQ-API-004: Score review endpoint
 

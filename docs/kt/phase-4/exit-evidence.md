@@ -64,3 +64,7 @@ The items of the [launch checklist](../operations.md#launch-checklist-planned) a
 ## Phase 4 requirements
 
 Every phase 4 requirement stays `planned` or `in-progress` until the evidence above closes its last acceptance criterion; it is then set to `done` in the pull request that adds that evidence. As of 2026-12-21 every phase 4 requirement is `in-progress`: each has code and tests that name it, and each waits for at least one staging item above or for the owner.
+
+Since 2026-12-22 every acceptance criterion of these requirements has an asserting test in the repository, in the browser where the Verification names an end-to-end test (`apps/dashboard/e2e/criteria.spec.ts`), so only the staging run is left: REQ-DASH-001 to REQ-DASH-003, REQ-DASH-006 to REQ-DASH-011, REQ-DASH-014 to REQ-DASH-016, REQ-API-002, REQ-API-003, REQ-ACC-002, REQ-ACC-003, REQ-ACC-009, REQ-ACC-010, REQ-NFR-007, REQ-NFR-013, REQ-NFR-014, and REQ-NFR-018.
+
+These still miss evidence that a test cannot give: REQ-ACC-007 (DNS records and delivered mail), REQ-ACC-008 and REQ-ACC-011 (the owner's confirmation of the privacy policy, and a support address), REQ-NFR-015 (erasure on a restored backup), REQ-NFR-017 (latency on D1, earlier browser versions, the drill, and accepted targets), and REQ-NFR-022 (the production Worker).
