@@ -42,12 +42,15 @@ vars = { ENVIRONMENT = "e2e" }
 binding = "API"
 service = "roi-api-e2e"
 
-# Staging (ADR 0182): one site. `/api/` and `/auth/` go to the API Worker of the same
-# environment. SUPPORT_EMAIL stays unset until support@wispel.cc receives mail (ADR 0191).
+# Staging (ADR 0182, ADR 0193): one site behind Cloudflare Access. `/api/` and `/auth/` go to
+# the API Worker of the same environment. SUPPORT_EMAIL stays unset until
+# support@wispel.cc receives mail (ADR 0191). ACCESS_TEAM_DOMAIN and ACCESS_AUD come from the Access application;
+# `Product deploy` passes them from STAGING_ACCESS_TEAM_DOMAIN and STAGING_ACCESS_AUD.
+# While either is empty, the Worker refuses every request except the Resend webhook.
 [env.staging]
 name = "roi-dashboard-staging"
 routes = [{ pattern = "staging.wispel.cc", custom_domain = true }]
-vars = { ENVIRONMENT = "staging" }
+vars = { ENVIRONMENT = "staging", ACCESS_TEAM_DOMAIN = "", ACCESS_AUD = "" }
 
 [env.staging.observability]
 enabled = true

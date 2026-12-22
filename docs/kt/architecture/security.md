@@ -19,7 +19,7 @@ related: [REQ-ACC-001, REQ-ACC-004, REQ-NFR-001, REQ-NFR-006, REQ-NFR-007, REQ-N
 | A forged bounce or complaint event from the email provider | Webhook signature verification and replay window | REQ-ACC-007 |
 | A leaked API key or Cloudflare token | Secrets only in Cursor environment secrets or GitHub Actions secrets; secret scanning with push protection; least-privilege tokens per environment; only the deploy workflows read `ERASURE_HASH_KEY` (rule 14, ADR 0123) | REQ-NFR-001, REQ-NFR-016 |
 | Model spending runs away | Daily budget and per-run cost reporting through AI Gateway; Authenticated Gateway on every gateway, checked by the bootstrap drift check before each staging deploy (ADR 0120) | REQ-NFR-005, REQ-NFR-003 |
-| Unauthorized access to opportunities | Invitation-only accounts and authentication in front of the dashboard and the API; until that exists, no route outside local and preview for a Worker without authentication (`check-hardening` rule 15, ADR 0123) | REQ-NFR-007, REQ-ACC-001 |
+| Unauthorized access to opportunities | Invitation-only accounts and authentication in front of the dashboard and the API; until that exists, no route outside local and preview for a Worker without authentication (`check-hardening` rule 15, ADR 0123). Staging also sits behind Cloudflare Access that allows only the owner, and the dashboard Worker verifies the Access token on every page, API, and sign-in request (ADR 0193) | REQ-NFR-007, REQ-ACC-001 |
 | Unauthorized access to the owner review tool | Cloudflare Access allows only the owner on `review.wispel.cc`, and the Worker verifies the Access token (signature, audience, issuer, expiry) on every API request; it refuses all requests while unconfigured (ADR 0116) | REQ-REV-005 |
 | Mass signup or token guessing | No public registration; rate limits; 128-bit tokens stored as hashes | REQ-ACC-002, REQ-ACC-005 |
 | Secrets exposed to untrusted code in CI | Pull request jobs run without secrets; live evals only for branches in this repository, in a protected `evals` environment that requires reviewer approval (ADR 0006) | REQ-TEST-003, REQ-TEST-004 |
@@ -39,7 +39,7 @@ In staging and production the fetcher also needs the host to be on an allowlist 
 
 ## Authentication
 
-Accounts exist by invitation only (ADR 0011). An administrator invites an email address; the invited person opens the emailed link, creates an account, and later signs in with one-time links sent through Resend. No passwords and no third-party identity providers are used.
+Accounts exist by invitation only (ADR 0011). An administrator invites an email address; the invited person opens the emailed link, creates an account, and later signs in with one-time links sent through Resend. No passwords and no third-party identity providers are used. Staging puts Cloudflare Access in front of that flow and still requires a product session after Access (ADR 0193).
 
 Threat notes for the custom magic-link path (no auth library): token guessing is mitigated by 128-bit entropy and hashing; mail-scanner prefetch is mitigated by Continue (REQ-ACC-004); session fixation is mitigated by rotating the session on Continue; CSRF uses double-submit cookie plus Origin (REQ-NFR-014, [api routes](api-routes.md)). MFA and SSO are out of MVP scope and need a new ADR if required.
 

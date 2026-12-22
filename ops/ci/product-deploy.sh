@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Deploy the data API and the dashboard to staging (ADR 0182). Called by
 # `.github/workflows/product-deploy.yml` from `main` only. The workflow passes the
-# staging secrets and the bootstrap address through the environment.
+# staging secrets, the bootstrap address, and the Access settings through the environment.
 
 set -euo pipefail
 
@@ -30,6 +30,13 @@ require_mail_and_bootstrap() {
   fi
   if [ "${#ERASURE_HASH_KEY}" -lt 32 ]; then
     printf 'Set ERASURE_HASH_KEY in the secrets of the environment staging\n' >&2
+    exit 1
+  fi
+}
+
+require_access() {
+  if [[ ! "${ACCESS_TEAM_DOMAIN:-}" =~ ^[a-z0-9-]+\.cloudflareaccess\.com$ ]] || [ -z "${ACCESS_AUD:-}" ]; then
+    printf 'Set STAGING_ACCESS_TEAM_DOMAIN (<team>.cloudflareaccess.com) and STAGING_ACCESS_AUD in the variables of the environment staging\n' >&2
     exit 1
   fi
 }
@@ -65,6 +72,8 @@ deploy() {
   (
     cd apps/dashboard
     pnpm exec wrangler deploy --env staging \
+      --var "ACCESS_TEAM_DOMAIN:$ACCESS_TEAM_DOMAIN" \
+      --var "ACCESS_AUD:$ACCESS_AUD" \
       --message "$deploy_message"
   )
 
@@ -74,4 +83,5 @@ deploy() {
 
 require_green_checks
 require_mail_and_bootstrap
+require_access
 deploy
