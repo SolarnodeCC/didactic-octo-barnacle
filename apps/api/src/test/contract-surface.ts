@@ -82,7 +82,7 @@ export function contractSurface(document: unknown): string[] {
  */
 export function breakingChanges(before: readonly string[], after: readonly string[]): string[] {
   const now = new Set(after);
-  const old = new Set(before);
+  const recorded = new Set(before);
   const operation = (line: string) => line.split(" ").slice(0, 2).join(" ");
   const operations = new Set(before.map(operation));
   const removed = before.filter((line) => {
@@ -98,7 +98,7 @@ export function breakingChanges(before: readonly string[], after: readonly strin
       !line.endsWith(" optional") &&
       !line.includes(" = ") &&
       operations.has(operation(line)) &&
-      !old.has(line),
+      !recorded.has(line),
   );
   return [
     ...removed.map((line) => `removed or changed: ${line}`),

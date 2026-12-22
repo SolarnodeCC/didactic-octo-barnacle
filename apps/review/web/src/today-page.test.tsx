@@ -105,15 +105,17 @@ function detail(id: string): ReviewDetailResponse {
 function answer(url: string, init?: RequestInit): unknown {
   if (url.startsWith("/api/review/queue")) return queue();
   if (url.startsWith("/api/review/publications/")) return detail(url.split("/").at(-1) ?? "");
-  const body = JSON.parse(String(init?.body)) as { TargetId: string; Verdict?: "correct" };
-  const target = targetOf(body.TargetId);
+  const parsed: unknown = JSON.parse(String(init?.body));
+  const sent = new Map<string, unknown>(Object.entries(parsed ?? {}));
+  const id = String(sent.get("TargetId"));
+  const target = targetOf(id);
   if (url === "/api/review/verdicts") {
-    posted.push(`${body.Verdict ?? ""} ${body.TargetId}`);
+    posted.push(`${String(sent.get("Verdict"))} ${id}`);
     target.Current = { ...VERDICT };
     return target.Current;
   }
   if (url === "/api/review/undo") {
-    posted.push(`undo ${body.TargetId}`);
+    posted.push(`undo ${id}`);
     target.Current = null;
     return { Current: null };
   }
