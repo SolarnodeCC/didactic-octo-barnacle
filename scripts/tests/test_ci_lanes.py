@@ -9,7 +9,9 @@ from __future__ import annotations
 import json
 import pathlib
 import re
+import shutil
 import subprocess
+import tempfile
 import unittest
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
@@ -57,6 +59,75 @@ class CiLanesTest(unittest.TestCase):
         self.assertRegex(makefile, r"(?m)^check:\n\tbash scripts/ci-local\.sh$")
         self.assertRegex(makefile, r"(?m)^check-fast:\n\tbash scripts/ci-local\.sh fast$")
         self.assertIn("ops/ci/fast.sh", read("ops/git-hooks/pre-push"))
+
+    def run_with_tools(
+        self, script: str, node: str = "24", pnpm: str = "10.18.2", yaml: bool = True, missing: str = ""
+    ) -> subprocess.CompletedProcess[str]:
+        """Runs a script with stub tools of the given versions and nothing else on PATH."""
+        with tempfile.TemporaryDirectory() as directory:
+            bin_dir = pathlib.Path(directory)
+            stubs = {
+                "node": f'[ "$1" = --version ] && echo v{node}.0.0 || echo {node}',
+                "pnpm": f"echo {pnpm}",
+                "corepack": "exit 0",
+                "git": "echo git version 2",
+                "python3": '[ "$1" = -c ] && exit ' + ("0" if yaml else "1") + "; echo Python 3",
+            }
+            for name, body in stubs.items():
+                if name != missing:
+                    (bin_dir / name).write_text(f"#!/bin/bash\n{body}\n", encoding="utf-8")
+                    (bin_dir / name).chmod(0o755)
+            for name in ("bash", "sed", "dirname"):
+                (bin_dir / name).symlink_to(shutil.which(name) or f"/bin/{name}")
+            return subprocess.run(
+                [str(bin_dir / "bash"), str(REPO / script), "no-such-lane"],
+                env={"PATH": directory},
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+
+    def test_req_test_009_ac2_no_argument_runs_config_toolchain_then_e2e(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            (root / "scripts").mkdir()
+            (root / "ops" / "ci").mkdir(parents=True)
+            shutil.copy2(REPO / "scripts" / "ci-local.sh", root / "scripts" / "ci-local.sh")
+            (root / "scripts" / "ci-doctor.sh").write_text("echo doctor\n", encoding="utf-8")
+            for lane in LANES:
+                (root / "ops" / "ci" / f"{lane}.sh").write_text(f"echo lane {lane}\n", encoding="utf-8")
+
+            def lanes(*args: str) -> list[str]:
+                result = subprocess.run(
+                    ["bash", str(root / "scripts" / "ci-local.sh"), *args],
+                    check=True, capture_output=True, text=True,
+                )
+                return result.stdout.splitlines()[:-1]
+
+            self.assertEqual(lanes(), ["doctor", "lane config", "lane toolchain", "lane e2e"])
+            self.assertEqual(lanes("fast"), ["doctor", "lane fast"])
+
+    def test_req_test_009_ac3_the_doctor_passes_with_the_right_tools(self) -> None:
+        result = self.run_with_tools("scripts/ci-doctor.sh")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_req_test_009_ac3_the_doctor_reports_a_missing_or_wrong_tool(self) -> None:
+        for options, message in (
+            ({"node": "22"}, "Node 24 is required"),
+            ({"pnpm": "9.0.0"}, "corepack prepare pnpm@10.18.2"),
+            ({"yaml": False}, "pip install -r scripts/requirements.txt"),
+            ({"missing": "python3"}, "miss python3"),
+            ({"missing": "node"}, "miss node"),
+        ):
+            result = self.run_with_tools("scripts/ci-doctor.sh", **options)
+            self.assertEqual(result.returncode, 1, options)
+            self.assertIn(message, result.stdout, options)
+
+    def test_req_test_009_ac3_a_wrong_tool_stops_ci_local_before_a_lane(self) -> None:
+        result = self.run_with_tools("scripts/ci-local.sh", node="22")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("ci-doctor: install or fix", result.stderr)
+        self.assertNotIn("unknown lane", result.stderr)
 
     def test_req_test_009_every_repository_file_has_an_owner_and_a_proof_route(self) -> None:
         owners = json.loads(read("agent/owner-map.json"))["owners"]

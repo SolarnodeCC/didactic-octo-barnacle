@@ -38,11 +38,21 @@ here, in CI, on every pull request. Rules (see docs/kt/decisions/0033-repository
     secrets on `pull_request`, but only in a job that uses the `evals` environment and whose
     `if` contains SAME_REPO_GUARD, so code from a fork never reads them, and the environment's
     required reviewer approves each run (REQ-TEST-004, ADR 0143). Its other jobs use no secret.
+17. `staging-deploy.yml` refuses a commit without a successful `parse` and `toolchain` check
+    run, in a step before the first step that reads a secret (REQ-NFR-021 AC3).
+18. New dependency versions wait: every Dependabot ecosystem has a cooldown of at least seven
+    days, `minimumReleaseAge` of pnpm is at least three days, and `packageManager` pins pnpm
+    with its hash (REQ-NFR-021 AC10, ADR 0074).
+19. The platform runs on Cloudflare Workers only (REQ-NFR-002, REQ-NFR-022). Every binding of a
+    Wrangler configuration is in PLATFORM_BINDINGS and every outside service the runtime calls
+    is in RUNTIME_HOSTS, each with its ADR; no file configures another hosting service; and only
+    DEPLOY_FILES run `wrangler deploy`.
 """
 
 from __future__ import annotations
 
 import json
+import os
 import pathlib
 import re
 import sys
@@ -82,6 +92,67 @@ AUTHENTICATED_ROUTES = {
     "apps/dashboard/wrangler.toml": "ADR 0182",
     "apps/api/wrangler.toml": "ADR 0182",
 }
+
+# Rule 17.
+REQUIRED_DEPLOY_CHECKS = ("parse", "toolchain")
+
+# Rule 18.
+MIN_COOLDOWN_DAYS = 7
+MIN_RELEASE_AGE_MINUTES = 3 * 24 * 60
+PINNED_PNPM = re.compile(r"^pnpm@\d+\.\d+\.\d+\+sha512\.[0-9a-f]{128}$")
+
+# Rule 19: the keys of a Wrangler configuration that bind a platform service, with the record
+# that added it to docs/kt/architecture/technology-stack.md.
+PLATFORM_BINDINGS = {
+    "ai": "ADR 0049",
+    "assets": "ADR 0012, ADR 0116",
+    "d1_databases": "ADR 0004",
+    "durable_objects": "ADR 0017",
+    "queues": "ADR 0004",
+    "r2_buckets": "ADR 0004",
+    "services": "ADR 0182",
+    "triggers": "ADR 0004",
+    "vectorize": "ADR 0004",
+    "workflows": "ADR 0003",
+}
+# The keys that configure the Worker itself and reach no other service.
+WORKER_KEYS = {
+    "compatibility_date", "compatibility_flags", "main", "migrations", "name", "observability",
+    "preview_urls", "route", "routes", "vars", "workers_dev",
+}
+# The hosts the runtime code names, with the record of the service behind them.
+RUNTIME_HOSTS = {
+    "api.cloudflare.com": "the platform itself",
+    "developers.cloudflare.com": "documentation link in a price table",
+    "api.openalex.org": "academic source (data sources)",
+    "openalex.org": "academic source (data sources)",
+    "arxiv.org": "academic source (data sources)",
+    "export.arxiv.org": "academic source (data sources)",
+    "doi.org": "link to a publication",
+    "api.github.com": "alert issues (ADR 0032)",
+    "api.resend.com": "email (ADR 0011)",
+    "api.tavily.com": "web search (ADR 0126)",
+    "docs.tavily.com": "documentation link in a price table (ADR 0126)",
+    "wispel.cc": "the platform's own site (ADR 0026)",
+    "api.internal": "service binding of the dashboard (ADR 0182)",
+    "dashboard.invalid": "placeholder base of a relative URL",
+}
+RUNTIME_SOURCES = (
+    "apps/*/src", "apps/*/web", "packages/*/src", "agents/market/src", "infrastructure/cloudflare/src",
+)
+HOST = re.compile(r"https?://([A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+)")
+OTHER_HOSTING = {
+    "vercel.json", "netlify.toml", "fly.toml", "render.yaml", "railway.json", "railway.toml",
+    "Procfile", "Dockerfile", "app.yaml", "firebase.json", "amplify.yml", "serverless.yml",
+    "docker-compose.yml", "compose.yaml",
+}
+DEPLOY_FILES = {
+    ".github/workflows/staging-deploy.yml",
+    ".github/workflows/production-deploy.yml",
+    ".github/workflows/review-deploy.yml",
+    "ops/ci/product-deploy.sh",
+}
+SKIPPED_DIRECTORIES = {"node_modules", "dist", ".git", ".next", ".open-next", ".wrangler"}
 
 errors: list[str] = []
 
@@ -214,13 +285,6 @@ def check_wrangler() -> None:
                 fail(f"{name}: `{key} = true` is not allowed")
 
 
-def wrangler_configs() -> list[pathlib.Path]:
-    return sorted(
-        [ROOT / "infrastructure" / "cloudflare" / "wrangler.toml"]
-        + list((ROOT / "apps").glob("*/wrangler.toml"))
-    )
-
-
 def check_routes() -> None:
     for path in wrangler_configs():
         if not path.is_file() or path.as_posix() in AUTHENTICATED_ROUTES:
@@ -254,6 +318,97 @@ def check_audit() -> None:
         fail("ci.yml: run `pnpm audit:ci`, directly or in ops/ci/toolchain.sh")
 
 
+def check_staging_gate() -> None:
+    path = ROOT / ".github" / "workflows" / "staging-deploy.yml"
+    if not path.is_file():
+        fail("staging-deploy.yml: missing")
+        return
+    for job_name, job in (yaml.safe_load(path.read_text()).get("jobs") or {}).items():
+        for step in job.get("steps") or []:
+            run = str(step.get("run", ""))
+            if "check-runs" in run:
+                listed = re.search(r"for check in ([^;]+);", run)
+                names = listed.group(1).split() if listed else []
+                missing = [check for check in REQUIRED_DEPLOY_CHECKS if check not in names]
+                if missing or '!= "success"' not in run or "exit 1" not in run:
+                    fail(
+                        f"{path.name}: job {job_name} must stop unless "
+                        f"{' and '.join(REQUIRED_DEPLOY_CHECKS)} succeeded for the commit"
+                    )
+                if step.get("if") or step.get("continue-on-error"):
+                    fail(f"{path.name}: job {job_name} must always run the check of green runs")
+                break
+            if "secrets." in json.dumps(step):
+                fail(f"{path.name}: job {job_name} reads a secret before it checks for green runs")
+                break
+        else:
+            fail(f"{path.name}: job {job_name} does not check for green runs of the commit")
+
+
+def check_release_age() -> None:
+    config = yaml.safe_load((ROOT / ".github" / "dependabot.yml").read_text())
+    for update in config.get("updates", []):
+        days = (update.get("cooldown") or {}).get("default-days", 0)
+        if days < MIN_COOLDOWN_DAYS:
+            fail(
+                f"dependabot.yml: `{update.get('package-ecosystem')}` needs a cooldown of at "
+                f"least {MIN_COOLDOWN_DAYS} days"
+            )
+    workspace = yaml.safe_load((ROOT / "pnpm-workspace.yaml").read_text())
+    if workspace.get("minimumReleaseAge", 0) < MIN_RELEASE_AGE_MINUTES:
+        fail(f"pnpm-workspace.yaml: set `minimumReleaseAge` to {MIN_RELEASE_AGE_MINUTES} or more")
+    package = json.loads((ROOT / "package.json").read_text())
+    if not PINNED_PNPM.match(package.get("packageManager", "")):
+        fail("package.json: `packageManager` must pin pnpm with its sha512 hash")
+
+
+def repository_files() -> list[pathlib.Path]:
+    found = []
+    for directory, names, files in os.walk(ROOT):
+        names[:] = [name for name in names if name not in SKIPPED_DIRECTORIES]
+        found += [pathlib.Path(directory) / name for name in files]
+    return sorted(found)
+
+
+def check_platform() -> None:
+    known = PLATFORM_BINDINGS.keys() | WORKER_KEYS
+    for path in wrangler_configs():
+        if not path.is_file():
+            continue
+        config = tomllib.loads(path.read_text())
+        sections = [config, *(config.get("env") or {}).values()]
+        for key in sorted({key for section in sections for key in section} - known - {"env"}):
+            fail(
+                f"{path.as_posix()}: `{key}` is not a binding of the technology stack; add it "
+                "with an ADR (REQ-NFR-002)"
+            )
+        if not config.get("main"):
+            fail(f"{path.as_posix()}: a runtime component is a Worker with a `main` entry")
+    for path in repository_files():
+        name = path.as_posix()
+        if path.name in OTHER_HOSTING:
+            fail(f"{name}: configures another hosting service; the platform runs on Workers")
+        if path.suffix not in {".yml", ".yaml", ".sh"} and path.name != "package.json":
+            continue
+        code = "\n".join(
+            line for line in path.read_text().splitlines() if not line.lstrip().startswith("#")
+        )
+        if re.search(r"\b(?:wrangler|opennextjs-cloudflare)\s+deploy\b(?!ments)", code):
+            if name not in DEPLOY_FILES:
+                fail(f"{name}: only the reviewed deploy workflows deploy a Worker (REQ-NFR-022)")
+    for pattern in RUNTIME_SOURCES:
+        for directory in ROOT.glob(pattern):
+            for path in sorted([*directory.rglob("*.ts"), *directory.rglob("*.tsx")]):
+                if ".test." in path.name or "test" in path.relative_to(ROOT).parts:
+                    continue
+                for host in sorted(set(HOST.findall(path.read_text()))):
+                    if host not in RUNTIME_HOSTS:
+                        fail(
+                            f"{path.as_posix()}: `{host}` is not a service of the technology "
+                            "stack; add it with an ADR (REQ-NFR-002)"
+                        )
+
+
 def main() -> None:
     check_workflows()
     check_dependabot()
@@ -261,12 +416,16 @@ def main() -> None:
     check_wrangler()
     check_routes()
     check_audit()
+    check_staging_gate()
+    check_release_age()
+    check_platform()
     if errors:
         for error in errors:
             print(f"hardening error: {error}")
         sys.exit(1)
     print(
-        f"hardening ok: {len(WORKFLOWS)} workflows, dependabot, CODEOWNERS, wrangler, routes, audit"
+        f"hardening ok: {len(WORKFLOWS)} workflows, dependabot, CODEOWNERS, wrangler, routes, "
+        "audit, staging gate, release age, platform"
     )
 
 
