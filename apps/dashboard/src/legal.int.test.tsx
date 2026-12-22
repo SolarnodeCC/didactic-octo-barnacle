@@ -131,6 +131,8 @@ describe("REQ-ACC-011: legal pages and support contact", () => {
     const html = page(<PrivacyView />);
     expect(html).toContain("Sign-in records and sessions");
     expect(html).toContain("6 months");
+    expect(html).toContain("Backups");
+    expect(html).toContain("30 days");
   });
 
   it("REQ-ACC-011, REQ-DASH-006 AC1: the terms page shows its version and date and says it is a non-commercial tool", async () => {

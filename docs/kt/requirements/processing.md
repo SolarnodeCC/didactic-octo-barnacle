@@ -2,7 +2,7 @@
 title: Processing requirements
 owner: "@SolarnodeCC"
 status: approved
-last_reviewed: 2026-12-06
+last_reviewed: 2026-12-22
 ---
 
 # Processing requirements
@@ -106,7 +106,7 @@ One publication runs through every layer with stubbed agents, so the value of th
 - Source: OQ-016
 - Depends on: REQ-PROC-004, REQ-PROC-005
 - Acceptance criteria:
-  1. A fixture publication is ingested, triaged, extracted, passed through every pipeline step with stubbed agent outputs, scored with a placeholder score model, and returned by the data API.
+  1. A fixture publication is ingested, triaged, extracted, passed through every pipeline step with stubbed agent outputs, scored with the active score model (`v1`, ADR 0151), and returned by the data API.
   2. The slice runs in the development environment from one command or scheduled trigger and writes a run report (REQ-NFR-008).
   3. The stubbed agent outputs are the examples of [examples](../examples/README.md), so the slice shows the final output shape.
   4. Stubs are replaced agent by agent in phase 3 without changing the pipeline.

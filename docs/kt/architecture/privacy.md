@@ -2,7 +2,7 @@
 title: Privacy and data retention
 owner: "@SolarnodeCC"
 status: approved
-last_reviewed: 2026-11-28
+last_reviewed: 2026-12-22
 related: [REQ-NFR-009, REQ-NFR-015, REQ-NFR-016, REQ-ACC-008, REQ-ACC-009, REQ-ACC-011]
 ---
 
@@ -54,7 +54,7 @@ Authors are not users. The notice is a public page, linked from the footer, that
 - **Who can read the key:** only the deploy workflows read it, to upload it as a Worker secret; `scripts/check-hardening.py` fails when another workflow does (rule 14, ADR 0123). Reading it otherwise needs admin access to the GitHub environments or the owner's password manager, and testing ORCIDs also needs read access to the erasure list in D1. The quarterly access review in [operations](../operations.md#secrets) lists who has either.
 - **Audit:** an audit event `author.erased` with an opaque actor, the erasure ID, the reason code, and counts. It holds no personal data (REQ-NFR-016 AC2).
 - **What erasure does not change:** the text of publications (titles, abstracts, stored PDFs) can contain the author's name. Publications are removed separately, on request or when ingested by mistake (data model, deletion).
-- **Backups**: D1 Time Travel keeps history for a limited period. A restore applies the list of erasures made since the restore point before the database serves traffic (REQ-NFR-015). The erasure list is also kept in the document bucket (`erasures/<hash>.json`), which a database restore does not touch, and `reapplyErasures` puts the entries back and removes any listed author the restored data brought back. The longest time a deleted record can remain in a backup is stated in the privacy policy.
+- **Backups**: D1 Time Travel keeps history for 30 days on the Workers Paid plan (ADR 0174). A restore applies the list of erasures made since the restore point before the database serves traffic (REQ-NFR-015). The erasure list is also kept in the document bucket (`erasures/<hash>.json`), which a database restore does not touch, and `reapplyErasures` puts the entries back and removes any listed author the restored data brought back. The longest time a deleted record can remain in a backup is 30 days, and the privacy policy states that period.
 
 ## Retention
 
@@ -69,7 +69,7 @@ Authors are not users. The notice is a public page, linked from the footer, that
 | Audit events | 6 months |
 | Invitations | 30 days after acceptance, revocation, or expiry |
 | Provider webhook event IDs | 30 days |
-| Backups | the D1 Time Travel window |
+| Backups | 30 days (the D1 Time Travel window on the Workers Paid plan) |
 
 A daily retention run of the pipeline Worker applies these periods in bounded batches and writes a run report (REQ-NFR-015, [ADR 0171](../decisions/0171-daily-retention-job.md)). The periods are proposals until legal confirms them. The privacy page of the dashboard shows this table and the processors above, and a dashboard test fails when they differ (ADR 0173).
 
