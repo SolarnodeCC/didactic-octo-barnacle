@@ -12,7 +12,9 @@ permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  # A run for an edited description has its own group: a cancelled `parse` on the same commit
+  # would block the merge.
+  group: ${{ github.workflow }}-${{ github.event.action == 'edited' && github.run_id || github.ref }}
   cancel-in-progress: true
 
 jobs:
