@@ -29,7 +29,7 @@ Market Analysis and Competition can search the web for sources, under bounds and
 
 - Phase: 3
 - Priority: must
-- Status: in-progress
+- Status: done
 - Source: ADR 0013, ADR 0126, ADR 0129
 - Depends on: REQ-AGENT-003, REQ-AGENT-004, REQ-NFR-006, REQ-NFR-005
 - Acceptance criteria:

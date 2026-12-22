@@ -42,7 +42,7 @@ related: [REQ-TEST-001, REQ-TEST-002, REQ-TEST-003, REQ-TEST-004, REQ-TEST-005, 
 - [Analysis evals for WP3](analysis-evals-wp3-results.md): the configured analysis models in `evals` through `roi-evals`; Problem Discovery and Relevance meet their thresholds, Research Analyst is one entry short.
 - [WP4 benchmark round results](wp4-benchmark-round-results.md): Market Analysis and Competition on their recorded searches; DeepSeek is chosen for Market Analysis, Competition stays open (ADR 0183).
 - [WP4 benchmark round two results](wp4-benchmark-round-two-results.md): both agents on `market-analysis@2` and `competition@2`; Competition is one entry short on Gemma (ADR 0184).
-- [WP4 Competition rounds three and four results](wp4-competition-rounds-three-and-four-results.md): Competition on `competition@3` and `competition@4`; Gemma is chosen (ADR 0185).
+- [WP4 Competition rounds three and four results](wp4-competition-rounds-three-and-four-results.md): Competition on `competition@3` and `competition@4`; Gemma is chosen (ADR 0185). The eval job of #328 then met both thresholds in every run.
 - [Running a model benchmark round](model-benchmark-run.md): the `roi-benchmark` command, its credentials, budget, and output.
 - [Test data](test-data.md): fixtures, golden sets, and privacy rules.
 - [CI gates](ci-gates.md): which checks block a merge in each roadmap phase.
