@@ -12,12 +12,12 @@ The baseline for the EU launch. The default market is the EU, so the platform tr
 
 ## Personal data held
 
-| Data | Subjects | Source | Lawful basis (to confirm with legal) |
+| Data | Subjects | Source | Lawful basis |
 |---|---|---|---|
-| Author name, ORCID, affiliation | Paper authors | Public scholarly records (OpenAlex, arXiv) | Legitimate interest: showing provenance of a publication. Not used to profile people. |
-| Name, email address, role | Users | The user, through an invitation | Contract: providing the service the user was invited to |
-| Sign-in records, sessions, audit events | Users | The platform | Legitimate interest: security |
-| Score reviews | Users | The user | Contract |
+| Author name, ORCID, affiliation | Paper authors | Public scholarly records (OpenAlex, arXiv) | Legitimate interest: showing provenance of a publication. Not used to profile people. Accepted (ADR 0191) |
+| Name, email address, role | Users | The user, through an invitation | Contract: providing the service the user was invited to (to confirm with legal) |
+| Sign-in records, sessions, audit events | Users | The platform | Legitimate interest: security (to confirm with legal) |
+| Score reviews | Users | The user | Contract (to confirm with legal) |
 
 Model providers receive publication text and prompts, never user data (security). Resend receives email addresses to deliver invitations and sign-in links.
 
@@ -32,18 +32,18 @@ Model providers receive publication text and prompts, never user data (security)
 
 Transfers outside the EU rely on the standard contractual clauses or the processors' adequacy status; legal confirms this for each processor before launch.
 
-### Legitimate interest of the author data (engineering input for legal)
+### Legitimate interest of the author data
 
 - **Purpose:** show where an opportunity comes from, so a reader can judge and trace its source publication.
 - **Necessity:** the name and affiliation identify the source work; the ORCID tells two authors with the same name apart. Nothing else about the person is stored.
 - **Balance:** the data is already public in scholarly records; authors expect it to be cited. It is never shown outside provenance, never used to score, rank, or profile a person (REQ-NFR-016 AC3), and never sent to a model provider as a person-level record.
 - **Safeguards:** an author can ask for erasure at any time (below); an erased author is not stored again.
 
-Legal confirms or replaces this assessment ([legal review brief](../legal/review-brief.md)). Until then the lawful basis in the table above stays "to confirm with legal".
+The legal contact approved legitimate interest with a public notice and erasure on request on 2026-11-06, as reported by the owner ([legal review brief](../legal/review-brief.md), question 5), and the owner accepted this assessment on 2026-12-22 ([ADR 0191](../decisions/0191-owner-confirmations-of-2026-12-22.md)).
 
 ## Notice to authors
 
-Authors are not users. The notice is a public page, linked from the footer, that says what author data is stored, from which source, why, and how to ask for erasure. Individual notices are not sent (disproportionate effort); legal confirms this under GDPR Art. 14.
+Authors are not users. The notice is a public page, linked from the footer, that says what author data is stored, from which source, why, and how to ask for erasure. Individual notices are not sent (disproportionate effort, GDPR Art. 14; question 5 of the [legal review brief](../legal/review-brief.md)).
 
 ## Erasure
 
@@ -73,7 +73,7 @@ Authors are not users. The notice is a public page, linked from the footer, that
 | Provider webhook event IDs | 30 days |
 | Backups | 30 days (the D1 Time Travel window on the Workers Paid plan) |
 
-A daily retention run of the pipeline Worker applies these periods in bounded batches and writes a run report (REQ-NFR-015, [ADR 0171](../decisions/0171-daily-retention-job.md)). The periods are proposals until legal confirms them. The privacy page of the dashboard shows this table and the processors above, and a dashboard test fails when they differ (ADR 0173).
+A daily retention run of the pipeline Worker applies these periods in bounded batches and writes a run report (REQ-NFR-015, [ADR 0171](../decisions/0171-daily-retention-job.md)). The owner accepted the periods on 2026-12-22 without a legal review ([ADR 0191](../decisions/0191-owner-confirmations-of-2026-12-22.md)). The privacy page of the dashboard shows this table and the processors above, and a dashboard test fails when they differ (ADR 0173).
 
 ## Data subject requests
 

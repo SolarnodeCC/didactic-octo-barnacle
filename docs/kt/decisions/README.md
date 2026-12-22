@@ -198,6 +198,7 @@ One decision per file, numbered in order: `NNNN-short-title.md`. A decision is n
 | [0187](0187-manual-benchmark-round-in-evals.md) | A manual benchmark round in the evals environment | Proposed |
 | [0188](0188-weekly-eval-run-and-recorded-golden-set-review.md) | The eval run is weekly, and a golden-set change records the owner's review | Accepted |
 | [0190](0190-tests-replace-named-reviews-where-possible.md) | Tests replace the named reviews that a script can check | Accepted |
+| [0191](0191-owner-confirmations-of-2026-12-22.md) | The owner accepts the lawful basis of author data and the retention periods, and chooses the support address | Accepted |
 
 ## When an ADR is needed
 
