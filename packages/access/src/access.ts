@@ -52,7 +52,7 @@ export function normaliseTeamDomain(value: string | undefined): string | null {
     .trim()
     .toLowerCase()
     .replace(/^https:\/\//u, "")
-    .replace(/\/+$/u, "");
+    .replace(/\/$/u, "");
   return TEAM_DOMAIN.test(host) ? host : null;
 }
 
