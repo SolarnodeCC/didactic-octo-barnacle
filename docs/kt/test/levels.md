@@ -14,7 +14,7 @@ related: [REQ-TEST-002, REQ-API-003, REQ-AGENT-009]
 | Integration | Workers with their bindings: D1, R2, Queues, Vectorize, Workflows, Durable Objects | Vitest in Node with in-memory stand-ins (`*.int.test.ts`, ADR 0043); `@cloudflare/vitest-plugin` once a Worker needs Vectorize, Workflows, or Durable Objects | every pull request |
 | Contract | Agent output against its output contract; API request and response shapes (REQ-API-003) | Schema validation (for example Zod or JSON Schema) in Vitest | every pull request |
 | End-to-end | Dashboard user flows against a local API with seeded data | Playwright | every pull request from phase 4 |
-| Eval | Quality of agent output against golden sets | Eval runner (see [AI evals](ai-evals.md)) | on prompt or model changes, and nightly |
+| Eval | Quality of agent output against golden sets | Eval runner (see [AI evals](ai-evals.md)) | on prompt or model changes, and weekly |
 | Load | Throughput of ingestion and the pipeline (REQ-NFR-010) | A generated day on the real consumers, with timed queues and stubbed models on a virtual clock (ADR 0118): `pnpm --filter @roi/pipeline load` | CI at the largest measured day, and on demand |
 
 Pin the versions of the test tools. The Workers test plugin must match the Wrangler version in use (ADR 0008).
@@ -38,7 +38,7 @@ Each agent's output contract is defined once as a schema in `packages/models` an
 
 ## End-to-end
 
-Keep end-to-end tests few and focused on the flows named in the dashboard requirements (REQ-DASH-001, REQ-DASH-002, REQ-DASH-003). Use seeded data, never live agents. Run an automated accessibility check on each flow (REQ-DASH-006) and test that unauthenticated requests are refused (REQ-NFR-007). The tests live in `apps/dashboard/e2e` and run against the Worker build with seeded sessions instead of email links (ADR 0177).
+End-to-end tests cover the dashboard, account, and admin flows the requirements name for a browser: ranking and every filter, search by meaning, the detail and its explanation, trends, the matrix, Home, the brief, review and decision, settings, sign-in and create-account through a seeded link, hide and unhide, the admin views, the role matrix, expired and forbidden pages, request integrity, and hostile fixtures. Use seeded data, never live agents. Run an automated accessibility check on each flow (REQ-DASH-006) and test that unauthenticated requests are refused (REQ-NFR-007). The tests live in `apps/dashboard/e2e` and run against the Worker build with seeded sessions and seeded links (ADR 0177). The full suite runs in Chromium; Firefox and WebKit run a short smoke (REQ-NFR-017 AC2).
 
 ## Coverage
 

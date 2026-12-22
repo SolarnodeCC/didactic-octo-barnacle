@@ -1,16 +1,24 @@
 #!/usr/bin/env bash
-# Lane `evals`: the live eval job of .github/workflows/evals.yml (REQ-TEST-004, ADR 0006, ADR 0143).
+# Lane `evals`: the live eval job of .github/workflows/evals.yml (REQ-TEST-004, ADR 0006, ADR 0143)
+# and the manual round of .github/workflows/benchmark.yml (ADR 0187).
 # It is not a lane of scripts/ci-local.sh, because `run` calls Workers AI through AI Gateway and
 # needs CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN.
 #
 #   ops/ci/evals.sh plan <base commit> <plan file>        # no network, no secret
+#   ops/ci/evals.sh plan-round <step|every> <plan file>   # no network, no secret
 #   ops/ci/evals.sh step <plan file> <step> <out dir>     # one step, gated
+#   ops/ci/evals.sh models                                # retirement dates of the pinned models
 #
 # `plan` writes the affected steps and their configured models as JSON, and, when
 # $GITHUB_OUTPUT is set, `runnable=true|false` and `steps=<JSON list>` for the job matrix. `step`
 # runs one runnable step on its configured model with `--gate --no-judge`, and fails when a run
 # falls below the step's threshold minus its tolerance. EVAL_RUNS (3), EVAL_GATEWAY (roi-evals),
 # and EVAL_BUDGET_EUR (3, per step) override the defaults.
+#
+# `plan-round` plans one step, or every step, whatever changed. Two variables change what `step`
+# runs, for a manual round: EVAL_MODELS=candidates runs the step's default candidates instead of
+# the configured model and compares them without a gate, so one weak candidate does not fail the
+# round; EVAL_INJECTION=true runs the adversarial set (REQ-NFR-006, ADR 0150).
 # shellcheck source=ops/ci/lib.sh
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
@@ -67,8 +75,37 @@ plan() {
   summary "$(plan_field "$out" table)"
 }
 
+plan_round() {
+  local name="$1" out="$2" paths
+  paths="$(mktemp)"
+  # The processing configuration affects every step, so the planner lists them all.
+  echo "apps/pipeline/src/processing-config.ts" >"$paths"
+  step "Build the eval planner"
+  pnpm --filter "@roi/pipeline..." run build >/dev/null
+  step "Plan the round"
+  pnpm --silent --filter @roi/pipeline run eval-plan "$paths" >"$out"
+  node -e '
+    const fs = require("fs");
+    const [file, name] = process.argv.slice(1);
+    const plan = JSON.parse(fs.readFileSync(file, "utf8"));
+    if (name !== "every") plan.Evals = plan.Evals.filter((e) => e.Step === name);
+    if (!plan.Evals.some((e) => e.Runnable)) {
+      console.error(`${name} is not a runnable step`);
+      process.exit(2);
+    }
+    fs.writeFileSync(file, `${JSON.stringify(plan, null, 2)}\n`);
+  ' "$out" "$name"
+  cat "$out"
+  finish
+  if [ -n "${GITHUB_OUTPUT:-}" ]; then
+    echo "steps=$(plan_field "$out" steps)" >>"$GITHUB_OUTPUT"
+  fi
+}
+
 eval_step() {
   local plan_file="$1" name="$2" out="$3" model prices report
+  local set_name="golden set" label
+  local -a options=()
   model="$(plan_field "$plan_file" model "$name")"
   if [ -z "$model" ]; then
     echo "$name is not a runnable step of $plan_file" >&2
@@ -81,39 +118,80 @@ eval_step() {
     summary "**Not run:** the \`evals\` environment has no Cloudflare secrets yet (ADR 0143)."
     return 1
   fi
+  case "${EVAL_MODELS:-configured}" in
+    configured)
+      options+=(--models "$model" --gate)
+      label="\`$model\`"
+      ;;
+    candidates) label="the default candidates" ;;
+    *)
+      echo "EVAL_MODELS is configured or candidates, not $EVAL_MODELS" >&2
+      return 2
+      ;;
+  esac
+  case "${EVAL_INJECTION:-false}" in
+    true)
+      options+=(--injection)
+      set_name="adversarial injection set"
+      ;;
+    false) ;;
+    *)
+      echo "EVAL_INJECTION is true or false, not $EVAL_INJECTION" >&2
+      return 2
+      ;;
+  esac
   prices="$(plan_field "$plan_file" price-table)"
   mkdir -p "$out"
   step "Build the benchmark command"
   pnpm --filter "@roi/agent-extraction..." run build >/dev/null
-  step "Eval $name on $model"
+  step "Eval $name on $label, $set_name"
   local status=0
   node agents/extraction/dist/benchmark/cli.js \
-    --step "$name" --models "$model" --runs "${EVAL_RUNS:-3}" \
+    --step "$name" "${options[@]}" --runs "${EVAL_RUNS:-3}" \
     --gateway "${EVAL_GATEWAY:-roi-evals}" --budget-eur "${EVAL_BUDGET_EUR:-3}" \
-    --prices "$prices" --out "$out" --gate --no-judge || status=$?
+    --prices "$prices" --out "$out" --no-judge || status=$?
   finish
   summary "## Eval of $name"
   summary ""
-  if [ "$status" = 0 ]; then
-    summary "**Passed** on \`$model\`: every run reached the threshold minus its tolerance ([golden sets](docs/kt/test/golden-sets.md)). Report-only judges are skipped."
+  summary "Set: $set_name."
+  summary ""
+  if [ "$status" = 0 ] && [ "${EVAL_MODELS:-configured}" = candidates ]; then
+    summary "**Finished** on $label, without a gate: the table says which candidate met the threshold in every run. The decision is recorded in an ADR ([decision rules](docs/kt/test/model-benchmark-plan.md#decision-rules))."
+  elif [ "$status" = 0 ]; then
+    summary "**Passed** on $label: every run reached the threshold minus its tolerance ([golden sets](docs/kt/test/golden-sets.md)). Report-only judges are skipped."
   else
-    summary "**Failed** on \`$model\`: a run fell below the threshold minus its tolerance, or the round did not finish. See the log and the \`evals-$name\` artifact."
+    summary "**Failed** on $label: a run fell below the threshold minus its tolerance, or the round did not finish. See the log and the artifact of this job."
   fi
   for report in "$out"/bench-*/report.md; do
     [ -f "$report" ] || continue
     summary ""
-    summary "$(sed -n '3,8p' "$report")"
+    summary "$(sed -n '3,5p;6,/^$/p' "$report")"
   done
   summary ""
   summary "Golden-set entries confirmed by the owner (REQ-TEST-005); a step with unconfirmed entries is provisional: $(python3 scripts/check-golden-sets.py | tail -n 1 | sed 's/^confirmed by the owner: //')"
   return "$status"
 }
 
+# Lists the pinned models with their announced retirement dates, and fails when one has a date
+# (REQ-AGENT-014 AC3, AC4, ADR 0188). It reads the model catalog and calls no model.
+models() {
+  local status=0 report
+  step "Build the model report"
+  pnpm --filter "@roi/pipeline..." run build >/dev/null
+  step "Retirement dates of the pinned models"
+  report="$(pnpm --silent --filter @roi/pipeline run model-retirement)" || status=$?
+  finish
+  summary "${report:-The model catalog could not be read; see the log.}"
+  return "$status"
+}
+
 case "${1:-}" in
+  models) models ;;
   plan) plan "${2:?base commit}" "${3:?plan file}" ;;
+  plan-round) plan_round "${2:?step or every}" "${3:?plan file}" ;;
   step) eval_step "${2:?plan file}" "${3:?step}" "${4:?out dir}" ;;
   *)
-    echo "usage: ops/ci/evals.sh plan <base commit> <plan file> | step <plan file> <step> <out dir>" >&2
+    echo "usage: ops/ci/evals.sh plan <base commit> <plan file> | plan-round <step|every> <plan file> | step <plan file> <step> <out dir> | models" >&2
     exit 2
     ;;
 esac

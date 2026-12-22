@@ -1,14 +1,14 @@
 ---
 title: "0172: An integration test checks the list and detail latency on 10,000 seeded opportunities"
 owner: "@SolarnodeCC"
-status: draft
-last_reviewed: 2026-12-15
+status: approved
+last_reviewed: 2026-12-22
 related: [REQ-NFR-017, REQ-API-001, REQ-API-002, REQ-NFR-020]
 ---
 
 # 0172: An integration test checks the list and detail latency on 10,000 seeded opportunities
 
-- Decision status: Proposed
+- Decision status: Accepted by the owner on 2026-12-22
 - Date: 2026-12-15
 - Builds on: [ADR 0155](0155-data-api-list-detail-and-score-review.md)
 

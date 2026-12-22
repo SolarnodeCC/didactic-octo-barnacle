@@ -145,7 +145,7 @@ describe("REQ-NFR-007: Access token verification on staging", () => {
   });
 });
 
-describe("REQ-NFR-007: staging Access gate", () => {
+describe("REQ-NFR-007 AC5: staging Access gate", () => {
   it("REQ-NFR-007: requires Access only in staging", () => {
     expect(accessRequired({ ENVIRONMENT: "staging" })).toBe(true);
     expect(accessRequired({ ENVIRONMENT: "local" })).toBe(false);

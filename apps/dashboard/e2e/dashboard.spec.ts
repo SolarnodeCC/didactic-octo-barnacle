@@ -137,6 +137,9 @@ test.describe("REQ-ADM-004: admin screens", () => {
       "/admin/users",
       "/admin/audit",
       "/admin/pipeline",
+      "/admin/usage",
+      "/admin/scoring",
+      "/admin/operations",
     ]) {
       await page.goto(path);
       await expect(page.locator("main h1")).toBeVisible();

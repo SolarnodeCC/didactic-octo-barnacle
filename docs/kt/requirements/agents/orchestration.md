@@ -99,8 +99,8 @@ Every agent uses an exact model version, and a version change goes through the e
 - Acceptance criteria:
   1. The model configuration of each agent names an exact model version; floating aliases are not accepted by the configuration check.
   2. Changing a pinned version is a pull request that runs the agent's evals (REQ-TEST-004) and records the old and new version.
-  3. The nightly eval run reports a provider deprecation or a behavior change for any pinned version, and the envelope stores the exact version used (see [contract conventions](../../agents/contract-conventions.md)).
-  4. A model that the provider retires is replaced before its retirement date; the run report lists pinned versions with their announced retirement dates.
+  3. The weekly eval run (ADR 0188) reports a provider deprecation or a behavior change for any pinned version, and the envelope stores the exact version used (see [contract conventions](../../agents/contract-conventions.md)).
+  4. A model that the provider retires is replaced before its retirement date; the report of the weekly eval run lists pinned versions with their announced retirement dates.
 - Verification: unit test of the configuration check and CI job
 
 ### REQ-AGENT-016: Automatic recovery of candidate runs

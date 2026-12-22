@@ -1,14 +1,14 @@
 ---
 title: "0185: Competition selects Gemma on competition@4"
 owner: "@SolarnodeCC"
-status: draft
-last_reviewed: 2026-12-17
+status: approved
+last_reviewed: 2026-12-22
 related: [REQ-AGENT-004, REQ-AGENT-013, REQ-TEST-005, REQ-NFR-011]
 ---
 
 # 0185: Competition selects Gemma on competition@4
 
-- Decision status: Proposed
+- Decision status: Accepted by the owner on 2026-12-22
 - Date: 2026-12-17
 - Answers: OQ-036 for Competition
 - Changes:

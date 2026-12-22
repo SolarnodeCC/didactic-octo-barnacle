@@ -93,7 +93,7 @@ export type Env = {
   CANDIDATE_WORKFLOW?: CandidateWorkflowBinding;
   /** The dashboard origin the availability probe calls (ADR 0186). */
   SITE_ORIGIN?: string;
-  /** Access service token that lets the availability probe through staging Access (ADR 0187). */
+  /** Access service token that lets the availability probe through staging Access (ADR 0193). */
   ACCESS_CLIENT_ID?: string;
   ACCESS_CLIENT_SECRET?: string;
 };

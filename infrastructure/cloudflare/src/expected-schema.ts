@@ -302,6 +302,29 @@ export const EXPECTED_PHASE2_TABLES: ExpectedTable[] = [
     columns: ["day", "metric", "value", "items"],
   },
   {
+    name: "output_review",
+    columns: [
+      "id",
+      "target_kind",
+      "target_id",
+      "publication_id",
+      "verdict",
+      "corrected",
+      "note",
+      "reviewer_opaque",
+      "model",
+      "prompt_version",
+      "created_at",
+      "tags_json",
+      "corrected_json",
+      "withdrawn_at",
+    ],
+  },
+  {
+    name: "review_sample",
+    columns: ["day", "publication_id", "stratum", "position", "created_at"],
+  },
+  {
     name: "pipeline_run",
     columns: [
       "id",

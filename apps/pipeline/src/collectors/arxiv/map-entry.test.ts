@@ -26,6 +26,11 @@ describe("REQ-DATA-002: arXiv entry mapping", () => {
     expect(mapped.SourceRecord.PdfLicense).toBeNull();
   });
 
+  it("REQ-DATA-010 AC1: records the license of the metadata", () => {
+    const mapped = mapArxivEntry(loadEntry("entry-cs-ai.json"), "2026-10-29T12:00:00Z");
+    expect(mapped.SourceRecord.MetadataLicense).toBe("cc0");
+  });
+
   it("REQ-DATA-002: rejects categories outside the configured list", () => {
     const entry = loadEntry("entry-out-of-scope.json");
     expect(isArxivCategoryInScope([entry.primaryCategory, ...entry.categories])).toBe(false);

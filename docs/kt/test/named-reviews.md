@@ -2,13 +2,13 @@
 title: Named reviews
 owner: "@SolarnodeCC"
 status: draft
-last_reviewed: 2026-12-04
+last_reviewed: 2026-12-22
 related: [REQ-TEST-001, REQ-TEST-009]
 ---
 
 # Named reviews
 
-Requirements verified by a named review or a CI check script instead of a Vitest case (REQ-TEST-001). `scripts/check-traceability.py` reads this table.
+Requirements verified by a named review or a CI check script instead of, or in addition to, a Vitest case (REQ-TEST-001). `scripts/check-traceability.py` reads this table.
 
 | REQ-ID | Verification | Named by |
 |---|---|---|
@@ -17,3 +17,6 @@ Requirements verified by a named review or a CI check script instead of a Vitest
 | REQ-TEST-001 | `scripts/check-traceability.py` in `.github/workflows/ci.yml`, with its own tests in `scripts/tests/` | CI workflow |
 | REQ-TEST-008 | `.github/workflows/jankurai.yml`, its pinning checked by `scripts/check-hardening.py` (ADR 0131), and its regression decision by `scripts/tests/test_check_jankurai_ratchet.py` (ADR 0133) | CI Jankurai workflow; reviewer of each pull request |
 | REQ-TEST-009 | `scripts/tests/test_ci_lanes.py` and `scripts/tests/test_check_hardening.py` in `pnpm check:scripts`, which the `toolchain` lane runs (ADR 0132) | CI workflow |
+| REQ-NFR-019 | AC5: the owner checked on 2026-12-22 that `ALERT_GITHUB_TOKEN` is a fine-grained token for this repository only, with Issues: read and write and no other chosen permission (ADR 0190) | Owner, `@SolarnodeCC` |
+| REQ-ACC-008 | AC4: the owner read and approved the text of the privacy page, version `privacy-3`, on 2026-12-22 (ADR 0190) | Owner, `@SolarnodeCC` |
+| REQ-NFR-016 | AC1: the owner accepted the lawful basis on 2026-12-22 (ADR 0191); the public notice was approved with question 5 of the legal review brief on 2026-11-06 | Owner, `@SolarnodeCC` |

@@ -3177,6 +3177,17 @@
                         }
                       ]
                     },
+                    "ValidationBriefNotice": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "const": "generated-text-no-evidence"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "Hidden": {
                       "anyOf": [
                         {
@@ -3441,6 +3452,7 @@
                     "ScoreId",
                     "Explanation",
                     "Readiness",
+                    "ValidationBriefNotice",
                     "Hidden",
                     "Review",
                     "Decision"

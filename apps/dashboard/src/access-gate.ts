@@ -13,7 +13,7 @@ const workerFetch: typeof fetch = (input, init) => fetch(input, init);
 let verifier: { Key: string; Verifier: AccessVerifier } | null = null;
 
 /**
- * Staging sits behind Cloudflare Access (ADR 0187). Local, preview, and e2e stay open so
+ * Staging sits behind Cloudflare Access (ADR 0193). Local, preview, and e2e stay open so
  * the product sign-in tests can run without an Access application.
  */
 export function accessRequired(env: AccessEnv): boolean {

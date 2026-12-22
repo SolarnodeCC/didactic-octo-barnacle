@@ -15,6 +15,18 @@ describe("REQ-DASH-006: the end-to-end seed", () => {
     const seed = await buildE2eSeed(new Date("2026-12-15T00:00:00Z"));
     expect(seed.Sql.startsWith("PRAGMA defer_foreign_keys = on;")).toBe(true);
     expect(seed.Sql).toContain("INSERT OR IGNORE INTO opportunity");
-    expect(Object.keys(seed.Sessions).sort()).toEqual(["admin", "analyst", "viewer"]);
+    expect(Object.keys(seed.Sessions).sort()).toEqual([
+      "admin",
+      "analyst",
+      "fresh",
+      "returning",
+      "spare",
+      "viewer",
+    ]);
+    expect(seed.Links.SignIn).toHaveLength(43);
+    expect(seed.Links.Invitation).toHaveLength(43);
+    expect(seed.ExpiredSession).toHaveLength(43);
+    expect(seed.Sql).toContain("lnk_e2e_signin");
+    expect(seed.Sql).toContain("o_e2e_hostile");
   });
 });

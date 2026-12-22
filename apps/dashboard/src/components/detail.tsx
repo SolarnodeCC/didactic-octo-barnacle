@@ -1,6 +1,8 @@
 import {
   type AgentOutputView,
   CompetitionOutputSchema,
+  type Evidence,
+  EvidenceSchema,
   type MarketFigure,
   MarketAnalysisOutputSchema,
   type Money,
@@ -75,6 +77,52 @@ function asText(value: unknown): string {
   return JSON.stringify(value) ?? "—";
 }
 
+const EVIDENCE_KIND_LABEL: Readonly<Record<Evidence["Kind"], string>> = {
+  "publication-quote": "Quote from the publication",
+  "related-publication": "Related publication",
+  "external-url": "Web page",
+  "none-found": "No evidence found",
+};
+
+/** The evidence behind a value: the quote, the link, or the note why there is none. */
+function EvidenceList({ items }: { items: unknown[] }) {
+  if (items.length === 0) return null;
+  return (
+    <ul className="mt-1 space-y-1 border-l-2 border-line pl-3 text-muted">
+      {items.map((item, index) => {
+        const evidence = EvidenceSchema.safeParse(item);
+        if (!evidence.success) return <li key={index}>This evidence item cannot be shown.</li>;
+        const { Kind, Quote, PublicationId, Url, Note } = evidence.data;
+        return (
+          <li key={index}>
+            {EVIDENCE_KIND_LABEL[Kind]}
+            {Quote === null ? null : (
+              <>
+                : <q className="break-anywhere">{Quote}</q>
+              </>
+            )}
+            {Kind === "related-publication" && PublicationId !== null ? (
+              <>
+                : <SourceText text={PublicationId} />
+              </>
+            ) : null}
+            {Url === null ? null : (
+              <>
+                : <ExternalLink url={Url} />
+              </>
+            )}
+            {Note === null ? null : (
+              <>
+                : <SourceText text={Note} />
+              </>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 export function OpportunityDetailBody({
   detail,
   canAct,
@@ -138,52 +186,55 @@ export function OpportunityDetailBody({
 
       {score === null ? null : (
         <Section id="categories" title="Score categories">
-          <table className="w-full border-collapse text-left">
-            <caption className="sr-only">The five categories and how each was derived</caption>
-            <thead className="border-b border-line text-sm text-muted">
-              <tr>
-                <th scope="col" className="py-2 pr-3">
-                  Category
-                </th>
-                <th scope="col" className="py-2 pr-3">
-                  Value
-                </th>
-                <th scope="col" className="py-2">
-                  Derived from
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {CATEGORY_KEYS.map((key) => {
-                const explained = detail.Explanation?.[key];
-                return (
-                  <tr key={key} className="border-b border-line align-top last:border-b-0">
-                    <th scope="row" className="py-2 pr-3 font-semibold">
-                      {CATEGORY_LABEL[key]}
-                    </th>
-                    <td className="py-2 pr-3">{score.Categories[key]}</td>
-                    <td className="py-2 text-sm">
-                      {explained === undefined ? (
-                        "No explanation stored"
-                      ) : (
-                        <ul className="space-y-1">
-                          {explained.Fields.map((field) => (
-                            <li key={`${field.Step}.${field.Field}`}>
-                              <span className="font-semibold">
-                                {field.Step}.{field.Field}
-                              </span>
-                              : <SourceText text={asText(field.Value)} /> ({field.Evidence.length}{" "}
-                              evidence {field.Evidence.length === 1 ? "item" : "items"})
-                            </li>
-                          ))}
-                        </ul>
-                      )}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+          <div className="overflow-x-auto" role="region" aria-label="Category table" tabIndex={0}>
+            <table className="w-full border-collapse text-left">
+              <caption className="sr-only">The five categories and how each was derived</caption>
+              <thead className="border-b border-line text-sm text-muted">
+                <tr>
+                  <th scope="col" className="py-2 pr-3">
+                    Category
+                  </th>
+                  <th scope="col" className="py-2 pr-3">
+                    Value
+                  </th>
+                  <th scope="col" className="py-2">
+                    Derived from
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {CATEGORY_KEYS.map((key) => {
+                  const explained = detail.Explanation?.[key];
+                  return (
+                    <tr key={key} className="border-b border-line align-top last:border-b-0">
+                      <th scope="row" className="py-2 pr-3 font-semibold">
+                        {CATEGORY_LABEL[key]}
+                      </th>
+                      <td className="py-2 pr-3">{score.Categories[key]}</td>
+                      <td className="py-2 text-sm">
+                        {explained === undefined ? (
+                          "No explanation stored"
+                        ) : (
+                          <ul className="space-y-1">
+                            {explained.Fields.map((field) => (
+                              <li key={`${field.Step}.${field.Field}`}>
+                                <span className="font-semibold">
+                                  {field.Step}.{field.Field}
+                                </span>
+                                : <SourceText text={asText(field.Value)} /> ({field.Evidence.length}{" "}
+                                evidence {field.Evidence.length === 1 ? "item" : "items"})
+                                <EvidenceList items={field.Evidence} />
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         </Section>
       )}
 
@@ -196,51 +247,53 @@ export function OpportunityDetailBody({
               market, and reason to win are backed by evidence. Why now shows as its own level.
             </p>
           )}
-          <table className="w-full border-collapse text-left">
-            <caption className="sr-only">
-              The evidence level, kill question, and stop criterion of each element
-            </caption>
-            <thead className="border-b border-line text-sm text-muted">
-              <tr>
-                <th scope="col" className="py-2 pr-3">
-                  Element
-                </th>
-                <th scope="col" className="py-2 pr-3">
-                  Evidence level
-                </th>
-                <th scope="col" className="py-2 pr-3">
-                  Kill question
-                </th>
-                <th scope="col" className="py-2">
-                  Stop criterion
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {EVIDENCE_ELEMENTS.map((element) => {
-                const level = detail.Readiness?.Levels[element];
-                const brief = concept.success ? concept.data.ValidationBrief[element] : undefined;
-                return (
-                  <tr key={element} className="border-b border-line align-top last:border-b-0">
-                    <th scope="row" className="py-2 pr-3 font-semibold">
-                      {EVIDENCE_ELEMENT_LABEL[element]}
-                    </th>
-                    <td className="py-2 pr-3">
-                      {level === undefined
-                        ? "Not derived"
-                        : `${level} ${EVIDENCE_LEVEL_LABEL[level]}`}
-                    </td>
-                    <td className="py-2 pr-3 text-sm">
-                      {brief === undefined ? "None" : <SourceText text={brief.KillQuestion} />}
-                    </td>
-                    <td className="py-2 text-sm">
-                      {brief === undefined ? "None" : <SourceText text={brief.StopCriterion} />}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+          <div className="overflow-x-auto" role="region" aria-label="Evidence table" tabIndex={0}>
+            <table className="w-full border-collapse text-left">
+              <caption className="sr-only">
+                The evidence level, kill question, and stop criterion of each element
+              </caption>
+              <thead className="border-b border-line text-sm text-muted">
+                <tr>
+                  <th scope="col" className="py-2 pr-3">
+                    Element
+                  </th>
+                  <th scope="col" className="py-2 pr-3">
+                    Evidence level
+                  </th>
+                  <th scope="col" className="py-2 pr-3">
+                    Kill question
+                  </th>
+                  <th scope="col" className="py-2">
+                    Stop criterion
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {EVIDENCE_ELEMENTS.map((element) => {
+                  const level = detail.Readiness?.Levels[element];
+                  const brief = concept.success ? concept.data.ValidationBrief[element] : undefined;
+                  return (
+                    <tr key={element} className="border-b border-line align-top last:border-b-0">
+                      <th scope="row" className="py-2 pr-3 font-semibold">
+                        {EVIDENCE_ELEMENT_LABEL[element]}
+                      </th>
+                      <td className="py-2 pr-3">
+                        {level === undefined
+                          ? "Not derived"
+                          : `${level} ${EVIDENCE_LEVEL_LABEL[level]}`}
+                      </td>
+                      <td className="py-2 pr-3 text-sm">
+                        {brief === undefined ? "None" : <SourceText text={brief.KillQuestion} />}
+                      </td>
+                      <td className="py-2 text-sm">
+                        {brief === undefined ? "None" : <SourceText text={brief.StopCriterion} />}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
           {concept.success ? (
             <p className="text-sm text-muted">
               The kill questions and stop criteria are generated text with no evidence. They guide

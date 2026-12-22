@@ -122,7 +122,7 @@ Cron expressions (UTC) are in [defaults](architecture/defaults.md).
 | arXiv ingestion | daily 07:30 | REQ-DATA-009 |
 | Retraction check | weekly Sunday 08:00 (ADR 0140) | REQ-DATA-008 |
 | Retention job | daily 03:00 | REQ-NFR-015 |
-| Nightly evals | daily 02:00 | REQ-TEST-004 |
+| Weekly evals and model retirement report (waits for the owner to approve `evals`) | weekly Monday 02:00 (ADR 0188) | REQ-AGENT-014 |
 | Staging scheduled checks (drift, measure) | weekly Monday 05:17 | REQ-NFR-020 |
 | Production release (prefix of `main`) | weekly Tuesday 07:23 | REQ-NFR-020 |
 | OpenAlex scope sync (draft PR on changed IDs) | monthly, day 1 at 05:43 | REQ-DATA-001 |
@@ -183,9 +183,9 @@ The first production launch is an invited pilot without billing (see the non-goa
 
 - Sending domain `wispel.cc` verified with SPF, DKIM, and DMARC (REQ-ACC-007, ADR 0026).
 - Author erasure reachable by an admin (`POST /admin/authors/:id/erase`), `ERASURE_HASH_KEY` set, and an erasure tested on staging (REQ-NFR-016).
-- Terms, privacy policy, author notice, and support contact (REQ-ACC-011, [privacy](architecture/privacy.md)): the approval of the text and the legal review are not applicable to a non-commercial platform (ADR 0178); `SUPPORT_EMAIL` is set on the dashboard Worker (ADR 0173).
+- Terms, privacy policy, author notice, and support contact (REQ-ACC-011, [privacy](architecture/privacy.md)): the approval of the text and the legal review are not applicable to a non-commercial platform (ADR 0178); `support@wispel.cc` receives mail and is set as `SUPPORT_EMAIL` (ADR 0191).
 - Data processing agreements signed with Cloudflare, the model providers, Resend, and Tavily (ADR 0126).
-- Launch questions 7 to 12 of the [legal review brief](legal/review-brief.md) are answered in writing, among them the terms for transient processing of non-redistributable full text and the storage terms of Tavily (ADR 0039).
+- Launch questions 8 to 12 of the [legal review brief](legal/review-brief.md) are answered in writing, among them the terms for transient processing of non-redistributable full text and the storage terms of Tavily (ADR 0039).
 - Retention job running (REQ-NFR-015) and a restore drill done (REQ-NFR-017).
 - Calibrated daily budget set (ADR 0023), the GitHub label `alert` created, and the alert email address and GitHub issue creation tested (REQ-NFR-019).
 - At least one active admin and a tested admin recovery path (REQ-ADM-001, REQ-ADM-002).

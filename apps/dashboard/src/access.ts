@@ -1,5 +1,5 @@
 /**
- * Verification of the Cloudflare Access token on every staging request (REQ-NFR-007, ADR 0187).
+ * Verification of the Cloudflare Access token on every staging request that reaches the Worker (REQ-NFR-007, ADR 0193).
  * Access already blocks other users at the edge; this check keeps the site closed when the
  * Access application is missing or misconfigured. Product sessions stay behind this gate.
  */

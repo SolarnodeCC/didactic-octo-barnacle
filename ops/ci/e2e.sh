@@ -16,14 +16,18 @@ pnpm build
 # `E2E_CHROMIUM` names a Chromium that is already installed; otherwise Playwright installs its own
 # (in CI with the system libraries it needs).
 step "Browser"
+projects=()
 if [ -n "${E2E_CHROMIUM:-}" ]; then
-  echo "using $E2E_CHROMIUM"
+  # Only for a local run: the Firefox and WebKit smoke needs Playwright's own builds, so it is
+  # left to CI (REQ-NFR-017 AC2).
+  echo "using $E2E_CHROMIUM; the Firefox and WebKit smoke does not run"
+  projects=(--project chromium)
 elif [ -n "${CI:-}" ]; then
-  pnpm --filter @roi/dashboard exec playwright install --with-deps chromium
+  pnpm --filter @roi/dashboard exec playwright install --with-deps chromium firefox webkit
 else
-  pnpm --filter @roi/dashboard exec playwright install chromium
+  pnpm --filter @roi/dashboard exec playwright install chromium firefox webkit
 fi
 
 step "End-to-end tests"
-pnpm --filter @roi/dashboard run test:e2e
+pnpm --filter @roi/dashboard run test:e2e ${projects[@]+"${projects[@]}"}
 finish

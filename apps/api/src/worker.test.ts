@@ -97,6 +97,7 @@ describe("REQ-API-006: search wiring of the Worker (ADR 0157)", () => {
     const request = new Request("https://local.test/api/v1/opportunities/search?q=abc");
     expect(dataDeps(env, ctx, request).Search).toBeNull();
     expect(dataDeps({ ...env, AI: new FakeWorkersAi([]) }, ctx, request).Search).toBeNull();
+    expect(dataDeps({ ...env, ENVIRONMENT: "e2e" }, ctx, request).Search).not.toBeNull();
     expect(
       dataDeps(
         { ...env, AI: new FakeWorkersAi([]), PUBLICATION_VECTORS: new FakeVectorize() },

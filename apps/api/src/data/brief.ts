@@ -55,7 +55,7 @@ function output<T>(
 }
 
 const STYLE = `
-body { font: 11pt/1.45 system-ui, sans-serif; color: #111; max-width: 46rem; margin: 2rem auto; padding: 0 1rem; }
+body { font: 11pt/1.45 system-ui, sans-serif; color: #111; max-width: 46rem; margin: 2rem auto; padding: 0 1rem; overflow-wrap: anywhere; }
 h1 { font-size: 1.5rem; margin-bottom: .25rem; }
 h2 { font-size: 1.05rem; margin: 1.4rem 0 .4rem; border-bottom: 1px solid #ccc; }
 table { border-collapse: collapse; width: 100%; }

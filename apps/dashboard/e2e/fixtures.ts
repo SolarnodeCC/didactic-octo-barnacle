@@ -10,7 +10,7 @@ import { test as base, expect, type BrowserContext, type Page } from "@playwrigh
  * record of every content security policy violation and every dialog (REQ-NFR-013).
  */
 
-export type Role = "viewer" | "analyst" | "admin";
+export type Role = "viewer" | "analyst" | "admin" | "fresh" | "spare" | "returning";
 
 type AxeResults = { violations: { id: string; nodes: { target: string[] }[] }[] };
 
@@ -37,11 +37,20 @@ function session(role: Role): string {
 }
 
 export async function signIn(context: BrowserContext, role: Role, baseURL: string): Promise<void> {
+  await signInWith(context, session(role), baseURL);
+}
+
+/** Sets a session cookie the seed generated, including an ended one (REQ-DASH-014 AC2). */
+export async function signInWith(
+  context: BrowserContext,
+  token: string,
+  baseURL: string,
+): Promise<void> {
   // A `__Host-` cookie has no Domain attribute: a host-only cookie of the test origin.
   await context.addCookies([
     {
       name: "__Host-session",
-      value: session(role),
+      value: token,
       domain: new URL(baseURL).hostname,
       path: "/",
       secure: true,
@@ -49,6 +58,34 @@ export async function signIn(context: BrowserContext, role: Role, baseURL: strin
       sameSite: "Lax",
     },
   ]);
+}
+
+export function expiredSession(): string {
+  const token = process.env.E2E_EXPIRED_SESSION;
+  if (token === undefined || token === "") throw new Error("no expired session");
+  return token;
+}
+
+type Links = Record<"SignIn" | "Invitation" | "Return" | "Leaving", string>;
+
+export function links(): Links {
+  const parsed: unknown = JSON.parse(process.env.E2E_LINKS ?? "{}");
+  const link = (name: string): string => {
+    const value: unknown = Object.entries(parsed ?? {}).find(([key]) => key === name)?.[1];
+    if (typeof value !== "string") throw new Error(`no seeded link ${name}`);
+    return value;
+  };
+  return {
+    SignIn: link("SignIn"),
+    Invitation: link("Invitation"),
+    Return: link("Return"),
+    Leaving: link("Leaving"),
+  };
+}
+
+/** What the API and dashboard Workers wrote to their log so far. */
+export function workerLog(): string {
+  return readFileSync(process.env.E2E_LOG ?? "", "utf8");
 }
 
 export type Watch = { Violations: string[]; Dialogs: string[] };

@@ -2,7 +2,7 @@
 title: CI gates
 owner: "@SolarnodeCC"
 status: draft
-last_reviewed: 2026-12-07
+last_reviewed: 2026-12-22
 related: [REQ-TEST-001, REQ-TEST-002, REQ-TEST-003, REQ-TEST-004, REQ-TEST-008, REQ-TEST-009, REQ-NFR-021]
 ---
 
@@ -18,7 +18,7 @@ A gate blocks a merge when it fails. Gates add up: each phase keeps the gates of
 | 3 | Evals on prompt and model changes (REQ-TEST-004) |
 | 4 | End-to-end tests for the dashboard, including the accessibility check |
 
-The nightly eval run reports but never blocks. GitHub secret scanning with push protection runs outside CI (REQ-NFR-001).
+The weekly eval run reports but never blocks (ADR 0188). GitHub secret scanning with push protection runs outside CI (REQ-NFR-001).
 
 When a gate is added, record the name of its status check here and add it to the required checks of the `main` branch protection.
 
@@ -27,7 +27,7 @@ When a gate is added, record the name of its status check here and add it to the
 | `parse` | Configuration check, KT check, hardening check (REQ-NFR-021), workspace install |
 | `toolchain` | Dependency audit (REQ-NFR-021), lint, format check, typecheck, build, unit tests, integration tests, tests of the check scripts, traceability (REQ-TEST-001); also prints a coverage report that does not gate |
 | `eval-gate` | Evals of the steps a pull request affects (REQ-TEST-004, ADR 0143): passes when none is affected, fails when an eval falls below threshold, did not run, or the pull request comes from a fork; a required check of `main` since 2026-12-07 |
-| `e2e` | End-to-end tests of the dashboard in Chromium against the Worker build, with the accessibility check in the browser (ADR 0177); reports until it is added to the required checks of `main` |
+| `e2e` | End-to-end tests of the dashboard in Chromium against the Worker build, with the accessibility check in the browser, and a short Firefox and WebKit smoke (ADR 0177); reports until it is added to the required checks of `main` |
 | `jankurai` | Jankurai repository audit with a ratchet gate (REQ-TEST-008, ADR 0133): fails only on a regression against `agent/baselines/main.repo-score.json` |
 
 Dependency review is covered by `pnpm audit:ci` and Dependabot (ADR 0033); GitHub's dependency review action is added when the repository's dependency graph is on.
@@ -57,9 +57,10 @@ python3 scripts/check-config.py
 python3 scripts/check-kt.py
 python3 scripts/check-golden-sets.py
 python3 scripts/check-hardening.py
+python3 scripts/check-golden-review.py
 ```
 
-`check-golden-sets.py` checks the golden sets under `agents/*/evals` (REQ-TEST-005): references, verbatim extraction quotes, the triage rule, range widths, enums, and at least one extraction entry per industry. It reads files and calls no model.
+`check-golden-sets.py` checks the golden sets under `agents/*/evals` (REQ-TEST-005): references, verbatim extraction quotes, the triage rule, range widths, enums, and at least one extraction entry per industry. It reads files and calls no model. `check-golden-review.py` fails a pull request that changes a golden set, a rubric, or a threshold without the recorded review of the owner (ADR 0188); locally it needs `BASE_SHA`.
 
 It also runs the `install` command from `.cursor/environment.json` twice to prove it is idempotent.
 
@@ -78,7 +79,7 @@ pnpm check:scripts
 pnpm check:traceability
 ```
 
-Its job `e2e` runs the lane `ops/ci/e2e.sh` (ADR 0177): install, build, Chromium, then `pnpm --filter @roi/dashboard run test:e2e`, which starts the dashboard and the API Worker in one `wrangler dev` with the `e2e` environment and a seeded local D1 database. Locally, `E2E_CHROMIUM` names an installed Chromium.
+Its job `e2e` runs the lane `ops/ci/e2e.sh` (ADR 0177): install, build, Chromium, Firefox, and WebKit, then `pnpm --filter @roi/dashboard run test:e2e`, which starts the dashboard and the API Worker in one `wrangler dev` with the `e2e` environment and a seeded local D1 database. Locally, `E2E_CHROMIUM` names an installed Chromium; the lane then runs only the `chromium` project.
 
 `.github/workflows/evals.yml` runs on every pull request to `main` (ADR 0143). Its lane `ops/ci/evals.sh` is not part of `scripts/ci-local.sh`, because the eval step calls live models:
 
@@ -86,6 +87,8 @@ Its job `e2e` runs the lane `ops/ci/e2e.sh` (ADR 0177): install, build, Chromium
 bash ops/ci/evals.sh plan <base commit> <plan file>      # job plan: the affected steps, no secret
 bash ops/ci/evals.sh step <plan file> <step> <out dir>   # job evals: one step, in the evals environment
 ```
+
+`.github/workflows/benchmark.yml` is started by hand on `main` and gates no merge ([ADR 0187](../decisions/0187-manual-benchmark-round-in-evals.md)). It uses `plan-round` and `step` of the same lane.
 
 `.github/workflows/jankurai.yml` runs the Jankurai audit with `neverhuman/jankurai-action` in `mode: ratchet` against `agent/baselines/main.repo-score.json`, pinned to a commit and to auditor release `v1.7.1`, the newest release that this Action commit can verify (ADR 0131). The Action's own gate also fails on every existing hard finding, so its step may fail; `scripts/check-jankurai-ratchet.py` then reads the ratchet decision from the fresh report and fails the job only on a regression: a lower score, a new cap, a changed audit policy, or a file with more hard findings of a rule than the baseline has; a finding that only moved within its file does not count (ADR 0133). The job also fails when the audit produced no report. It uses no secrets, and its `run:` steps read no event data. To accept a new baseline, replace the file with `repo-score.json` from the `jankurai-report` artifact of a `Jankurai` run, in a pull request that says why.
 
@@ -120,4 +123,4 @@ The collector integration tests in `apps/pipeline` run in `pnpm test:integration
 - Never skip, disable, or quarantine a failing test to get a green build. Fix the test or the code, or change the requirement through a reviewed pull request.
 - A flaky test is a defect. Make it deterministic.
 - Jobs for lint, build, unit, integration, contract, and end-to-end tests need no secrets (REQ-TEST-003).
-- Only the eval job uses secrets, from the `evals` GitHub environment, and only for branches in this repository (ADR 0006). `scripts/check-hardening.py` allows this one job and no other (rule 16, ADR 0143).
+- On pull requests, only the eval job uses secrets, from the `evals` GitHub environment, and only for branches in this repository (ADR 0006). `scripts/check-hardening.py` allows this one job and no other (rule 16, ADR 0143).

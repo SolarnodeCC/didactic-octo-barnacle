@@ -57,7 +57,7 @@ describe("REQ-NFR-017: availability probe and alert", () => {
     expect(alerts[0]?.Summary).toContain("99.5%");
   });
 
-  it("REQ-NFR-017, REQ-NFR-007: the probe sends the Access service token when both values are set (ADR 0187)", async () => {
+  it("REQ-NFR-017, REQ-NFR-007: the probe sends the Access service token when both values are set (ADR 0193)", async () => {
     const h = createHarness();
     withProbe(h, { "/sign-in": 200, "/api/v1/opportunities": 401 });
     const seen: unknown[] = [];

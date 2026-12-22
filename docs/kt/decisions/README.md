@@ -151,12 +151,12 @@ One decision per file, numbered in order: `NNNN-short-title.md`. A decision is n
 | [0140](0140-retraction-check-pages-by-key.md) | The retraction check pages arXiv records by key, and arXiv requests may take 60 seconds | Accepted |
 | [0141](0141-extraction-queueing-reads-admitted-by-index.md) | Queueing the admitted extractions reads the admitted decisions by index | Accepted |
 | [0142](0142-daily-extraction-limit-400.md) | Daily extraction limit of 400 from the measured cost, and a triage pass rate that does not follow it | Accepted |
-| [0143](0143-eval-job-on-pull-requests.md) | The eval job on pull requests | Proposed |
+| [0143](0143-eval-job-on-pull-requests.md) | The eval job on pull requests | Accepted |
 | [0144](0144-review-reads-decisions-by-created-index.md) | The review tool reads triage decisions in time order by index | Accepted |
 | [0145](0145-review-list-and-pool-read-by-index.md) | The review list and the daily sample pool read triage decisions and prompt versions by index | Accepted |
 | [0146](0146-run-report-reads-its-window-by-index.md) | The run report of an alert reads its run's window by index | Accepted |
 | [0147](0147-drift-alert-needs-expected-events.md) | A drift alert needs enough expected events behind the rate | Accepted |
-| [0148](0148-recall-relevance-labelled-by-meaning.md) | The recall corpus labels relevance by meaning | Proposed |
+| [0148](0148-recall-relevance-labelled-by-meaning.md) | The recall corpus labels relevance by meaning | Accepted |
 | [0149](0149-staging-alerts-send-from-a-verified-domain.md) | Staging alerts send from a verified domain of the same Resend account | Accepted |
 | [0150](0150-evidence-check-and-adversarial-sets-for-every-agent.md) | An evidence check and adversarial sets for every agent | Proposed |
 | [0151](0151-scoring-engine-starts-before-the-phase-3-exit.md) | The scoring engine starts before the phase 3 exit, with score model version 1 | Proposed |
@@ -179,23 +179,27 @@ One decision per file, numbered in order: `NNNN-short-title.md`. A decision is n
 | [0168](0168-usage-and-cost-view.md) | The usage and cost view sums model_call per day, step, and agent for admins | Proposed |
 | [0169](0169-pipeline-health-view.md) | The pipeline health view reads the last runs, counts, and budget stops for admins | Proposed |
 | [0170](0170-rescore-job-and-active-score-model.md) | A rescore is a job the recovery cron runs, and a model becomes active only when it covers every scored opportunity | Proposed |
-| [0171](0171-daily-retention-job.md) | A daily retention run of the recovery cron deletes records past their period in bounded batches | Proposed |
-| [0172](0172-latency-check-on-10000-opportunities.md) | An integration test checks the list and detail latency on 10,000 seeded opportunities | Proposed |
+| [0171](0171-daily-retention-job.md) | A daily retention run of the recovery cron deletes records past their period in bounded batches | Accepted |
+| [0172](0172-latency-check-on-10000-opportunities.md) | An integration test checks the list and detail latency on 10,000 seeded opportunities | Accepted |
 | [0173](0173-legal-pages-as-drafts-with-a-support-variable.md) | The legal pages ship as marked drafts, and the support address is a Worker variable | Proposed |
-| [0174](0174-d1-restore-drill-on-a-scratch-database.md) | The D1 restore drill runs Time Travel on a scratch database | Proposed |
+| [0174](0174-d1-restore-drill-on-a-scratch-database.md) | The D1 restore drill runs Time Travel on a scratch database | Accepted |
 | [0175](0175-openapi-document-generated-from-the-route-lists.md) | The OpenAPI document is generated from the shared schemas and the route lists | Proposed |
 | [0176](0176-self-hosted-variable-fonts.md) | The dashboard serves the fonts of ADR 0024 as self-hosted variable fonts | Proposed |
-| [0177](0177-end-to-end-tests-against-the-worker-build.md) | The dashboard's end-to-end tests run in Chromium against the Worker build, as the e2e check | Proposed |
-| [0178](0178-legal-texts-need-no-approval-for-a-non-commercial-platform.md) | The legal texts need no owner approval or legal review, because the platform is non-commercial | Proposed |
+| [0177](0177-end-to-end-tests-against-the-worker-build.md) | The dashboard's end-to-end tests run against the Worker build, as the e2e check | Proposed |
+| [0178](0178-legal-texts-need-no-approval-for-a-non-commercial-platform.md) | The legal texts need no owner approval or legal review, because the platform is non-commercial | Accepted |
 | [0179](0179-market-and-competition-benchmark-step.md) | Market Analysis and Competition get a benchmark step on their recorded searches | Proposed |
 | [0180](0180-processing-report-reads-one-run-by-index.md) | The daily processing report reads one run by index | Proposed |
-| [0181](0181-phase-1-measure-reads-covering-indexes.md) | The phase 1 measure reads covering indexes and pages abstract length | Proposed |
+| [0181](0181-phase-1-measure-reads-covering-indexes.md) | The phase 1 measure reads covering indexes | Proposed |
 | [0182](0182-staging-product-site.md) | Staging serves the dashboard and the API at staging.wispel.cc | Proposed |
-| [0183](0183-wp4-round-selects-the-market-analysis-model.md) | The WP4 round selects the Market Analysis model; Competition stays open | Proposed |
-| [0184](0184-wp4-round-two-on-the-second-prompts.md) | WP4 round two on the second prompts; Competition is one entry short | Proposed |
-| [0185](0185-wp4-competition-selects-gemma-on-competition-four.md) | Competition selects Gemma on competition@4 | Proposed |
+| [0183](0183-wp4-round-selects-the-market-analysis-model.md) | The WP4 round selects the Market Analysis model | Accepted |
+| [0184](0184-wp4-round-two-on-the-second-prompts.md) | WP4 round two on the second prompts | Accepted |
+| [0185](0185-wp4-competition-selects-gemma-on-competition-four.md) | Competition selects Gemma on competition@4 | Accepted |
 | [0186](0186-remaining-admin-surfaces-and-availability-probe.md) | Remaining admin surfaces, product bindings, and the availability probe | Proposed |
-| [0187](0187-staging-product-behind-cloudflare-access.md) | Staging product sits behind Cloudflare Access, and keeps invitation sign-in | Proposed |
+| [0187](0187-manual-benchmark-round-in-evals.md) | A manual benchmark round in the evals environment | Proposed |
+| [0188](0188-weekly-eval-run-and-recorded-golden-set-review.md) | Weekly eval run and recorded golden-set review | Accepted |
+| [0190](0190-tests-replace-named-reviews-where-possible.md) | Tests replace named reviews where possible | Accepted |
+| [0191](0191-owner-confirmations-of-2026-12-22.md) | The owner's confirmations of 2026-12-22 | Accepted |
+| [0193](0193-staging-product-behind-cloudflare-access.md) | Staging product sits behind Cloudflare Access, and keeps invitation sign-in | Proposed |
 
 ## When an ADR is needed
 

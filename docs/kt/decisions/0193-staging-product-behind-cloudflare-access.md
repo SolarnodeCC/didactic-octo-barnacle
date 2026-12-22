@@ -1,12 +1,12 @@
 ---
-title: "0187: Staging product sits behind Cloudflare Access, and keeps invitation sign-in"
+title: "0193: Staging product sits behind Cloudflare Access, and keeps invitation sign-in"
 owner: "@SolarnodeCC"
 status: draft
 last_reviewed: 2026-12-22
 related: [REQ-NFR-007, REQ-NFR-017, REQ-ACC-001, REQ-ACC-007, REQ-REV-005]
 ---
 
-# 0187: Staging product sits behind Cloudflare Access, and keeps invitation sign-in
+# 0193: Staging product sits behind Cloudflare Access, and keeps invitation sign-in
 
 - Decision status: Proposed
 - Date: 2026-12-22
@@ -27,7 +27,7 @@ related: [REQ-NFR-007, REQ-NFR-017, REQ-ACC-001, REQ-ACC-007, REQ-REV-005]
 Option 3, for staging only.
 
 1. **Access application.** A self-hosted Access application covers `staging.wispel.cc`. One policy allows only the owner's email, the same identity provider as `review.wispel.cc`. Preview and production stay without this gate until their hostnames are named.
-2. **Worker check.** The dashboard Worker verifies the Access token on every staging request (signature, audience, issuer, expiry) and refuses every request while `ACCESS_TEAM_DOMAIN` or `ACCESS_AUD` is empty. Local, preview, and e2e skip this check. A user token is identified by `sub`. A service token has an empty `sub` and a `common_name`; both are accepted after the signature check.
+2. **Worker check.** The dashboard Worker verifies the Access token on every staging request that reaches it (signature, audience, issuer, expiry) and refuses each of them while `ACCESS_TEAM_DOMAIN` or `ACCESS_AUD` is empty. Local, preview, and e2e skip this check. A user token is identified by `sub`. A service token has an empty `sub` and a `common_name`; both are accepted after the signature check.
 3. **Product accounts stay.** After Access, pages without a session still redirect to sign-in, and the API still refuses a request without a session (REQ-NFR-007, REQ-ACC-001). Access does not create a product user or a role.
 4. **Webhook bypass.** `POST /auth/webhooks/resend` is a separate Access application with a Bypass policy, because Resend cannot complete an Access login. The API still verifies the Svix signature (REQ-ACC-007). The dashboard skips the Access token check on that path only.
 5. **Availability probe.** The recovery cron sends an Access service token (`CF-Access-Client-Id`, `CF-Access-Client-Secret`) when both Worker secrets are set, so the probe reaches `/sign-in` and `/api/v1/opportunities` through Access (ADR 0186).
@@ -35,6 +35,7 @@ Option 3, for staging only.
 
 ## Consequences
 
+- The Worker check covers pages, `/api/`, `/auth/`, and admin writes. Cloudflare serves the built static assets (scripts, styles, fonts) before the Worker runs, so only the Access application itself covers those. They hold no data.
 - [Staging product](../staging-product.md) lists the Access application, the webhook bypass, the service token, and the GitHub variables.
 - An invited user who is not on the Access policy cannot open staging. Adding that address is an Access policy change, not a product invitation.
 - Production keeps invitation accounts without this staging gate until a later decision.

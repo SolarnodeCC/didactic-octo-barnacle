@@ -1,14 +1,14 @@
 ---
 title: "0184: WP4 round two on the second prompts; Competition is one entry short"
 owner: "@SolarnodeCC"
-status: draft
-last_reviewed: 2026-12-17
+status: approved
+last_reviewed: 2026-12-22
 related: [REQ-AGENT-003, REQ-AGENT-004, REQ-AGENT-013, REQ-TEST-005, REQ-NFR-011]
 ---
 
 # 0184: WP4 round two on the second prompts; Competition is one entry short
 
-- Decision status: Proposed; the owner answered the questions of decision 3 on 2026-12-17
+- Decision status: Accepted by the owner on 2026-12-22; the owner answered the questions of decision 3 on 2026-12-17
 - Date: 2026-12-17
 - Changes: the prompts `market-analysis@2` and `competition@2`; the prompt versions of `model.market_analysis` and `model.competition`, and the provisional model of `model.competition`, in [defaults](../architecture/defaults.md) and the pipeline configuration; the Rules of [Market Analysis](../agents/market-analysis.md) and [Competition](../agents/competition.md)
 - Builds on: [ADR 0130](0130-market-golden-set-blind-cross-check.md), [ADR 0183](0183-wp4-round-selects-the-market-analysis-model.md)

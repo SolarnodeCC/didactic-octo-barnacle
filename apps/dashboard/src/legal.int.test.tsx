@@ -119,6 +119,48 @@ describe("REQ-ACC-011: legal pages and support contact", () => {
     expect(text).toContain("An author can ask support to erase their record");
   });
 
+  it("REQ-ACC-008 AC4: the privacy policy states what is stored about a user, why, and for how long", async () => {
+    const { document } = await checkAccessibility(page(<PrivacyView />));
+    const section = (title: string) =>
+      [...document.querySelectorAll("section")].find(
+        (candidate) => candidate.querySelector("h2")?.textContent === title,
+      )?.textContent ?? "";
+    const stored = section("What we store about you");
+    // The account columns of the schema test of REQ-NFR-009, in plain words.
+    for (const data of [
+      "name",
+      "email address",
+      "role",
+      "sign-in records",
+      "sessions",
+      "score reviews",
+      "decisions",
+      "audit events",
+    ]) {
+      expect(stored, data).toContain(data);
+    }
+    const why = section("Why we store it");
+    for (const reason of ["to provide the account you were invited to", "security"]) {
+      expect(why, reason).toContain(reason);
+    }
+    const kept = section("How long we keep it");
+    for (const data of [
+      "Your name, email address, and role",
+      "Your score reviews and decisions",
+      "Sign-in records and sessions",
+      "Audit events",
+    ]) {
+      expect(kept, data).toContain(data);
+    }
+    expect(section("Authors of publications")).toContain("to show where an opportunity comes from");
+  });
+
+  it("REQ-NFR-015 AC3: the privacy policy states the longest time a deleted record stays in a backup", () => {
+    expect(page(<PrivacyView />)).toContain(
+      "A deleted record can remain in a backup for at most 30 days",
+    );
+  });
+
   it("REQ-ACC-011 AC2, REQ-NFR-015: the privacy policy states the retention period of each data class", () => {
     const documented = privacyTable("Retention");
     expect(RETENTION).toHaveLength(documented.length);

@@ -18,7 +18,7 @@ export const NOTICE =
 
 export const TERMS: LegalDocument = { Version: "terms-1", Date: "2026-12-15" };
 
-export const PRIVACY: LegalDocument = { Version: "privacy-2", Date: "2026-12-22" };
+export const PRIVACY: LegalDocument = { Version: "privacy-3", Date: "2026-12-22" };
 
 export type Processor = { Name: string; Purpose: string; Data: string };
 
@@ -64,6 +64,11 @@ export const RETENTION: readonly RetentionPeriod[] = [
   },
   { What: "Model call records", Period: "12 months, then kept as daily totals" },
   { What: "Run reports", Period: "12 months" },
+  { What: "Your name, email address, and role", Period: "Until you delete your account" },
+  {
+    What: "Your score reviews and decisions",
+    Period: "As long as the opportunity is kept; without your name after you delete your account",
+  },
   { What: "Sign-in records and sessions", Period: "6 months" },
   { What: "Audit events", Period: "6 months" },
   { What: "Invitations", Period: "30 days after acceptance, revocation, or expiry" },

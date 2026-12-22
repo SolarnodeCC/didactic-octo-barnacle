@@ -125,7 +125,7 @@ describe("REQ-NFR-013, REQ-NFR-014: dashboard edge", () => {
     expect(pageRequests).toHaveLength(0);
   });
 
-  it("REQ-NFR-007: staging refuses a page and an API call without an Access token (ADR 0187)", async () => {
+  it("REQ-NFR-007: staging refuses a page and an API call without an Access token (ADR 0193)", async () => {
     const { env, render, apiRequests, pageRequests } = setup();
     const staging = { ...env, ENVIRONMENT: "staging" };
     const page = await handle(new Request(`${SITE}/sign-in`), staging, render);
