@@ -79,6 +79,14 @@ async function world() {
 }
 
 describe("REQ-ADM-004: role matrix of the auth and admin routes", () => {
+  it("REQ-DATA-011, REQ-API-005, REQ-ADM-004: replay, DSAR, erase, and run detail are in the fixture", () => {
+    const listed = AUTH_ROUTES.map((route) => `${route.Method} ${route.Path}`);
+    expect(listed).toContain("POST /admin/queue/replay");
+    expect(listed).toContain("GET /admin/dsar/:userId");
+    expect(listed).toContain("POST /admin/authors/:id/erase");
+    expect(listed).toContain("GET /admin/runs/:id");
+  });
+
   it("REQ-ADM-004 AC2: every route answers each role and an unauthenticated caller as the fixture says", async () => {
     for (const route of AUTH_ROUTES) {
       // A fresh world per route: some routes end sessions or delete the caller.

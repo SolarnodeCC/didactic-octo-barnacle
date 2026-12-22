@@ -13,6 +13,7 @@ import { Fragment, useCallback, useEffect, useRef, useState, type ReactNode } fr
 import { getPublication, recordVerdict, undoVerdict } from "./api.js";
 import { GoldenDraftPanel } from "./GoldenDraftPanel.js";
 import { navigate } from "./router.js";
+import { reviewKeyAction } from "./review-keys.js";
 import { SIGNAL_LABELS, TAG_OPTIONS, triageOutcome } from "./review-rules.js";
 import { arxivUrl, doiUrl, percent, segmentAbstract } from "./text.js";
 import { ErrorNotice, ExternalLink, Field } from "./ui.js";
@@ -268,11 +269,16 @@ export function ReviewPanel({
       const count = targets.length;
       if (event.key === "j") setSelected((s) => Math.min(count - 1, s + 1));
       else if (event.key === "k") setSelected((s) => Math.max(0, s - 1));
-      else if (event.key === "n" && nav.onNext) nav.onNext();
-      else if (event.key === "p" && nav.onPrevious) nav.onPrevious();
-      else if (event.key === "1") void save(selected, "correct", [], true);
-      else if (event.key === "2" || event.key === "3") {
-        const verdict = event.key === "2" ? "incorrect" : "unsure";
+      else if (reviewKeyAction(event.key)?.Kind === "next" && nav.onNext) nav.onNext();
+      else if (reviewKeyAction(event.key)?.Kind === "previous" && nav.onPrevious) nav.onPrevious();
+      else if (reviewKeyAction(event.key)?.Kind === "correct") {
+        void save(selected, "correct", [], true);
+      } else if (
+        reviewKeyAction(event.key)?.Kind === "incorrect" ||
+        reviewKeyAction(event.key)?.Kind === "unsure"
+      ) {
+        const action = reviewKeyAction(event.key);
+        const verdict = action?.Kind === "incorrect" ? "incorrect" : "unsure";
         const current = targets[selected]?.Current;
         setPicker({
           Index: selected,

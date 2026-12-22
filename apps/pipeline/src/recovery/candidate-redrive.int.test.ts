@@ -165,7 +165,7 @@ function failures(h: Harness, day: string) {
 }
 
 describe("REQ-AGENT-016: automatic recovery of candidate runs", () => {
-  it("REQ-AGENT-016: AC1 a transient failure is re-driven the next day from the failed step, reusing completed steps", async () => {
+  it("REQ-AGENT-016, REQ-AGENT-007 AC2: a transient failure is re-driven the next day from the failed step, reusing completed steps", async () => {
     const relevance = flakyRelevance(["provider-error"]);
     const { Harness: h, Research, Problem } = setup({ Relevance: relevance });
     await handleCandidateRun(h.Deps, candidateRunEnvelope(CANDIDATE, "run_1"));

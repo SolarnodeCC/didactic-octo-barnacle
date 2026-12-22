@@ -10,6 +10,7 @@ import { createAuthorKeyHasher, type ErasureStore } from "./auth/erase.js";
 import { type QueuePort, type ReplayQueues } from "./auth/replay.js";
 import { handleAuth, isAuthPath, type AuthDeps } from "./auth/routes.js";
 import { handleDataRequest, isDataPath, type DataDeps } from "./data/routes.js";
+import { createE2eSearchPort } from "./data/e2e-search.js";
 import { createSearchPort } from "./data/search-port.js";
 import { type SqlDatabase } from "./sql.js";
 
@@ -131,7 +132,9 @@ export function dataDeps(env: Env, ctx: ExecutionContextLike, request: Request):
             NewId: () => crypto.randomUUID(),
             Sleep: sleep,
           })
-        : null,
+        : env.ENVIRONMENT === "e2e"
+          ? createE2eSearchPort(env.DB)
+          : null,
   };
 }
 

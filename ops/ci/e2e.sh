@@ -19,9 +19,9 @@ step "Browser"
 if [ -n "${E2E_CHROMIUM:-}" ]; then
   echo "using $E2E_CHROMIUM"
 elif [ -n "${CI:-}" ]; then
-  pnpm --filter @roi/dashboard exec playwright install --with-deps chromium
+  pnpm --filter @roi/dashboard exec playwright install --with-deps chromium firefox webkit
 else
-  pnpm --filter @roi/dashboard exec playwright install chromium
+  pnpm --filter @roi/dashboard exec playwright install chromium firefox webkit
 fi
 
 step "End-to-end tests"
