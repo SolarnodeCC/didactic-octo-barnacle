@@ -2,7 +2,6 @@
 
 import { type FormEvent, useState } from "react";
 import { callApi } from "../lib/client-api";
-import { EMAIL_KEY } from "./sign-in-sent";
 import { NEXT_PATH_COOKIE, NEXT_PATH_MAX_AGE_SECONDS, safeNextPath } from "../lib/next-path";
 
 /**
@@ -24,7 +23,6 @@ export function SignInForm({ next }: { next: string | null }) {
     }
     const result = await callApi("/auth/sign-in", "POST", { Email: email });
     if (result.Ok) {
-      sessionStorage.setItem(EMAIL_KEY, email);
       window.location.assign("/sign-in/sent");
     } else {
       setState("failed");

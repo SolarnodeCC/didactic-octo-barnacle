@@ -25,7 +25,8 @@ const RUN = /^\/admin\/runs\/([A-Za-z0-9_-]{1,100})$/u;
 function parseJson(text: string | null): unknown {
   if (text === null || text === "") return null;
   try {
-    return JSON.parse(text) as unknown;
+    const parsed: unknown = JSON.parse(text);
+    return parsed;
   } catch {
     return null;
   }
