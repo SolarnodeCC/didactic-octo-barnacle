@@ -1,4 +1,5 @@
 import { cookies } from "next/headers";
+import { BRIEF_CONTENT_SECURITY_POLICY } from "../../../../lib/csp";
 import { apiBinding } from "../../../../lib/env";
 import { redirectToSignIn, requireUser } from "../../../../lib/server-session";
 
@@ -30,6 +31,8 @@ export async function GET(
     headers: {
       "Content-Type": response.headers.get("Content-Type") ?? "text/html; charset=utf-8",
       "Cache-Control": "no-store",
+      "Content-Security-Policy":
+        response.headers.get("Content-Security-Policy") ?? BRIEF_CONTENT_SECURITY_POLICY,
     },
   });
 }

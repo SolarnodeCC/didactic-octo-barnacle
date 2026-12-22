@@ -1,5 +1,11 @@
 import { type ApiPort, forwardToApi } from "./lib/api";
-import { SECURITY_HEADERS, contentSecurityPolicy, newNonce } from "./lib/csp";
+import {
+  BRIEF_CONTENT_SECURITY_POLICY,
+  BRIEF_PATH,
+  SECURITY_HEADERS,
+  contentSecurityPolicy,
+  newNonce,
+} from "./lib/csp";
 import { NEXT_PATH_COOKIE, PATH_HEADER, safeNextPath } from "./lib/next-path";
 
 /** What the edge of the dashboard Worker needs: the API binding (wrangler.toml). */
@@ -60,7 +66,11 @@ export async function handle(
   headers.set("Content-Security-Policy", policy);
   headers.set(PATH_HEADER, `${path}${url.search}`);
   const page = await render(new Request(request, { headers }));
-  const response = secured(new Response(page.body, page), policy);
+  // The brief is API HTML with untrusted text: it keeps the API's stricter policy.
+  const response = secured(
+    new Response(page.body, page),
+    BRIEF_PATH.test(path) ? BRIEF_CONTENT_SECURITY_POLICY : policy,
+  );
   if (hasNextCookie) response.headers.append("Set-Cookie", CLEAR_NEXT_PATH);
   return response;
 }

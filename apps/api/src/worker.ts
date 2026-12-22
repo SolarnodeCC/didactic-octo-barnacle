@@ -98,7 +98,8 @@ function replayQueues(env: Env): ReplayQueues | null {
 }
 
 function erasePort(env: Env): ErasePort | null {
-  const key = env.ERASURE_HASH_KEY?.trim();
+  // Not trimmed: the pipeline keys the same HMAC with the raw secret, so the hashes must match.
+  const key = env.ERASURE_HASH_KEY;
   if (env.DOCUMENTS === undefined || key === undefined || key.length < 32) return null;
   return { Documents: env.DOCUMENTS, HashAuthorId: createAuthorKeyHasher(key) };
 }

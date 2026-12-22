@@ -504,9 +504,7 @@ describe("REQ-ACC-007: delivery of account emails", () => {
     const b = bench();
     await b.bootstrapAdmin();
     const mail = b.mails[0];
-    expect(mail?.Text).toMatch(
-      new RegExp(`${SITE}/auth/link/continue\\?token=[A-Za-z0-9_-]{43}`, "u"),
-    );
+    expect(mail?.Text).toMatch(new RegExp(`${SITE}/link/continue\\?token=[A-Za-z0-9_-]{43}`, "u"));
     expect(mail?.Html).not.toMatch(/<img/u);
 
     const silent = bench();

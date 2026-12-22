@@ -87,7 +87,19 @@ export function InvitationActions({ id, pending }: { id: string; pending: boolea
 
 export function UserActions({ id, role, active }: { id: string; role: string; active: boolean }) {
   const { message, busy, run } = useAction();
+  const [selected, setSelected] = useState(role);
   if (!active) return <span className="text-sm text-muted">Deactivated</span>;
+  function changeRole() {
+    if (selected === role) return;
+    // Granting or removing admin is confirmed: a role change takes effect at once.
+    if (
+      (selected === "admin" || role === "admin") &&
+      !window.confirm(`Change this user's role from ${role} to ${selected}?`)
+    ) {
+      return;
+    }
+    void run(`/admin/users/${encodeURIComponent(id)}`, "PATCH", { Role: selected });
+  }
   return (
     <div className="flex flex-wrap items-center gap-2">
       <label className="sr-only" htmlFor={`role-${id}`}>
@@ -95,17 +107,23 @@ export function UserActions({ id, role, active }: { id: string; role: string; ac
       </label>
       <select
         id={`role-${id}`}
-        defaultValue={role}
+        value={selected}
         className="rounded border border-line px-2 py-1 text-sm"
         disabled={busy}
-        onChange={(event) =>
-          void run(`/admin/users/${encodeURIComponent(id)}`, "PATCH", { Role: event.target.value })
-        }
+        onChange={(event) => setSelected(event.target.value)}
       >
         <option value="viewer">viewer</option>
         <option value="analyst">analyst</option>
         <option value="admin">admin</option>
       </select>
+      <button
+        type="button"
+        disabled={busy || selected === role}
+        className="rounded border border-line px-3 py-1 text-sm"
+        onClick={changeRole}
+      >
+        Change role
+      </button>
       <button
         type="button"
         disabled={busy}

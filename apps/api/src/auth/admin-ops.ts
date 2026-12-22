@@ -8,7 +8,7 @@ import {
 
 import { type AuthDeps } from "./deps.js";
 import { eraseAuthor } from "./erase.js";
-import { fail, iso, json, parse, type Body } from "./http.js";
+import { audit, fail, iso, json, parse, type Body } from "./http.js";
 import { replayDeadLetter } from "./replay.js";
 import { OrgScope } from "./scoped.js";
 import { type UserPrincipal } from "./session.js";
@@ -56,7 +56,7 @@ async function dsar(userId: string, admin: UserPrincipal, deps: AuthDeps): Promi
     ended_at: string | null;
   }>(
     `SELECT id, device, created_at, last_seen_at, expires_at, ended_at FROM user_session
-     WHERE organization_id = :org AND user_id = ? ORDER BY created_at DESC LIMIT 100`,
+     WHERE organization_id = :org AND user_id = ? ORDER BY created_at DESC`,
     userId,
   );
   const reviews = await scope.all<{
@@ -68,9 +68,22 @@ async function dsar(userId: string, admin: UserPrincipal, deps: AuthDeps): Promi
     created_at: string;
   }>(
     `SELECT id, opportunity_id, score_id, state, reason, created_at FROM score_review
-     WHERE organization_id = :org AND user_id = ? ORDER BY created_at DESC LIMIT 500`,
+     WHERE organization_id = :org AND user_id = ? ORDER BY created_at DESC`,
     userId,
   );
+  const decisions = await scope.all<{
+    id: string;
+    opportunity_id: string;
+    score_id: string | null;
+    status: "pursued" | "parked" | "rejected";
+    note: string | null;
+    created_at: string;
+  }>(
+    `SELECT id, opportunity_id, score_id, status, note, created_at FROM opportunity_decision
+     WHERE organization_id = :org AND user_id = ? ORDER BY created_at DESC`,
+    userId,
+  );
+  await audit(scope, deps, admin.UserId, "user.exported", userId);
   const sessionViews: SessionView[] = sessions.map((row) => ({
     CreatedAt: row.created_at,
     LastSeenAt: row.last_seen_at,
@@ -98,6 +111,14 @@ async function dsar(userId: string, admin: UserPrincipal, deps: AuthDeps): Promi
         ScoreId: row.score_id,
         State: row.state,
         Reason: row.reason,
+        CreatedAt: row.created_at,
+      })),
+      Decisions: decisions.map((row) => ({
+        Id: row.id,
+        OpportunityId: row.opportunity_id,
+        ScoreId: row.score_id,
+        Status: row.status,
+        Note: row.note,
         CreatedAt: row.created_at,
       })),
     }),
@@ -232,6 +253,13 @@ export async function adminOps(
       if (outcome === "not-dead-lettered") {
         return fail("conflict", "this message is not dead-lettered");
       }
+      await audit(
+        new OrgScope(deps.Db, admin.OrganizationId),
+        deps,
+        admin.UserId,
+        "queue.replayed",
+        parsed.MessageId,
+      );
       return json({ MessageId: parsed.MessageId, Outcome: outcome });
     } catch {
       return fail("unavailable", "the message could not be sent again");
@@ -260,7 +288,7 @@ export async function adminOps(
           HashAuthorId: deps.Erase.HashAuthorId,
         },
         erase[1] ?? "",
-        { Reason: parsed.Reason, Actor: admin.UserId },
+        { Reason: parsed.Reason, Actor: admin.UserId, OrganizationId: admin.OrganizationId },
       );
       if (outcome.Outcome === "not-found") return fail("not_found", "no such author");
       return json(outcome);

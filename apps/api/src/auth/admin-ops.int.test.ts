@@ -103,6 +103,10 @@ describe("REQ-DATA-011, REQ-NFR-016, REQ-NFR-019: remaining admin routes", () =>
     expect(body.User.Email).toBe("ada@example.com");
     expect(body.Sessions.length).toBeGreaterThan(0);
     expect(JSON.stringify(body)).not.toMatch(/token/iu);
+    expect(body.Decisions).toEqual([]);
+    expect(JSON.stringify((await admin.send("GET", "/admin/audit")).Body)).toContain(
+      "user.exported",
+    );
     expect((await admin.send("GET", "/admin/dsar/usr_none")).Status).toBe(404);
   });
 
@@ -121,6 +125,9 @@ describe("REQ-DATA-011, REQ-NFR-016, REQ-NFR-019: remaining admin routes", () =>
     expect(EraseAuthorResponseSchema.parse(erased.Body).Outcome).toBe("erased");
     expect(b.raw.prepare("SELECT id FROM author WHERE id = ?").get("aut_1")).toBeUndefined();
     expect(store.objects.size).toBe(1);
+    expect(JSON.stringify((await admin.send("GET", "/admin/audit")).Body)).toContain(
+      "author.erased",
+    );
     const again = await admin.send("POST", "/admin/authors/aut_1/erase", {
       Reason: "author-request",
     });

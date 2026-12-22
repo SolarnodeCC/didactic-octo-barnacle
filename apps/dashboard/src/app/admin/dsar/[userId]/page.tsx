@@ -67,6 +67,29 @@ export default async function DsarPage({ params }: { params: Promise<{ userId: s
                 </ul>
               )}
             </section>
+            <section className="space-y-2">
+              <h2 className="font-display text-xl">Decisions</h2>
+              {read.Data.Decisions.length === 0 ? (
+                <p className="text-sm text-muted">No decision.</p>
+              ) : (
+                <ul className="space-y-1 text-sm">
+                  {read.Data.Decisions.map((decision) => (
+                    <li key={decision.Id}>
+                      {formatDateTime(decision.CreatedAt)} · {decision.Status} ·{" "}
+                      <a
+                        href={`/opportunities/${encodeURIComponent(decision.OpportunityId)}`}
+                        className="text-accent underline underline-offset-2"
+                      >
+                        {decision.OpportunityId}
+                      </a>
+                      {decision.Note === null ? null : (
+                        <span className="break-anywhere"> · {decision.Note}</span>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
           </>
         )}
       </Page>
