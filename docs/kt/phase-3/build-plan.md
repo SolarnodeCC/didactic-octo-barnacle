@@ -2,7 +2,7 @@
 title: Phase 3 build plan
 owner: "@SolarnodeCC"
 status: approved
-last_reviewed: 2026-12-14
+last_reviewed: 2026-12-22
 related: [REQ-AGENT-001, REQ-AGENT-002, REQ-AGENT-003, REQ-AGENT-004, REQ-AGENT-005, REQ-AGENT-006, REQ-AGENT-007, REQ-AGENT-008, REQ-AGENT-009, REQ-AGENT-010, REQ-AGENT-011, REQ-AGENT-012, REQ-AGENT-013, REQ-AGENT-014, REQ-AGENT-015, REQ-AGENT-016, REQ-NFR-006, REQ-NFR-008, REQ-TEST-002, REQ-TEST-004, REQ-TEST-005, REQ-REV-009, REQ-REV-010, REQ-REV-011]
 ---
 
@@ -65,7 +65,7 @@ Ten work packages. Each one is a pull request or a short series, and names its R
 - The benchmark step of both agents, built on 2026-12-16 ([ADR 0179](../decisions/0179-market-and-competition-benchmark-step.md)): `roi-benchmark --step market` replays the recorded searches and reports the failed checks per run; the eval job of pull requests runs both. Next: the round on the AI Gateway `roi-evals` picks each agent's model (OQ-036).
 - The round ran on 2026-12-16 and 2026-12-17 ([ADR 0183](../decisions/0183-wp4-round-selects-the-market-analysis-model.md), [results](../test/wp4-benchmark-round-results.md)): Market Analysis meets its threshold on DeepSeek, which is now its chosen model; Competition does not on either candidate, because both mark competitors `Verified` that the cited result does not support, so it keeps its provisional model.
 - Round two ran on 2026-12-17 on `market-analysis@2` and `competition@2` ([ADR 0184](../decisions/0184-wp4-round-two-on-the-second-prompts.md), [results](../test/wp4-benchmark-round-two-results.md)): Market Analysis still passes on DeepSeek; on Competition, Gemma passes two runs and is one entry short in the third, and DeepSeek passes none. The owner kept the labels and made Gemma Competition's provisional model.
-- Rounds three and four ran on 2026-12-17 on `competition@3` and `competition@4` ([ADR 0185](../decisions/0185-wp4-competition-selects-gemma-on-competition-four.md), [results](../test/wp4-competition-rounds-three-and-four-results.md)): Gemma meets the threshold on `competition@4` in every run (75.8 / 84.8 / 81.8 %) and is Competition's chosen model. Next: the eval job of both agents in `evals`, once its token can read the search fixtures (ADR 0179).
+- Rounds three and four ran on 2026-12-17 on `competition@3` and `competition@4` ([ADR 0185](../decisions/0185-wp4-competition-selects-gemma-on-competition-four.md), [results](../test/wp4-competition-rounds-three-and-four-results.md)): Gemma meets the threshold on `competition@4` in every run (75.8 / 84.8 / 81.8 %) and is Competition's chosen model. The eval job of [#328](https://github.com/SolarnodeCC/didactic-octo-barnacle/pull/328) on 2026-12-21 met the threshold in every run: Market Analysis 78.8 / 81.8 / 84.8 %, Competition 78.8 % in all three. ADR 0183 to ADR 0185 were accepted by that merge, so the WP4 exit is met ([exit evidence](exit-evidence.md)).
 - **Exit:** each agent meets its threshold.
 
 ## WP5: Startup Generator and validation brief

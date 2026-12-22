@@ -45,7 +45,7 @@ Estimates market size and growth for an opportunity.
 
 - Phase: 3
 - Priority: must
-- Status: in-progress
+- Status: done
 - Source: README Multi-Agent Framework and roadmap phase 3 (Market Analyzer), ADR 0129
 - Depends on: REQ-AGENT-002
 - Acceptance criteria:
@@ -60,7 +60,7 @@ Finds competitors and assesses the gap, saturation, and differentiation of an op
 
 - Phase: 3
 - Priority: must
-- Status: in-progress
+- Status: done
 - Source: README Multi-Agent Framework and roadmap phase 3 (Competitor Scanner), ADR 0129
 - Depends on: REQ-AGENT-002
 - Acceptance criteria:
