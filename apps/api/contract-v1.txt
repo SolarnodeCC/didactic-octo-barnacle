@@ -1,0 +1,830 @@
+DELETE /auth/me 204
+DELETE /auth/me default
+DELETE /auth/me default $: #/components/schemas/ApiError
+GET /admin/audit 200
+GET /admin/audit 200 $.Events: array
+GET /admin/audit 200 $.Events[].Action: string
+GET /admin/audit 200 $.Events[].ActorId: null
+GET /admin/audit 200 $.Events[].ActorId: string
+GET /admin/audit 200 $.Events[].CreatedAt: string
+GET /admin/audit 200 $.Events[].Id: string
+GET /admin/audit 200 $.Events[].TargetId: null
+GET /admin/audit 200 $.Events[].TargetId: string
+GET /admin/audit 200 $.Events[]: object
+GET /admin/audit 200 $: object
+GET /admin/audit default
+GET /admin/audit default $: #/components/schemas/ApiError
+GET /admin/dsar/{userId} 200
+GET /admin/dsar/{userId} 200 $.Decisions: array
+GET /admin/dsar/{userId} 200 $.Decisions[].CreatedAt: string
+GET /admin/dsar/{userId} 200 $.Decisions[].Id: string
+GET /admin/dsar/{userId} 200 $.Decisions[].Note: null
+GET /admin/dsar/{userId} 200 $.Decisions[].Note: string
+GET /admin/dsar/{userId} 200 $.Decisions[].OpportunityId: string
+GET /admin/dsar/{userId} 200 $.Decisions[].ScoreId: null
+GET /admin/dsar/{userId} 200 $.Decisions[].ScoreId: string
+GET /admin/dsar/{userId} 200 $.Decisions[].Status: string
+GET /admin/dsar/{userId} 200 $.Decisions[]: object
+GET /admin/dsar/{userId} 200 $.Reviews: array
+GET /admin/dsar/{userId} 200 $.Reviews[].CreatedAt: string
+GET /admin/dsar/{userId} 200 $.Reviews[].Id: string
+GET /admin/dsar/{userId} 200 $.Reviews[].OpportunityId: string
+GET /admin/dsar/{userId} 200 $.Reviews[].Reason: null
+GET /admin/dsar/{userId} 200 $.Reviews[].Reason: string
+GET /admin/dsar/{userId} 200 $.Reviews[].ScoreId: string
+GET /admin/dsar/{userId} 200 $.Reviews[].State: string
+GET /admin/dsar/{userId} 200 $.Reviews[]: object
+GET /admin/dsar/{userId} 200 $.Sessions: array
+GET /admin/dsar/{userId} 200 $.Sessions[].Active: boolean
+GET /admin/dsar/{userId} 200 $.Sessions[].CreatedAt: string
+GET /admin/dsar/{userId} 200 $.Sessions[].Current: boolean
+GET /admin/dsar/{userId} 200 $.Sessions[].Device: null
+GET /admin/dsar/{userId} 200 $.Sessions[].Device: string
+GET /admin/dsar/{userId} 200 $.Sessions[].LastSeenAt: string
+GET /admin/dsar/{userId} 200 $.Sessions[]: object
+GET /admin/dsar/{userId} 200 $.User.CreatedAt: string
+GET /admin/dsar/{userId} 200 $.User.Email: string
+GET /admin/dsar/{userId} 200 $.User.Id: string
+GET /admin/dsar/{userId} 200 $.User.Name: string
+GET /admin/dsar/{userId} 200 $.User.Role: string
+GET /admin/dsar/{userId} 200 $.User.Status: string
+GET /admin/dsar/{userId} 200 $.User: object
+GET /admin/dsar/{userId} 200 $: object
+GET /admin/dsar/{userId} default
+GET /admin/dsar/{userId} default $: #/components/schemas/ApiError
+GET /admin/dsar/{userId} request path userId: string
+GET /admin/invitations 200
+GET /admin/invitations 200 $.Invitations: array
+GET /admin/invitations 200 $.Invitations[].CreatedAt: string
+GET /admin/invitations 200 $.Invitations[].Delivery: null
+GET /admin/invitations 200 $.Invitations[].Delivery: string
+GET /admin/invitations 200 $.Invitations[].Email: string
+GET /admin/invitations 200 $.Invitations[].ExpiresAt: string
+GET /admin/invitations 200 $.Invitations[].Id: string
+GET /admin/invitations 200 $.Invitations[].Role: string
+GET /admin/invitations 200 $.Invitations[].State: string
+GET /admin/invitations 200 $.Invitations[]: object
+GET /admin/invitations 200 $: object
+GET /admin/invitations default
+GET /admin/invitations default $: #/components/schemas/ApiError
+GET /admin/pipeline 200
+GET /admin/pipeline 200 $.BudgetStops: array
+GET /admin/pipeline 200 $.BudgetStops[].Day: string
+GET /admin/pipeline 200 $.BudgetStops[].Limit: number
+GET /admin/pipeline 200 $.BudgetStops[].Spent: number
+GET /admin/pipeline 200 $.BudgetStops[].StoppedAt: string
+GET /admin/pipeline 200 $.BudgetStops[]: object
+GET /admin/pipeline 200 $.Opportunities.FailedForGood: integer
+GET /admin/pipeline 200 $.Opportunities.Incomplete: integer
+GET /admin/pipeline 200 $.Opportunities.Running: integer
+GET /admin/pipeline 200 $.Opportunities: object
+GET /admin/pipeline 200 $.Processing.Counts: object
+GET /admin/pipeline 200 $.Processing.Day: string
+GET /admin/pipeline 200 $.Processing.EndedAt: null
+GET /admin/pipeline 200 $.Processing.EndedAt: string
+GET /admin/pipeline 200 $.Processing.FailureCount: integer
+GET /admin/pipeline 200 $.Processing.Failures: array
+GET /admin/pipeline 200 $.Processing.Failures[].PublicationId: null
+GET /admin/pipeline 200 $.Processing.Failures[].PublicationId: string
+GET /admin/pipeline 200 $.Processing.Failures[].Reason: string
+GET /admin/pipeline 200 $.Processing.Failures[]: object
+GET /admin/pipeline 200 $.Processing.Id: string
+GET /admin/pipeline 200 $.Processing.StartedAt: string
+GET /admin/pipeline 200 $.Processing.Status: string
+GET /admin/pipeline 200 $.Processing: null
+GET /admin/pipeline 200 $.Processing: object
+GET /admin/pipeline 200 $.Sources: array
+GET /admin/pipeline 200 $.Sources[].LastRun.Counts.Created: integer
+GET /admin/pipeline 200 $.Sources[].LastRun.Counts.DeadLettered: integer
+GET /admin/pipeline 200 $.Sources[].LastRun.Counts.Failed: integer
+GET /admin/pipeline 200 $.Sources[].LastRun.Counts.Fetched: integer
+GET /admin/pipeline 200 $.Sources[].LastRun.Counts.Skipped: integer
+GET /admin/pipeline 200 $.Sources[].LastRun.Counts.Updated: integer
+GET /admin/pipeline 200 $.Sources[].LastRun.Counts: object
+GET /admin/pipeline 200 $.Sources[].LastRun.EndedAt: null
+GET /admin/pipeline 200 $.Sources[].LastRun.EndedAt: string
+GET /admin/pipeline 200 $.Sources[].LastRun.FailureCount: integer
+GET /admin/pipeline 200 $.Sources[].LastRun.Failures: array
+GET /admin/pipeline 200 $.Sources[].LastRun.Failures[].Reason: string
+GET /admin/pipeline 200 $.Sources[].LastRun.Failures[].SourceId: null
+GET /admin/pipeline 200 $.Sources[].LastRun.Failures[].SourceId: string
+GET /admin/pipeline 200 $.Sources[].LastRun.Failures[]: object
+GET /admin/pipeline 200 $.Sources[].LastRun.Id: string
+GET /admin/pipeline 200 $.Sources[].LastRun.StartedAt: string
+GET /admin/pipeline 200 $.Sources[].LastRun.Status: string
+GET /admin/pipeline 200 $.Sources[].LastRun: null
+GET /admin/pipeline 200 $.Sources[].LastRun: object
+GET /admin/pipeline 200 $.Sources[].Source: string
+GET /admin/pipeline 200 $.Sources[]: object
+GET /admin/pipeline 200 $: object
+GET /admin/pipeline default
+GET /admin/pipeline default $: #/components/schemas/ApiError
+GET /admin/runs/{id} 200
+GET /admin/runs/{id} 200 $.EndedAt: null
+GET /admin/runs/{id} 200 $.EndedAt: string
+GET /admin/runs/{id} 200 $.Id: string
+GET /admin/runs/{id} 200 $.Kind: string
+GET /admin/runs/{id} 200 $.Report: null
+GET /admin/runs/{id} 200 $.StartedAt: null
+GET /admin/runs/{id} 200 $.StartedAt: string
+GET /admin/runs/{id} 200 $.Status: string
+GET /admin/runs/{id} 200 $: object
+GET /admin/runs/{id} default
+GET /admin/runs/{id} default $: #/components/schemas/ApiError
+GET /admin/runs/{id} request path id: string
+GET /admin/score-models 200
+GET /admin/score-models 200 $.Jobs: array
+GET /admin/score-models 200 $.Jobs[].Counts.Failed: integer
+GET /admin/score-models 200 $.Jobs[].Counts.Incomplete: integer
+GET /admin/score-models 200 $.Jobs[].Counts.Rescored: integer
+GET /admin/score-models 200 $.Jobs[].Counts: object
+GET /admin/score-models 200 $.Jobs[].CreatedAt: string
+GET /admin/score-models 200 $.Jobs[].EndedAt: null
+GET /admin/score-models 200 $.Jobs[].EndedAt: string
+GET /admin/score-models 200 $.Jobs[].Failures: array
+GET /admin/score-models 200 $.Jobs[].Failures[].OpportunityId: string
+GET /admin/score-models 200 $.Jobs[].Failures[].Reason: string
+GET /admin/score-models 200 $.Jobs[].Failures[]: object
+GET /admin/score-models 200 $.Jobs[].Id: string
+GET /admin/score-models 200 $.Jobs[].ScoreModelVersion: string
+GET /admin/score-models 200 $.Jobs[].Status: string
+GET /admin/score-models 200 $.Jobs[]: object
+GET /admin/score-models 200 $.Models: array
+GET /admin/score-models 200 $.Models[].Active: boolean
+GET /admin/score-models 200 $.Models[].Covered: integer
+GET /admin/score-models 200 $.Models[].Version: string
+GET /admin/score-models 200 $.Models[]: object
+GET /admin/score-models 200 $.Scored: integer
+GET /admin/score-models 200 $: object
+GET /admin/score-models default
+GET /admin/score-models default $: #/components/schemas/ApiError
+GET /admin/usage 200
+GET /admin/usage 200 $.Agents: array
+GET /admin/usage 200 $.Agents[].Agent: string
+GET /admin/usage 200 $.Agents[].Calls: integer
+GET /admin/usage 200 $.Agents[].Cost: number
+GET /admin/usage 200 $.Agents[].EstimatedCost: number
+GET /admin/usage 200 $.Agents[].InputTokens: integer
+GET /admin/usage 200 $.Agents[].InvalidShare: null
+GET /admin/usage 200 $.Agents[].InvalidShare: number
+GET /admin/usage 200 $.Agents[].OutputTokens: integer
+GET /admin/usage 200 $.Agents[].RepairRate: null
+GET /admin/usage 200 $.Agents[].RepairRate: number
+GET /admin/usage 200 $.Agents[]: object
+GET /admin/usage 200 $.Currency: string
+GET /admin/usage 200 $.Days: array
+GET /admin/usage 200 $.Days[].Budget: null
+GET /admin/usage 200 $.Days[].Budget: number
+GET /admin/usage 200 $.Days[].Calls: integer
+GET /admin/usage 200 $.Days[].Cost: number
+GET /admin/usage 200 $.Days[].Day: string
+GET /admin/usage 200 $.Days[].EstimatedCost: number
+GET /admin/usage 200 $.Days[].InputTokens: integer
+GET /admin/usage 200 $.Days[].OutputTokens: integer
+GET /admin/usage 200 $.Days[]: object
+GET /admin/usage 200 $.From: string
+GET /admin/usage 200 $.PerOpportunity.Count: integer
+GET /admin/usage 200 $.PerOpportunity.Mean: null
+GET /admin/usage 200 $.PerOpportunity.Mean: number
+GET /admin/usage 200 $.PerOpportunity.Median: null
+GET /admin/usage 200 $.PerOpportunity.Median: number
+GET /admin/usage 200 $.PerOpportunity: object
+GET /admin/usage 200 $.Steps: array
+GET /admin/usage 200 $.Steps[].Calls: integer
+GET /admin/usage 200 $.Steps[].Cost: number
+GET /admin/usage 200 $.Steps[].EstimatedCost: number
+GET /admin/usage 200 $.Steps[].InputTokens: integer
+GET /admin/usage 200 $.Steps[].OutputTokens: integer
+GET /admin/usage 200 $.Steps[].Step: string
+GET /admin/usage 200 $.Steps[]: object
+GET /admin/usage 200 $.To: string
+GET /admin/usage 200 $.Totals.Calls: integer
+GET /admin/usage 200 $.Totals.Cost: number
+GET /admin/usage 200 $.Totals.EstimatedCost: number
+GET /admin/usage 200 $.Totals.InputTokens: integer
+GET /admin/usage 200 $.Totals.OutputTokens: integer
+GET /admin/usage 200 $.Totals: object
+GET /admin/usage 200 $: object
+GET /admin/usage default
+GET /admin/usage default $: #/components/schemas/ApiError
+GET /admin/usage request query from: string optional
+GET /admin/usage request query to: string optional
+GET /admin/users 200
+GET /admin/users 200 $.Users: array
+GET /admin/users 200 $.Users[].CreatedAt: string
+GET /admin/users 200 $.Users[].Email: string
+GET /admin/users 200 $.Users[].Id: string
+GET /admin/users 200 $.Users[].Name: string
+GET /admin/users 200 $.Users[].Role: string
+GET /admin/users 200 $.Users[].Status: string
+GET /admin/users 200 $.Users[]: object
+GET /admin/users 200 $: object
+GET /admin/users default
+GET /admin/users default $: #/components/schemas/ApiError
+GET /api/v1/calibration/export 200
+GET /api/v1/calibration/export 200 $.Band: string
+GET /api/v1/calibration/export 200 $.Categories: object
+GET /api/v1/calibration/export 200 $.CreatedAt: string
+GET /api/v1/calibration/export 200 $.Id: string
+GET /api/v1/calibration/export 200 $.Judgment: string
+GET /api/v1/calibration/export 200 $.Kind: string
+GET /api/v1/calibration/export 200 $.OpportunityId: string
+GET /api/v1/calibration/export 200 $.OpportunityScore: integer
+GET /api/v1/calibration/export 200 $.ScoreId: string
+GET /api/v1/calibration/export 200 $.ScoreModelVersion: string
+GET /api/v1/calibration/export 200 $.Text: null
+GET /api/v1/calibration/export 200 $.Text: string
+GET /api/v1/calibration/export 200 $: object
+GET /api/v1/calibration/export default
+GET /api/v1/calibration/export default $: #/components/schemas/ApiError
+GET /api/v1/home 200
+GET /api/v1/home 200 $.LastVisitAt: null
+GET /api/v1/home 200 $.LastVisitAt: string
+GET /api/v1/home 200 $.LatestDataUpdateAt: null
+GET /api/v1/home 200 $.LatestDataUpdateAt: string
+GET /api/v1/home 200 $.SinceLastVisit.HighOrExceptional: integer
+GET /api/v1/home 200 $.SinceLastVisit.Scored: integer
+GET /api/v1/home 200 $.SinceLastVisit: null
+GET /api/v1/home 200 $.SinceLastVisit: object
+GET /api/v1/home 200 $.Top: array
+GET /api/v1/home 200 $.Top[].Band: string
+GET /api/v1/home 200 $.Top[].Categories.CompetitiveGap: number
+GET /api/v1/home 200 $.Top[].Categories.MarketPotential: number
+GET /api/v1/home 200 $.Top[].Categories.ScientificNovelty: number
+GET /api/v1/home 200 $.Top[].Categories.StrategicRelevance: number
+GET /api/v1/home 200 $.Top[].Categories.TechnicalFeasibility: number
+GET /api/v1/home 200 $.Top[].Categories: object
+GET /api/v1/home 200 $.Top[].DecisionStatus: string
+GET /api/v1/home 200 $.Top[].Id: string
+GET /api/v1/home 200 $.Top[].Industries: array
+GET /api/v1/home 200 $.Top[].Industries[]: string
+GET /api/v1/home 200 $.Top[].Publication.Id: string
+GET /api/v1/home 200 $.Top[].Publication.PublishedAt: null
+GET /api/v1/home 200 $.Top[].Publication.PublishedAt: string
+GET /api/v1/home 200 $.Top[].Publication.Title: string
+GET /api/v1/home 200 $.Top[].Publication: object
+GET /api/v1/home 200 $.Top[].ReviewState: string
+GET /api/v1/home 200 $.Top[].Score: integer
+GET /api/v1/home 200 $.Top[].StartupName: null
+GET /api/v1/home 200 $.Top[].StartupName: string
+GET /api/v1/home 200 $.Top[].Title: string
+GET /api/v1/home 200 $.Top[]: object
+GET /api/v1/home 200 $.TotalScored: integer
+GET /api/v1/home 200 $: object
+GET /api/v1/home default
+GET /api/v1/home default $: #/components/schemas/ApiError
+GET /api/v1/matrix 200
+GET /api/v1/matrix 200 $.Config.MarketPotential: number
+GET /api/v1/matrix 200 $.Config.Names.monitor: string
+GET /api/v1/matrix 200 $.Config.Names.needs-technology: string
+GET /api/v1/matrix 200 $.Config.Names.pursue-now: string
+GET /api/v1/matrix 200 $.Config.Names.quick-win: string
+GET /api/v1/matrix 200 $.Config.Names: object
+GET /api/v1/matrix 200 $.Config.TechnicalFeasibility: number
+GET /api/v1/matrix 200 $.Config: object
+GET /api/v1/matrix 200 $.Points: array
+GET /api/v1/matrix 200 $.Points[].Band: string
+GET /api/v1/matrix 200 $.Points[].Id: string
+GET /api/v1/matrix 200 $.Points[].MarketPotential: number
+GET /api/v1/matrix 200 $.Points[].Quadrant: string
+GET /api/v1/matrix 200 $.Points[].Score: integer
+GET /api/v1/matrix 200 $.Points[].StartupName: null
+GET /api/v1/matrix 200 $.Points[].StartupName: string
+GET /api/v1/matrix 200 $.Points[].TechnicalFeasibility: number
+GET /api/v1/matrix 200 $.Points[].Title: string
+GET /api/v1/matrix 200 $.Points[]: object
+GET /api/v1/matrix 200 $.Quadrants: array
+GET /api/v1/matrix 200 $.Quadrants[].Count: integer
+GET /api/v1/matrix 200 $.Quadrants[].Quadrant: string
+GET /api/v1/matrix 200 $.Quadrants[]: object
+GET /api/v1/matrix 200 $.Truncated: boolean
+GET /api/v1/matrix 200 $: object
+GET /api/v1/matrix default
+GET /api/v1/matrix default $: #/components/schemas/ApiError
+GET /api/v1/matrix request query band: string optional
+GET /api/v1/matrix request query decisionStatus: string optional
+GET /api/v1/matrix request query industry: string optional
+GET /api/v1/matrix request query publishedFrom: string optional
+GET /api/v1/matrix request query publishedTo: string optional
+GET /api/v1/matrix request query reviewState: string optional
+GET /api/v1/opportunities 200
+GET /api/v1/opportunities 200 $.Items: array
+GET /api/v1/opportunities 200 $.Items[].Band: string
+GET /api/v1/opportunities 200 $.Items[].Categories.CompetitiveGap: number
+GET /api/v1/opportunities 200 $.Items[].Categories.MarketPotential: number
+GET /api/v1/opportunities 200 $.Items[].Categories.ScientificNovelty: number
+GET /api/v1/opportunities 200 $.Items[].Categories.StrategicRelevance: number
+GET /api/v1/opportunities 200 $.Items[].Categories.TechnicalFeasibility: number
+GET /api/v1/opportunities 200 $.Items[].Categories: object
+GET /api/v1/opportunities 200 $.Items[].DecisionStatus: string
+GET /api/v1/opportunities 200 $.Items[].Id: string
+GET /api/v1/opportunities 200 $.Items[].Industries: array
+GET /api/v1/opportunities 200 $.Items[].Industries[]: string
+GET /api/v1/opportunities 200 $.Items[].Publication.Id: string
+GET /api/v1/opportunities 200 $.Items[].Publication.PublishedAt: null
+GET /api/v1/opportunities 200 $.Items[].Publication.PublishedAt: string
+GET /api/v1/opportunities 200 $.Items[].Publication.Title: string
+GET /api/v1/opportunities 200 $.Items[].Publication: object
+GET /api/v1/opportunities 200 $.Items[].ReviewState: string
+GET /api/v1/opportunities 200 $.Items[].Score: integer
+GET /api/v1/opportunities 200 $.Items[].StartupName: null
+GET /api/v1/opportunities 200 $.Items[].StartupName: string
+GET /api/v1/opportunities 200 $.Items[].Title: string
+GET /api/v1/opportunities 200 $.Items[]: object
+GET /api/v1/opportunities 200 $.NextCursor: null
+GET /api/v1/opportunities 200 $.NextCursor: string
+GET /api/v1/opportunities 200 $: object
+GET /api/v1/opportunities default
+GET /api/v1/opportunities default $: #/components/schemas/ApiError
+GET /api/v1/opportunities request query band: string optional
+GET /api/v1/opportunities request query cursor: string optional
+GET /api/v1/opportunities request query decisionStatus: string optional
+GET /api/v1/opportunities request query industry: string optional
+GET /api/v1/opportunities request query limit: integer optional
+GET /api/v1/opportunities request query publishedFrom: string optional
+GET /api/v1/opportunities request query publishedTo: string optional
+GET /api/v1/opportunities request query reviewState: string optional
+GET /api/v1/opportunities/search 200
+GET /api/v1/opportunities/search 200 $.Items: array
+GET /api/v1/opportunities/search 200 $.Items[].Band: string
+GET /api/v1/opportunities/search 200 $.Items[].Categories.CompetitiveGap: number
+GET /api/v1/opportunities/search 200 $.Items[].Categories.MarketPotential: number
+GET /api/v1/opportunities/search 200 $.Items[].Categories.ScientificNovelty: number
+GET /api/v1/opportunities/search 200 $.Items[].Categories.StrategicRelevance: number
+GET /api/v1/opportunities/search 200 $.Items[].Categories.TechnicalFeasibility: number
+GET /api/v1/opportunities/search 200 $.Items[].Categories: object
+GET /api/v1/opportunities/search 200 $.Items[].DecisionStatus: string
+GET /api/v1/opportunities/search 200 $.Items[].Id: string
+GET /api/v1/opportunities/search 200 $.Items[].Industries: array
+GET /api/v1/opportunities/search 200 $.Items[].Industries[]: string
+GET /api/v1/opportunities/search 200 $.Items[].Publication.Id: string
+GET /api/v1/opportunities/search 200 $.Items[].Publication.PublishedAt: null
+GET /api/v1/opportunities/search 200 $.Items[].Publication.PublishedAt: string
+GET /api/v1/opportunities/search 200 $.Items[].Publication.Title: string
+GET /api/v1/opportunities/search 200 $.Items[].Publication: object
+GET /api/v1/opportunities/search 200 $.Items[].ReviewState: string
+GET /api/v1/opportunities/search 200 $.Items[].Score: integer
+GET /api/v1/opportunities/search 200 $.Items[].Similarity: number
+GET /api/v1/opportunities/search 200 $.Items[].StartupName: null
+GET /api/v1/opportunities/search 200 $.Items[].StartupName: string
+GET /api/v1/opportunities/search 200 $.Items[].Title: string
+GET /api/v1/opportunities/search 200 $.Items[]: object
+GET /api/v1/opportunities/search 200 $.NextCursor: null
+GET /api/v1/opportunities/search 200 $.NextCursor: string
+GET /api/v1/opportunities/search 200 $: object
+GET /api/v1/opportunities/search default
+GET /api/v1/opportunities/search default $: #/components/schemas/ApiError
+GET /api/v1/opportunities/search request query band: string optional
+GET /api/v1/opportunities/search request query cursor: string optional
+GET /api/v1/opportunities/search request query decisionStatus: string optional
+GET /api/v1/opportunities/search request query industry: string optional
+GET /api/v1/opportunities/search request query limit: integer optional
+GET /api/v1/opportunities/search request query publishedFrom: string optional
+GET /api/v1/opportunities/search request query publishedTo: string optional
+GET /api/v1/opportunities/search request query q: string
+GET /api/v1/opportunities/search request query reviewState: string optional
+GET /api/v1/opportunities/{id} 200
+GET /api/v1/opportunities/{id} 200 $.AgentOutputs: array
+GET /api/v1/opportunities/{id} 200 $.AgentOutputs[].Agent: string
+GET /api/v1/opportunities/{id} 200 $.AgentOutputs[].Evidence: array
+GET /api/v1/opportunities/{id} 200 $.AgentOutputs[].Evidence[].Field: string
+GET /api/v1/opportunities/{id} 200 $.AgentOutputs[].Evidence[].Kind: string
+GET /api/v1/opportunities/{id} 200 $.AgentOutputs[].Evidence[].Note: null
+GET /api/v1/opportunities/{id} 200 $.AgentOutputs[].Evidence[].Note: string
+GET /api/v1/opportunities/{id} 200 $.AgentOutputs[].Evidence[].PublicationId: null
+GET /api/v1/opportunities/{id} 200 $.AgentOutputs[].Evidence[].PublicationId: string
+GET /api/v1/opportunities/{id} 200 $.AgentOutputs[].Evidence[].Quote: null
+GET /api/v1/opportunities/{id} 200 $.AgentOutputs[].Evidence[].Quote: string
+GET /api/v1/opportunities/{id} 200 $.AgentOutputs[].Evidence[].RetrievedAt: null
+GET /api/v1/opportunities/{id} 200 $.AgentOutputs[].Evidence[].RetrievedAt: string
+GET /api/v1/opportunities/{id} 200 $.AgentOutputs[].Evidence[].Url: null
+GET /api/v1/opportunities/{id} 200 $.AgentOutputs[].Evidence[].Url: string
+GET /api/v1/opportunities/{id} 200 $.AgentOutputs[].Evidence[]: object
+GET /api/v1/opportunities/{id} 200 $.AgentOutputs[].Model: string
+GET /api/v1/opportunities/{id} 200 $.AgentOutputs[].PromptVersion: string
+GET /api/v1/opportunities/{id} 200 $.AgentOutputs[].Step: string
+GET /api/v1/opportunities/{id} 200 $.AgentOutputs[]: object
+GET /api/v1/opportunities/{id} 200 $.Candidate.AlternativeQuote: null
+GET /api/v1/opportunities/{id} 200 $.Candidate.AlternativeQuote: string
+GET /api/v1/opportunities/{id} 200 $.Candidate.CurrentAlternative: null
+GET /api/v1/opportunities/{id} 200 $.Candidate.CurrentAlternative: string
+GET /api/v1/opportunities/{id} 200 $.Candidate.Customer: string
+GET /api/v1/opportunities/{id} 200 $.Candidate.CustomerQuote: string
+GET /api/v1/opportunities/{id} 200 $.Candidate.EvidenceQuote: string
+GET /api/v1/opportunities/{id} 200 $.Candidate.Finding: string
+GET /api/v1/opportunities/{id} 200 $.Candidate.Id: string
+GET /api/v1/opportunities/{id} 200 $.Candidate.WhyNow: null
+GET /api/v1/opportunities/{id} 200 $.Candidate.WhyNow: string
+GET /api/v1/opportunities/{id} 200 $.Candidate.WhyNowQuote: null
+GET /api/v1/opportunities/{id} 200 $.Candidate.WhyNowQuote: string
+GET /api/v1/opportunities/{id} 200 $.Candidate: object
+GET /api/v1/opportunities/{id} 200 $.Decision.History: array
+GET /api/v1/opportunities/{id} 200 $.Decision.History[].CreatedAt: string
+GET /api/v1/opportunities/{id} 200 $.Decision.History[].Id: string
+GET /api/v1/opportunities/{id} 200 $.Decision.History[].Note: null
+GET /api/v1/opportunities/{id} 200 $.Decision.History[].Note: string
+GET /api/v1/opportunities/{id} 200 $.Decision.History[].ScoreId: null
+GET /api/v1/opportunities/{id} 200 $.Decision.History[].ScoreId: string
+GET /api/v1/opportunities/{id} 200 $.Decision.History[].Status: string
+GET /api/v1/opportunities/{id} 200 $.Decision.History[].User.Id: string
+GET /api/v1/opportunities/{id} 200 $.Decision.History[].User.Name: string
+GET /api/v1/opportunities/{id} 200 $.Decision.History[].User: null
+GET /api/v1/opportunities/{id} 200 $.Decision.History[].User: object
+GET /api/v1/opportunities/{id} 200 $.Decision.History[]: object
+GET /api/v1/opportunities/{id} 200 $.Decision.Status: string
+GET /api/v1/opportunities/{id} 200 $.Decision: object
+GET /api/v1/opportunities/{id} 200 $.Explanation: null
+GET /api/v1/opportunities/{id} 200 $.Explanation: object
+GET /api/v1/opportunities/{id} 200 $.Hidden.Cause: string
+GET /api/v1/opportunities/{id} 200 $.Hidden.HiddenAt: null
+GET /api/v1/opportunities/{id} 200 $.Hidden.HiddenAt: string
+GET /api/v1/opportunities/{id} 200 $.Hidden.Reason: null
+GET /api/v1/opportunities/{id} 200 $.Hidden.Reason: string
+GET /api/v1/opportunities/{id} 200 $.Hidden.User.Id: string
+GET /api/v1/opportunities/{id} 200 $.Hidden.User.Name: string
+GET /api/v1/opportunities/{id} 200 $.Hidden.User: null
+GET /api/v1/opportunities/{id} 200 $.Hidden.User: object
+GET /api/v1/opportunities/{id} 200 $.Hidden: null
+GET /api/v1/opportunities/{id} 200 $.Hidden: object
+GET /api/v1/opportunities/{id} 200 $.Id: string
+GET /api/v1/opportunities/{id} 200 $.PipelineStatus: string
+GET /api/v1/opportunities/{id} 200 $.Publication.ArxivId: null
+GET /api/v1/opportunities/{id} 200 $.Publication.ArxivId: string
+GET /api/v1/opportunities/{id} 200 $.Publication.Doi: null
+GET /api/v1/opportunities/{id} 200 $.Publication.Doi: string
+GET /api/v1/opportunities/{id} 200 $.Publication.Id: string
+GET /api/v1/opportunities/{id} 200 $.Publication.InputMode: string
+GET /api/v1/opportunities/{id} 200 $.Publication.PublishedAt: null
+GET /api/v1/opportunities/{id} 200 $.Publication.PublishedAt: string
+GET /api/v1/opportunities/{id} 200 $.Publication.Title: string
+GET /api/v1/opportunities/{id} 200 $.Publication: object
+GET /api/v1/opportunities/{id} 200 $.Readiness.Label: string
+GET /api/v1/opportunities/{id} 200 $.Readiness.Levels.Customer: string
+GET /api/v1/opportunities/{id} 200 $.Readiness.Levels.Market: string
+GET /api/v1/opportunities/{id} 200 $.Readiness.Levels.Problem: string
+GET /api/v1/opportunities/{id} 200 $.Readiness.Levels.ReasonToWin: string
+GET /api/v1/opportunities/{id} 200 $.Readiness.Levels.WhyNow: string
+GET /api/v1/opportunities/{id} 200 $.Readiness.Levels: object
+GET /api/v1/opportunities/{id} 200 $.Readiness: null
+GET /api/v1/opportunities/{id} 200 $.Readiness: object
+GET /api/v1/opportunities/{id} 200 $.Review.History: array
+GET /api/v1/opportunities/{id} 200 $.Review.History[].CreatedAt: string
+GET /api/v1/opportunities/{id} 200 $.Review.History[].Id: string
+GET /api/v1/opportunities/{id} 200 $.Review.History[].Reason: null
+GET /api/v1/opportunities/{id} 200 $.Review.History[].Reason: string
+GET /api/v1/opportunities/{id} 200 $.Review.History[].ScoreId: string
+GET /api/v1/opportunities/{id} 200 $.Review.History[].ScoreModelVersion: string
+GET /api/v1/opportunities/{id} 200 $.Review.History[].State: string
+GET /api/v1/opportunities/{id} 200 $.Review.History[].User.Id: string
+GET /api/v1/opportunities/{id} 200 $.Review.History[].User.Name: string
+GET /api/v1/opportunities/{id} 200 $.Review.History[].User: null
+GET /api/v1/opportunities/{id} 200 $.Review.History[].User: object
+GET /api/v1/opportunities/{id} 200 $.Review.History[]: object
+GET /api/v1/opportunities/{id} 200 $.Review.State: string
+GET /api/v1/opportunities/{id} 200 $.Review: object
+GET /api/v1/opportunities/{id} 200 $.Score.Band: string
+GET /api/v1/opportunities/{id} 200 $.Score.Categories.CompetitiveGap: number
+GET /api/v1/opportunities/{id} 200 $.Score.Categories.MarketPotential: number
+GET /api/v1/opportunities/{id} 200 $.Score.Categories.ScientificNovelty: number
+GET /api/v1/opportunities/{id} 200 $.Score.Categories.StrategicRelevance: number
+GET /api/v1/opportunities/{id} 200 $.Score.Categories.TechnicalFeasibility: number
+GET /api/v1/opportunities/{id} 200 $.Score.Categories: object
+GET /api/v1/opportunities/{id} 200 $.Score.Labels: array
+GET /api/v1/opportunities/{id} 200 $.Score.Labels[]: string
+GET /api/v1/opportunities/{id} 200 $.Score.ModelVersion: string
+GET /api/v1/opportunities/{id} 200 $.Score.OpportunityScore: integer
+GET /api/v1/opportunities/{id} 200 $.Score.WeightedSum: number
+GET /api/v1/opportunities/{id} 200 $.Score: null
+GET /api/v1/opportunities/{id} 200 $.Score: object
+GET /api/v1/opportunities/{id} 200 $.ScoreId: null
+GET /api/v1/opportunities/{id} 200 $.ScoreId: string
+GET /api/v1/opportunities/{id} 200 $.UpdatedAt: string
+GET /api/v1/opportunities/{id} 200 $.ValidationBriefNotice: null
+GET /api/v1/opportunities/{id} 200 $.ValidationBriefNotice: string
+GET /api/v1/opportunities/{id} 200 $: object
+GET /api/v1/opportunities/{id} default
+GET /api/v1/opportunities/{id} default $: #/components/schemas/ApiError
+GET /api/v1/opportunities/{id} request path id: string
+GET /api/v1/opportunities/{id}/brief 200
+GET /api/v1/opportunities/{id}/brief 200 $: string
+GET /api/v1/opportunities/{id}/brief default
+GET /api/v1/opportunities/{id}/brief default $: #/components/schemas/ApiError
+GET /api/v1/opportunities/{id}/brief request path id: string
+GET /api/v1/trends 200
+GET /api/v1/trends 200 $.From: string
+GET /api/v1/trends 200 $.Industries: array
+GET /api/v1/trends 200 $.Industries[].Counts: array
+GET /api/v1/trends 200 $.Industries[].Counts[]: integer
+GET /api/v1/trends 200 $.Industries[].Industry: string
+GET /api/v1/trends 200 $.Industries[]: object
+GET /api/v1/trends 200 $.Months: array
+GET /api/v1/trends 200 $.Months[]: string
+GET /api/v1/trends 200 $.To: string
+GET /api/v1/trends 200 $.Topics: array
+GET /api/v1/trends 200 $.Topics[].Counts: array
+GET /api/v1/trends 200 $.Topics[].Counts[]: integer
+GET /api/v1/trends 200 $.Topics[].Other: boolean
+GET /api/v1/trends 200 $.Topics[].Topic: string
+GET /api/v1/trends 200 $.Topics[]: object
+GET /api/v1/trends 200 $.WithoutTopic: integer
+GET /api/v1/trends 200 $: object
+GET /api/v1/trends default
+GET /api/v1/trends default $: #/components/schemas/ApiError
+GET /api/v1/trends request query from: string optional
+GET /api/v1/trends request query to: string optional
+GET /auth/csrf 200
+GET /auth/csrf 200 $.Token: string
+GET /auth/csrf 200 $: object
+GET /auth/csrf default
+GET /auth/csrf default $: #/components/schemas/ApiError
+GET /auth/link/continue 200
+GET /auth/link/continue 200 $: string
+GET /auth/link/continue default
+GET /auth/link/continue default $: #/components/schemas/ApiError
+GET /auth/me 200
+GET /auth/me 200 $.Email: string
+GET /auth/me 200 $.Kind: string
+GET /auth/me 200 $.OrganizationId: string
+GET /auth/me 200 $.Role: string
+GET /auth/me 200 $.TermsVersion: string
+GET /auth/me 200 $.User.CreatedAt: string
+GET /auth/me 200 $.User.Email: string
+GET /auth/me 200 $.User.Id: string
+GET /auth/me 200 $.User.Name: string
+GET /auth/me 200 $.User.Role: string
+GET /auth/me 200 $.User.Status: string
+GET /auth/me 200 $.User: object
+GET /auth/me 200 $: object
+GET /auth/me default
+GET /auth/me default $: #/components/schemas/ApiError
+GET /auth/me/sessions 200
+GET /auth/me/sessions 200 $.Sessions: array
+GET /auth/me/sessions 200 $.Sessions[].Active: boolean
+GET /auth/me/sessions 200 $.Sessions[].CreatedAt: string
+GET /auth/me/sessions 200 $.Sessions[].Current: boolean
+GET /auth/me/sessions 200 $.Sessions[].Device: null
+GET /auth/me/sessions 200 $.Sessions[].Device: string
+GET /auth/me/sessions 200 $.Sessions[].LastSeenAt: string
+GET /auth/me/sessions 200 $.Sessions[]: object
+GET /auth/me/sessions 200 $: object
+GET /auth/me/sessions default
+GET /auth/me/sessions default $: #/components/schemas/ApiError
+PATCH /admin/score-models/active 200
+PATCH /admin/score-models/active 200 $.Active: boolean
+PATCH /admin/score-models/active 200 $.Version: string
+PATCH /admin/score-models/active 200 $: object
+PATCH /admin/score-models/active default
+PATCH /admin/score-models/active default $: #/components/schemas/ApiError
+PATCH /admin/score-models/active request body $.Version: string
+PATCH /admin/score-models/active request body $: object
+PATCH /admin/users/{id} 200
+PATCH /admin/users/{id} 200 $.CreatedAt: string
+PATCH /admin/users/{id} 200 $.Email: string
+PATCH /admin/users/{id} 200 $.Id: string
+PATCH /admin/users/{id} 200 $.Name: string
+PATCH /admin/users/{id} 200 $.Role: string
+PATCH /admin/users/{id} 200 $.Status: string
+PATCH /admin/users/{id} 200 $: object
+PATCH /admin/users/{id} default
+PATCH /admin/users/{id} default $: #/components/schemas/ApiError
+PATCH /admin/users/{id} request body $.Role = "admin"
+PATCH /admin/users/{id} request body $.Role = "analyst"
+PATCH /admin/users/{id} request body $.Role = "viewer"
+PATCH /admin/users/{id} request body $.Role: string
+PATCH /admin/users/{id} request body $.Status: string
+PATCH /admin/users/{id} request body $: object
+PATCH /admin/users/{id} request path id: string
+PATCH /auth/me 200
+PATCH /auth/me 200 $.Email: string
+PATCH /auth/me 200 $.Kind: string
+PATCH /auth/me 200 $.OrganizationId: string
+PATCH /auth/me 200 $.Role: string
+PATCH /auth/me 200 $.TermsVersion: string
+PATCH /auth/me 200 $.User.CreatedAt: string
+PATCH /auth/me 200 $.User.Email: string
+PATCH /auth/me 200 $.User.Id: string
+PATCH /auth/me 200 $.User.Name: string
+PATCH /auth/me 200 $.User.Role: string
+PATCH /auth/me 200 $.User.Status: string
+PATCH /auth/me 200 $.User: object
+PATCH /auth/me 200 $: object
+PATCH /auth/me default
+PATCH /auth/me default $: #/components/schemas/ApiError
+PATCH /auth/me request body $.Name: string
+PATCH /auth/me request body $: object
+POST /admin/authors/{id}/erase 200
+POST /admin/authors/{id}/erase 200 $.AuthorshipsRemoved: integer optional
+POST /admin/authors/{id}/erase 200 $.ErasureId: string
+POST /admin/authors/{id}/erase 200 $.Outcome: string
+POST /admin/authors/{id}/erase 200 $.PublicationsUpdated: integer optional
+POST /admin/authors/{id}/erase 200 $: object
+POST /admin/authors/{id}/erase default
+POST /admin/authors/{id}/erase default $: #/components/schemas/ApiError
+POST /admin/authors/{id}/erase request body $.Reason = "author-request"
+POST /admin/authors/{id}/erase request body $.Reason = "ingested-in-error"
+POST /admin/authors/{id}/erase request body $.Reason = "legal-order"
+POST /admin/authors/{id}/erase request body $.Reason: string
+POST /admin/authors/{id}/erase request body $: object
+POST /admin/authors/{id}/erase request path id: string
+POST /admin/candidates/{id}/rerun 202
+POST /admin/candidates/{id}/rerun 202 $.CandidateId: string
+POST /admin/candidates/{id}/rerun 202 $.PipelineRunId: string
+POST /admin/candidates/{id}/rerun 202 $.RerunOf: string
+POST /admin/candidates/{id}/rerun 202 $.Reused: array
+POST /admin/candidates/{id}/rerun 202 $.Reused[]: string
+POST /admin/candidates/{id}/rerun 202 $: object
+POST /admin/candidates/{id}/rerun default
+POST /admin/candidates/{id}/rerun default $: #/components/schemas/ApiError
+POST /admin/candidates/{id}/rerun request body $.FromStart: boolean optional
+POST /admin/candidates/{id}/rerun request body $.Reason: string optional
+POST /admin/candidates/{id}/rerun request body $: object
+POST /admin/candidates/{id}/rerun request path id: string
+POST /admin/invitations 201
+POST /admin/invitations 201 $.CreatedAt: string
+POST /admin/invitations 201 $.Delivery: null
+POST /admin/invitations 201 $.Delivery: string
+POST /admin/invitations 201 $.Email: string
+POST /admin/invitations 201 $.ExpiresAt: string
+POST /admin/invitations 201 $.Id: string
+POST /admin/invitations 201 $.Role: string
+POST /admin/invitations 201 $.State: string
+POST /admin/invitations 201 $: object
+POST /admin/invitations default
+POST /admin/invitations default $: #/components/schemas/ApiError
+POST /admin/invitations request body $.Email: string
+POST /admin/invitations request body $.Role = "admin"
+POST /admin/invitations request body $.Role = "analyst"
+POST /admin/invitations request body $.Role = "viewer"
+POST /admin/invitations request body $.Role: string
+POST /admin/invitations request body $: object
+POST /admin/invitations/{id}/resend 200
+POST /admin/invitations/{id}/resend 200 $.CreatedAt: string
+POST /admin/invitations/{id}/resend 200 $.Delivery: null
+POST /admin/invitations/{id}/resend 200 $.Delivery: string
+POST /admin/invitations/{id}/resend 200 $.Email: string
+POST /admin/invitations/{id}/resend 200 $.ExpiresAt: string
+POST /admin/invitations/{id}/resend 200 $.Id: string
+POST /admin/invitations/{id}/resend 200 $.Role: string
+POST /admin/invitations/{id}/resend 200 $.State: string
+POST /admin/invitations/{id}/resend 200 $: object
+POST /admin/invitations/{id}/resend default
+POST /admin/invitations/{id}/resend default $: #/components/schemas/ApiError
+POST /admin/invitations/{id}/resend request path id: string
+POST /admin/invitations/{id}/revoke 200
+POST /admin/invitations/{id}/revoke 200 $.CreatedAt: string
+POST /admin/invitations/{id}/revoke 200 $.Delivery: null
+POST /admin/invitations/{id}/revoke 200 $.Delivery: string
+POST /admin/invitations/{id}/revoke 200 $.Email: string
+POST /admin/invitations/{id}/revoke 200 $.ExpiresAt: string
+POST /admin/invitations/{id}/revoke 200 $.Id: string
+POST /admin/invitations/{id}/revoke 200 $.Role: string
+POST /admin/invitations/{id}/revoke 200 $.State: string
+POST /admin/invitations/{id}/revoke 200 $: object
+POST /admin/invitations/{id}/revoke default
+POST /admin/invitations/{id}/revoke default $: #/components/schemas/ApiError
+POST /admin/invitations/{id}/revoke request path id: string
+POST /admin/opportunities/rescore 202
+POST /admin/opportunities/rescore 202 $.JobId: string
+POST /admin/opportunities/rescore 202 $: object
+POST /admin/opportunities/rescore default
+POST /admin/opportunities/rescore default $: #/components/schemas/ApiError
+POST /admin/opportunities/rescore request body $.ScoreModelVersion: string
+POST /admin/opportunities/rescore request body $: object
+POST /admin/opportunities/{id}/hide 200
+POST /admin/opportunities/{id}/hide 200 $.Hidden.Cause: string
+POST /admin/opportunities/{id}/hide 200 $.Hidden.HiddenAt: null
+POST /admin/opportunities/{id}/hide 200 $.Hidden.HiddenAt: string
+POST /admin/opportunities/{id}/hide 200 $.Hidden.Reason: null
+POST /admin/opportunities/{id}/hide 200 $.Hidden.Reason: string
+POST /admin/opportunities/{id}/hide 200 $.Hidden.User.Id: string
+POST /admin/opportunities/{id}/hide 200 $.Hidden.User.Name: string
+POST /admin/opportunities/{id}/hide 200 $.Hidden.User: null
+POST /admin/opportunities/{id}/hide 200 $.Hidden.User: object
+POST /admin/opportunities/{id}/hide 200 $.Hidden: null
+POST /admin/opportunities/{id}/hide 200 $.Hidden: object
+POST /admin/opportunities/{id}/hide 200 $.OpportunityId: string
+POST /admin/opportunities/{id}/hide 200 $.PipelineStatus: string
+POST /admin/opportunities/{id}/hide 200 $: object
+POST /admin/opportunities/{id}/hide default
+POST /admin/opportunities/{id}/hide default $: #/components/schemas/ApiError
+POST /admin/opportunities/{id}/hide request body $.Reason: string
+POST /admin/opportunities/{id}/hide request body $: object
+POST /admin/opportunities/{id}/hide request path id: string
+POST /admin/opportunities/{id}/unhide 200
+POST /admin/opportunities/{id}/unhide 200 $.Hidden.Cause: string
+POST /admin/opportunities/{id}/unhide 200 $.Hidden.HiddenAt: null
+POST /admin/opportunities/{id}/unhide 200 $.Hidden.HiddenAt: string
+POST /admin/opportunities/{id}/unhide 200 $.Hidden.Reason: null
+POST /admin/opportunities/{id}/unhide 200 $.Hidden.Reason: string
+POST /admin/opportunities/{id}/unhide 200 $.Hidden.User.Id: string
+POST /admin/opportunities/{id}/unhide 200 $.Hidden.User.Name: string
+POST /admin/opportunities/{id}/unhide 200 $.Hidden.User: null
+POST /admin/opportunities/{id}/unhide 200 $.Hidden.User: object
+POST /admin/opportunities/{id}/unhide 200 $.Hidden: null
+POST /admin/opportunities/{id}/unhide 200 $.Hidden: object
+POST /admin/opportunities/{id}/unhide 200 $.OpportunityId: string
+POST /admin/opportunities/{id}/unhide 200 $.PipelineStatus: string
+POST /admin/opportunities/{id}/unhide 200 $: object
+POST /admin/opportunities/{id}/unhide default
+POST /admin/opportunities/{id}/unhide default $: #/components/schemas/ApiError
+POST /admin/opportunities/{id}/unhide request body $.Reason: string optional
+POST /admin/opportunities/{id}/unhide request body $: object
+POST /admin/opportunities/{id}/unhide request path id: string
+POST /admin/queue/replay 200
+POST /admin/queue/replay 200 $.MessageId: string
+POST /admin/queue/replay 200 $.Outcome: string
+POST /admin/queue/replay 200 $: object
+POST /admin/queue/replay default
+POST /admin/queue/replay default $: #/components/schemas/ApiError
+POST /admin/queue/replay request body $.MessageId: string
+POST /admin/queue/replay request body $: object
+POST /api/v1/opportunities/{id}/reviews 201
+POST /api/v1/opportunities/{id}/reviews 201 $.CreatedAt: string
+POST /api/v1/opportunities/{id}/reviews 201 $.Id: string
+POST /api/v1/opportunities/{id}/reviews 201 $.Reason: null
+POST /api/v1/opportunities/{id}/reviews 201 $.Reason: string
+POST /api/v1/opportunities/{id}/reviews 201 $.ScoreId: string
+POST /api/v1/opportunities/{id}/reviews 201 $.ScoreModelVersion: string
+POST /api/v1/opportunities/{id}/reviews 201 $.State: string
+POST /api/v1/opportunities/{id}/reviews 201 $.User.Id: string
+POST /api/v1/opportunities/{id}/reviews 201 $.User.Name: string
+POST /api/v1/opportunities/{id}/reviews 201 $.User: null
+POST /api/v1/opportunities/{id}/reviews 201 $.User: object
+POST /api/v1/opportunities/{id}/reviews 201 $: object
+POST /api/v1/opportunities/{id}/reviews default
+POST /api/v1/opportunities/{id}/reviews default $: #/components/schemas/ApiError
+POST /api/v1/opportunities/{id}/reviews request body $.Reason: string optional
+POST /api/v1/opportunities/{id}/reviews request body $.ScoreId: string
+POST /api/v1/opportunities/{id}/reviews request body $.State = "confirmed"
+POST /api/v1/opportunities/{id}/reviews request body $.State = "disputed"
+POST /api/v1/opportunities/{id}/reviews request body $.State: string
+POST /api/v1/opportunities/{id}/reviews request body $: object
+POST /api/v1/opportunities/{id}/reviews request path id: string
+POST /api/v1/opportunities/{id}/status 201
+POST /api/v1/opportunities/{id}/status 201 $.CreatedAt: string
+POST /api/v1/opportunities/{id}/status 201 $.Id: string
+POST /api/v1/opportunities/{id}/status 201 $.Note: null
+POST /api/v1/opportunities/{id}/status 201 $.Note: string
+POST /api/v1/opportunities/{id}/status 201 $.ScoreId: null
+POST /api/v1/opportunities/{id}/status 201 $.ScoreId: string
+POST /api/v1/opportunities/{id}/status 201 $.Status: string
+POST /api/v1/opportunities/{id}/status 201 $.User.Id: string
+POST /api/v1/opportunities/{id}/status 201 $.User.Name: string
+POST /api/v1/opportunities/{id}/status 201 $.User: null
+POST /api/v1/opportunities/{id}/status 201 $.User: object
+POST /api/v1/opportunities/{id}/status 201 $: object
+POST /api/v1/opportunities/{id}/status default
+POST /api/v1/opportunities/{id}/status default $: #/components/schemas/ApiError
+POST /api/v1/opportunities/{id}/status request body $.Note: string optional
+POST /api/v1/opportunities/{id}/status request body $.Status = "parked"
+POST /api/v1/opportunities/{id}/status request body $.Status = "pursued"
+POST /api/v1/opportunities/{id}/status request body $.Status = "rejected"
+POST /api/v1/opportunities/{id}/status request body $.Status: string
+POST /api/v1/opportunities/{id}/status request body $: object
+POST /api/v1/opportunities/{id}/status request path id: string
+POST /auth/account 201
+POST /auth/account 201 $.Email: string
+POST /auth/account 201 $.Kind: string
+POST /auth/account 201 $.OrganizationId: string
+POST /auth/account 201 $.Role: string
+POST /auth/account 201 $.TermsVersion: string
+POST /auth/account 201 $.User.CreatedAt: string
+POST /auth/account 201 $.User.Email: string
+POST /auth/account 201 $.User.Id: string
+POST /auth/account 201 $.User.Name: string
+POST /auth/account 201 $.User.Role: string
+POST /auth/account 201 $.User.Status: string
+POST /auth/account 201 $.User: object
+POST /auth/account 201 $: object
+POST /auth/account default
+POST /auth/account default $: #/components/schemas/ApiError
+POST /auth/account request body $.Name: string
+POST /auth/account request body $.TermsVersion: string
+POST /auth/account request body $: object
+POST /auth/link/continue 200
+POST /auth/link/continue 200 $.Next: string
+POST /auth/link/continue 200 $: object
+POST /auth/link/continue default
+POST /auth/link/continue default $: #/components/schemas/ApiError
+POST /auth/link/continue request body $.csrf: string
+POST /auth/link/continue request body $.token: string
+POST /auth/link/continue request body $: object
+POST /auth/me/sessions/revoke-others 204
+POST /auth/me/sessions/revoke-others default
+POST /auth/me/sessions/revoke-others default $: #/components/schemas/ApiError
+POST /auth/sign-in 202
+POST /auth/sign-in 202 $.Message: string
+POST /auth/sign-in 202 $: object
+POST /auth/sign-in default
+POST /auth/sign-in default $: #/components/schemas/ApiError
+POST /auth/sign-in request body $.Email: string
+POST /auth/sign-in request body $: object
+POST /auth/sign-out 204
+POST /auth/sign-out default
+POST /auth/sign-out default $: #/components/schemas/ApiError
+POST /auth/webhooks/resend 200
+POST /auth/webhooks/resend 200 $.Received: boolean
+POST /auth/webhooks/resend 200 $: object
+POST /auth/webhooks/resend default
+POST /auth/webhooks/resend default $: #/components/schemas/ApiError
+POST /auth/webhooks/resend request body $: object

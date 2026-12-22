@@ -260,6 +260,9 @@ importers:
       '@types/better-sqlite3':
         specifier: ^9.6.0
         version: 9.6.0
+      '@types/jsdom':
+        specifier: ^30.0.0
+        version: 30.0.0
       '@types/react':
         specifier: ^19.3.0
         version: 19.3.0
@@ -272,6 +275,9 @@ importers:
       better-sqlite3:
         specifier: ^13.2.0
         version: 13.2.0
+      jsdom:
+        specifier: ^31.0.0
+        version: 31.2.0
       tailwindcss:
         specifier: ^4.3.0
         version: 4.3.5

@@ -143,6 +143,9 @@ async function detailView(
   return OpportunityDetailViewSchema.parse({
     ...opportunity,
     ...score,
+    ValidationBriefNotice: opportunity.AgentOutputs.some((o) => o.Step === "startup_generator")
+      ? "generated-text-no-evidence"
+      : null,
     Hidden: await hiddenNotice(scope, id),
     Review: await reviewPanel(scope, id, score.ScoreId),
     Decision: await decisionPanel(scope, id),

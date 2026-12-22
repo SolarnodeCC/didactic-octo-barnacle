@@ -7,7 +7,14 @@ import { describe, expect, it } from "vitest";
 
 import { DATA_ROUTES } from "./routes.js";
 import { bench } from "../test/auth-bench.js";
-import { addScore, EXPLANATION, READINESS, seedOpportunity } from "../test/opportunity-seed.js";
+import {
+  addScore,
+  example,
+  EXPLANATION,
+  READINESS,
+  seedOpportunity,
+  useExampleOutputs,
+} from "../test/opportunity-seed.js";
 
 type ErrorBody = { Error: { Code: string } };
 const code = (body: unknown) => (body as ErrorBody).Error.Code;
@@ -187,6 +194,29 @@ describe("REQ-API-004, REQ-SCORE-007: score reviews", () => {
       final_score: 75,
       band: "High",
     });
+  });
+
+  it("REQ-SCORE-007 AC3: a review leaves the score, band, category values, and ranking position unchanged", async () => {
+    const { analyst, viewer } = await setup();
+    const ranked = async () =>
+      list((await viewer.send("GET", "/api/v1/opportunities")).Body).Items.map((entry) => ({
+        Id: entry.Id,
+        Score: entry.Score,
+        Band: entry.Band,
+        Categories: entry.Categories,
+      }));
+    const before = await ranked();
+    for (const [id, review] of [
+      ["o_a", { State: "disputed", Reason: "Too optimistic." }],
+      ["o_c", { State: "confirmed" }],
+    ] as const) {
+      const sent = await analyst.send("POST", `/api/v1/opportunities/${id}/reviews`, {
+        ScoreId: `sc_${id}`,
+        ...review,
+      });
+      expect(sent.Status).toBe(201);
+    }
+    expect(await ranked()).toEqual(before);
   });
 
   it("REQ-API-004: a viewer is forbidden; an unknown opportunity or score is not found; an old score is a conflict", async () => {
@@ -525,5 +555,43 @@ describe("REQ-SCORE-007, REQ-DASH-004: calibration export", () => {
       Band: "High",
     });
     expect(exported.Text).not.toMatch(/an@example\.com|"User"|"Name"/u);
+  });
+});
+
+describe("REQ-API-002: the parts of the detail", () => {
+  it("REQ-API-002 AC1, AC3: holds every agent output with its model and prompt version, the source and related publications, and the brief marked as generated text", async () => {
+    const { b, viewer } = await setup();
+    useExampleOutputs(b.raw, "o_a");
+    const detail = OpportunityDetailViewSchema.parse(
+      (await viewer.send("GET", "/api/v1/opportunities/o_a")).Body,
+    );
+    expect(detail.AgentOutputs.map((o) => [o.Step, o.Model, o.PromptVersion])).toEqual(
+      [
+        "research_analyst",
+        "problem_discovery",
+        "market_analysis",
+        "competition",
+        "relevance",
+        "startup_generator",
+      ].map((step) => [step, "m", "p"]),
+    );
+    expect(detail.Publication).toMatchObject({ Id: "pub_o_a", Title: "Publication of o_a" });
+    const research = detail.AgentOutputs.find((o) => o.Step === "research_analyst");
+    expect(research?.Output).toMatchObject({
+      RelatedPublicationIds: example.Agents.ResearchAnalyst?.RelatedPublicationIds,
+    });
+    const startup = detail.AgentOutputs.find((o) => o.Step === "startup_generator");
+    expect(startup?.Output).toMatchObject({
+      ValidationBrief: example.Agents.StartupGenerator?.ValidationBrief,
+    });
+    expect(startup?.Evidence.filter((item) => item.Field.startsWith("ValidationBrief"))).toEqual(
+      [],
+    );
+    expect(detail.ValidationBriefNotice).toBe("generated-text-no-evidence");
+
+    const without = OpportunityDetailViewSchema.parse(
+      (await viewer.send("GET", "/api/v1/opportunities/o_c")).Body,
+    );
+    expect(without.ValidationBriefNotice).toBeNull();
   });
 });

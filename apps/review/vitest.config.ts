@@ -8,8 +8,8 @@ export default defineConfig({
     setupFiles: ["../../test-support/no-network.ts"],
     coverage: {
       provider: "v8",
-      include: ["src/**/*.ts", "web/src/**/*.ts"],
-      exclude: ["src/**/*.test.ts", "src/test/**", "web/src/**/*.test.ts"],
+      include: ["src/**/*.ts", "web/src/**/*.{ts,tsx}"],
+      exclude: ["src/**/*.test.ts", "src/test/**", "web/src/**/*.test.{ts,tsx}"],
       reporter: ["text", "json-summary"],
     },
     projects: [
@@ -17,7 +17,7 @@ export default defineConfig({
         extends: true,
         test: {
           name: "unit",
-          include: ["src/**/*.test.ts", "web/src/**/*.test.ts"],
+          include: ["src/**/*.test.ts", "web/src/**/*.test.ts", "web/src/**/*.test.tsx"],
           exclude: ["src/**/*.int.test.ts"],
         },
       },

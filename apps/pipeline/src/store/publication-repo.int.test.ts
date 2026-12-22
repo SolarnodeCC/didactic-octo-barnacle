@@ -229,6 +229,23 @@ describe("REQ-DATA-005: incomplete publications are stored and marked", () => {
   });
 });
 
+describe("REQ-DATA-010: licenses", () => {
+  it("REQ-DATA-010 AC1: the metadata and PDF licenses of each source are stored with its record", async () => {
+    const database = createTestDatabase();
+    const deps = { Now: () => NOW, NewId: counter() };
+    await upsertMappedRecord(database.Db, openAlex("work-complete.json"), deps);
+    await upsertMappedRecord(database.Db, arxiv({ id: "http://arxiv.org/abs/2409.11111v3" }), deps);
+    expect(
+      database.Raw.prepare(
+        "SELECT source, metadata_license, pdf_license FROM source_record ORDER BY source",
+      ).all(),
+    ).toEqual([
+      { source: "arxiv", metadata_license: "cc0", pdf_license: null },
+      { source: "openalex", metadata_license: "cc0", pdf_license: "cc-by" },
+    ]);
+  });
+});
+
 describe("REQ-DATA-002: recorded versions of one preprint", () => {
   it("REQ-DATA-002: the recorded v1 and v2 of 2609.30137 give one row at version 2", async () => {
     const database = createTestDatabase();

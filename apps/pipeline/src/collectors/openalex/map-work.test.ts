@@ -29,6 +29,15 @@ describe("REQ-DATA-001: OpenAlex work mapping", () => {
     expect(mapped.Publication.HasStorablePdf).toBe(true);
   });
 
+  it("REQ-DATA-010 AC1: records the license of the metadata and of the PDF, and no PDF license when there is none", () => {
+    const open = mapOpenAlexWork(loadWork("work-complete.json"), "2026-10-29T12:00:00Z");
+    expect(open.SourceRecord.MetadataLicense).toBe("cc0");
+    expect(open.SourceRecord.PdfLicense).toBe("cc-by");
+    const closed = mapOpenAlexWork(loadWork("work-no-abstract.json"), "2026-10-29T12:00:00Z");
+    expect(closed.SourceRecord.MetadataLicense).toBe("cc0");
+    expect(closed.SourceRecord.PdfLicense).toBeNull();
+  });
+
   it("REQ-DATA-005: marks works missing an abstract as incomplete", () => {
     const mapped = mapOpenAlexWork(loadWork("work-no-abstract.json"), "2026-10-29T12:00:00Z");
     expect(mapped.Publication.Completeness).toBe("incomplete");
