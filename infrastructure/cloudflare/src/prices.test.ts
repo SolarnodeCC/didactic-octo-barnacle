@@ -7,14 +7,15 @@ import { describe, expect, it } from "vitest";
 
 const pricesDir = join(dirname(fileURLToPath(import.meta.url)), "../prices");
 
-/** `model.price_table_version` in docs/kt/architecture/defaults.md (ADR 0078, ADR 0086). */
-const CONFIGURED_VERSION = "2026-11-11";
+/** `model.price_table_version` in docs/kt/architecture/defaults.md (ADR 0078, ADR 0086, ADR 0189). */
+const CONFIGURED_VERSION = "2026-12-22";
 
 /** Benchmark candidates of docs/kt/test/model-benchmark-plan.md and the embedding model. */
 const PRICED_MODELS = [
   "@cf/zai-org/glm-4.7-flash",
   "@cf/google/gemma-4-26b-a4b-it",
   "@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+  "@cf/deepseek-ai/deepseek-v4.1-flash-1214",
   "@cf/zai-org/glm-5.3",
   "@cf/openai/gpt-oss-120b",
   "@cf/baai/bge-base-en-v1.5",
@@ -50,6 +51,10 @@ describe("REQ-NFR-011: versioned price tables", () => {
       CachedInputUsdPerMillionTokens: 0.006,
       OutputUsdPerMillionTokens: 1.2,
     });
+    // The 1214 release keeps the prices of 1017 (ADR 0189).
+    expect(table.Models["@cf/deepseek-ai/deepseek-v4.1-flash-1214"]).toEqual(
+      table.Models["@cf/deepseek-ai/deepseek-v4.1-flash-1017"],
+    );
     expect(table.Models["@cf/zai-org/glm-5.3"]?.CachedInputUsdPerMillionTokens).toBe(0.26);
     // Listed on 2026-11-11 (ADR 0086).
     expect(table.Models["@cf/google/gemma-4-26b-a4b-it"]?.CachedInputUsdPerMillionTokens).toBe(

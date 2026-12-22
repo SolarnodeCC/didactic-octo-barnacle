@@ -134,7 +134,7 @@ export type ProcessingConfig = {
   AgentModels: AgentModels;
 };
 
-const DEEPSEEK = "@cf/deepseek-ai/deepseek-v4.1-flash-1017";
+const DEEPSEEK = "@cf/deepseek-ai/deepseek-v4.1-flash-1214";
 const GEMMA = "@cf/google/gemma-4-26b-a4b-it";
 
 export const DEFAULT_PROCESSING_CONFIG: ProcessingConfig = {
@@ -145,7 +145,7 @@ export const DEFAULT_PROCESSING_CONFIG: ProcessingConfig = {
   GenericCustomerTerms: DEFAULT_GENERIC_CUSTOMER_TERMS,
   EmbeddingBatchSize: 50,
   RetractionLookbackDays: 30,
-  PriceTableVersion: "2026-11-28",
+  PriceTableVersion: "2026-12-22",
   TextMaxPdfBytes: 20 * 1024 * 1024,
   TextMaxPages: 100,
   TextMinChars: 200,

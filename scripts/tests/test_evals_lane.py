@@ -19,7 +19,7 @@ import yaml
 REPO = pathlib.Path(__file__).resolve().parents[2]
 MODEL = "@cf/example/model"
 PLAN = {
-    "PriceTable": "infrastructure/cloudflare/prices/2026-11-28.json",
+    "PriceTable": "infrastructure/cloudflare/prices/2026-12-22.json",
     "Evals": [
         {"Step": step, "Model": MODEL, "PromptVersion": f"{step}@1", "Runnable": True}
         for step in ("triage", "startup-generator")

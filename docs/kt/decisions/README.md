@@ -196,6 +196,7 @@ One decision per file, numbered in order: `NNNN-short-title.md`. A decision is n
 | [0185](0185-wp4-competition-selects-gemma-on-competition-four.md) | Competition selects Gemma on competition@4 | Proposed |
 | [0186](0186-remaining-admin-surfaces-and-availability-probe.md) | Remaining admin surfaces, product bindings, and the availability probe | Proposed |
 | [0187](0187-manual-benchmark-round-in-evals.md) | A manual benchmark round in the evals environment | Proposed |
+| [0189](0189-deepseek-flash-1214-replaces-1017.md) | DeepSeek V4.1 Flash 1214 replaces 1017 before Workers AI aliases it | Proposed |
 
 ## When an ADR is needed
 
