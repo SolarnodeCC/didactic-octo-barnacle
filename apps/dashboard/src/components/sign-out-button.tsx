@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { callApi } from "../lib/client-api";
+import { SIGNED_OUT_PARAM } from "../lib/next-path";
 
 /** Ends the current session (REQ-ACC-004) and returns to sign-in. */
 export function SignOutButton() {
@@ -9,7 +10,7 @@ export function SignOutButton() {
   async function signOut() {
     setBusy(true);
     await callApi("/auth/sign-out", "POST", {});
-    window.location.assign("/sign-in");
+    window.location.assign(`/sign-in?${SIGNED_OUT_PARAM}=1`);
   }
   return (
     <button

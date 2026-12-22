@@ -18,6 +18,7 @@
     "@fontsource-variable/source-sans-3": "5.3.2",
     "@fontsource-variable/source-serif-4": "5.3.2",
     "@opennextjs/cloudflare": "1.21.0",
+    "@roi/access": "workspace:*",
     "@roi/models": "workspace:*",
     "next": "16.5.1",
     "react": "19.3.1",

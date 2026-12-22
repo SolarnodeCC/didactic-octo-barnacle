@@ -532,6 +532,9 @@ GET /api/v1/trends default
 GET /api/v1/trends default $: #/components/schemas/ApiError
 GET /api/v1/trends request query from: string optional
 GET /api/v1/trends request query to: string optional
+GET /auth/access 303
+GET /auth/access default
+GET /auth/access default $: #/components/schemas/ApiError
 GET /auth/csrf 200
 GET /auth/csrf 200 $.Token: string
 GET /auth/csrf 200 $: object

@@ -1,3 +1,4 @@
+import { accessRequired, type AccessEnv, verifyAccessToken } from "@roi/access";
 import { type CallModelDeps } from "@roi/models";
 import { type VectorIndex } from "@roi/vector-store";
 
@@ -20,34 +21,35 @@ export { AuthLimiter };
 type LimiterNamespace = { getByName(name: string): RateLimiter };
 
 /** Bindings of apps/api/wrangler.toml. `RESEND_API_KEY` is a secret, never a variable. */
-export type Env = AuthVars & {
-  DB: SqlDatabase;
-  ENVIRONMENT: string;
-  AUTH_LIMITER: LimiterNamespace;
-  /** The origin of the site, such as `https://wispel.cc`; the request's origin when unset. */
-  SITE_ORIGIN?: string;
-  AUTH_MAIL_FROM?: string;
-  RESEND_API_KEY?: string;
-  /** The signing secret of the Resend webhook; a secret, never a variable (ADR 0154). */
-  RESEND_WEBHOOK_SECRET?: string;
-  /** Workers AI, through the AI Gateway `roi-<env>`; search is off without it (ADR 0157). */
-  AI?: CallModelDeps["Ai"];
-  /** The publication vectors, read by search only. */
-  PUBLICATION_VECTORS?: VectorIndex;
-  /** The candidate Workflow of the pipeline Worker, for admin reruns (ADR 0166). */
-  CANDIDATE_WORKFLOW?: {
-    create(options: { id: string; params: { PipelineRunId: string } }): Promise<unknown>;
+export type Env = AuthVars &
+  AccessEnv & {
+    DB: SqlDatabase;
+    ENVIRONMENT: string;
+    AUTH_LIMITER: LimiterNamespace;
+    /** The origin of the site, such as `https://wispel.cc`; the request's origin when unset. */
+    SITE_ORIGIN?: string;
+    AUTH_MAIL_FROM?: string;
+    RESEND_API_KEY?: string;
+    /** The signing secret of the Resend webhook; a secret, never a variable (ADR 0154). */
+    RESEND_WEBHOOK_SECRET?: string;
+    /** Workers AI, through the AI Gateway `roi-<env>`; search is off without it (ADR 0157). */
+    AI?: CallModelDeps["Ai"];
+    /** The publication vectors, read by search only. */
+    PUBLICATION_VECTORS?: VectorIndex;
+    /** The candidate Workflow of the pipeline Worker, for admin reruns (ADR 0166). */
+    CANDIDATE_WORKFLOW?: {
+      create(options: { id: string; params: { PipelineRunId: string } }): Promise<unknown>;
+    };
+    /** The document bucket, which also holds the durable erasure list (REQ-NFR-016). */
+    DOCUMENTS?: ErasureStore;
+    /** Worker secret that keys the erasure list; never a variable (ADR 0031). */
+    ERASURE_HASH_KEY?: string;
+    PUBLICATION_QUEUE?: QueuePort;
+    DOCUMENT_QUEUE?: QueuePort;
+    TEXT_QUEUE?: QueuePort;
+    MODEL_QUEUE?: QueuePort;
+    EMBEDDING_QUEUE?: QueuePort;
   };
-  /** The document bucket, which also holds the durable erasure list (REQ-NFR-016). */
-  DOCUMENTS?: ErasureStore;
-  /** Worker secret that keys the erasure list; never a variable (ADR 0031). */
-  ERASURE_HASH_KEY?: string;
-  PUBLICATION_QUEUE?: QueuePort;
-  DOCUMENT_QUEUE?: QueuePort;
-  TEXT_QUEUE?: QueuePort;
-  MODEL_QUEUE?: QueuePort;
-  EMBEDDING_QUEUE?: QueuePort;
-};
 
 type ExecutionContextLike = { waitUntil(task: Promise<unknown>): void };
 
@@ -73,6 +75,7 @@ export function authDeps(env: Env, ctx: ExecutionContextLike, request: Request):
     NewId: () => crypto.randomUUID(),
     Defer: (task) => ctx.waitUntil(task),
     Log: (event, fields) => console.log(JSON.stringify({ Event: event, ...fields })),
+    Access: accessRequired(env) ? (token) => verifyAccessToken(env, token) : null,
     Runs: candidateRuns(env),
     Queues: replayQueues(env),
     Erase: erasePort(env),

@@ -21,6 +21,7 @@ The planned layout once code exists:
 │   ├── market
 │   └── startup
 ├── packages
+│   ├── access
 │   ├── vector-store
 │   ├── prompts
 │   ├── scoring
@@ -32,7 +33,7 @@ The planned layout once code exists:
 └── scripts
 ```
 
-`docs/kt`, `scripts`, `packages/models`, `infrastructure/cloudflare`, `apps/pipeline` (fixture-based OpenAlex/arXiv mappers), `apps/review` (owner review tool, ADR 0116), `apps/api` (auth, admin, and data routes, ADR 0153 to ADR 0158), `apps/dashboard` (the foundation, ADR 0159), and `packages/scoring` (scoring engine, ADR 0151) exist today. The root is a pnpm workspace (ADR 0008) with ESLint and Prettier at the root (ADR 0020). When an application is added, extend the `install` command in `.cursor/environment.json` and the `setup-worktree` commands in `.cursor/worktrees.json`.
+`docs/kt`, `scripts`, `packages/models`, `infrastructure/cloudflare`, `apps/pipeline` (fixture-based OpenAlex/arXiv mappers), `apps/review` (owner review tool, ADR 0116), `apps/api` (auth, admin, and data routes, ADR 0153 to ADR 0158), `apps/dashboard` (the foundation, ADR 0159), `packages/scoring` (scoring engine, ADR 0151), and `packages/access` (ADR 0194) exist today. The root is a pnpm workspace (ADR 0008) with ESLint and Prettier at the root (ADR 0020). When an application is added, extend the `install` command in `.cursor/environment.json` and the `setup-worktree` commands in `.cursor/worktrees.json`.
 
 ## What goes where
 
@@ -47,6 +48,7 @@ The planned layout once code exists:
 | `agents/market` | Market Analysis and Competition, with the search tool | REQ-AGENT-003, REQ-AGENT-004, REQ-AGENT-013 |
 | `agents/startup` | Startup Generator | REQ-AGENT-005 |
 | `packages/scoring` | The deterministic scoring engine: score model `v1`, evidence levels, and the readiness label; plain code, not an agent (ADR 0151) | REQ-SCORE-001, REQ-SCORE-002, REQ-SCORE-003, REQ-SCORE-004, REQ-SCORE-005, REQ-SCORE-008 |
+| `packages/access` | The Cloudflare Access token check of the staging site, shared by the dashboard and the API (ADR 0194) | REQ-NFR-007 |
 | `packages/models` | Schemas for records, agent contracts, and the API; shared by all code | REQ-TEST-002, REQ-API-003 |
 | `packages/prompts` | One versioned prompt per agent | REQ-TEST-004 |
 | `packages/vector-store` | Embedding and Vectorize access, semantic search | REQ-PROC-001, REQ-PROC-002, REQ-PROC-003 |

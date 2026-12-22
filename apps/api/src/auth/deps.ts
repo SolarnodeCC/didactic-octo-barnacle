@@ -1,4 +1,5 @@
 import { type SqlDatabase } from "../sql.js";
+import { type AccessCheck } from "./access-sign-in.js";
 import { type AuthConfig } from "./config.js";
 import { type AuthorKeyHasher, type ErasureStore } from "./erase.js";
 import { type RateLimiter } from "./limits.js";
@@ -27,6 +28,11 @@ export type AuthDeps = {
   /** Runs work after the response (`ctx.waitUntil`), so timing does not reveal an account. */
   Defer: (task: Promise<unknown>) => void;
   Log: (event: string, fields: Record<string, string | number>) => void;
+  /**
+   * Set where Cloudflare Access is the only sign-in (ADR 0194): emailed links and invitations
+   * are then off. Null or absent elsewhere.
+   */
+  Access?: AccessCheck | null;
   /** Null or absent where the candidate Workflow is not bound: reruns answer 503 (ADR 0166). */
   Runs?: CandidateRuns | null;
   /** Null or absent where the pipeline queues are not bound: replay answers 503. */
