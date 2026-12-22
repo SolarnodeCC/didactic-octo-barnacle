@@ -10,11 +10,11 @@ related: [REQ-AGENT-014, REQ-TEST-004, REQ-NFR-011]
 
 - Decision status: Proposed
 - Date: 2026-12-22
-- Changes: the model of extraction (ADR 0091), Research Analyst (ADR 0137), Relevance (ADR 0106), Market Analysis (ADR 0183), and the provisional Startup Generator (ADR 0138)
+- Changes: the model of extraction (ADR 0091), Research Analyst (ADR 0137), Relevance (ADR 0106), and Market Analysis (ADR 0183)
 
 ## Context
 
-Five steps are pinned to `@cf/deepseek-ai/deepseek-v4.1-flash-1017`. Cloudflare released `@cf/deepseek-ai/deepseek-v4.1-flash-1214` on 2026-12-14 and announced that from 2026-12-28 requests to `1017` are served by `1214` ([changelog](https://developers.cloudflare.com/changelog/post/2026-12-14-deepseek-v4.1-flash-1214-workers-ai/)). The model catalog lists 2026-12-28 as the planned deprecation date of `1017`.
+Five steps were pinned to `@cf/deepseek-ai/deepseek-v4.1-flash-1017`. Cloudflare released `@cf/deepseek-ai/deepseek-v4.1-flash-1214` on 2026-12-14 and announced that from 2026-12-28 requests to `1017` are served by `1214` ([changelog](https://developers.cloudflare.com/changelog/post/2026-12-14-deepseek-v4.1-flash-1214-workers-ai/)). The model catalog lists 2026-12-28 as the planned deprecation date of `1017`.
 
 Calls would not fail. The model behind the pinned name would change without an eval, and the envelope would store a version that did not answer. REQ-AGENT-014 excludes both: a version change goes through the evals (AC2), and a retired model is replaced before its date (AC4).
 
@@ -28,7 +28,7 @@ Calls would not fail. The model behind the pinned name would change without an e
 
 Option 1.
 
-- The five steps use `@cf/deepseek-ai/deepseek-v4.1-flash-1214` with the same prompts, reasoning, and output mode. The benchmark candidates change with them.
+- Extraction, Research Analyst, Relevance, and Market Analysis use `@cf/deepseek-ai/deepseek-v4.1-flash-1214` with the same prompts, reasoning, and output mode. The benchmark candidates change with them. The fifth step, the Startup Generator, moves to Gemma in the same pull request ([ADR 0192](0192-wp5-round-selects-the-startup-generator-model.md)).
 - Price table `2026-12-22` adds `1214` at the prices of `1017` and keeps every other row, so old records keep their cost basis.
 - The eval job of the pull request (ADR 0143) runs every step. A step below its threshold minus its tolerance blocks the merge. That step then needs its own decision before 2026-12-28.
 

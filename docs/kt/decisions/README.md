@@ -189,17 +189,18 @@ One decision per file, numbered in order: `NNNN-short-title.md`. A decision is n
 | [0178](0178-legal-texts-need-no-approval-for-a-non-commercial-platform.md) | The legal texts need no owner approval or legal review, because the platform is non-commercial | Accepted |
 | [0179](0179-market-and-competition-benchmark-step.md) | Market Analysis and Competition get a benchmark step on their recorded searches | Proposed |
 | [0180](0180-processing-report-reads-one-run-by-index.md) | The daily processing report reads one run by index | Proposed |
-| [0181](0181-phase-1-measure-reads-covering-indexes.md) | The phase 1 measure reads covering indexes and pages abstract length | Proposed |
+| [0181](0181-phase-1-measure-reads-covering-indexes.md) | The phase 1 measure reads covering indexes | Proposed |
 | [0182](0182-staging-product-site.md) | Staging serves the dashboard and the API at staging.wispel.cc | Proposed |
-| [0183](0183-wp4-round-selects-the-market-analysis-model.md) | The WP4 round selects the Market Analysis model; Competition stays open | Accepted |
-| [0184](0184-wp4-round-two-on-the-second-prompts.md) | WP4 round two on the second prompts; Competition is one entry short | Accepted |
+| [0183](0183-wp4-round-selects-the-market-analysis-model.md) | The WP4 round selects the Market Analysis model | Accepted |
+| [0184](0184-wp4-round-two-on-the-second-prompts.md) | WP4 round two on the second prompts | Accepted |
 | [0185](0185-wp4-competition-selects-gemma-on-competition-four.md) | Competition selects Gemma on competition@4 | Accepted |
 | [0186](0186-remaining-admin-surfaces-and-availability-probe.md) | Remaining admin surfaces, product bindings, and the availability probe | Proposed |
 | [0187](0187-manual-benchmark-round-in-evals.md) | A manual benchmark round in the evals environment | Proposed |
 | [0188](0188-weekly-eval-run-and-recorded-golden-set-review.md) | Weekly eval run and recorded golden-set review | Accepted |
-| [0189](0189-deepseek-flash-1214-replaces-1017.md) | DeepSeek V4.1 Flash 1214 replaces 1017 before Workers AI aliases it | Proposed |
+| [0189](0189-deepseek-flash-1214-replaces-1017.md) | DeepSeek V4.1 Flash 1214 replaces 1017 | Proposed |
 | [0190](0190-tests-replace-named-reviews-where-possible.md) | Tests replace named reviews where possible | Accepted |
 | [0191](0191-owner-confirmations-of-2026-12-22.md) | The owner's confirmations of 2026-12-22 | Accepted |
+| [0192](0192-wp5-round-selects-the-startup-generator-model.md) | The WP5 round selects Gemma for the Startup Generator | Proposed |
 
 ## When an ADR is needed
 

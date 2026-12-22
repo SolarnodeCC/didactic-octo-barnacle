@@ -249,7 +249,7 @@ describe("REQ-AGENT-007: the candidate pipeline with real agent steps", () => {
       ["MarketAnalysis", "@cf/deepseek-ai/deepseek-v4.1-flash-1214", "market-analysis@2"],
       ["Competition", "@cf/google/gemma-4-26b-a4b-it", "competition@4"],
       ["Relevance", "@cf/deepseek-ai/deepseek-v4.1-flash-1214", "relevance@5"],
-      ["StartupGenerator", "@cf/deepseek-ai/deepseek-v4.1-flash-1214", "startup-generator@1"],
+      ["StartupGenerator", "@cf/google/gemma-4-26b-a4b-it", "startup-generator@1"],
     ];
     for (const [agent, model, version] of expected) {
       expect(envelope(h, agent)).toMatchObject({
@@ -489,7 +489,7 @@ describe("REQ-AGENT-005: the Startup Generator step (ADR 0138)", () => {
     await handleCandidateRun(h.Deps, candidateRunEnvelope(CANDIDATE));
 
     const calls = ai.callsOf("startup_generator");
-    expect(calls.map((call) => call.Model)).toEqual(["@cf/deepseek-ai/deepseek-v4.1-flash-1214"]);
+    expect(calls.map((call) => call.Model)).toEqual(["@cf/google/gemma-4-26b-a4b-it"]);
     const messages = z.array(z.object({ content: z.string() })).parse(calls[0]?.Inputs.messages);
     const user = messages[1]?.content ?? "";
     expect(user).toContain("Problem Discovery: problem:");

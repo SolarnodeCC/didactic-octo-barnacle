@@ -133,9 +133,10 @@ describe("REQ-NFR-005: processing configuration", () => {
           OutputMode: "json-schema",
         },
         startup_generator: {
-          Model: "@cf/deepseek-ai/deepseek-v4.1-flash-1214",
+          Model: "@cf/google/gemma-4-26b-a4b-it",
           PromptVersion: "startup-generator@1",
           OutputMode: "json-schema",
+          Reasoning: { Thinking: false },
         },
       },
     });
