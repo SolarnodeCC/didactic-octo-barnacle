@@ -87,10 +87,10 @@ AUTHENTICATED_ROUTES = {
     # request and refuses all requests while unconfigured (REQ-REV-005).
     "apps/review/wrangler.toml": "ADR 0116",
     # The dashboard is the staging site. Cloudflare Access allows only the owner, the Worker
-    # verifies the Access token, pages without a session redirect to sign-in, and `/api/` and
-    # `/auth/` are forwarded to the API Worker, which refuses a request without a session
-    # (REQ-NFR-007, ADR 0182, ADR 0193). The API Worker itself has no public route.
-    "apps/dashboard/wrangler.toml": "ADR 0193",
+    # verifies the Access token on every request, and `/api/` and `/auth/` are forwarded to the
+    # API Worker, which verifies it again to start a session and refuses a request without one
+    # (REQ-NFR-007, ADR 0182, ADR 0193, ADR 0194). The API Worker itself has no public route.
+    "apps/dashboard/wrangler.toml": "ADR 0194",
     "apps/api/wrangler.toml": "ADR 0182",
 }
 

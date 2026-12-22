@@ -42,6 +42,7 @@ Hidden and incomplete opportunities are excluded from list, search, home, trends
 | Method | Path | Roles | Purpose | Requirement |
 |---|---|---|---|---|
 | GET | `/auth/csrf` | public | Issues a CSRF token for the session or anonymous cookie | REQ-NFR-014 |
+| GET | `/auth/access` | public | Starts a session for the address Cloudflare Access verified; staging only, 404 elsewhere (ADR 0194) | REQ-NFR-007 |
 | POST | `/auth/sign-in` | public | Body: `{ email }`; always same success response | REQ-ACC-004 |
 | POST | `/auth/sign-in/resend` | public | Resend after 60 seconds; not built: the dashboard calls `/auth/sign-in` again (ADR 0154) | REQ-ACC-004 |
 | GET | `/auth/link/continue` | public | Shows Continue; does not consume the token | REQ-ACC-004 |

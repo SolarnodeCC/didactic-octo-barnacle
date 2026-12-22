@@ -1,4 +1,4 @@
-import { type AccessEnv, refuseWithoutAccess } from "./access-gate";
+import { type AccessEnv, accessGate } from "./access-gate";
 import { type ApiPort, forwardToApi } from "./lib/api";
 import {
   BRIEF_CONTENT_SECURITY_POLICY,
@@ -7,7 +7,13 @@ import {
   contentSecurityPolicy,
   newNonce,
 } from "./lib/csp";
-import { NEXT_PATH_COOKIE, PATH_HEADER, safeNextPath } from "./lib/next-path";
+import {
+  NEXT_PATH_COOKIE,
+  NEXT_PATH_MAX_AGE_SECONDS,
+  PATH_HEADER,
+  SIGNED_OUT_PARAM,
+  safeNextPath,
+} from "./lib/next-path";
 
 /** What the edge of the dashboard Worker needs: the API binding and the staging Access gate. */
 export type EdgeEnv = { API: ApiPort } & AccessEnv;
@@ -21,6 +27,8 @@ export type RenderPage = (request: Request) => Promise<Response>;
  *   site and share the session cookie (ADR 0016);
  * - every page gets a fresh script nonce in its Content Security Policy and the other security
  *   headers (REQ-NFR-013 AC3);
+ * - on staging every request needs a Cloudflare Access token, and `/sign-in` signs in with it
+ *   (ADR 0194);
  * - `/` returns to the page that was requested before sign-in (REQ-DASH-014 AC2).
  */
 /**
@@ -37,13 +45,15 @@ export async function handle(
   env: EdgeEnv,
   render: RenderPage,
 ): Promise<Response> {
-  const denied = await refuseWithoutAccess(request, env);
-  if (denied !== null) {
-    return denied;
-  }
+  const access = await accessGate(request, env);
+  if (access instanceof Response) return access;
 
   const url = new URL(request.url);
   const path = url.pathname;
+  // A service token (the availability probe) has no address and gets the page itself.
+  if (path === "/sign-in" && request.method === "GET" && (access?.Email ?? null) !== null) {
+    return accessSignInRedirect(url);
+  }
   if (
     path === "/api" ||
     path.startsWith("/api/") ||
@@ -79,6 +89,29 @@ export async function handle(
   );
   if (hasNextCookie) response.headers.append("Set-Cookie", CLEAR_NEXT_PATH);
   return response;
+}
+
+/**
+ * Where Access is the sign-in, the sign-in page has nothing to ask (ADR 0194): it goes to the
+ * API, which starts a session, and the requested page waits in the cookie as it does for an
+ * emailed link. After "Sign out" it ends the Access session instead, or the next page would
+ * sign the user in again.
+ */
+function accessSignInRedirect(url: URL): Response {
+  const headers = new Headers({ "Cache-Control": "no-store" });
+  if (url.searchParams.has(SIGNED_OUT_PARAM)) {
+    headers.set("Location", new URL("/cdn-cgi/access/logout", url).href);
+  } else {
+    headers.set("Location", new URL("/auth/access", url).href);
+    const next = safeNextPath(url.searchParams.get("next"));
+    if (next !== null) {
+      headers.set(
+        "Set-Cookie",
+        `${NEXT_PATH_COOKIE}=${encodeURIComponent(next)}; Path=/; Max-Age=${NEXT_PATH_MAX_AGE_SECONDS}; Secure; SameSite=Lax`,
+      );
+    }
+  }
+  return secured(new Response(null, { status: 303, headers }), contentSecurityPolicy(newNonce()));
 }
 
 /** A `__Host-` cookie is only replaced by one with the same attributes. */

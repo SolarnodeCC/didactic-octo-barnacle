@@ -46,6 +46,10 @@
       "command": "python3 scripts/check-golden-sets.py",
       "purpose": "golden sets of every agent (REQ-TEST-005, REQ-TEST-006)"
     },
+    "packages/access/": {
+      "command": "pnpm --filter @roi/access run test:unit",
+      "purpose": "the Cloudflare Access token check of the staging site"
+    },
     "packages/models/": {
       "command": "pnpm --filter @roi/models run test:unit",
       "purpose": "shared schemas and the model-call helper"

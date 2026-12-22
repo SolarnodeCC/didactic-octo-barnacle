@@ -1,7 +1,8 @@
 /**
- * Verification of the Cloudflare Access token on every staging request that reaches the Worker (REQ-NFR-007, ADR 0193).
+ * Verification of the Cloudflare Access token on staging (REQ-NFR-007, ADR 0193, ADR 0194).
  * Access already blocks other users at the edge; this check keeps the site closed when the
- * Access application is missing or misconfigured. Product sessions stay behind this gate.
+ * Access application is missing or misconfigured. The dashboard runs it on every request, and
+ * the API runs it again before it starts a session.
  */
 
 import { z } from "zod";
@@ -22,7 +23,11 @@ export type AccessConfig = {
   Now: () => number;
 };
 
-export type AccessIdentity = { Subject: string };
+export type AccessIdentity = {
+  Subject: string;
+  /** The address Access verified, in lower case; null for a service token. */
+  Email: string | null;
+};
 
 /**
  * The key set Access publishes. It comes from the network, so it is parsed with a schema
@@ -47,7 +52,7 @@ export function normaliseTeamDomain(value: string | undefined): string | null {
     .trim()
     .toLowerCase()
     .replace(/^https:\/\//u, "")
-    .replace(/\/+$/u, "");
+    .replace(/\/$/u, "");
   return TEAM_DOMAIN.test(host) ? host : null;
 }
 
@@ -89,6 +94,13 @@ export function accessSubject(payload: Record<string, unknown>): string | null {
   return null;
 }
 
+/** The address of a user token. A service token has no `sub`, so it never gets an address. */
+function accessEmail(payload: Record<string, unknown>): string | null {
+  if (typeof payload.sub !== "string" || payload.sub === "") return null;
+  const email = typeof payload.email === "string" ? payload.email.trim().toLowerCase() : "";
+  return email === "" ? null : email;
+}
+
 /** Verifies Access tokens and keeps the team's public keys between requests of one isolate. */
 export class AccessVerifier {
   private cache: KeyCache | null = null;
@@ -126,7 +138,7 @@ export class AccessVerifier {
     const signed = new TextEncoder().encode(`${headerPart}.${payloadPart}`);
     const valid = await crypto.subtle.verify("RSASSA-PKCS1-v1_5", key, signature, signed);
     const subject = accessSubject(payload);
-    return valid && subject !== null ? { Subject: subject } : null;
+    return valid && subject !== null ? { Subject: subject, Email: accessEmail(payload) } : null;
   }
 
   private claimsValid(payload: Record<string, unknown>): boolean {

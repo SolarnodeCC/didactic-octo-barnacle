@@ -107,3 +107,23 @@ describe("REQ-API-006: search wiring of the Worker (ADR 0157)", () => {
     ).not.toBeNull();
   });
 });
+
+describe("REQ-NFR-007 AC5: Access wiring of the Worker (ADR 0194)", () => {
+  it("REQ-NFR-007: Access is the sign-in only in staging, and refuses everyone while unconfigured", async () => {
+    const env: Env = {
+      DB: db,
+      ENVIRONMENT: "local",
+      AUTH_LIMITER: {
+        getByName: () => ({ hit: () => Promise.resolve(true), over: () => Promise.resolve(false) }),
+      },
+    };
+    const ctx = { waitUntil: () => undefined };
+    const request = new Request("https://staging.test/auth/access");
+    for (const name of ["local", "preview", "e2e"]) {
+      expect(authDeps({ ...env, ENVIRONMENT: name }, ctx, request).Access).toBeNull();
+    }
+    const staging = authDeps({ ...env, ENVIRONMENT: "staging" }, ctx, request).Access;
+    expect(staging).toBeTypeOf("function");
+    await expect(staging?.("any.token.value")).resolves.toBeNull();
+  });
+});

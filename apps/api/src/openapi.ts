@@ -100,6 +100,10 @@ export const ROUTE_DOCS: Readonly<Record<string, RouteDoc>> = {
     Summary: "Issue a CSRF token and its cookie",
     Response: ok(TokenResponseSchema),
   },
+  "GET /auth/access": {
+    Summary: "Start a session for the address Cloudflare Access verified; 404 where Access is off",
+    Response: { Status: 303, Description: "Signed in; a redirect to the page to open next" },
+  },
   "POST /auth/sign-in": {
     Summary: "Ask for a one-time sign-in link; the answer never says whether an account exists",
     Request: json(SignInRequestSchema),

@@ -22,6 +22,7 @@
     "openapi": "node ./dist/openapi-cli.js"
   },
   "dependencies": {
+    "@roi/access": "workspace:*",
     "@roi/models": "workspace:*",
     "@roi/vector-store": "workspace:*",
     "zod": "^4.1.12"

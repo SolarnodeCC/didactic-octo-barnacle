@@ -70,6 +70,7 @@ const NO_USER_RECORDS = [
 ];
 /** These find the organization from the token or the session itself. */
 const STARTS_OR_ENDS_A_SESSION = [
+  "GET /auth/access",
   "POST /auth/sign-in",
   "POST /auth/link/continue",
   "POST /auth/account",

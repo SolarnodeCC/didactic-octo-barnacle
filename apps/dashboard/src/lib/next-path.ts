@@ -9,6 +9,9 @@ import { hasSpaceOrControl } from "./safe";
 export const NEXT_PATH_COOKIE = "__Host-roi_next";
 export const NEXT_PATH_MAX_AGE_SECONDS = 60 * 60;
 
+/** The query parameter of the sign-in page after "Sign out" (src/edge.ts ends the Access session). */
+export const SIGNED_OUT_PARAM = "signed-out";
+
 /** The request header that carries the requested page from the Worker edge (src/edge.ts) to the pages. */
 export const PATH_HEADER = "x-roi-path";
 

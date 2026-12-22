@@ -51,3 +51,4 @@ Proposed for the owner, who accepts it by merging the pull request:
 - **A known weakness.** Gemma picks a type outside the labels on five entries in every run. A rule in the prompt that separates `saas`, `enterprise-software`, and `ai-solution` could help both candidates; it would be a new prompt version with its own eval.
 - **The adversarial round of WP6** runs on configured models, so it should start after this decision.
 - The round cost EUR 0.68 with its smoke run.
+- The eval job of the pull request passed on 2026-12-22 with 84.8 % in each of three runs ([run](https://github.com/SolarnodeCC/didactic-octo-barnacle/actions/runs/51139378115)).

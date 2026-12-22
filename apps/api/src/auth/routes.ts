@@ -12,6 +12,7 @@ import {
   type UserRole,
   type UserView,
 } from "@roi/models";
+import { accessSignIn } from "./access-sign-in.js";
 import { deleteMe, listSessions, revokeOtherSessions, updateMe } from "./account.js";
 import { adminCandidate } from "./admin-candidates.js";
 import { adminPipeline } from "./admin-pipeline.js";
@@ -40,6 +41,7 @@ import {
   readBody,
   type Body,
 } from "./http.js";
+import { insertInvitation } from "./invitations.js";
 import { AUTH_LIMITS } from "./limits.js";
 import { invitationMail, signInMail, type MailMessage } from "./mail.js";
 import { handleResendWebhook } from "./resend-webhook.js";
@@ -67,6 +69,7 @@ export type Access = "public" | "provider" | "invited" | "user" | "admin";
 /** The routes of this module and who may call them: the fixture of the role matrix. */
 export const AUTH_ROUTES: readonly { Method: string; Path: string; Access: Access }[] = [
   { Method: "GET", Path: "/auth/csrf", Access: "public" },
+  { Method: "GET", Path: "/auth/access", Access: "public" },
   { Method: "POST", Path: "/auth/sign-in", Access: "public" },
   { Method: "GET", Path: "/auth/link/continue", Access: "public" },
   { Method: "POST", Path: "/auth/link/continue", Access: "public" },
@@ -278,32 +281,6 @@ async function bootstrapAdmin(email: string, scope: OrgScope, deps: AuthDeps): P
   );
 }
 
-async function insertInvitation(
-  scope: OrgScope,
-  deps: AuthDeps,
-  email: string,
-  role: UserRole,
-  invitedBy: string | null,
-): Promise<{ Id: string; Token: string }> {
-  const id = deps.NewId();
-  const token = newToken();
-  const now = deps.Now();
-  await scope.run(
-    `INSERT INTO invitation (organization_id, id, email, role, invited_by, token_hash, expires_at,
-       status, created_at, updated_at)
-     VALUES (:org, ?, ?, ?, ?, ?, ?, 'pending', ?, ?)`,
-    id,
-    email,
-    role,
-    invitedBy,
-    await hashToken(token),
-    iso(now + deps.Config.InvitationTtlMs),
-    iso(now),
-    iso(now),
-  );
-  return { Id: id, Token: token };
-}
-
 // ---------------------------------------------------------------------------------------------
 // Links
 
@@ -509,6 +486,8 @@ async function createAccount(
 // Admin
 
 const INVITATION_ACTION = /^\/admin\/invitations\/([A-Za-z0-9_-]{1,100})\/(resend|revoke)$/u;
+const NO_INVITATIONS =
+  "This environment signs in with Cloudflare Access, so it sends no invitations.";
 const USER_PATH = /^\/admin\/users\/([A-Za-z0-9_-]{1,100})$/u;
 
 async function admin(
@@ -521,6 +500,8 @@ async function admin(
   const scope = new OrgScope(deps.Db, admin.OrganizationId);
   const now = deps.Now();
   const method = request.method;
+
+  const accessOnly = (deps.Access ?? null) !== null;
 
   const opportunityAction = await adminOpportunity(method, path, body, admin, deps);
   if (opportunityAction !== null) return opportunityAction;
@@ -544,6 +525,7 @@ async function admin(
   }
 
   if (path === "/admin/invitations" && method === "POST" && body !== null) {
+    if (accessOnly) return fail("conflict", NO_INVITATIONS);
     const parsed = parse(CreateInvitationRequestSchema, body.Fields);
     if (parsed instanceof Response) return parsed;
     const domain = parsed.Email.slice(parsed.Email.lastIndexOf("@") + 1);
@@ -591,6 +573,7 @@ async function admin(
 
   const action = INVITATION_ACTION.exec(path);
   if (action !== null && method === "POST") {
+    if (accessOnly && action[2] === "resend") return fail("conflict", NO_INVITATIONS);
     const id = action[1] ?? "";
     const row = await scope.first<InvitationRow>(
       `SELECT id, email, role, status, delivery_state, expires_at, created_at FROM invitation WHERE organization_id = :org AND id = ?`,
@@ -761,6 +744,9 @@ async function unlisted(
     : fail("not_found", "no such route");
 }
 
+/** The routes of emailed links, which are closed where Access is the sign-in (ADR 0194). */
+const LINK_ROUTES: ReadonlySet<string> = new Set(["/auth/sign-in", "/auth/link/continue"]);
+
 export async function handleAuth(request: Request, deps: AuthDeps): Promise<Response> {
   const path = new URL(request.url).pathname.replace(/\/+$/u, "");
   const method = request.method;
@@ -776,6 +762,15 @@ export async function handleAuth(request: Request, deps: AuthDeps): Promise<Resp
     const token =
       existing !== null && /^[A-Za-z0-9_-]{43}$/u.test(existing) ? existing : newToken();
     return json({ Token: token }, 200, [csrfCookie(token, CSRF_MAX_AGE_SECONDS)]);
+  }
+  const access = deps.Access ?? null;
+  if (path === "/auth/access") {
+    return access === null
+      ? fail("not_found", "sign-in with Access is off in this environment")
+      : accessSignIn(request, access, deps);
+  }
+  if (access !== null && LINK_ROUTES.has(path)) {
+    return fail("not_found", "sign-in links are off in this environment");
   }
   if (path === "/auth/link/continue" && method === "GET") {
     return continueGet(request);

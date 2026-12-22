@@ -37,3 +37,14 @@ Option 1.
 - Until the pull request merges, staging runs on `1017`. From 2026-12-28 it runs on `1214` under the old name.
 - Eval results recorded before this change were measured on `1017` and are not evidence for `1214`.
 - The rate limit of 20 requests per minute is the same for both releases, so the pacing of extraction does not change.
+
+## Results of the eval job
+
+The eval job of the pull request ran on 2026-12-22 ([run](https://github.com/SolarnodeCC/didactic-octo-barnacle/actions/runs/51139378115), commit `e790192`). Every run of every step met its threshold minus its tolerance. The eight steps cost EUR 1.11 together.
+
+| Step on `1214` | Pass rate per run |
+|---|---|
+| Extraction | 92.3 / 87.2 / 84.6 % |
+| Research Analyst | 78.8 / 81.8 / 72.7 % |
+| Relevance | 81.8 / 81.8 / 81.8 % |
+| Market Analysis | 78.8 / 84.8 / 84.8 % |

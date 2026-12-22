@@ -34,7 +34,7 @@ describe("REQ-NFR-022: dashboard Worker configuration (ADR 0012, ADR 0159)", () 
     expect(wrangler).toMatch(/^name = "roi-dashboard-staging"$/m);
   });
 
-  it("REQ-NFR-007: staging starts with empty Access settings until Product deploy fills them (ADR 0193)", () => {
+  it("REQ-NFR-007: staging starts with empty Access settings until Product deploy fills them (ADR 0194)", () => {
     expect(wrangler).toMatch(
       /^vars = \{ ENVIRONMENT = "staging", ACCESS_TEAM_DOMAIN = "", ACCESS_AUD = "" \}$/m,
     );
