@@ -105,6 +105,23 @@ describe("REQ-TEST-004: the evals a pull request needs (ADR 0143)", () => {
     expect(stepsForPath("agents/extraction/src/eval.test.ts")).toEqual([]);
   });
 
+  it("REQ-TEST-004: AC1 a change of a candidate agent runs that agent's evals", () => {
+    expect(affectedEvalSteps(["apps/pipeline/src/candidate/agents/startup.ts"])).toEqual([
+      "startup-generator",
+    ]);
+    expect(affectedEvalSteps(["apps/pipeline/src/candidate/agents/market.ts"])).toEqual([
+      "market-analysis",
+      "competition",
+      "startup-generator",
+    ]);
+    expect(affectedEvalSteps(["apps/pipeline/src/candidate/agents/analysis.ts"])).toEqual([
+      "research-analyst",
+      "problem-discovery",
+      "relevance",
+      "startup-generator",
+    ]);
+  });
+
   it("REQ-TEST-004: AC1 each step runs on its configured model, Market Analysis and Competition included (ADR 0179)", () => {
     const plan = planEvals(
       ["packages/prompts/src/triage.ts", "packages/prompts/src/competition.ts"],

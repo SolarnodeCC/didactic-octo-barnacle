@@ -48,6 +48,9 @@ export function signInMail(to: string, link: string): MailMessage {
   );
 }
 
+/** One Resend request may not hang the Worker (REQ-NFR-021 AC4). */
+export const MAIL_TIMEOUT_MS = 15_000;
+
 /** Sends through the Resend API (ADR 0011). The key is a secret and never logged. */
 export function resendMailer(options: {
   ApiKey: string;
@@ -56,11 +59,14 @@ export function resendMailer(options: {
 }): Mailer {
   return {
     async send(mail) {
+      // One key for this send: a retry after a timeout cannot deliver the email twice.
+      const idempotencyKey = crypto.randomUUID();
       const response = await options.Fetch("https://api.resend.com/emails", {
         method: "POST",
         headers: {
           Authorization: `Bearer ${options.ApiKey}`,
           "Content-Type": "application/json",
+          "Idempotency-Key": idempotencyKey,
         },
         body: JSON.stringify({
           from: options.From,
@@ -69,6 +75,7 @@ export function resendMailer(options: {
           text: mail.Text,
           html: mail.Html,
         }),
+        signal: AbortSignal.timeout(MAIL_TIMEOUT_MS),
       });
       if (!response.ok) {
         throw new Error(`Resend refused the email with HTTP ${response.status}`);

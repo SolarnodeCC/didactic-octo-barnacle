@@ -400,6 +400,20 @@ export {
   type UserView,
 } from "./auth.js";
 export {
+  AdminRunResponseSchema,
+  DsarResponseSchema,
+  EraseAuthorRequestSchema,
+  EraseAuthorResponseSchema,
+  ReplayQueueRequestSchema,
+  ReplayQueueResponseSchema,
+  type AdminRunResponse,
+  type DsarResponse,
+  type EraseAuthorRequest,
+  type EraseAuthorResponse,
+  type ReplayQueueRequest,
+  type ReplayQueueResponse,
+} from "./admin.js";
+export {
   ApiErrorSchema,
   CalibrationExportLineSchema,
   CreateDecisionRequestSchema,

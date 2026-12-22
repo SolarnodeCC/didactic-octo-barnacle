@@ -28,12 +28,16 @@ require_mail_and_bootstrap() {
     printf 'Set STAGING_BOOTSTRAP_ADMIN_EMAIL to the address that may claim the first admin account\n' >&2
     exit 1
   fi
+  if [ "${#ERASURE_HASH_KEY}" -lt 32 ]; then
+    printf 'Set ERASURE_HASH_KEY in the secrets of the environment staging\n' >&2
+    exit 1
+  fi
 }
 
 write_api_secrets() {
   local secrets_file="$1"
   umask 077
-  node -e 'const out = {}; for (const key of ["RESEND_API_KEY", "RESEND_WEBHOOK_SECRET"]) { if (process.env[key]) out[key] = process.env[key]; } process.stdout.write(JSON.stringify(out));' > "$secrets_file"
+  node -e 'const out = {}; for (const key of ["RESEND_API_KEY", "RESEND_WEBHOOK_SECRET", "ERASURE_HASH_KEY"]) { if (process.env[key]) out[key] = process.env[key]; } process.stdout.write(JSON.stringify(out));' > "$secrets_file"
 }
 
 deploy() {

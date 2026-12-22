@@ -7,6 +7,7 @@ import { admitDay } from "../triage/admission.js";
 import { backfillPrimaryTopics } from "../trends/primary-topic.js";
 import { continueRescoreJob } from "../candidate/rescore-job.js";
 import { continueRetention } from "../privacy/retention.js";
+import { probeAvailability } from "../recovery/availability.js";
 import { startRetractionCheck } from "../retraction/check.js";
 import { sweepRetractions } from "../retraction/sweep.js";
 import { queueAdmittedExtractions } from "../extraction/queue-extractions.js";
@@ -59,6 +60,16 @@ export async function runScheduled(
       deps.Log?.("cron.step_failed", {
         cron: RECOVERY_CRON,
         step: "retention",
+        error: error instanceof Error ? error.message : "unknown error",
+      });
+    }
+    // Dashboard and API availability, and the 99.5 % alert (REQ-NFR-017 AC3, ADR 0186).
+    try {
+      await probeAvailability(deps);
+    } catch (error) {
+      deps.Log?.("cron.step_failed", {
+        cron: RECOVERY_CRON,
+        step: "availability",
         error: error instanceof Error ? error.message : "unknown error",
       });
     }

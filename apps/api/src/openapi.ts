@@ -1,7 +1,11 @@
 import {
   ActivateScoreModelRequestSchema,
+  AdminRunResponseSchema,
   ApiErrorSchema,
   AuditResponseSchema,
+  DsarResponseSchema,
+  EraseAuthorRequestSchema,
+  EraseAuthorResponseSchema,
   CalibrationExportLineSchema,
   CreateAccountRequestSchema,
   CreateDecisionRequestSchema,
@@ -24,6 +28,8 @@ import {
   PipelineHealthSchema,
   RerunCandidateRequestSchema,
   RerunCandidateResponseSchema,
+  ReplayQueueRequestSchema,
+  ReplayQueueResponseSchema,
   RescoreRequestSchema,
   RescoreStartedResponseSchema,
   ScoreModelsResponseSchema,
@@ -205,6 +211,24 @@ export const ROUTE_DOCS: Readonly<Record<string, RouteDoc>> = {
     Summary: "Start a rescore job under a score model version",
     Request: json(RescoreRequestSchema),
     Response: accepted(RescoreStartedResponseSchema),
+  },
+  "POST /admin/queue/replay": {
+    Summary: "Replay a dead-lettered queue message",
+    Request: json(ReplayQueueRequestSchema),
+    Response: ok(ReplayQueueResponseSchema),
+  },
+  "GET /admin/dsar/:userId": {
+    Summary: "The personal data of one user",
+    Response: ok(DsarResponseSchema),
+  },
+  "POST /admin/authors/:id/erase": {
+    Summary: "Erase an author's personal data",
+    Request: json(EraseAuthorRequestSchema),
+    Response: ok(EraseAuthorResponseSchema),
+  },
+  "GET /admin/runs/:id": {
+    Summary: "One run and its stored report",
+    Response: ok(AdminRunResponseSchema),
   },
   "GET /api/v1/opportunities": {
     Summary: "Ranked opportunities with filters and a cursor",

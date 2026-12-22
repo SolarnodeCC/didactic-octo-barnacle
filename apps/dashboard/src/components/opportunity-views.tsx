@@ -125,7 +125,7 @@ export function OpportunityDetailView({
             <>
               {" · "}
               <a
-                href={`/api/v1/opportunities/${encodeURIComponent(detail.Id)}/brief`}
+                href={`/opportunities/${encodeURIComponent(detail.Id)}/brief`}
                 className="text-accent underline underline-offset-2"
               >
                 Open the print-ready brief

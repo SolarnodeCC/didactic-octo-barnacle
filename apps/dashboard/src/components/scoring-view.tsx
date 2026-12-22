@@ -37,14 +37,15 @@ export function ScoringView({
             Try again in a moment.
           </ErrorState>
         ) : (
-          <ModelSections data={result.Models} />
+          <ScoringSections data={result.Models} />
         )}
       </Page>
     </SignedInShell>
   );
 }
 
-function ModelSections({ data }: { data: ScoreModelsResponse }) {
+/** The model list and rescore jobs, without the page shell, so operations can embed them. */
+export function ScoringSections({ data }: { data: ScoreModelsResponse }) {
   const running = data.Jobs.some((job) => job.Status === "running");
   return (
     <>

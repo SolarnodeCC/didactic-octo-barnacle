@@ -65,12 +65,15 @@ async function world() {
     "/admin/users/": analystId,
     "/admin/opportunities/": "o_m",
     "/admin/candidates/": "cand_o_m",
+    "/admin/authors/": "aut_none",
+    "/admin/dsar/": analystId,
+    "/admin/runs/": "run_none",
   };
   const pathOf = (pattern: string) =>
-    pattern.replace(
-      ":id",
-      Object.entries(ids).find(([prefix]) => pattern.startsWith(prefix))?.[1] ?? "x",
-    );
+    pattern.replace(/:([A-Za-z]+)/gu, () => {
+      const prefix = Object.keys(ids).find((key) => pattern.startsWith(key));
+      return prefix === undefined ? "x" : (ids[prefix] ?? "x");
+    });
   const clients = { anonymous: b.client(), invited, viewer, analyst, admin };
   return { clients, pathOf };
 }

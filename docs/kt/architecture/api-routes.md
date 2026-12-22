@@ -2,7 +2,7 @@
 title: API route catalog
 owner: "@SolarnodeCC"
 status: approved
-last_reviewed: 2026-12-15
+last_reviewed: 2026-12-22
 related: [REQ-API-001, REQ-API-002, REQ-API-003, REQ-API-004, REQ-API-005, REQ-API-006, REQ-DASH-004, REQ-NFR-012, REQ-NFR-014, REQ-ADM-004]
 ---
 
@@ -77,6 +77,7 @@ Hidden and incomplete opportunities are excluded from list, search, home, trends
 | POST | `/admin/queue/replay` | admin | Body: `{ messageId }` replays a dead-lettered message | REQ-DATA-011 |
 | GET | `/admin/dsar/:userId` | admin | JSON export of one user's personal data | REQ-NFR-016 |
 | POST | `/admin/authors/:id/erase` | admin | Body: `{ reason }` removes author personal data | REQ-NFR-016 |
+| GET | `/admin/runs/:id` | admin | One run and its stored report, the path an alert names | REQ-NFR-019 |
 
 ## Error codes
 

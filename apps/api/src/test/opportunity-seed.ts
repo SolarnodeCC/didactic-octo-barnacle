@@ -18,6 +18,8 @@ export type SeedOptions = {
   Industries?: string[];
   StartupName?: string;
   Status?: "complete" | "incomplete" | "hidden";
+  Doi?: string | null;
+  ArxivId?: string | null;
   /** Category values that differ from the defaults. */
   Categories?: Partial<typeof CATEGORIES>;
 };
@@ -43,10 +45,12 @@ export function seedOpportunity(raw: Database.Database, options: SeedOptions): v
   const status = options.Status ?? "complete";
   const run = (sql: string, ...values: unknown[]) => raw.prepare(sql).run(...values);
   run(
-    `INSERT INTO publication (id, title, doi, published_at, abstract, completeness, created_at, updated_at)
-     VALUES (?, ?, NULL, ?, 'An abstract.', 'complete', ?, ?)`,
+    `INSERT INTO publication (id, title, doi, arxiv_id, published_at, abstract, completeness, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, 'An abstract.', 'complete', ?, ?)`,
     `pub_${id}`,
     `Publication of ${id}`,
+    options.Doi === undefined ? null : options.Doi,
+    options.ArxivId === undefined ? null : options.ArxivId,
     options.PublishedAt === undefined ? "2026-09-15" : options.PublishedAt,
     NOW,
     NOW,

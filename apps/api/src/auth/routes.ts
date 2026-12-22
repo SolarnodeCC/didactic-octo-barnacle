@@ -18,6 +18,7 @@ import { adminPipeline } from "./admin-pipeline.js";
 import { adminScoring } from "./admin-scoring.js";
 import { adminUsage } from "./admin-usage.js";
 import { adminOpportunity } from "./admin-opportunities.js";
+import { adminOps } from "./admin-ops.js";
 import { type AuthConfig } from "./config.js";
 import { CSRF_COOKIE, csrfCookie, readCookie } from "./cookies.js";
 import { type AuthDeps } from "./deps.js";
@@ -92,6 +93,10 @@ export const AUTH_ROUTES: readonly { Method: string; Path: string; Access: Acces
   { Method: "GET", Path: "/admin/score-models", Access: "admin" },
   { Method: "PATCH", Path: "/admin/score-models/active", Access: "admin" },
   { Method: "POST", Path: "/admin/opportunities/rescore", Access: "admin" },
+  { Method: "POST", Path: "/admin/queue/replay", Access: "admin" },
+  { Method: "GET", Path: "/admin/dsar/:userId", Access: "admin" },
+  { Method: "POST", Path: "/admin/authors/:id/erase", Access: "admin" },
+  { Method: "GET", Path: "/admin/runs/:id", Access: "admin" },
 ];
 
 type InvitationRow = {
@@ -403,7 +408,7 @@ async function continuePost(request: Request, body: Body, deps: AuthDeps): Promi
   }
 
   const cookie = await startSession(request, deps, owner);
-  const next = owner.UserId !== undefined ? "/" : "/create-account";
+  const next = owner.UserId !== undefined ? "/" : "/welcome";
   if (body.Form) {
     const headers = new Headers({ ...HEADERS, Location: next });
     headers.append("Set-Cookie", cookie);
@@ -527,6 +532,8 @@ async function admin(
   if (healthView !== null) return healthView;
   const scoringAction = await adminScoring(method, path, body, admin, deps);
   if (scoringAction !== null) return scoringAction;
+  const opsAction = await adminOps(method, path, body, admin, deps);
+  if (opsAction !== null) return opsAction;
 
   if (path === "/admin/invitations" && method === "GET") {
     const rows = await scope.all<InvitationRow>(
@@ -728,7 +735,7 @@ export function isAuthPath(path: string): boolean {
 function matchesPath(pattern: string, path: string): boolean {
   return (
     pattern === path ||
-    new RegExp(`^${pattern.replace(/:id/u, "[A-Za-z0-9_-]{1,100}")}$`, "u").test(path)
+    new RegExp(`^${pattern.replace(/:[A-Za-z]+/gu, "[A-Za-z0-9_-]{1,100}")}$`, "u").test(path)
   );
 }
 

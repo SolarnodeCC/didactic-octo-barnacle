@@ -194,6 +194,10 @@ export type PipelineDeps = {
   };
   /** Structured log line; the worker writes JSON, tests can leave it out (REQ-NFR-008 AC1). */
   Log?: (event: string, fields: Record<string, unknown>) => void;
+  /** The dashboard origin the availability probe calls; unset skips the probe (ADR 0186). */
+  SiteOrigin?: string;
+  /** Outbound fetch of the availability probe; unset skips the probe. */
+  Fetch?: (input: string, init?: RequestInit) => Promise<Response>;
 };
 
 /** The queue that carries `document.ingest` messages. */

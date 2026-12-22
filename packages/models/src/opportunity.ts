@@ -178,6 +178,8 @@ export const OpportunityDetailSchema = z
         Id: z.string().min(1),
         Title: z.string().min(1),
         Doi: z.string().nullable(),
+        /** The arXiv identifier when the publication has one (REQ-DASH-001 AC1). */
+        ArxivId: z.string().nullable(),
         PublishedAt: z.string().nullable(),
         /** What extraction read: the abstract only or the full text (REQ-DASH-001 AC4). */
         InputMode: InputModeSchema,

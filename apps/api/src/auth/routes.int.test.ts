@@ -69,7 +69,7 @@ describe("REQ-ACC-001, REQ-ACC-003: invitation-only accounts", () => {
     const token = b.lastToken("vic@example.com");
 
     const vic = b.client();
-    expect((await b.openLink(vic, token)).Body).toEqual({ Next: "/create-account" });
+    expect((await b.openLink(vic, token)).Body).toEqual({ Next: "/welcome" });
     expect(await vic.send("GET", "/auth/me")).toMatchObject({
       Body: { Kind: "invited", Email: "vic@example.com", Role: "viewer" },
     });
@@ -174,7 +174,7 @@ describe("REQ-ACC-004: sign in with a one-time link", () => {
     await b.flush();
     const late = b.client();
     expect((await b.openLink(late, b.lastToken("late@example.com"))).Body).toEqual({
-      Next: "/create-account",
+      Next: "/welcome",
     });
   });
 
@@ -504,9 +504,7 @@ describe("REQ-ACC-007: delivery of account emails", () => {
     const b = bench();
     await b.bootstrapAdmin();
     const mail = b.mails[0];
-    expect(mail?.Text).toMatch(
-      new RegExp(`${SITE}/auth/link/continue\\?token=[A-Za-z0-9_-]{43}`, "u"),
-    );
+    expect(mail?.Text).toMatch(new RegExp(`${SITE}/link/continue\\?token=[A-Za-z0-9_-]{43}`, "u"));
     expect(mail?.Html).not.toMatch(/<img/u);
 
     const silent = bench();

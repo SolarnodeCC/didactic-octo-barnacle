@@ -91,6 +91,8 @@ export type Env = {
   BUDGET_EXPECTED_DAILY_EMBEDDINGS?: string;
   /** The candidate Workflow of the thin slice; bound in local and preview only (ADR 0117). */
   CANDIDATE_WORKFLOW?: CandidateWorkflowBinding;
+  /** The dashboard origin the availability probe calls (ADR 0186). */
+  SITE_ORIGIN?: string;
 };
 
 type WorkersAiBinding = CallModelDeps["Ai"];
@@ -252,6 +254,8 @@ function buildDeps(env: Env): PipelineDeps {
       },
     }),
     Log: log,
+    Fetch: workerFetch,
+    ...(env.SITE_ORIGIN?.trim() ? { SiteOrigin: env.SITE_ORIGIN.trim() } : {}),
     // Text is consumed whenever a message arrives; new messages are sent only where
     // `processing.enabled` is on (REQ-DATA-006).
     Text: {

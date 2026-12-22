@@ -59,6 +59,7 @@ export function exampleDetail(): OpportunityDetailView {
       Id: publication.Id,
       Title: publication.Title,
       Doi: publication.Doi,
+      ArxivId: typeof publication.ArxivId === "string" ? publication.ArxivId : null,
       PublishedAt: publication.PublicationDate,
       InputMode: "full-text",
     },

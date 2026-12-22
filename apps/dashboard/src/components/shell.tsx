@@ -38,7 +38,19 @@ export function SignedInShell({
   children,
 }: {
   me: SignedInUser;
-  current?: "home" | "opportunities" | "matrix" | "trends" | "usage" | "pipeline" | "scoring";
+  current?:
+    | "home"
+    | "opportunities"
+    | "matrix"
+    | "trends"
+    | "usage"
+    | "pipeline"
+    | "scoring"
+    | "operations"
+    | "invitations"
+    | "users"
+    | "audit"
+    | "settings";
   children: ReactNode;
 }) {
   return (
@@ -66,8 +78,17 @@ export function SignedInShell({
                 <NavLink href="/admin/usage" active={current === "usage"}>
                   Usage
                 </NavLink>
-                <NavLink href="/admin/scoring" active={current === "scoring"}>
-                  Scoring
+                <NavLink href="/admin/operations" active={current === "operations"}>
+                  Operations
+                </NavLink>
+                <NavLink href="/admin/invitations" active={current === "invitations"}>
+                  Invitations
+                </NavLink>
+                <NavLink href="/admin/users" active={current === "users"}>
+                  Users
+                </NavLink>
+                <NavLink href="/admin/audit" active={current === "audit"}>
+                  Audit log
                 </NavLink>
               </>
             ) : null}
@@ -76,6 +97,9 @@ export function SignedInShell({
             <span className="text-sm text-muted">
               <span className="break-anywhere">{me.User.Name}</span> · {me.User.Role}
             </span>
+            <NavLink href="/settings" active={current === "settings"}>
+              Settings
+            </NavLink>
             <SignOutButton />
           </nav>
         </div>

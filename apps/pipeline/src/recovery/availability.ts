@@ -1,0 +1,91 @@
+import { notify } from "../alerts/notify.js";
+import { type PipelineDeps } from "../queue/deps.js";
+
+/** Probe timeout: a hung origin must not hold the recovery cron (REQ-NFR-021 AC4). */
+export const AVAILABILITY_TIMEOUT_MS = 15_000;
+/** Samples needed before a month-to-date share is judged (about 12 hours at 30 minutes). */
+export const AVAILABILITY_MIN_SAMPLES = 48;
+/** REQ-NFR-017 AC3. */
+export const AVAILABILITY_TARGET = 0.995;
+/** Probe rows older than this are deleted. */
+export const AVAILABILITY_RETENTION_DAYS = 40;
+
+const TARGETS = [
+  { Target: "dashboard" as const, Path: "/sign-in", Ok: (status: number) => status === 200 },
+  {
+    Target: "api" as const,
+    Path: "/api/v1/opportunities",
+    Ok: (status: number) => status === 200 || status === 401,
+  },
+];
+
+function originOf(value: string | undefined): string | null {
+  const origin = value?.trim() ?? "";
+  if (origin === "") return null;
+  try {
+    const url = new URL(origin);
+    return url.protocol === "https:" || url.protocol === "http:" ? url.origin : null;
+  } catch {
+    return null;
+  }
+}
+
+async function probeOne(
+  fetchFn: NonNullable<PipelineDeps["Fetch"]>,
+  url: string,
+): Promise<{ Ok: boolean; Status: number | null }> {
+  try {
+    const response = await fetchFn(url, {
+      method: "GET",
+      redirect: "manual",
+      signal: AbortSignal.timeout(AVAILABILITY_TIMEOUT_MS),
+    });
+    return { Ok: true, Status: response.status };
+  } catch {
+    return { Ok: false, Status: null };
+  }
+}
+
+/**
+ * Records whether the dashboard and the API answered, and raises `availability-breach` when
+ * the month-to-date share is below 99.5 % after enough samples (REQ-NFR-017 AC3, ADR 0186).
+ */
+export async function probeAvailability(deps: PipelineDeps): Promise<void> {
+  const origin = originOf(deps.SiteOrigin);
+  const fetchFn = deps.Fetch;
+  if (origin === null || fetchFn === undefined) return;
+
+  const now = deps.Now();
+  for (const target of TARGETS) {
+    const result = await probeOne(fetchFn, `${origin}${target.Path}`);
+    const ok = result.Ok && result.Status !== null && target.Ok(result.Status);
+    await deps.Db.prepare(
+      "INSERT INTO availability_probe (id, probed_at, target, ok, status) VALUES (?, ?, ?, ?, ?)",
+    )
+      .bind(`avp_${deps.NewId()}`, now, target.Target, ok ? 1 : 0, result.Status)
+      .run();
+  }
+
+  const cutoff = new Date(
+    Date.parse(now) - AVAILABILITY_RETENTION_DAYS * 24 * 60 * 60 * 1000,
+  ).toISOString();
+  await deps.Db.prepare("DELETE FROM availability_probe WHERE probed_at < ?").bind(cutoff).run();
+
+  const month = `${now.slice(0, 7)}-01T00:00:00.000Z`;
+  const row = await deps.Db.prepare(
+    `SELECT COUNT(*) AS samples, COALESCE(SUM(ok), 0) AS up
+     FROM availability_probe WHERE probed_at >= ?`,
+  )
+    .bind(month)
+    .first<{ samples: number; up: number }>();
+  const samples = row?.samples ?? 0;
+  const up = row?.up ?? 0;
+  if (samples < AVAILABILITY_MIN_SAMPLES) return;
+  const share = up / samples;
+  if (share >= AVAILABILITY_TARGET) return;
+  await notify(deps, {
+    Type: "availability-breach",
+    Source: "availability",
+    Summary: `Availability this month is ${(share * 100).toFixed(2)}% of ${samples} probes, below the 99.5% target.`,
+  });
+}

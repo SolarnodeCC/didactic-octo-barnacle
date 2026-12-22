@@ -66,6 +66,48 @@ describe("REQ-ADM-002: candidate Workflow binding (ADR 0166)", () => {
   });
 });
 
+describe("REQ-DATA-011, REQ-NFR-016: replay and erase bindings (ADR 0186)", () => {
+  it("REQ-DATA-011 AC4, REQ-NFR-016 AC2: binds the document bucket and the five queue producers in local, preview, and staging", () => {
+    expect(wrangler).toMatch(
+      /^\[\[r2_buckets\]\]\nbinding = "DOCUMENTS"\nbucket_name = "roi-documents-local"$/m,
+    );
+    expect(wrangler).toMatch(
+      /^\[\[env\.preview\.r2_buckets\]\]\nbinding = "DOCUMENTS"\nbucket_name = "roi-documents-preview"$/m,
+    );
+    expect(wrangler).toMatch(
+      /^\[\[env\.staging\.r2_buckets\]\]\nbinding = "DOCUMENTS"\nbucket_name = "roi-documents-staging"$/m,
+    );
+    for (const [binding, queue] of [
+      ["PUBLICATION_QUEUE", "roi-publications"],
+      ["DOCUMENT_QUEUE", "roi-documents"],
+      ["TEXT_QUEUE", "roi-texts"],
+      ["MODEL_QUEUE", "roi-models"],
+      ["EMBEDDING_QUEUE", "roi-embeddings"],
+    ] as const) {
+      expect(wrangler).toMatch(
+        new RegExp(
+          `^\\[\\[queues\\.producers\\]\\]\\nbinding = "${binding}"\\nqueue = "${queue}-local"$`,
+          "m",
+        ),
+      );
+      expect(wrangler).toMatch(
+        new RegExp(
+          `^\\[\\[env\\.preview\\.queues\\.producers\\]\\]\\nbinding = "${binding}"\\nqueue = "${queue}-preview"$`,
+          "m",
+        ),
+      );
+      expect(wrangler).toMatch(
+        new RegExp(
+          `^\\[\\[env\\.staging\\.queues\\.producers\\]\\]\\nbinding = "${binding}"\\nqueue = "${queue}-staging"$`,
+          "m",
+        ),
+      );
+    }
+    expect(wrangler).not.toMatch(/^\[env\.e2e\.r2_buckets\]/m);
+    expect(wrangler).not.toMatch(/^\[\[env\.e2e\.queues\.producers\]\]/m);
+  });
+});
+
 describe("REQ-NFR-007: staging API bindings (ADR 0182)", () => {
   it("REQ-NFR-007: binds the staging database, the site origin, and the qesto sender", () => {
     expect(wrangler).toMatch(

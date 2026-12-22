@@ -351,6 +351,216 @@
         }
       }
     },
+    "/admin/dsar/{userId}": {
+      "get": {
+        "summary": "The personal data of one user",
+        "x-access": "admin",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "User": {
+                      "type": "object",
+                      "properties": {
+                        "Id": {
+                          "type": "string"
+                        },
+                        "Name": {
+                          "type": "string"
+                        },
+                        "Email": {
+                          "type": "string"
+                        },
+                        "Role": {
+                          "type": "string",
+                          "enum": [
+                            "viewer",
+                            "analyst",
+                            "admin"
+                          ]
+                        },
+                        "Status": {
+                          "type": "string",
+                          "enum": [
+                            "active",
+                            "deactivated"
+                          ]
+                        },
+                        "CreatedAt": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "Id",
+                        "Name",
+                        "Email",
+                        "Role",
+                        "Status",
+                        "CreatedAt"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "Sessions": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "CreatedAt": {
+                            "type": "string"
+                          },
+                          "LastSeenAt": {
+                            "type": "string"
+                          },
+                          "Device": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "Current": {
+                            "type": "boolean"
+                          },
+                          "Active": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "CreatedAt",
+                          "LastSeenAt",
+                          "Device",
+                          "Current",
+                          "Active"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "Reviews": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "Id": {
+                            "type": "string"
+                          },
+                          "OpportunityId": {
+                            "type": "string"
+                          },
+                          "ScoreId": {
+                            "type": "string"
+                          },
+                          "State": {
+                            "type": "string",
+                            "enum": [
+                              "confirmed",
+                              "disputed"
+                            ]
+                          },
+                          "Reason": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "CreatedAt": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "Id",
+                          "OpportunityId",
+                          "ScoreId",
+                          "State",
+                          "Reason",
+                          "CreatedAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "Decisions": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "Id": {
+                            "type": "string"
+                          },
+                          "OpportunityId": {
+                            "type": "string"
+                          },
+                          "ScoreId": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "Status": {
+                            "type": "string",
+                            "enum": [
+                              "pursued",
+                              "parked",
+                              "rejected"
+                            ]
+                          },
+                          "Note": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "CreatedAt": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "Id",
+                          "OpportunityId",
+                          "ScoreId",
+                          "Status",
+                          "Note",
+                          "CreatedAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "User",
+                    "Sessions",
+                    "Reviews",
+                    "Decisions"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An error in the shape of REQ-API-003",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/admin/invitations": {
       "get": {
         "summary": "The invitations of the organization",
@@ -890,6 +1100,92 @@
                     "Processing",
                     "Opportunities",
                     "BudgetStops"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An error in the shape of REQ-API-003",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/runs/{id}": {
+      "get": {
+        "summary": "One run and its stored report",
+        "x-access": "admin",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "Id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "Kind": {
+                      "type": "string",
+                      "enum": [
+                        "ingestion",
+                        "processing",
+                        "pipeline",
+                        "retention"
+                      ]
+                    },
+                    "Status": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "StartedAt": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "EndedAt": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "Report": {
+                      "anyOf": [
+                        {},
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "Id",
+                    "Kind",
+                    "Status",
+                    "StartedAt",
+                    "EndedAt",
+                    "Report"
                   ],
                   "additionalProperties": false
                 }
@@ -2391,6 +2687,12 @@
                             "null"
                           ]
                         },
+                        "ArxivId": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
                         "PublishedAt": {
                           "type": [
                             "string",
@@ -2409,6 +2711,7 @@
                         "Id",
                         "Title",
                         "Doi",
+                        "ArxivId",
                         "PublishedAt",
                         "InputMode"
                       ],
@@ -3997,6 +4300,96 @@
         }
       }
     },
+    "/admin/authors/{id}/erase": {
+      "post": {
+        "summary": "Erase an author's personal data",
+        "x-access": "admin",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "Reason": {
+                    "type": "string",
+                    "enum": [
+                      "author-request",
+                      "legal-order",
+                      "ingested-in-error"
+                    ]
+                  }
+                },
+                "required": [
+                  "Reason"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "Outcome": {
+                      "type": "string",
+                      "enum": [
+                        "erased",
+                        "already-erased"
+                      ]
+                    },
+                    "ErasureId": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "AuthorshipsRemoved": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "PublicationsUpdated": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "Outcome",
+                    "ErasureId"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An error in the shape of REQ-API-003",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/admin/candidates/{id}/rerun": {
       "post": {
         "summary": "Rerun a candidate as a new pipeline run",
@@ -4613,6 +5006,74 @@
                   },
                   "required": [
                     "JobId"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An error in the shape of REQ-API-003",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/queue/replay": {
+      "post": {
+        "summary": "Replay a dead-lettered queue message",
+        "x-access": "admin",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "MessageId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  }
+                },
+                "required": [
+                  "MessageId"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "MessageId": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "Outcome": {
+                      "type": "string",
+                      "enum": [
+                        "replayed",
+                        "not-dead-lettered",
+                        "unknown-message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "MessageId",
+                    "Outcome"
                   ],
                   "additionalProperties": false
                 }

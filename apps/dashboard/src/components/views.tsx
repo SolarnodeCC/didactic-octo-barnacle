@@ -1,8 +1,10 @@
 import { type ReactNode } from "react";
 import { CreateAccountForm } from "./create-account-form";
+import { LinkContinueForm } from "./link-continue-form";
 import { EmptyState, ErrorState, Page } from "./primitives";
 import { Frame } from "./shell";
 import { SignInForm } from "./sign-in-form";
+import { SignInSentPanel } from "./sign-in-sent";
 
 /**
  * The views of the foundation, apart from the data they need, so that tests render them with
@@ -22,6 +24,45 @@ export function SignInView({ next, expired }: { next: string | null; expired: bo
           Enter the address your invitation was sent to. We send a link that signs you in.
         </p>
         <SignInForm next={next} />
+      </Page>
+    </Frame>
+  );
+}
+
+export function SignInSentView() {
+  return (
+    <Frame>
+      <Page title="Check your email">
+        <SignInSentPanel />
+      </Page>
+    </Frame>
+  );
+}
+
+export function LinkContinueView({ token }: { token: string | null }) {
+  return (
+    <Frame>
+      <Page title="Continue">
+        <p className="text-muted">Press Continue to finish signing in.</p>
+        <LinkContinueForm token={token} />
+      </Page>
+    </Frame>
+  );
+}
+
+export function LinkProblemView() {
+  return (
+    <Frame>
+      <Page title="This link cannot be used">
+        <p className="text-ink">
+          The link is expired, already used, or not valid. Ask for a new one. This page does not say
+          whether an account exists.
+        </p>
+        <p>
+          <a href="/sign-in" className="text-accent underline underline-offset-2">
+            Request a new link
+          </a>
+        </p>
       </Page>
     </Frame>
   );

@@ -2,7 +2,7 @@
 title: Phase 4 build plan
 owner: "@SolarnodeCC"
 status: draft
-last_reviewed: 2026-12-21
+last_reviewed: 2026-12-22
 related: [REQ-SCORE-001, REQ-SCORE-002, REQ-SCORE-003, REQ-SCORE-004, REQ-SCORE-005, REQ-SCORE-006, REQ-SCORE-007, REQ-SCORE-008, REQ-API-001, REQ-API-002, REQ-API-003, REQ-API-004, REQ-API-005, REQ-API-006, REQ-DASH-001, REQ-DASH-002, REQ-DASH-003, REQ-DASH-004, REQ-DASH-006, REQ-DASH-007, REQ-DASH-008, REQ-DASH-009, REQ-DASH-010, REQ-DASH-011, REQ-DASH-012, REQ-DASH-014, REQ-DASH-015, REQ-DASH-016, REQ-ACC-001, REQ-ACC-002, REQ-ACC-003, REQ-ACC-004, REQ-ACC-005, REQ-ACC-006, REQ-ACC-007, REQ-ACC-008, REQ-ACC-009, REQ-ACC-010, REQ-ACC-011, REQ-ADM-001, REQ-ADM-002, REQ-ADM-003, REQ-ADM-004, REQ-NFR-007, REQ-NFR-012, REQ-NFR-013, REQ-NFR-014, REQ-NFR-015, REQ-NFR-017, REQ-NFR-018, REQ-NFR-022]
 ---
 
@@ -81,7 +81,7 @@ Ten work packages over the 51 phase 4 requirements of the [roadmap](../roadmap.m
 ## WP8: Privacy and service levels
 
 - Data retention and deletion jobs, and the service level targets with their alerts.
-- Started on 2026-12-15. Step 1: the daily retention run of the recovery cron, with the run report, the daily totals of old model calls, and the indexes of migration 0035 ([ADR 0171](../decisions/0171-daily-retention-job.md)). Step 2: the latency check of the list and detail on 10,000 seeded opportunities, and the index of migration 0036 it showed was missing ([ADR 0172](../decisions/0172-latency-check-on-10000-opportunities.md)). The API now runs in staging, and the retention run of 2026-12-21 succeeded ([exit evidence](exit-evidence.md)). Open: the availability target and its alert.
+- Started on 2026-12-15. Step 1: the daily retention run of the recovery cron, with the run report, the daily totals of old model calls, and the indexes of migration 0035 ([ADR 0171](../decisions/0171-daily-retention-job.md)). Step 2: the latency check of the list and detail on 10,000 seeded opportunities, and the index of migration 0036 it showed was missing ([ADR 0172](../decisions/0172-latency-check-on-10000-opportunities.md)). The API now runs in staging, and the retention run of 2026-12-21 succeeded ([exit evidence](exit-evidence.md)). Step 3: the availability probe of the recovery cron, migration 0039, and the `availability-breach` alert ([ADR 0186](../decisions/0186-remaining-admin-surfaces-and-availability-probe.md)). Open: staging evidence of the probe after the next deploys.
 - **Exit:** the retention jobs run in staging, and a breach of a service level target raises an alert.
 
 ## WP9: Exit

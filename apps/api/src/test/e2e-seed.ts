@@ -115,7 +115,12 @@ export async function buildE2eSeed(now = new Date()): Promise<E2eSeed> {
       StartupName: index === 1 ? "<script>alert(1)</script> Labs" : "Startup " + String(index),
     });
   }
-  seedOpportunity(raw, { Id: E2E_DETAIL_ID, Score: 74, StartupName: "Example" });
+  seedOpportunity(raw, {
+    Id: E2E_DETAIL_ID,
+    Score: 74,
+    StartupName: "Example",
+    Doi: "10.0000/example.0001",
+  });
   useExampleOutputs(raw, E2E_DETAIL_ID);
   addScore(raw, E2E_DETAIL_ID, "sc_" + E2E_DETAIL_ID + "_2", 74, true);
   seedOpportunity(raw, { Id: "o_e2e_hidden", Score: 99, Status: "hidden", StartupName: "Hidden" });

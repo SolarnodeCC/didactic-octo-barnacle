@@ -68,6 +68,7 @@ export const VIEW_SCHEMA_FILES: readonly string[] = [
   "rescore",
   "review",
   "trends",
+  "admin",
   "usage",
 ];
 
@@ -129,6 +130,19 @@ export function stepsForPath(path: string): readonly EvalStep[] {
   }
   if (path.startsWith("agents/startup/")) {
     return ["startup-generator"];
+  }
+  const candidateAgent = /^apps\/pipeline\/src\/candidate\/agents\/([\w-]+)\.ts$/u.exec(path);
+  if (candidateAgent) {
+    const file = candidateAgent[1] ?? "";
+    if (file === "analysis") {
+      return ["research-analyst", "problem-discovery", "relevance", "startup-generator"];
+    }
+    if (file === "market") {
+      return ["market-analysis", "competition", "startup-generator"];
+    }
+    if (file === "startup") return ["startup-generator"];
+    // Shared agent helpers and the step registry reach every candidate step.
+    return EVAL_STEPS.filter((step) => step !== "triage" && step !== "extraction");
   }
   return [];
 }

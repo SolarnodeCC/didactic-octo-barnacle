@@ -138,8 +138,9 @@ export function auditTarget(metaJson: string): string | null {
   return null;
 }
 
+/** The dashboard's continue screen (ADR 0186); it posts the token to `/auth/link/continue`. */
 export function linkUrl(deps: AuthDeps, token: string): string {
-  return `${deps.SiteOrigin}/auth/link/continue?token=${token}`;
+  return `${deps.SiteOrigin}/link/continue?token=${token}`;
 }
 
 /**
