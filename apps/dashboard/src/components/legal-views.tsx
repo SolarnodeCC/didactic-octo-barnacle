@@ -75,6 +75,13 @@ export function PrivacyView() {
             publication text and prompts, never your data.
           </p>
         </Block>
+        <Block title="Why we store it">
+          <p>
+            We use your name, email address, and role to provide the account you were invited to. We
+            keep your score reviews and decisions because they are the work you record here. Sign-in
+            records, sessions, and audit events are for the security of the platform.
+          </p>
+        </Block>
         <Block title="Processors">
           <table className="w-full border-collapse text-left">
             <caption className="sr-only">
@@ -130,6 +137,7 @@ export function PrivacyView() {
               ))}
             </tbody>
           </table>
+          <p>A deleted record can remain in a backup for at most 30 days.</p>
         </Block>
         <Block title="Authors of publications">
           <p>

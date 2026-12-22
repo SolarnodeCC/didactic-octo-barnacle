@@ -270,6 +270,11 @@ export const OpportunityDetailViewSchema = OpportunityDetailSchema.extend({
   ScoreId: z.string().min(1).nullable(),
   Explanation: ScoreExplanationSchema.nullable(),
   Readiness: ReadinessViewSchema.nullable(),
+  /**
+   * Marks the `ValidationBrief` of the Startup Generator output as generated text with no evidence
+   * (REQ-API-002 AC3, REQ-AGENT-015); null while the opportunity has no such output.
+   */
+  ValidationBriefNotice: z.literal("generated-text-no-evidence").nullable(),
   /** Null unless the opportunity is hidden; only an admin reads a hidden one (REQ-ADM-001 AC2). */
   Hidden: HiddenNoticeSchema.nullable(),
   Review: z

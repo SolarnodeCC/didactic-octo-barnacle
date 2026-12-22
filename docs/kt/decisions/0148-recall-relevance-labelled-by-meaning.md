@@ -1,14 +1,14 @@
 ---
 title: "0148: The recall corpus labels relevance by meaning"
 owner: "@SolarnodeCC"
-status: draft
-last_reviewed: 2026-12-14
+status: approved
+last_reviewed: 2026-12-22
 related: [REQ-PROC-003, REQ-TEST-003, REQ-DATA-010]
 ---
 
 # 0148: The recall corpus labels relevance by meaning
 
-- Decision status: Proposed
+- Decision status: Accepted by the owner on 2026-12-22
 - Date: 2026-12-14
 - Changes: the relevant publications of the recall corpus of [ADR 0057](0057-recall-at-10-fixture-corpus.md)
 - Builds on: [ADR 0072](0072-one-owner-reviews-the-golden-sets-with-agents.md) (an agent drafts, a second model family cross-checks, the owner confirms)

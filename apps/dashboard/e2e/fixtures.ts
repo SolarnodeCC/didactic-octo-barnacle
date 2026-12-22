@@ -10,7 +10,7 @@ import { test as base, expect, type BrowserContext, type Page } from "@playwrigh
  * record of every content security policy violation and every dialog (REQ-NFR-013).
  */
 
-export type Role = "viewer" | "analyst" | "admin" | "fresh" | "spare";
+export type Role = "viewer" | "analyst" | "admin" | "fresh" | "spare" | "returning";
 
 type AxeResults = { violations: { id: string; nodes: { target: string[] }[] }[] };
 
@@ -66,19 +66,26 @@ export function expiredSession(): string {
   return token;
 }
 
-export function links(): { SignIn: string; Invitation: string } {
+type Links = Record<"SignIn" | "Invitation" | "Return" | "Leaving", string>;
+
+export function links(): Links {
   const parsed: unknown = JSON.parse(process.env.E2E_LINKS ?? "{}");
-  if (
-    typeof parsed !== "object" ||
-    parsed === null ||
-    !("SignIn" in parsed) ||
-    !("Invitation" in parsed) ||
-    typeof parsed.SignIn !== "string" ||
-    typeof parsed.Invitation !== "string"
-  ) {
-    throw new Error("no seeded links");
-  }
-  return { SignIn: parsed.SignIn, Invitation: parsed.Invitation };
+  const link = (name: string): string => {
+    const value: unknown = Object.entries(parsed ?? {}).find(([key]) => key === name)?.[1];
+    if (typeof value !== "string") throw new Error(`no seeded link ${name}`);
+    return value;
+  };
+  return {
+    SignIn: link("SignIn"),
+    Invitation: link("Invitation"),
+    Return: link("Return"),
+    Leaving: link("Leaving"),
+  };
+}
+
+/** What the API and dashboard Workers wrote to their log so far. */
+export function workerLog(): string {
+  return readFileSync(process.env.E2E_LOG ?? "", "utf8");
 }
 
 export type Watch = { Violations: string[]; Dialogs: string[] };

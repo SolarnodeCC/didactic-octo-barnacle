@@ -13,7 +13,7 @@ export function Frame({ children, header }: { children: ReactNode; header?: Reac
         Skip to content
       </a>
       <header className="border-b border-line bg-white">
-        <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-4 px-6 py-3">
+        <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-4 px-6 py-3">
           <a href="/" className="font-display text-xl text-ink">
             Research Opportunities
           </a>
@@ -57,7 +57,7 @@ export function SignedInShell({
     <Frame
       header={
         <div className="flex flex-wrap items-center gap-6">
-          <nav aria-label="Main" className="flex items-center gap-4">
+          <nav aria-label="Main" className="flex flex-wrap items-center gap-4">
             <NavLink href="/" active={current === "home"}>
               Home
             </NavLink>
@@ -93,7 +93,7 @@ export function SignedInShell({
               </>
             ) : null}
           </nav>
-          <nav aria-label="Account" className="flex items-center gap-4">
+          <nav aria-label="Account" className="flex flex-wrap items-center gap-4">
             <span className="text-sm text-muted">
               <span className="break-anywhere">{me.User.Name}</span> · {me.User.Role}
             </span>

@@ -1,14 +1,14 @@
 ---
 title: "0178: The legal texts need no owner approval or legal review, because the platform is non-commercial"
 owner: "@SolarnodeCC"
-status: draft
-last_reviewed: 2026-12-16
+status: approved
+last_reviewed: 2026-12-22
 related: [REQ-ACC-011, REQ-ACC-003, REQ-NFR-016]
 ---
 
 # 0178: The legal texts need no owner approval or legal review, because the platform is non-commercial
 
-- Decision status: Proposed
+- Decision status: Accepted by the owner on 2026-12-22
 - Date: 2026-12-16
 - Changes: [ADR 0173](0173-legal-pages-as-drafts-with-a-support-variable.md) decision 2, and launch question 6 of the [legal review brief](../legal/review-brief.md)
 - Builds on: [ADR 0173](0173-legal-pages-as-drafts-with-a-support-variable.md)

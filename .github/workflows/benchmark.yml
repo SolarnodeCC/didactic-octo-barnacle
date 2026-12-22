@@ -1,12 +1,17 @@
 name: Benchmark round
 
-# A manual live benchmark round in the `evals` environment (REQ-TEST-004, REQ-TEST-005, ADR 0187).
-# `evals.yml` checks only the configured model of a step a pull request affects. This workflow
+# The weekly eval run, and a manual live benchmark round, in the `evals` environment
+# (REQ-AGENT-014, REQ-TEST-003, REQ-TEST-004, REQ-TEST-005, ADR 0187, ADR 0188).
+# Every Monday it runs each step on its configured model with the gate, so a changed model is
+# seen without a pull request, and job `models` reports the announced retirement of every pinned
+# model. It reports and never blocks a merge. By hand, `evals.yml` checks only the configured model of a step a pull request affects. This workflow
 # runs what it cannot: the default candidates of a step, to pick a model (OQ-036), and the
 # adversarial injection set (REQ-NFR-006, ADR 0150). It runs only on `main`, and the required
 # reviewer of `evals` approves the spend. The commands live in ops/ci/evals.sh.
 
 on:
+  schedule:
+    - cron: "0 2 * * 1"
   workflow_dispatch:
     inputs:
       step:
@@ -74,8 +79,41 @@ jobs:
       - name: Plan the round
         id: plan
         env:
-          ROUND_STEP: ${{ inputs.step }}
+          ROUND_STEP: ${{ inputs.step || 'every' }}
         run: bash ops/ci/evals.sh plan-round "$ROUND_STEP" round-plan.json
+
+  models:
+    # After `plan`, so one approval of the environment starts this job and the round.
+    needs: plan
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: evals
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Enable Corepack and pnpm
+        run: |
+          corepack enable
+          corepack prepare pnpm@10.18.2 --activate
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: ".nvmrc"
+          cache: pnpm
+
+      - name: Install dependencies
+        run: |
+          corepack enable
+          pnpm install --frozen-lockfile
+
+      - name: Report the retirement dates of the pinned models
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: bash ops/ci/evals.sh models
 
   round:
     needs: plan
@@ -119,8 +157,8 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           EVAL_STEP: ${{ matrix.step }}
-          EVAL_MODELS: ${{ inputs.models }}
-          EVAL_INJECTION: ${{ inputs.injection }}
+          EVAL_MODELS: ${{ inputs.models || 'configured' }}
+          EVAL_INJECTION: ${{ inputs.injection || 'false' }}
         run: bash ops/ci/evals.sh step "$RUNNER_TEMP/round-plan.json" "$EVAL_STEP" eval-out
 
       - name: Upload the reports

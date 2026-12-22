@@ -59,7 +59,7 @@ Users have one of three roles, viewer, analyst, or admin, set on the invitation 
 
 ### Before the first authentication pull request merges
 
-The sign-in, session, and CSRF code is written without a library (ADR 0011), so the first pull request that adds it gets a dedicated security review (ADR 0123). It merges only when:
+The sign-in, session, and CSRF code is written without a library (ADR 0011), so each check below has an asserting test, which replaces the dedicated security review of ADR 0123 ([ADR 0190](../decisions/0190-tests-replace-named-reviews-where-possible.md)):
 
 - tests show the same response and similar timing for known and unknown email addresses, and a constant-time comparison of token hashes (REQ-ACC-004);
 - a token is consumed only by the explicit Continue, never by a GET that a mail scanner can prefetch, and the session is rotated on Continue (REQ-ACC-004);

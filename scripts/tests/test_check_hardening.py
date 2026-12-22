@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import json
+import re
 import unittest
 
 from support import ScriptTestCase
 
 CI = ".github/workflows/ci.yml"
+STAGING = ".github/workflows/staging-deploy.yml"
 EVALS = ".github/workflows/evals.yml"
 
 
@@ -20,7 +22,9 @@ class HardeningTest(ScriptTestCase):
         "apps/api/wrangler.toml",
         "apps/dashboard/wrangler.toml",
         "package.json",
+        "pnpm-workspace.yaml",
         "ops/ci",
+        "packages/models/src/prices.ts",
     )
 
     def test_req_nfr_021_passes_on_the_repository(self) -> None:
@@ -137,6 +141,54 @@ class HardeningTest(ScriptTestCase):
         self.replace(CI, "run: bash ops/ci/toolchain.sh", "run: pnpm test")
         self.assert_fails_with("ci.yml: run `pnpm audit:ci`, directly or in ops/ci/toolchain.sh")
 
+    def test_req_nfr_021_ac3_fails_when_staging_deploy_drops_a_required_check(self) -> None:
+        self.replace(STAGING, "for check in parse toolchain; do", "for check in parse; do")
+        self.assert_fails_with("must stop unless parse and toolchain succeeded for the commit")
+
+    def test_req_nfr_021_ac3_fails_when_staging_deploy_only_warns(self) -> None:
+        self.replace(STAGING, "              exit 1\n", "")
+        self.assert_fails_with("must stop unless parse and toolchain succeeded for the commit")
+
+    def test_req_nfr_021_ac3_fails_when_a_secret_is_read_before_the_check(self) -> None:
+        self.replace(STAGING, "check-runs?check_name", "statuses?check_name")
+        self.assert_fails_with("reads a secret before it checks for green runs")
+
+    def test_req_nfr_021_ac10_fails_on_a_short_dependabot_cooldown(self) -> None:
+        self.replace(".github/dependabot.yml", "default-days: 7", "default-days: 1")
+        self.assert_fails_with("`github-actions` needs a cooldown of at least 7 days")
+
+    def test_req_nfr_021_ac10_fails_on_a_short_pnpm_release_age(self) -> None:
+        self.replace("pnpm-workspace.yaml", "minimumReleaseAge: 4320", "minimumReleaseAge: 60")
+        self.assert_fails_with("set `minimumReleaseAge` to 4320 or more")
+
+    def test_req_nfr_021_ac10_fails_when_pnpm_is_pinned_without_its_hash(self) -> None:
+        package = json.loads(self.read("package.json"))
+        package["packageManager"] = package["packageManager"].split("+")[0]
+        self.write("package.json", json.dumps(package))
+        self.assert_fails_with("`packageManager` must pin pnpm with its sha512 hash")
+
+    def test_req_nfr_002_ac1_req_nfr_022_ac2_fails_on_another_hosting_service(self) -> None:
+        self.write("apps/dashboard/vercel.json", "{}")
+        self.assert_fails_with("apps/dashboard/vercel.json: configures another hosting service")
+
+    def test_req_nfr_002_ac1_fails_on_a_configuration_without_a_worker(self) -> None:
+        text = self.read("apps/api/wrangler.toml")
+        self.write("apps/api/wrangler.toml", re.sub(r"(?m)^main = .*$", "", text, count=1))
+        self.assert_fails_with("a runtime component is a Worker with a `main` entry")
+
+    def test_req_nfr_002_ac2_fails_on_a_binding_outside_the_stack(self) -> None:
+        text = self.read("apps/api/wrangler.toml")
+        self.write("apps/api/wrangler.toml", text + '\n[[env.staging.hyperdrive]]\nbinding = "PG"\n')
+        self.assert_fails_with("`hyperdrive` is not a binding of the technology stack")
+
+    def test_req_nfr_002_ac2_fails_on_an_outside_service_without_an_adr(self) -> None:
+        self.write("packages/models/src/other.ts", 'fetch("https://api.example-ai.com/v1");\n')
+        self.assert_fails_with("`api.example-ai.com` is not a service of the technology stack")
+
+    def test_req_nfr_022_ac2_fails_on_a_deploy_outside_the_reviewed_workflows(self) -> None:
+        self.write("ops/ci/other.sh", "pnpm exec wrangler deploy --env staging\n")
+        self.assert_fails_with("ops/ci/other.sh: only the reviewed deploy workflows deploy")
+
     def test_req_nfr_016_fails_when_another_workflow_reads_the_erasure_key(self) -> None:
         self.replace(
             ".github/workflows/staging-measure.yml",
@@ -174,7 +226,7 @@ class HardeningTest(ScriptTestCase):
     def test_req_nfr_007_allows_the_route_of_a_worker_listed_as_authenticated(self) -> None:
         self.write(
             "apps/review/wrangler.toml",
-            'name = "review"\nworkers_dev = false\npreview_urls = false\n\n[env.staging]\nroutes = [{ pattern = "review.example.org", custom_domain = true }]\n',
+            'name = "review"\nmain = "src/worker.ts"\nworkers_dev = false\npreview_urls = false\n\n[env.staging]\nroutes = [{ pattern = "review.example.org", custom_domain = true }]\n',
         )
         self.assert_passes()
 

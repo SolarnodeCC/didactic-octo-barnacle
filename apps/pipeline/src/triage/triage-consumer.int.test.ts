@@ -1,5 +1,6 @@
-import { FakeWorkersAi, type FakeReply, type TriageSignals } from "@roi/models";
+import { fakeEmbedding, FakeWorkersAi, type FakeReply, type TriageSignals } from "@roi/models";
 import { TRIAGE_PROMPT_VERSION } from "@roi/prompts";
+import { embeddingInput, FakeVectorize } from "@roi/vector-store";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { handleTriage } from "./triage-consumer.js";
@@ -294,5 +295,30 @@ describe("REQ-PROC-005: triage messages only where processing is on", () => {
 
     expect(triageMessages(h)).toHaveLength(1);
     expect(ai.Calls).toHaveLength(1);
+  });
+});
+
+describe("REQ-PROC-005: rejected publications stay searchable", () => {
+  it("REQ-PROC-005 AC3: a publication triage rejected keeps its row and its vector, and search finds it", async () => {
+    const indexes = { PUBLICATION_VECTORS: new FakeVectorize() };
+    const h = createHarness(
+      {},
+      {
+        Embedding: { Ai: new FakeWorkersAi([{ Kind: "embedding" }]), Indexes: indexes },
+        Triage: { Ai: new FakeWorkersAi([answer({})]) },
+      },
+    );
+    h.SetOpenAlexPages([openAlexPage([makeWork(1)], null)]);
+    await runScheduled(h.Deps, OPENALEX_CRON);
+    await h.Drain();
+    const row = h.Database.Raw.prepare(
+      `SELECT td.publication_id AS id, td.accepted, p.title, p.abstract FROM triage_decision td
+       JOIN publication p ON p.id = td.publication_id`,
+    ).get() as { id: string; accepted: number; title: string; abstract: string | null };
+    expect(row.accepted).toBe(0);
+
+    const query = embeddingInput(row.title, row.abstract).Text;
+    const hits = await indexes.PUBLICATION_VECTORS.query(fakeEmbedding(query), { topK: 5 });
+    expect(hits.matches.map((match) => match.id)).toEqual([row.id]);
   });
 });

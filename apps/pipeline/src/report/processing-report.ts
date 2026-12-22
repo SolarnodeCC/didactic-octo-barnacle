@@ -103,6 +103,28 @@ export async function buildProcessingReport(
     .bind(run.day)
     .first<{ limit_amount: number; spent_amount: number; stopped_at: string | null }>();
 
+  // Agent steps that failed on the run's day (REQ-AGENT-009 AC3). The day's re-drive may still
+  // complete them, so they do not make the run partial; a failed-final item does (REQ-NFR-008).
+  const failedSteps =
+    run.kind === "daily"
+      ? (
+          await db
+            .prepare(
+              `SELECT c.publication_id, r.item_id, r.step, r.failure_class
+               FROM redrive r JOIN candidate c ON c.id = r.item_id
+               WHERE r.item_kind = 'candidate' AND r.last_failed_at >= ? AND r.last_failed_at < ?
+               ORDER BY r.last_failed_at, r.id`,
+            )
+            .bind(`${run.day}T00:00:00.000Z`, nextDay(run.day))
+            .all<{
+              publication_id: string;
+              item_id: string;
+              step: string;
+              failure_class: string;
+            }>()
+        ).results
+      : [];
+
   const total = round(steps.results.reduce((sum, row) => sum + row.cost, 0));
   const estimated = steps.results.reduce((sum, row) => sum + row.estimated, 0);
   const publicationCount = publications?.n ?? 0;
@@ -121,10 +143,16 @@ export async function buildProcessingReport(
     StartedAt: run.started_at,
     EndedAt: run.ended_at,
     Counts: parseJsonWith(ProcessingRunCountsSchema, run.counts_json, "processing_run.counts_json"),
-    Failures: failures.map((failure) => ({
-      PublicationId: failure.PublicationId,
-      Reason: sanitizeReason(failure.Reason),
-    })),
+    Failures: [
+      ...failures.map((failure) => ({
+        PublicationId: failure.PublicationId,
+        Reason: sanitizeReason(failure.Reason),
+      })),
+      ...failedSteps.map((failed) => ({
+        PublicationId: failed.publication_id,
+        Reason: `candidate ${failed.item_id} failed at ${failed.step} (${failed.failure_class})`,
+      })),
+    ],
     Budget: budget
       ? {
           Limit: budget.limit_amount,

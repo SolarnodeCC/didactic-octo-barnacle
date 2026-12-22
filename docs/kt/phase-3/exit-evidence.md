@@ -37,7 +37,7 @@ Every phase 3 requirement stays `planned` or `in-progress` until the evidence ab
 | REQ-AGENT-005, REQ-AGENT-015 | The WP5 benchmark round |
 | REQ-AGENT-007, REQ-AGENT-009, REQ-AGENT-010, REQ-AGENT-011, REQ-AGENT-014 | The WP2 exit and the golden-set run of WP9 |
 | REQ-AGENT-012 | The WP2 exit and the concurrency section of a staging run report |
-| REQ-AGENT-016 | The WP2 exit test; AC4 (admin rerun) waits for the admin tools of phase 4 |
+| REQ-AGENT-016 | The WP2 exit test; AC4 (admin rerun) is tested in `apps/pipeline/src/recovery/candidate-redrive.int.test.ts` |
 | REQ-AGENT-008, REQ-NFR-006 | The WP6 exit |
 | REQ-TEST-004, REQ-TEST-005 | The WP7 exit |
 | REQ-REV-009, REQ-REV-010, REQ-REV-011 | The WP8 exit |

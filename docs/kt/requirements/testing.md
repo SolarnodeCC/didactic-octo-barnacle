@@ -46,7 +46,7 @@ Unit, integration, and contract tests do not call academic APIs or model provide
 - Source: test strategy and ADR 0006
 - Acceptance criteria:
   1. Academic API tests use recorded fixtures, and a test that tries to reach the network fails.
-  2. Model calls in these tests are stubbed. Live model calls run only in the eval job of REQ-TEST-004 and in the nightly eval run.
+  2. Model calls in these tests are stubbed. Live model calls run only in the eval job of REQ-TEST-004 and in the weekly eval run (ADR 0188).
   3. The jobs for these tests need no secrets.
 - Verification: code review of the test setup
 
@@ -75,9 +75,9 @@ Each of the six analysis agents has a reviewed golden set. The golden sets of tr
 - Acceptance criteria:
   1. The golden set holds at least 20 entries per agent and covers all eight target industries (at least one entry per industry).
   2. Each entry names its reviewer. The reviewer is the owner, who confirms every entry; agents may draft and cross-check labels and never confirm one (ADR 0072).
-  3. Changes to the golden set go through a pull request with a named reviewer.
-  4. The pass threshold of each golden set is written down with a tolerance before the first eval run, and changes only through a reviewed pull request.
-- Verification: code review
+  3. A pull request that changes the golden set records the review of the owner by name and date, in its description or in each changed entry, and CI fails without it (ADR 0188).
+  4. The pass threshold of each golden set is written down with a tolerance before the first eval run, and changes only through a pull request with the recorded review of criterion 3.
+- Verification: `scripts/check-golden-sets.py` and `scripts/check-golden-review.py` in CI, with their tests, and code review
 
 ### REQ-TEST-006: Golden sets for triage and extraction
 
@@ -90,10 +90,10 @@ Triage and opportunity extraction have reviewed golden sets with written thresho
 - Acceptance criteria:
   1. Each golden set holds at least 20 entries and covers all eight target industries (at least one entry per industry). The extraction set holds at least three entries that should yield no candidate.
   2. Each entry names its reviewer. The reviewer is the owner, who confirms every entry; agents may draft and cross-check labels and never confirm one (ADR 0072).
-  3. Changes to a golden set go through a pull request with a named reviewer.
-  4. The pass threshold of each golden set is written down with a tolerance before the first eval run, and changes only through a reviewed pull request.
+  3. A pull request that changes a golden set records the review of the owner by name and date, in its description or in each changed entry, and CI fails without it (ADR 0188).
+  4. The pass threshold of each golden set is written down with a tolerance before the first eval run, and changes only through a pull request with the recorded review of criterion 3.
   5. A triage entry passes when its output matches the schema and the accept decision derived from its signals is the labelled one. A triage run passes only when that share meets the threshold and each signal agrees with the labels on at least the threshold's `signalFloor` of the entries (ADR 0087).
-- Verification: `scripts/check-golden-sets.py` in CI, the tests of `agents/extraction/src/eval.test.ts`, and code review
+- Verification: `scripts/check-golden-sets.py` and `scripts/check-golden-review.py` in CI, the tests of `agents/extraction/src/eval.test.ts`, and code review
 
 ### REQ-TEST-007: Eval report for triage and extraction
 
@@ -141,7 +141,7 @@ A contributor runs the required checks locally with one command, and CI runs the
 - Source: ADR 0132
 - Acceptance criteria:
   1. The commands of the `parse` and `toolchain` status checks live in `ops/ci/config.sh` and `ops/ci/toolchain.sh`, and the workflows `Configuration` and `CI` run those scripts after setting up Node and pnpm.
-  2. `scripts/ci-local.sh` runs the lanes by name, and `config` then `toolchain` with no argument. `pnpm check`, `pnpm check:fast`, and the `Makefile` targets `check` and `check-fast` call it.
+  2. `scripts/ci-local.sh` runs the lanes by name, and `config`, `toolchain`, and `e2e` with no argument. `pnpm check`, `pnpm check:fast`, and the `Makefile` targets `check` and `check-fast` call it.
   3. `scripts/ci-doctor.sh` reports a missing or wrong tool (Node 24, pnpm 10.18.2, Python with PyYAML) before a lane runs.
   4. Every file in the repository has a route in `agent/owner-map.json` and in `agent/test-map.json`, every route names an existing path, and every proof route has a command and a purpose.
   5. The dependency audit (`pnpm audit:ci`) stays in the `toolchain` lane; `scripts/check-hardening.py` fails when it is dropped (REQ-NFR-021).

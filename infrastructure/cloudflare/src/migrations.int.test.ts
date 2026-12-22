@@ -317,6 +317,87 @@ describe("REQ-NFR-020: migration 0009 is expand-only", () => {
   });
 });
 
+const SQL_COMMENT = /--[^\n]*/gu;
+
+/** The statements of a migration that would break the Worker version deployed before it. */
+function contractingStatements(sql: string, existing: ReadonlySet<string>): string[] {
+  return sql
+    .replace(SQL_COMMENT, "")
+    .split(";")
+    .map((statement) => statement.trim().replace(/\s+/gu, " "))
+    .filter((statement) => {
+      if (/^DROP (TABLE|VIEW|TRIGGER)|^ALTER TABLE \S+ (DROP|RENAME)/iu.test(statement))
+        return true;
+      const added = /^ALTER TABLE \S+ ADD (?:COLUMN )?(.*)$/iu.exec(statement)?.[1];
+      // An insert of the previous version does not name the new column.
+      if (added !== undefined) return /NOT NULL/iu.test(added) && !/DEFAULT/iu.test(added);
+      // A new unique index or trigger can refuse a write the previous version makes.
+      const guarded = /^CREATE (?:UNIQUE INDEX|TRIGGER)[^(]*? ON (\w+)/iu.exec(statement)?.[1];
+      return guarded !== undefined && existing.has(guarded);
+    });
+}
+
+describe("REQ-NFR-020: every migration keeps the previous Worker version working", () => {
+  it("REQ-NFR-020 AC3: no migration drops, renames, or adds a column or rule an older insert would break on", () => {
+    const db = new Database(":memory:");
+    for (const file of listMigrationFiles()) {
+      const sql = readMigrationSql(file);
+      const existing = new Set(
+        db
+          .prepare("SELECT name FROM sqlite_master WHERE type = 'table'")
+          .all()
+          .map((row) => String(Object.values(row ?? {})[0])),
+      );
+      expect(contractingStatements(sql, existing), file).toEqual([]);
+      const before = [...existing].map((table) => ({ table, columns: tableColumns(db, table) }));
+      db.exec(sql);
+      // What the previous version reads and writes is still there after the migration.
+      for (const { table, columns } of before) {
+        expect(tableColumns(db, table), `${file}: ${table}`).toEqual(
+          expect.arrayContaining(columns),
+        );
+      }
+    }
+  });
+
+  it("REQ-NFR-020 AC3: the rule finds each kind of contracting statement", () => {
+    const existing = new Set(["publication"]);
+    for (const sql of [
+      "DROP TABLE publication",
+      "ALTER TABLE publication DROP COLUMN title",
+      "ALTER TABLE publication RENAME COLUMN title TO name",
+      "ALTER TABLE publication ADD COLUMN x TEXT NOT NULL",
+      "CREATE UNIQUE INDEX i ON publication (title)",
+    ]) {
+      expect(contractingStatements(sql + ";", existing), sql).toEqual([sql]);
+    }
+    for (const sql of [
+      "ALTER TABLE publication ADD COLUMN x TEXT",
+      "ALTER TABLE publication ADD COLUMN x TEXT NOT NULL DEFAULT ''",
+      "CREATE UNIQUE INDEX i ON new_table (title)",
+      "-- DROP TABLE publication",
+    ]) {
+      expect(contractingStatements(sql + ";", existing), sql).toEqual([]);
+    }
+  });
+
+  it("REQ-NFR-020 AC4: the expected schema names every table the migrations create", () => {
+    const db = new Database(":memory:");
+    applyMigrations((sql) => {
+      db.exec(sql);
+    });
+    const created = db
+      .prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'")
+      .all()
+      .map((row) => String(Object.values(row ?? {})[0]))
+      .sort();
+    const expected = [...EXPECTED_PHASE1_TABLES, ...EXPECTED_PHASE2_TABLES].map(
+      (table) => table.name,
+    );
+    expect(created).toEqual([...expected].sort());
+  });
+});
+
 describe("REQ-NFR-020: migration 0010 is expand-only", () => {
   it("REQ-NFR-020: REQ-NFR-011 0010 adds cached_input_tokens on top of 0009 with data, and the 0009 insert still runs", () => {
     const db = new Database(":memory:");

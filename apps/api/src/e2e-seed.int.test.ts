@@ -19,6 +19,7 @@ describe("REQ-DASH-006: the end-to-end seed", () => {
       "admin",
       "analyst",
       "fresh",
+      "returning",
       "spare",
       "viewer",
     ]);

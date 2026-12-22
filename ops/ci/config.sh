@@ -7,6 +7,10 @@ step "Install the Python requirements"
 install_python_requirements
 run_python_checks
 
+# In a pull request the workflow sets BASE_SHA and PR_BODY; a local run may set them too (ADR 0188).
+step "Review of golden-set changes"
+python3 scripts/check-golden-review.py
+
 # The environment install must succeed twice in a row, so it stays idempotent.
 step "Run the environment install twice"
 python3 - <<'PY'

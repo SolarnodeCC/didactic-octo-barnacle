@@ -152,11 +152,12 @@ export function addScore(
   score: number,
   explained = false,
   categories: Partial<typeof CATEGORIES> = {},
+  estimateBased = false,
 ): void {
   raw
     .prepare(
       `INSERT INTO score (id, opportunity_id, score_model_id, categories_json, explanation_json, weighted_sum, final_score, band, estimate_based, readiness_json, created_at)
-       VALUES (?, ?, 'sm_v1', ?, ?, ?, ?, ?, 0, ?, ?)`,
+       VALUES (?, ?, 'sm_v1', ?, ?, ?, ?, ?, ?, ?, ?)`,
     )
     .run(
       scoreId,
@@ -166,6 +167,7 @@ export function addScore(
       score,
       score,
       band(score),
+      estimateBased ? 1 : 0,
       explained ? JSON.stringify(READINESS) : null,
       NOW,
     );

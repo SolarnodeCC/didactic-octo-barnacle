@@ -143,6 +143,50 @@ describe("REQ-NFR-011: usage records in D1", () => {
     expect(await usageTotalsForDay(test.Db, "2026-11-08")).toEqual([]);
   });
 
+  it("REQ-NFR-011 AC4: totals per step, agent, and day agree with the gateway's own totals within 0.01 % of the cost", async () => {
+    /** The tolerance of AC4: tokens and calls are equal, and the cost differs by at most 0.01 %. */
+    const COST_TOLERANCE = 0.0001;
+    const steps: Array<string | null> = [null, "research-analyst", "relevance"];
+    const usages = Array.from({ length: 60 }, (_, i) => ({
+      Agent: steps[i % steps.length] ?? null,
+      InputTokens: 311 + i * 97,
+      OutputTokens: 23 + i * 13,
+      // Every tenth call fails at the provider first: the gateway logs it with no tokens.
+      FailsFirst: i % 10 === 0,
+    }));
+    const ai = new FakeWorkersAi(
+      usages.flatMap(({ FailsFirst, InputTokens, OutputTokens }) => [
+        ...(FailsFirst ? [{ Kind: "error" as const, Status: 503 }] : []),
+        { Kind: "output" as const, Output: triage, InputTokens, OutputTokens },
+      ]),
+    );
+    const { test, callDeps } = deps(ai, 5);
+    for (const [index, usage] of usages.entries()) {
+      await callModel(callDeps, request(`pub_${index}`, usage.Agent));
+    }
+
+    // The stubbed gateway log: one entry per request, priced by the provider in dollars.
+    const totals = await usageTotalsForDay(test.Db, "2026-11-07");
+    expect(totals).toHaveLength(steps.length);
+    for (const agent of steps) {
+      const logged = usages.filter((usage) => usage.Agent === agent);
+      const requests = logged.reduce((sum, usage) => sum + (usage.FailsFirst ? 2 : 1), 0);
+      const input = logged.reduce((sum, usage) => sum + usage.InputTokens, 0);
+      const output = logged.reduce((sum, usage) => sum + usage.OutputTokens, 0);
+      const costUsd = (input * 0.06 + output * 0.4) / 1_000_000;
+      const recorded = totals.find((total) => total.Agent === agent);
+      expect(recorded).toMatchObject({
+        StepName: "triage",
+        Calls: requests,
+        InputTokens: input,
+        OutputTokens: output,
+      });
+      const recordedUsd = (recorded?.CostAmount ?? 0) * prices.UsdPerEur;
+      expect(Math.abs(recordedUsd - costUsd) / costUsd).toBeLessThanOrEqual(COST_TOLERANCE);
+    }
+    expect(ai.Calls).toHaveLength(totals.reduce((sum, total) => sum + total.Calls, 0));
+  });
+
   it("REQ-NFR-011: AC4 a cached call stores its cached tokens and a cost the row explains (ADR 0078)", async () => {
     const deepseek = "@cf/deepseek-ai/deepseek-v4.1-flash-1017";
     const ai = new FakeWorkersAi([

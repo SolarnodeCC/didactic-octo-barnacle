@@ -20,7 +20,7 @@ The platform runs on the Cloudflare services listed in the [technology stack](..
 - Acceptance criteria:
   1. Every runtime component is deployed as a Cloudflare Worker, Workflow, or Durable Object. The dashboard part of this criterion moved to REQ-NFR-022 (ADR 0052).
   2. A service outside the listed stack is only added with an ADR.
-- Verification: code review and the collector Worker entry tests
+- Verification: `scripts/check-hardening.py` (rule 19, ADR 0190) with its tests, and the collector Worker entry tests
 
 ### REQ-NFR-022: Dashboard on Workers
 
@@ -34,7 +34,7 @@ The dashboard is deployed on Cloudflare Workers through the OpenNext adapter (AD
 - Acceptance criteria:
   1. The dashboard is built with the OpenNext adapter and deployed as a Cloudflare Worker per environment.
   2. It is deployed through the same reviewed workflows as the other Workers, with no other hosting service.
-- Verification: code review and a deploy check of the dashboard Worker
+- Verification: `scripts/check-hardening.py` (rule 19, ADR 0190) with its tests, and a deploy check of the dashboard Worker
 
 ### REQ-NFR-003: Model calls through AI Gateway
 

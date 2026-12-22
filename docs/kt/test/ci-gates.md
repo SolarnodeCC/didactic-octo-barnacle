@@ -18,7 +18,7 @@ A gate blocks a merge when it fails. Gates add up: each phase keeps the gates of
 | 3 | Evals on prompt and model changes (REQ-TEST-004) |
 | 4 | End-to-end tests for the dashboard, including the accessibility check |
 
-The nightly eval run reports but never blocks. GitHub secret scanning with push protection runs outside CI (REQ-NFR-001).
+The weekly eval run reports but never blocks (ADR 0188). GitHub secret scanning with push protection runs outside CI (REQ-NFR-001).
 
 When a gate is added, record the name of its status check here and add it to the required checks of the `main` branch protection.
 
@@ -57,9 +57,10 @@ python3 scripts/check-config.py
 python3 scripts/check-kt.py
 python3 scripts/check-golden-sets.py
 python3 scripts/check-hardening.py
+python3 scripts/check-golden-review.py
 ```
 
-`check-golden-sets.py` checks the golden sets under `agents/*/evals` (REQ-TEST-005): references, verbatim extraction quotes, the triage rule, range widths, enums, and at least one extraction entry per industry. It reads files and calls no model.
+`check-golden-sets.py` checks the golden sets under `agents/*/evals` (REQ-TEST-005): references, verbatim extraction quotes, the triage rule, range widths, enums, and at least one extraction entry per industry. It reads files and calls no model. `check-golden-review.py` fails a pull request that changes a golden set, a rubric, or a threshold without the recorded review of the owner (ADR 0188); locally it needs `BASE_SHA`.
 
 It also runs the `install` command from `.cursor/environment.json` twice to prove it is idempotent.
 
@@ -78,7 +79,7 @@ pnpm check:scripts
 pnpm check:traceability
 ```
 
-Its job `e2e` runs the lane `ops/ci/e2e.sh` (ADR 0177): install, build, Chromium, Firefox, and WebKit, then `pnpm --filter @roi/dashboard run test:e2e`, which starts the dashboard and the API Worker in one `wrangler dev` with the `e2e` environment and a seeded local D1 database. Locally, `E2E_CHROMIUM` names an installed Chromium.
+Its job `e2e` runs the lane `ops/ci/e2e.sh` (ADR 0177): install, build, Chromium, Firefox, and WebKit, then `pnpm --filter @roi/dashboard run test:e2e`, which starts the dashboard and the API Worker in one `wrangler dev` with the `e2e` environment and a seeded local D1 database. Locally, `E2E_CHROMIUM` names an installed Chromium; the lane then runs only the `chromium` project.
 
 `.github/workflows/evals.yml` runs on every pull request to `main` (ADR 0143). Its lane `ops/ci/evals.sh` is not part of `scripts/ci-local.sh`, because the eval step calls live models:
 
