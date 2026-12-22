@@ -49,7 +49,7 @@ function nextDayAt(iso: string, time: string): string {
  * The thin slice, in one process (REQ-PROC-007, ADR 0117): it ingests the example publication
  * from a recorded OpenAlex page, triages and extracts it with recorded model answers through
  * the real consumers, runs the candidate Workflow's steps inline with the stub agents and the
- * placeholder score model, writes the `slice` run report, and asks the read route for the
+ * active score model (`v1`, ADR 0151), writes the `slice` run report, and asks the read route for the
  * opportunity. Queues are drained in memory; nothing leaves the process.
  */
 export async function runSlice(options: SliceOptions = {}): Promise<SliceResult> {

@@ -2,7 +2,7 @@
 title: Phase 2 design
 owner: "@SolarnodeCC"
 status: approved
-last_reviewed: 2026-12-06
+last_reviewed: 2026-12-22
 related: [REQ-DATA-006, REQ-DATA-008, REQ-PROC-001, REQ-PROC-002, REQ-PROC-003, REQ-PROC-004, REQ-PROC-005, REQ-PROC-006, REQ-PROC-007, REQ-PROC-008, REQ-PROC-009, REQ-NFR-003, REQ-NFR-005, REQ-NFR-010, REQ-NFR-011]
 ---
 
@@ -171,7 +171,7 @@ Memory grows with about twice the file size and with the amount of text. `text.m
 
 - `pnpm --filter @roi/pipeline slice` runs the slice in Node with a local SQLite database, the real consumers, and an inline Workflow runner (ADR 0117). The run ingests one fixture publication, triages and extracts it with recorded model responses, and starts one candidate Workflow (REQ-PROC-007 AC1, AC2).
 - The candidate Workflow has the step names of [orchestration](../architecture/orchestration.md). Each step is a stub that returns the matching section of the [examples](../examples/README.md) inside a valid envelope, so phase 3 replaces a step and nothing else (AC3, AC4).
-- The `scoring` step applies a placeholder score model (`score_model.version = placeholder-0`: the rules of ADR 0005 with equal weights) and writes `score`; `candidate.run` writes the `opportunity` (`apps/pipeline/src/candidate/`).
+- The `scoring` step applies the active score model and writes `score`; `candidate.run` writes the `opportunity` (`apps/pipeline/src/candidate/`). WP10 seeded `placeholder-0` (ADR 0117). ADR 0151 made `v1` the active model, and the slice now scores with it.
 - The read route returns the opportunity with its publication, candidate, agent outputs, and score. The slice writes a processing run report.
 
 ## Throughput
