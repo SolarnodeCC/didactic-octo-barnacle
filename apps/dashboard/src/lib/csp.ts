@@ -28,6 +28,16 @@ export function contentSecurityPolicy(nonce: string): string {
   ].join("; ");
 }
 
+/**
+ * The policy of the print-ready brief, the same as the API sets on it: inline style only, no
+ * script, image, font, or other load (REQ-NFR-013, ADR 0186).
+ */
+export const BRIEF_CONTENT_SECURITY_POLICY =
+  "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'";
+
+/** The dashboard path of the brief (`/opportunities/:id/brief`). */
+export const BRIEF_PATH = /^\/opportunities\/[^/]+\/brief$/u;
+
 /** The headers every page response carries besides the policy. */
 export const SECURITY_HEADERS: Readonly<Record<string, string>> = {
   "X-Content-Type-Options": "nosniff",

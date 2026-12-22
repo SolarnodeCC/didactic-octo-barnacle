@@ -489,12 +489,59 @@
                         ],
                         "additionalProperties": false
                       }
+                    },
+                    "Decisions": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "Id": {
+                            "type": "string"
+                          },
+                          "OpportunityId": {
+                            "type": "string"
+                          },
+                          "ScoreId": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "Status": {
+                            "type": "string",
+                            "enum": [
+                              "pursued",
+                              "parked",
+                              "rejected"
+                            ]
+                          },
+                          "Note": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "CreatedAt": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "Id",
+                          "OpportunityId",
+                          "ScoreId",
+                          "Status",
+                          "Note",
+                          "CreatedAt"
+                        ],
+                        "additionalProperties": false
+                      }
                     }
                   },
                   "required": [
                     "User",
                     "Sessions",
-                    "Reviews"
+                    "Reviews",
+                    "Decisions"
                   ],
                   "additionalProperties": false
                 }

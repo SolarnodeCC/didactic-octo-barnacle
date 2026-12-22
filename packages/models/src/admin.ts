@@ -60,6 +60,18 @@ export const DsarResponseSchema = z
         })
         .strict(),
     ),
+    Decisions: z.array(
+      z
+        .object({
+          Id: z.string(),
+          OpportunityId: z.string(),
+          ScoreId: z.string().nullable(),
+          Status: z.enum(["pursued", "parked", "rejected"]),
+          Note: z.string().nullable(),
+          CreatedAt: z.string(),
+        })
+        .strict(),
+    ),
   })
   .strict();
 export type DsarResponse = z.infer<typeof DsarResponseSchema>;

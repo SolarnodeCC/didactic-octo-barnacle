@@ -87,7 +87,8 @@ export async function eraseAuthor(
     HashAuthorId: AuthorKeyHasher;
   },
   authorId: string,
-  options: { Reason: ErasureReason; Actor: string },
+  /** The admin's organization, so the event shows in that organization's audit log. */
+  options: { Reason: ErasureReason; Actor: string; OrganizationId: string },
 ): Promise<EraseOutcome> {
   const reason = ErasureReasonSchema.parse(options.Reason);
   const hash = await deps.HashAuthorId(authorId);
@@ -132,9 +133,10 @@ export async function eraseAuthor(
       "INSERT INTO author_erasure (id, subject_hash, reason, erased_at) VALUES (?, ?, ?, ?) ON CONFLICT (subject_hash) DO NOTHING",
     ).bind(erasureId, hash, reason, now),
     deps.Db.prepare(
-      "INSERT INTO audit_event (id, organization_id, actor_id_opaque, action, created_at, meta_json) VALUES (?, NULL, ?, 'author.erased', ?, ?)",
+      "INSERT INTO audit_event (id, organization_id, actor_id_opaque, action, created_at, meta_json) VALUES (?, ?, ?, 'author.erased', ?, ?)",
     ).bind(
       `aud_${deps.NewId()}`,
+      options.OrganizationId,
       options.Actor,
       now,
       JSON.stringify({

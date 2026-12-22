@@ -55,6 +55,17 @@ describe("REQ-NFR-013, REQ-NFR-014: dashboard edge", () => {
     expect(pageRequests[0]?.headers.get("x-roi-path")).toBe("/settings?tab=1");
   });
 
+  it("REQ-NFR-013 AC3: the print-ready brief keeps the strict policy of the API (ADR 0186)", async () => {
+    const { env, render } = setup();
+    const brief = await handle(new Request(`${SITE}/opportunities/o_1/brief`), env, render);
+    expect(brief.headers.get("Content-Security-Policy")).toBe(
+      "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'",
+    );
+    expect(brief.headers.get("X-Content-Type-Options")).toBe("nosniff");
+    const detail = await handle(new Request(`${SITE}/opportunities/o_1`), env, render);
+    expect(detail.headers.get("Content-Security-Policy")).toMatch(/nonce-/u);
+  });
+
   it("REQ-NFR-014: /api/ and /auth/ go to the API Worker unchanged", async () => {
     const { env, render, apiRequests, pageRequests } = setup();
     const response = await handle(
