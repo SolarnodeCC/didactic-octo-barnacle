@@ -143,11 +143,13 @@ migrations_dir = "../../infrastructure/cloudflare/migrations"
 # Staging (ADR 0182). No route and no workers.dev address. SITE_ORIGIN is the dashboard
 # hostname, because the browser talks only to that site. AUTH_BOOTSTRAP_ADMIN_EMAIL is
 # passed by `Product deploy` from the GitHub environment variable of the same purpose;
-# it is not stored in this file. The candidate Workflow is not bound: staging's pipeline
+# it is not stored in this file. Cloudflare Access is the only sign-in (ADR 0194), so staging
+# sends no account mail; `Product deploy` passes ACCESS_TEAM_DOMAIN and ACCESS_AUD, and while
+# either is empty nobody can sign in. The candidate Workflow is not bound: staging's pipeline
 # Worker does not export it yet, so an admin rerun answers 503.
 [env.staging]
 name = "roi-api-staging"
-vars = { ENVIRONMENT = "staging", AUTH_MAIL_FROM = "sign-in@qesto.cc", SITE_ORIGIN = "https://staging.wispel.cc" }
+vars = { ENVIRONMENT = "staging", SITE_ORIGIN = "https://staging.wispel.cc", ACCESS_TEAM_DOMAIN = "", ACCESS_AUD = "" }
 
 [env.staging.observability]
 enabled = true

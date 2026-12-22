@@ -109,9 +109,9 @@ describe("REQ-DATA-011, REQ-NFR-016: replay and erase bindings (ADR 0186)", () =
 });
 
 describe("REQ-NFR-007: staging API bindings (ADR 0182)", () => {
-  it("REQ-NFR-007: binds the staging database, the site origin, and the qesto sender", () => {
+  it("REQ-NFR-007: binds the staging database, the site origin, and empty Access settings (ADR 0194)", () => {
     expect(wrangler).toMatch(
-      /^vars = \{ ENVIRONMENT = "staging", AUTH_MAIL_FROM = "sign-in@qesto.cc", SITE_ORIGIN = "https:\/\/staging\.wispel\.cc" \}$/m,
+      /^vars = \{ ENVIRONMENT = "staging", SITE_ORIGIN = "https:\/\/staging\.wispel\.cc", ACCESS_TEAM_DOMAIN = "", ACCESS_AUD = "" \}$/m,
     );
     expect(wrangler).toMatch(
       /^\[\[env\.staging\.d1_databases\]\]\nbinding = "DB"\ndatabase_name = "roi-staging"\ndatabase_id = "e613e0ae-e79e-43c4-83e1-a44eb7307c7e"$/m,

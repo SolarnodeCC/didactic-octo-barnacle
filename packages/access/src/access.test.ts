@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { AccessVerifier, accessSubject, normaliseTeamDomain } from "./access";
-import { accessRequired, isProviderWebhook, refuseWithoutAccess } from "./access-gate";
+import { AccessVerifier, accessSubject, normaliseTeamDomain } from "./access.js";
+import { accessRequired, verifyAccessToken } from "./environment.js";
 
 const TEAM = "example.cloudflareaccess.com";
 const AUD = "aud-tag-123";
@@ -46,7 +46,7 @@ const validClaims = {
   aud: [AUD],
   iss: `https://${TEAM}`,
   sub: "subject-1",
-  email: "owner@example.org",
+  email: "Owner@example.org",
   exp: NOW_S + 600,
   iat: NOW_S - 10,
 };
@@ -67,10 +67,13 @@ async function setup() {
 }
 
 describe("REQ-NFR-007: Access token verification on staging", () => {
-  it("REQ-NFR-007: accepts a signed token for the audience and returns the opaque subject", async () => {
+  it("REQ-NFR-007: accepts a signed token for the audience and returns the subject and the address", async () => {
     const { pair, verifier, fetchKeys } = await setup();
     const token = await sign(pair.privateKey, validClaims);
-    await expect(verifier.verify(token)).resolves.toEqual({ Subject: "subject-1" });
+    await expect(verifier.verify(token)).resolves.toEqual({
+      Subject: "subject-1",
+      Email: "owner@example.org",
+    });
     expect(String(fetchKeys.mock.calls[0]?.[0])).toBe(`https://${TEAM}/cdn-cgi/access/certs`);
     await verifier.verify(token);
     expect(fetchKeys).toHaveBeenCalledTimes(1);
@@ -83,7 +86,10 @@ describe("REQ-NFR-007: Access token verification on staging", () => {
       sub: "",
       common_name: "probe.access",
     });
-    await expect(verifier.verify(token)).resolves.toEqual({ Subject: "probe.access" });
+    await expect(verifier.verify(token)).resolves.toEqual({
+      Subject: "probe.access",
+      Email: null,
+    });
     expect(accessSubject({ sub: "", common_name: "probe.access" })).toBe("probe.access");
   });
 
@@ -145,44 +151,22 @@ describe("REQ-NFR-007: Access token verification on staging", () => {
   });
 });
 
-describe("REQ-NFR-007 AC5: staging Access gate", () => {
+describe("REQ-NFR-007 AC5: where Access is the sign-in", () => {
   it("REQ-NFR-007: requires Access only in staging", () => {
     expect(accessRequired({ ENVIRONMENT: "staging" })).toBe(true);
-    expect(accessRequired({ ENVIRONMENT: "local" })).toBe(false);
-    expect(accessRequired({ ENVIRONMENT: "e2e" })).toBe(false);
+    for (const name of ["local", "preview", "e2e"]) {
+      expect(accessRequired({ ENVIRONMENT: name })).toBe(false);
+    }
     expect(accessRequired({})).toBe(false);
   });
 
-  it("REQ-ACC-007: lets the Resend webhook through without an Access token", async () => {
-    expect(isProviderWebhook("/auth/webhooks/resend", "POST")).toBe(true);
-    const denied = await refuseWithoutAccess(
-      new Request("https://staging.wispel.cc/auth/webhooks/resend", { method: "POST" }),
-      { ENVIRONMENT: "staging" },
-    );
-    expect(denied).toBeNull();
-  });
-
-  it("REQ-NFR-007: refuses every staging request while Access is not configured", async () => {
-    const denied = await refuseWithoutAccess(new Request("https://staging.wispel.cc/sign-in"), {
-      ENVIRONMENT: "staging",
-    });
-    expect(denied?.status).toBe(403);
-  });
-
-  it("REQ-NFR-007: refuses a configured staging request that has no Access token", async () => {
-    const denied = await refuseWithoutAccess(new Request("https://staging.wispel.cc/sign-in"), {
-      ENVIRONMENT: "staging",
-      ACCESS_TEAM_DOMAIN: TEAM,
-      ACCESS_AUD: AUD,
-    });
-    expect(denied?.status).toBe(403);
-  });
-
-  it("REQ-NFR-007: leaves local and e2e requests alone", async () => {
-    await expect(
-      refuseWithoutAccess(new Request("https://dashboard.example/sign-in"), {
-        ENVIRONMENT: "local",
-      }),
-    ).resolves.toBeNull();
+  it("REQ-NFR-007: refuses every token while the team domain or the audience is missing", async () => {
+    const { pair } = await setup();
+    const token = await sign(pair.privateKey, validClaims);
+    for (const env of [{}, { ACCESS_TEAM_DOMAIN: TEAM }, { ACCESS_AUD: AUD }]) {
+      await expect(
+        verifyAccessToken({ ENVIRONMENT: "staging", ...env }, token),
+      ).resolves.toBeNull();
+    }
   });
 });

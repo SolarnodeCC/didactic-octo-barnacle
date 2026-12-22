@@ -199,7 +199,8 @@ One decision per file, numbered in order: `NNNN-short-title.md`. A decision is n
 | [0188](0188-weekly-eval-run-and-recorded-golden-set-review.md) | Weekly eval run and recorded golden-set review | Accepted |
 | [0190](0190-tests-replace-named-reviews-where-possible.md) | Tests replace named reviews where possible | Accepted |
 | [0191](0191-owner-confirmations-of-2026-12-22.md) | The owner's confirmations of 2026-12-22 | Accepted |
-| [0193](0193-staging-product-behind-cloudflare-access.md) | Staging product sits behind Cloudflare Access, and keeps invitation sign-in | Proposed |
+| [0193](0193-staging-product-behind-cloudflare-access.md) | Staging product sits behind Cloudflare Access, and keeps invitation sign-in | Proposed; sign-in changed by 0194 |
+| [0194](0194-staging-signs-in-with-cloudflare-access.md) | Staging signs in with Cloudflare Access only | Proposed |
 
 ## When an ADR is needed
 
@@ -222,25 +223,4 @@ Open questions that may become ADRs are listed in [open questions](../open-quest
 
 ## Template
 
-```markdown
----
-title: "NNNN: Title"
-owner: "@SolarnodeCC"
-status: draft
-last_reviewed: 2026-10-28
-related: [REQ-NFR-002]
----
-
-# NNNN: Title
-
-- Decision status: Proposed | Accepted | Superseded by NNNN
-- Date: YYYY-MM-DD
-
-## Context
-
-## Options considered
-
-## Decision
-
-## Consequences
-```
+Start a new ADR from the [template](template.md).

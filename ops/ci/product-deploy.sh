@@ -2,6 +2,7 @@
 # Deploy the data API and the dashboard to staging (ADR 0182). Called by
 # `.github/workflows/product-deploy.yml` from `main` only. The workflow passes the
 # staging secrets, the bootstrap address, and the Access settings through the environment.
+# Cloudflare Access is the only sign-in there, so no mail secret is uploaded (ADR 0194).
 
 set -euo pipefail
 
@@ -19,11 +20,7 @@ require_green_checks() {
   done
 }
 
-require_mail_and_bootstrap() {
-  if [ -z "${RESEND_API_KEY:-}" ]; then
-    printf 'Set RESEND_API_KEY in the secrets of the environment staging\n' >&2
-    exit 1
-  fi
+require_bootstrap_and_erasure() {
   if [[ ! "${BOOTSTRAP_ADMIN_EMAIL:-}" =~ ^[^[:space:]@]+@[^[:space:]@]+\.[^[:space:]@]+$ ]]; then
     printf 'Set STAGING_BOOTSTRAP_ADMIN_EMAIL to the address that may claim the first admin account\n' >&2
     exit 1
@@ -44,7 +41,7 @@ require_access() {
 write_api_secrets() {
   local secrets_file="$1"
   umask 077
-  node -e 'const out = {}; for (const key of ["RESEND_API_KEY", "RESEND_WEBHOOK_SECRET", "ERASURE_HASH_KEY"]) { if (process.env[key]) out[key] = process.env[key]; } process.stdout.write(JSON.stringify(out));' > "$secrets_file"
+  node -e 'const out = {}; for (const key of ["ERASURE_HASH_KEY"]) { if (process.env[key]) out[key] = process.env[key]; } process.stdout.write(JSON.stringify(out));' > "$secrets_file"
 }
 
 deploy() {
@@ -65,6 +62,8 @@ deploy() {
     pnpm exec wrangler deploy --env staging \
       --secrets-file "$secrets_file" \
       --var "AUTH_BOOTSTRAP_ADMIN_EMAIL:$BOOTSTRAP_ADMIN_EMAIL" \
+      --var "ACCESS_TEAM_DOMAIN:$ACCESS_TEAM_DOMAIN" \
+      --var "ACCESS_AUD:$ACCESS_AUD" \
       --message "$deploy_message"
   )
   rm -f "$secrets_file"
@@ -82,6 +81,6 @@ deploy() {
 }
 
 require_green_checks
-require_mail_and_bootstrap
+require_bootstrap_and_erasure
 require_access
 deploy

@@ -26,8 +26,12 @@ class ProductDeployTest(unittest.TestCase):
     def test_req_nfr_007_product_deploy_requires_the_staging_access_settings(self) -> None:
         self.assertIn("STAGING_ACCESS_TEAM_DOMAIN", SCRIPT)
         self.assertIn("STAGING_ACCESS_AUD", SCRIPT)
-        self.assertIn('--var "ACCESS_TEAM_DOMAIN:$ACCESS_TEAM_DOMAIN"', SCRIPT)
-        self.assertIn('--var "ACCESS_AUD:$ACCESS_AUD"', SCRIPT)
+        # Both Workers verify the token: the API and the dashboard (ADR 0194).
+        self.assertEqual(SCRIPT.count('--var "ACCESS_TEAM_DOMAIN:$ACCESS_TEAM_DOMAIN"'), 2)
+        self.assertEqual(SCRIPT.count('--var "ACCESS_AUD:$ACCESS_AUD"'), 2)
+
+    def test_req_nfr_007_staging_gets_no_account_mail_secret(self) -> None:
+        self.assertNotIn("RESEND", SCRIPT)
 
 
 if __name__ == "__main__":

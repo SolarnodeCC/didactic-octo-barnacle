@@ -3942,6 +3942,27 @@
         }
       }
     },
+    "/auth/access": {
+      "get": {
+        "summary": "Start a session for the address Cloudflare Access verified; 404 where Access is off",
+        "x-access": "public",
+        "responses": {
+          "303": {
+            "description": "Signed in; a redirect to the page to open next"
+          },
+          "default": {
+            "description": "An error in the shape of REQ-API-003",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/auth/csrf": {
       "get": {
         "summary": "Issue a CSRF token and its cookie",

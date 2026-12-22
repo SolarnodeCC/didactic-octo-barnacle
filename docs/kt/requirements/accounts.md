@@ -2,13 +2,13 @@
 title: Account requirements
 owner: "@SolarnodeCC"
 status: approved
-last_reviewed: 2026-10-29
+last_reviewed: 2026-12-22
 related: [REQ-NFR-007, REQ-NFR-009, REQ-NFR-012]
 ---
 
 # Account requirements
 
-Accounts exist by invitation only. A person signs in with a one-time link sent by email through Resend, and has no password. The decision and its alternatives are in [ADR 0011](../decisions/0011-invitation-only-accounts-with-magic-links.md); the security controls are in [security](../architecture/security.md).
+Accounts exist by invitation only. A person signs in with a one-time link sent by email through Resend, and has no password. Staging is the exception: it signs in with Cloudflare Access and sends no links (REQ-NFR-007 AC5, [ADR 0194](../decisions/0194-staging-signs-in-with-cloudflare-access.md)). The decision and its alternatives are in [ADR 0011](../decisions/0011-invitation-only-accounts-with-magic-links.md); the security controls are in [security](../architecture/security.md).
 
 ### REQ-ACC-001: Invitation-only accounts
 
@@ -21,7 +21,7 @@ An account can be created only from a valid invitation.
 - Depends on: REQ-ACC-002
 - Acceptance criteria:
   1. No page and no API route creates a user without a valid, unexpired, unused invitation.
-  2. The sign-in screen has no registration form and no sign-in through a third-party identity provider.
+  2. The sign-in screen has no registration form and no sign-in through a third-party identity provider. On staging, Cloudflare Access replaces the sign-in screen (REQ-NFR-007 AC5).
   3. The email address of an account is the address the invitation was sent to and cannot be changed during account creation.
 - Verification: end-to-end test and integration test
 
@@ -74,6 +74,7 @@ An existing user signs in with a link sent by email.
   4. A session cookie is `HttpOnly`, `Secure`, and `SameSite=Lax`, and has a lifetime of 7 days absolute and 24 hours idle (24 hours absolute for the admin role), all configurable.
   5. The dashboard and the API accept the same session and refuse a request without one (REQ-NFR-007).
   6. A sign-in or invitation link opens a confirmation page, and the token is consumed only when the person presses Continue, so that mail scanners that open links do not use it up.
+  7. Where Cloudflare Access is the sign-in (staging, REQ-NFR-007 AC5), requesting or opening a link is refused.
 - Verification: integration test and end-to-end test, including a test that opens the link with a plain GET request first
 
 ### REQ-ACC-005: Abuse limits
