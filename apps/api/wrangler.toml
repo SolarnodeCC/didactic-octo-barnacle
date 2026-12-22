@@ -46,6 +46,32 @@ database_name = "roi-local"
 database_id = "00000000-0000-0000-0000-000000000001"
 migrations_dir = "../../infrastructure/cloudflare/migrations"
 
+# Author erasure and dead-letter replay (REQ-NFR-016, REQ-DATA-011): the pipeline's bucket
+# and queues, as producers only. The pipeline Worker remains the consumer.
+[[r2_buckets]]
+binding = "DOCUMENTS"
+bucket_name = "roi-documents-local"
+
+[[queues.producers]]
+binding = "PUBLICATION_QUEUE"
+queue = "roi-publications-local"
+
+[[queues.producers]]
+binding = "DOCUMENT_QUEUE"
+queue = "roi-documents-local"
+
+[[queues.producers]]
+binding = "TEXT_QUEUE"
+queue = "roi-texts-local"
+
+[[queues.producers]]
+binding = "MODEL_QUEUE"
+queue = "roi-models-local"
+
+[[queues.producers]]
+binding = "EMBEDDING_QUEUE"
+queue = "roi-embeddings-local"
+
 [env.preview]
 name = "roi-api-preview"
 vars = { ENVIRONMENT = "preview", AUTH_MAIL_FROM = "sign-in@wispel.cc" }
@@ -72,6 +98,30 @@ binding = "DB"
 database_name = "roi-preview"
 database_id = "REPLACE_WITH_PREVIEW_D1_ID"
 migrations_dir = "../../infrastructure/cloudflare/migrations"
+
+[[env.preview.r2_buckets]]
+binding = "DOCUMENTS"
+bucket_name = "roi-documents-preview"
+
+[[env.preview.queues.producers]]
+binding = "PUBLICATION_QUEUE"
+queue = "roi-publications-preview"
+
+[[env.preview.queues.producers]]
+binding = "DOCUMENT_QUEUE"
+queue = "roi-documents-preview"
+
+[[env.preview.queues.producers]]
+binding = "TEXT_QUEUE"
+queue = "roi-texts-preview"
+
+[[env.preview.queues.producers]]
+binding = "MODEL_QUEUE"
+queue = "roi-models-preview"
+
+[[env.preview.queues.producers]]
+binding = "EMBEDDING_QUEUE"
+queue = "roi-embeddings-preview"
 
 # The end-to-end tests (REQ-DASH-006, ADR 0177): `wrangler dev` on this machine only, never
 # deployed. The D1 database of `local` with seeded data, and no binding that needs a Cloudflare
@@ -119,3 +169,27 @@ binding = "DB"
 database_name = "roi-staging"
 database_id = "e613e0ae-e79e-43c4-83e1-a44eb7307c7e"
 migrations_dir = "../../infrastructure/cloudflare/migrations"
+
+[[env.staging.r2_buckets]]
+binding = "DOCUMENTS"
+bucket_name = "roi-documents-staging"
+
+[[env.staging.queues.producers]]
+binding = "PUBLICATION_QUEUE"
+queue = "roi-publications-staging"
+
+[[env.staging.queues.producers]]
+binding = "DOCUMENT_QUEUE"
+queue = "roi-documents-staging"
+
+[[env.staging.queues.producers]]
+binding = "TEXT_QUEUE"
+queue = "roi-texts-staging"
+
+[[env.staging.queues.producers]]
+binding = "MODEL_QUEUE"
+queue = "roi-models-staging"
+
+[[env.staging.queues.producers]]
+binding = "EMBEDDING_QUEUE"
+queue = "roi-embeddings-staging"

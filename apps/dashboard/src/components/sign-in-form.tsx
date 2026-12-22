@@ -2,6 +2,7 @@
 
 import { type FormEvent, useState } from "react";
 import { callApi } from "../lib/client-api";
+import { EMAIL_KEY } from "./sign-in-sent";
 import { NEXT_PATH_COOKIE, NEXT_PATH_MAX_AGE_SECONDS, safeNextPath } from "../lib/next-path";
 
 /**
@@ -9,7 +10,7 @@ import { NEXT_PATH_COOKIE, NEXT_PATH_MAX_AGE_SECONDS, safeNextPath } from "../li
  * address has an account. The requested page waits in a cookie for the link (REQ-DASH-014 AC2).
  */
 export function SignInForm({ next }: { next: string | null }) {
-  const [state, setState] = useState<"idle" | "sending" | "sent" | "failed">("idle");
+  const [state, setState] = useState<"idle" | "sending" | "failed">("idle");
   const [message, setMessage] = useState("");
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -23,21 +24,14 @@ export function SignInForm({ next }: { next: string | null }) {
     }
     const result = await callApi("/auth/sign-in", "POST", { Email: email });
     if (result.Ok) {
-      setState("sent");
+      sessionStorage.setItem(EMAIL_KEY, email);
+      window.location.assign("/sign-in/sent");
     } else {
       setState("failed");
       setMessage(result.Message);
     }
   }
 
-  if (state === "sent") {
-    return (
-      <p role="status" className="text-ink">
-        If the address has an account or an invitation, a sign-in link is on its way. The link works
-        once and expires in 15 minutes.
-      </p>
-    );
-  }
   return (
     <form onSubmit={submit} className="max-w-md space-y-4" noValidate>
       <div className="space-y-1">

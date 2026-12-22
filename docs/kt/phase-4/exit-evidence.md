@@ -2,7 +2,7 @@
 title: Phase 4 exit evidence
 owner: "@SolarnodeCC"
 status: draft
-last_reviewed: 2026-12-21
+last_reviewed: 2026-12-22
 related: [REQ-SCORE-001, REQ-SCORE-006, REQ-API-001, REQ-API-005, REQ-DASH-001, REQ-DASH-002, REQ-ACC-001, REQ-ACC-011, REQ-ADM-001, REQ-ADM-002, REQ-NFR-007, REQ-NFR-012, REQ-NFR-014, REQ-NFR-015, REQ-NFR-017, REQ-NFR-018]
 ---
 
@@ -22,7 +22,7 @@ Where the evidence of the phase 4 exit is collected (WP9 of the [build plan](bui
 | Dashboard foundation (WP5) | The shell and the system pages pass the accessibility checks and render untrusted text as text | CI | built (ADR 0159), with the terms, privacy, and support pages (ADR 0173, ADR 0178); the integration tests run the accessibility check on every view. the fonts are self-hosted (ADR 0176), and the end-to-end tests run every view in Chromium against the Worker build with the accessibility check (ADR 0177). Open: `e2e` as a required check of `main` |
 | Opportunity views (WP6) | A signed-in user ranks, filters, and opens an explained opportunity | CI, staging | built (ADR 0160 to ADR 0164), with the evidence section, search by meaning, and the labels of the overview completed on 2026-12-15. The dashboard runs at `staging.wispel.cc`: `/sign-in`, `/legal/terms`, `/legal/privacy`, and `/support` answered 200, and `/` redirected to `/sign-in`. Open until a signed-in user ranks, filters, and opens an explained opportunity |
 | Admin operations (WP7) | An admin hides and reruns an opportunity in staging; a user without the role is refused | CI, staging | built (ADR 0165 to ADR 0170); the role matrix runs every route as each role in CI (ADR 0167). An anonymous visit to `/admin/pipeline` redirected to `/sign-in?next=%2Fadmin%2Fpipeline`. Open until an admin signs in. A rerun also waits for the candidate Workflow on the staging pipeline |
-| Retention and service levels (WP8) | The retention run in staging; a breach of a service level target raises an alert | staging | built: the daily retention run (ADR 0171) and the latency check on 10,000 opportunities (ADR 0172); the API now runs in staging. Staging retention run `ret_7b97e1f3-cea9-4798-a53e-732c9f0fbdf1` succeeded on 2026-12-21 at 14:30 UTC, with every class count 0 and no failure. Open: the availability alert |
+| Retention and service levels (WP8) | The retention run in staging; a breach of a service level target raises an alert | staging | built: the daily retention run (ADR 0171), the latency check on 10,000 opportunities (ADR 0172), and the availability probe with its alert (ADR 0186). Staging retention run `ret_7b97e1f3-cea9-4798-a53e-732c9f0fbdf1` succeeded on 2026-12-21 at 14:30 UTC, with every class count 0 and no failure. Open: staging evidence of the probe after `Staging deploy` and `Product deploy` |
 
 ## Staging checks on 2026-12-21
 
@@ -47,7 +47,7 @@ The items of the [launch checklist](../operations.md#launch-checklist-planned) a
 | Item | Closed by | Status |
 |---|---|---|
 | Sending domain verified with SPF, DKIM, and DMARC | Owner, in Resend and DNS | open |
-| Author erasure reachable by an admin, `ERASURE_HASH_KEY` set, and an erasure tested on staging | Admin route and a staging test | open: the erasure functions exist (REQ-NFR-016); the API is in staging; the admin route still needs a signed-in admin |
+| Author erasure reachable by an admin, `ERASURE_HASH_KEY` set, and an erasure tested on staging | Admin route and a staging test | built: `POST /admin/authors/:id/erase` (ADR 0186). Open: `Product deploy` must upload `ERASURE_HASH_KEY` to the API, and a signed-in admin must run an erasure on staging |
 | Terms, privacy policy, author notice, and support contact | Not applicable to a non-commercial platform (ADR 0178); the owner sets `SUPPORT_EMAIL` (ADR 0173) | not applicable: pages built; `SUPPORT_EMAIL` open |
 | Data processing agreements signed | Owner | open |
 | Launch questions 7 to 12 of the legal review brief answered | Legal contact; question 6 is not applicable (ADR 0178) | open |

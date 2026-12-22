@@ -28,7 +28,7 @@ export async function requireUser(): Promise<SignedInUser> {
     const expired = (await cookies()).has(SESSION_COOKIE);
     redirect(signInPath((await headers()).get(PATH_HEADER), expired));
   }
-  if (session.Kind === "invited") redirect("/create-account");
+  if (session.Kind === "invited") redirect("/welcome");
   return session;
 }
 

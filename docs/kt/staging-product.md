@@ -2,7 +2,7 @@
 title: Staging product deploy
 owner: "@SolarnodeCC"
 status: draft
-last_reviewed: 2026-12-21
+last_reviewed: 2026-12-22
 related: [REQ-NFR-007, REQ-NFR-022, REQ-ACC-001, REQ-ACC-007]
 ---
 
@@ -18,6 +18,7 @@ Before the first deploy, the owner:
 2. Confirms that `RESEND_API_KEY` is set in the secrets of the environment `staging`. Account mail sends from `sign-in@qesto.cc`.
 3. Gives the staging `CLOUDFLARE_API_TOKEN` the permission to edit Workers routes on the `wispel.cc` zone, so the deploy can attach `staging.wispel.cc`.
 4. Optionally sets `RESEND_WEBHOOK_SECRET`. Without it, `POST /auth/webhooks/resend` answers 404. The webhook URL is `https://staging.wispel.cc/auth/webhooks/resend`.
+5. Confirms that `ERASURE_HASH_KEY` is set in the secrets of the environment `staging`. `Product deploy` uploads it to the API Worker so an admin can erase an author (ADR 0186).
 
 After the deploy, the bootstrap address requests a sign-in link at `https://staging.wispel.cc/sign-in`. That request creates the first admin invitation while the organization has no user (ADR 0153). An admin rerun stays unavailable until the pipeline Worker binds the candidate Workflow.
 

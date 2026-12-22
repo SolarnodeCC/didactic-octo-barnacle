@@ -75,4 +75,4 @@ A daily retention run of the pipeline Worker applies these periods in bounded ba
 
 ## Data subject requests
 
-Access and portability requests from users are served by an admin through `GET /admin/dsar/:userId` (ADR 0025, [api routes](api-routes.md)), which returns the user's name, email, role, sign-in records, and reviews as JSON. Requests from authors are handled as erasure (`POST /admin/authors/:id/erase`) or as a copy of the author record. The support contact receives and answers both within one month.
+Access and portability requests from users are served by an admin through `GET /admin/dsar/:userId` (ADR 0025, ADR 0186, [api routes](api-routes.md)), which returns the user's name, email, role, sign-in records, and reviews as JSON. Requests from authors are handled as erasure (`POST /admin/authors/:id/erase`) or as a copy of the author record. The support contact receives and answers both within one month.

@@ -531,4 +531,8 @@ export const EXPECTED_PHASE2_TABLES: ExpectedTable[] = [
       "estimated_cost",
     ],
   },
+  {
+    name: "availability_probe",
+    columns: ["id", "probed_at", "target", "ok", "status"],
+  },
 ];

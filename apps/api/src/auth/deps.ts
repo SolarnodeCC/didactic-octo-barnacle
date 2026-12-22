@@ -1,10 +1,15 @@
 import { type SqlDatabase } from "../sql.js";
 import { type AuthConfig } from "./config.js";
+import { type AuthorKeyHasher, type ErasureStore } from "./erase.js";
 import { type RateLimiter } from "./limits.js";
 import { type Mailer } from "./mail.js";
+import { type ReplayQueues } from "./replay.js";
 
 /** Starts a candidate Workflow instance of the pipeline Worker for a stored pipeline run. */
 export type CandidateRuns = { start(pipelineRunId: string): Promise<void> };
+
+/** Author erasure of the admin API; null where the bucket or the key is missing. */
+export type ErasePort = { Documents: ErasureStore; HashAuthorId: AuthorKeyHasher };
 
 /** What the auth and admin routes need from the Worker; tests pass their own. */
 export type AuthDeps = {
@@ -24,4 +29,8 @@ export type AuthDeps = {
   Log: (event: string, fields: Record<string, string | number>) => void;
   /** Null or absent where the candidate Workflow is not bound: reruns answer 503 (ADR 0166). */
   Runs?: CandidateRuns | null;
+  /** Null or absent where the pipeline queues are not bound: replay answers 503. */
+  Queues?: ReplayQueues | null;
+  /** Null or absent where the document bucket or `ERASURE_HASH_KEY` is missing. */
+  Erase?: ErasePort | null;
 };

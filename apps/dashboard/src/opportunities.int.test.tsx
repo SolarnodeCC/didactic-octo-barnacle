@@ -222,9 +222,7 @@ describe("REQ-DASH-001: the opportunity detail page", () => {
     const doi = document.querySelector('a[href^="https://doi.org/"]');
     expect(doi?.getAttribute("rel")).toBe("noopener noreferrer nofollow");
     expect(text).toContain("Disputed");
-    expect(
-      document.querySelector('a[href="/api/v1/opportunities/opp_example/brief"]'),
-    ).not.toBeNull();
+    expect(document.querySelector('a[href="/opportunities/opp_example/brief"]')).not.toBeNull();
   });
 
   it("REQ-DASH-001 AC3, AC4: links every agent output and labels estimates and unverified competitors", async () => {

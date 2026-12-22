@@ -245,6 +245,30 @@ describe("REQ-NFR-023: the quality section of the daily report", () => {
     expect(section?.StartUp).toBe(true);
   });
 
+  it("REQ-AGENT-011 AC3: the quality section records the repair rate per agent and prompt version", async () => {
+    const s = setup();
+    seedDay(s);
+    sql(
+      s.h,
+      `INSERT INTO pipeline_run (id, candidate_id, processing_run_id, status, started_at)
+       VALUES ('pr_quality', 'c_pub_00_0', ?, 'complete', '2026-11-20T09:00:00.000Z')`,
+      RUN,
+    );
+    sql(
+      s.h,
+      `INSERT INTO agent_output (id, pipeline_run_id, candidate_id, agent, envelope_json, output_json, created_at)
+       VALUES ('ao_1', 'pr_quality', 'c_pub_00_0', 'research_analyst', ?, '{}', '2026-11-20T09:00:00.000Z'),
+              ('ao_2', 'pr_quality', 'c_pub_00_0', 'research_analyst', ?, '{}', '2026-11-20T09:00:01.000Z')`,
+      JSON.stringify({ PromptVersion: "research-analyst@2", Repairs: ["fence"] }),
+      JSON.stringify({ PromptVersion: "research-analyst@2", Repairs: [] }),
+    );
+    const section = await qualitySection(s.h.Deps, { RunId: RUN, Day: DAY, Counts: {} });
+    expect(metric(section, "research_analyst.research-analyst@2.repair_rate")).toMatchObject({
+      Value: 0.5,
+      Items: 2,
+    });
+  });
+
   it("REQ-NFR-023: AC1 the triage pass rate counts decisions that passed the score cut, not those the daily limit admitted (ADR 0142)", async () => {
     const s = setup();
     seedDay(s);

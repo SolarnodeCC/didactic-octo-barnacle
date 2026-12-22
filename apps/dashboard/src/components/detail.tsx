@@ -21,6 +21,7 @@ import {
   formatDate,
   formatDateTime,
 } from "../lib/labels";
+import { publicationSource } from "../lib/source-link";
 import { ExternalLink, ScoreBadge, SourceText } from "./primitives";
 
 /**
@@ -323,14 +324,14 @@ export function OpportunityDetailBody({
           Published {formatDate(detail.Publication.PublishedAt)} ·{" "}
           {INPUT_MODE_LABEL[detail.Publication.InputMode]}
         </p>
-        {detail.Publication.Doi === null ? null : (
-          <p>
-            <ExternalLink
-              url={`https://doi.org/${detail.Publication.Doi}`}
-              label={`DOI ${detail.Publication.Doi}`}
-            />
-          </p>
-        )}
+        {(() => {
+          const source = publicationSource(detail.Publication);
+          return source === null ? null : (
+            <p>
+              <ExternalLink url={source.Url} label={source.Label} />
+            </p>
+          );
+        })()}
       </Section>
 
       <Section id="review" title="Score review">

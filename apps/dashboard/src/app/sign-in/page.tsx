@@ -15,6 +15,6 @@ export default async function SignInPage({
   const next = typeof params.next === "string" ? safeNextPath(params.next) : null;
   const session = await currentSession();
   if (session?.Kind === "user") redirect(next ?? "/");
-  if (session?.Kind === "invited") redirect("/create-account");
+  if (session?.Kind === "invited") redirect("/welcome");
   return <SignInView next={next} expired={params.expired === "1"} />;
 }

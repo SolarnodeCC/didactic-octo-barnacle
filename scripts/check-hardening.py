@@ -64,7 +64,7 @@ PR_EVAL_WORKFLOWS = {"evals.yml": "evals"}
 SAME_REPO_GUARD = "github.event.pull_request.head.repo.full_name == github.repository"
 
 # Rule 14: the workflows that upload the erasure-list key as a Worker secret.
-ERASURE_KEY_WORKFLOWS = {"staging-deploy.yml", "production-deploy.yml"}
+ERASURE_KEY_WORKFLOWS = {"staging-deploy.yml", "production-deploy.yml", "product-deploy.yml"}
 
 # Rule 15: environments where a Worker may have a route before authentication exists.
 UNAUTHENTICATED_ROUTE_ENVIRONMENTS = {"local", "preview"}

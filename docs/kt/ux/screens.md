@@ -2,7 +2,7 @@
 title: Screen inventory and navigation
 owner: "@SolarnodeCC"
 status: approved
-last_reviewed: 2026-10-29
+last_reviewed: 2026-12-22
 related: [REQ-DASH-001, REQ-DASH-002, REQ-DASH-003, REQ-DASH-004, REQ-DASH-007, REQ-DASH-008, REQ-DASH-009, REQ-DASH-010, REQ-DASH-011, REQ-DASH-012, REQ-DASH-014, REQ-DASH-016, REQ-ACC-003, REQ-ACC-004, REQ-ACC-010, REQ-ACC-011, REQ-ADM-001, REQ-ADM-002, REQ-ADM-003]
 ---
 

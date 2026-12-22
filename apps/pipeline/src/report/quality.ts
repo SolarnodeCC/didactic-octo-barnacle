@@ -66,6 +66,34 @@ async function triageRates(db: SqlDatabase, runId: string): Promise<Rate[]> {
   ].filter((item): item is Rate => item !== null);
 }
 
+/** Repair rate per agent and prompt version of the candidate runs of this processing run. */
+async function agentRepairRates(db: SqlDatabase, runId: string): Promise<Rate[]> {
+  const { results } = await db
+    .prepare(
+      `SELECT a.agent AS agent,
+              COALESCE(json_extract(a.envelope_json, '$.PromptVersion'), '') AS prompt_version,
+              COUNT(*) AS outputs,
+              COALESCE(SUM(CASE WHEN COALESCE(json_array_length(a.envelope_json, '$.Repairs'), 0) > 0
+                           THEN 1 ELSE 0 END), 0) AS repaired
+       FROM agent_output a
+       JOIN pipeline_run r ON r.id = a.pipeline_run_id
+       WHERE r.processing_run_id = ?
+       GROUP BY a.agent, prompt_version
+       ORDER BY a.agent, prompt_version`,
+    )
+    .bind(runId)
+    .all<{ agent: string; prompt_version: string; outputs: number; repaired: number }>();
+  return results
+    .map((row) =>
+      rate(
+        `${row.agent}.${row.prompt_version === "" ? "unknown" : row.prompt_version}.repair_rate`,
+        row.repaired,
+        row.outputs,
+      ),
+    )
+    .filter((item): item is Rate => item !== null);
+}
+
 async function modelCallRates(db: SqlDatabase, runId: string): Promise<Rate[]> {
   const { results } = await db
     .prepare(
@@ -225,6 +253,7 @@ export async function qualityRates(
       n,
     ),
     ...(await modelCallRates(db, runId)),
+    ...(await agentRepairRates(db, runId)),
     rate("extraction.drop_rate", dropped, stored + dropped),
     rate("extraction.quote_drop_rate", counts.DroppedQuote ?? 0, stored + dropped),
     // The report-only check of ADR 0066.

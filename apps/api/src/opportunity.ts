@@ -29,6 +29,7 @@ type OpportunityRow = {
   publication_id: string;
   title: string;
   doi: string | null;
+  arxiv_id: string | null;
   published_at: string | null;
   input_mode: string;
 };
@@ -115,7 +116,7 @@ export async function loadOpportunityDetail(
       `SELECT o.id, o.pipeline_status, o.current_score_id, o.updated_at, c.id AS candidate_id,
               c.finding, c.evidence_quote, c.customer, c.customer_quote, c.why_now,
               c.why_now_quote, c.current_alternative, c.alternative_quote,
-              p.id AS publication_id, p.title, p.doi, p.published_at,
+              p.id AS publication_id, p.title, p.doi, p.arxiv_id, p.published_at,
               x.input_mode
        FROM opportunity o
        JOIN candidate c ON c.id = o.candidate_id
@@ -202,6 +203,7 @@ export async function loadOpportunityDetail(
       Id: row.publication_id,
       Title: row.title,
       Doi: row.doi,
+      ArxivId: row.arxiv_id,
       PublishedAt: row.published_at,
       InputMode: row.input_mode,
     },

@@ -2,7 +2,7 @@
 title: Operations
 owner: "@SolarnodeCC"
 status: approved
-last_reviewed: 2026-12-06
+last_reviewed: 2026-12-22
 related: [REQ-NFR-001, REQ-NFR-005, REQ-NFR-008, REQ-NFR-015, REQ-NFR-017, REQ-ADM-001, REQ-ADM-002, REQ-REV-005, REQ-TEST-009]
 ---
 
@@ -171,7 +171,7 @@ Store OpenAlex, model-provider, and Cloudflare credentials in the Cursor environ
 | `OPENALEX_API_KEY` | OpenAlex requests by the collector (REQ-DATA-001); free key required for cursor paging (ADR 0034) | Worker secret, uploaded by `Staging deploy` from the GitHub environment secret; also Cursor environment secret for local agent work | preview, staging, production |
 | `SEARCH_PROVIDER_API_KEY` | Tavily, the web search provider of Market Analysis and Competition (ADR 0126); also a network secret for `api.tavily.com` in the `evals` and agent environments (ADR 0039) | Worker secret | preview, staging, production |
 | `ALERT_GITHUB_TOKEN` | Opens and comments on alert issues; a fine-grained token for this repository only, with the permission Issues: read and write and no other (REQ-NFR-019 AC5) | Cloudflare Worker secret | preview, staging, production |
-| `ERASURE_HASH_KEY` | Keys the erasure list of erased authors: at least 32 random characters. Ingestion stops without it. Losing or changing it makes the list useless: keep it with the other secrets and an offline copy in the owner's password manager, and never rotate it ([privacy](architecture/privacy.md), REQ-NFR-016, ADR 0031, ADR 0074) | Cloudflare Worker secret | staging, production |
+| `ERASURE_HASH_KEY` | Keys the erasure list: at least 32 random characters. Ingestion stops without it. The API erase route needs it too (ADR 0186). Never rotate it ([privacy](architecture/privacy.md), REQ-NFR-016, ADR 0031, ADR 0074) | Cloudflare Worker secret | staging, production |
 | `ALERT_EMAIL_TO` | Ops address that receives alert emails (REQ-NFR-019); kept out of the repository | Worker variable | preview, staging, production |
 | `ALERT_EMAIL_FROM` | Sender of alert emails: `alerts@qesto.cc` in staging, on a domain verified in the same Resend account (ADR 0149); an address on the verified product domain in production (ADR 0030) | Worker variable (`wrangler.toml`) | staging, production |
 | `ALERT_GITHUB_REPO` | `owner/repo` that receives alert issues | Worker variable (`wrangler.toml`) | staging, production |

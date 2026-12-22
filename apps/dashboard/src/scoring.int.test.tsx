@@ -105,7 +105,7 @@ describe("REQ-ADM-003: the score models page", () => {
         await checkAccessibility(
           page(<ScoringView me={user(role)} result={{ Kind: "ok", Models: models(false, 4) }} />),
         )
-      ).document.querySelector('nav a[href="/admin/scoring"]');
+      ).document.querySelector('nav a[href="/admin/operations"]');
     expect(await view("admin")).not.toBeNull();
     expect(await view("analyst")).toBeNull();
   });

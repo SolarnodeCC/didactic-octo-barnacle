@@ -132,12 +132,14 @@ export function renderBrief(view: OpportunityDetailView, generatedAt: string): s
   }
 
   const publication = view.Publication;
-  const doi =
-    publication.Doi === null
-      ? ""
-      : ` · <a href="https://doi.org/${encodeURI(publication.Doi)}">doi:${e(publication.Doi)}</a>`;
+  const source =
+    publication.Doi !== null
+      ? ` · <a href="https://doi.org/${encodeURI(publication.Doi)}">doi:${e(publication.Doi)}</a>`
+      : publication.ArxivId !== null
+        ? ` · <a href="https://arxiv.org/abs/${encodeURI(publication.ArxivId)}">arXiv:${e(publication.ArxivId)}</a>`
+        : "";
   parts.push(
-    `<h2>Source publication</h2><p>${e(publication.Title)}<span class="meta"> · ${e(publication.PublishedAt ?? "no date")} · ${publication.InputMode === "abstract" ? "read from the abstract only" : "read from the full text"}${doi}</span></p>`,
+    `<h2>Source publication</h2><p>${e(publication.Title)}<span class="meta"> · ${e(publication.PublishedAt ?? "no date")} · ${publication.InputMode === "abstract" ? "read from the abstract only" : "read from the full text"}${source}</span></p>`,
   );
 
   const quotes = [

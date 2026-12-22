@@ -4,7 +4,7 @@ name: Product deploy
 # main (ADR 0182, REQ-NFR-007, REQ-NFR-022). Run `Staging deploy` first. The commands live
 # in ops/ci/product-deploy.sh. The GitHub environment `staging` supplies:
 #   secrets: CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, RESEND_API_KEY,
-#            RESEND_WEBHOOK_SECRET (optional)
+#            ERASURE_HASH_KEY, RESEND_WEBHOOK_SECRET (optional)
 #   variable: STAGING_BOOTSTRAP_ADMIN_EMAIL
 # See docs/kt/staging-product.md.
 
@@ -41,6 +41,7 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          ERASURE_HASH_KEY: ${{ secrets.ERASURE_HASH_KEY }}
           RESEND_WEBHOOK_SECRET: ${{ secrets.RESEND_WEBHOOK_SECRET }}
           BOOTSTRAP_ADMIN_EMAIL: ${{ vars.STAGING_BOOTSTRAP_ADMIN_EMAIL }}
         run: bash ops/ci/product-deploy.sh

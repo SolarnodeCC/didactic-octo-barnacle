@@ -2,7 +2,7 @@
 title: Phase 4 schema
 owner: "@SolarnodeCC"
 status: draft
-last_reviewed: 2026-12-21
+last_reviewed: 2026-12-22
 related: [REQ-NFR-015, REQ-NFR-017, REQ-NFR-008, REQ-NFR-023, REQ-SCORE-003, REQ-ACC-001, REQ-SCORE-007, REQ-DASH-004, REQ-DASH-011, REQ-ADM-001, REQ-ADM-002, REQ-DASH-008, REQ-ADM-003, REQ-NFR-020, REQ-DATA-009, REQ-NFR-005]
 ---
 
@@ -67,3 +67,7 @@ Migration 0037 is `infrastructure/cloudflare/migrations/0037_processing_report_r
 ## Migration 0038: phase 1 measure indexes
 
 Migration 0038 is `infrastructure/cloudflare/migrations/0038_measure_covering_indexes.sql` (ADR 0181; REQ-DATA-009, REQ-NFR-005). It adds the covering index `publication_measure_published_idx` on `publication (id, published_at)`, the index `publication_created_at_idx` on `publication (created_at)`, the covering index `source_record_measure_idx` on `source_record (publication_id, source)`, and the index `document_license_idx` on `document (license)`. The phase 1 measure then counts publications, licenses, and the stored-at range from those indexes. Without them, staging D1 loaded publication rows, including abstracts, and the measure failed with D1 error 7429. Abstract length is still read, in pages of source records. It is expand-only.
+
+## Migration 0039: availability probe
+
+Migration 0039 is `infrastructure/cloudflare/migrations/0039_availability_probe.sql` (ADR 0186; REQ-NFR-017). It adds `availability_probe` (`id`, `probed_at`, `target` `dashboard` or `api`, `ok`, `status`) and an index on `probed_at`. The recovery cron writes one row per target. It is expand-only.

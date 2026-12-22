@@ -5,7 +5,9 @@ import { authConfig, type AuthVars } from "./auth/config.js";
 import { AuthLimiter } from "./auth/limiter-object.js";
 import { type RateLimiter } from "./auth/limits.js";
 import { resendMailer } from "./auth/mail.js";
-import { type CandidateRuns } from "./auth/deps.js";
+import { type CandidateRuns, type ErasePort } from "./auth/deps.js";
+import { createAuthorKeyHasher, type ErasureStore } from "./auth/erase.js";
+import { type QueuePort, type ReplayQueues } from "./auth/replay.js";
 import { handleAuth, isAuthPath, type AuthDeps } from "./auth/routes.js";
 import { handleDataRequest, isDataPath, type DataDeps } from "./data/routes.js";
 import { createSearchPort } from "./data/search-port.js";
@@ -35,6 +37,15 @@ export type Env = AuthVars & {
   CANDIDATE_WORKFLOW?: {
     create(options: { id: string; params: { PipelineRunId: string } }): Promise<unknown>;
   };
+  /** The document bucket, which also holds the durable erasure list (REQ-NFR-016). */
+  DOCUMENTS?: ErasureStore;
+  /** Worker secret that keys the erasure list; never a variable (ADR 0031). */
+  ERASURE_HASH_KEY?: string;
+  PUBLICATION_QUEUE?: QueuePort;
+  DOCUMENT_QUEUE?: QueuePort;
+  TEXT_QUEUE?: QueuePort;
+  MODEL_QUEUE?: QueuePort;
+  EMBEDDING_QUEUE?: QueuePort;
 };
 
 type ExecutionContextLike = { waitUntil(task: Promise<unknown>): void };
@@ -62,7 +73,34 @@ export function authDeps(env: Env, ctx: ExecutionContextLike, request: Request):
     Defer: (task) => ctx.waitUntil(task),
     Log: (event, fields) => console.log(JSON.stringify({ Event: event, ...fields })),
     Runs: candidateRuns(env),
+    Queues: replayQueues(env),
+    Erase: erasePort(env),
   };
+}
+
+function replayQueues(env: Env): ReplayQueues | null {
+  if (
+    env.PUBLICATION_QUEUE === undefined ||
+    env.DOCUMENT_QUEUE === undefined ||
+    env.TEXT_QUEUE === undefined ||
+    env.MODEL_QUEUE === undefined ||
+    env.EMBEDDING_QUEUE === undefined
+  ) {
+    return null;
+  }
+  return {
+    Publication: env.PUBLICATION_QUEUE,
+    Document: env.DOCUMENT_QUEUE,
+    Text: env.TEXT_QUEUE,
+    Model: env.MODEL_QUEUE,
+    Embedding: env.EMBEDDING_QUEUE,
+  };
+}
+
+function erasePort(env: Env): ErasePort | null {
+  const key = env.ERASURE_HASH_KEY?.trim();
+  if (env.DOCUMENTS === undefined || key === undefined || key.length < 32) return null;
+  return { Documents: env.DOCUMENTS, HashAuthorId: createAuthorKeyHasher(key) };
 }
 
 function candidateRuns(env: Env): CandidateRuns | null {

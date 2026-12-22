@@ -132,6 +132,8 @@ describe("REQ-ACC-007: account emails", () => {
       from: "sign-in@wispel.cc",
       to: ["a@example.com"],
     });
+    expect(new Headers(calls[0]?.init?.headers).get("Idempotency-Key")).toMatch(/^[0-9a-f-]{36}$/u);
+    expect(calls[0]?.init?.signal).toBeInstanceOf(AbortSignal);
 
     const refused = resendMailer({
       ApiKey: "key_value",
