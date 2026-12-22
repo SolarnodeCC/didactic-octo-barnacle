@@ -15,7 +15,8 @@
     "measure:pdf-text": "node ./dist/documents/measure-pdf-text.js",
     "slice": "node ./dist/slice/cli.js",
     "load": "node ./dist/load/cli.js",
-    "eval-plan": "node ./dist/evals/cli.js"
+    "eval-plan": "node ./dist/evals/cli.js",
+    "model-retirement": "node ./dist/evals/model-retirement-cli.js"
   },
   "dependencies": {
     "@roi/agent-market": "workspace:*",

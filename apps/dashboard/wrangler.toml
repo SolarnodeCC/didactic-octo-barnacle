@@ -43,7 +43,7 @@ binding = "API"
 service = "roi-api-e2e"
 
 # Staging (ADR 0182): one site. `/api/` and `/auth/` go to the API Worker of the same
-# environment. SUPPORT_EMAIL stays unset until the owner chooses one (ADR 0173).
+# environment. SUPPORT_EMAIL stays unset until support@wispel.cc receives mail (ADR 0191).
 [env.staging]
 name = "roi-dashboard-staging"
 routes = [{ pattern = "staging.wispel.cc", custom_domain = true }]

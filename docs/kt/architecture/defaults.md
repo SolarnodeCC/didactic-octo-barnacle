@@ -158,4 +158,4 @@ Read by `apps/review` from the Worker variable `REVIEW_DAILY_SAMPLE` (ADR 0124).
 | Recovery check: dead-letter replay and breaker probe | `*/30 * * * *` (REQ-DATA-012, REQ-PROC-010) |
 | Retraction check | `0 8 * * 1` (Sunday 08:00; Cloudflare counts 1 as Sunday, ADR 0140) |
 | Retention job | `0 3 * * *` |
-| Nightly evals | `0 2 * * *` |
+| Weekly evals | `0 2 * * 1` |

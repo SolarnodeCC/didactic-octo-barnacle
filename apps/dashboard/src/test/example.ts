@@ -82,6 +82,7 @@ export function exampleDetail(): OpportunityDetailView {
       Levels: { Problem: "E2", Customer: "E1", Market: "E1", ReasonToWin: "E0", WhyNow: "E0" },
       Label: "assumed",
     },
+    ValidationBriefNotice: "generated-text-no-evidence",
     Review: {
       State: "disputed",
       History: [

@@ -21,7 +21,7 @@ The platform processes as little personal data as possible.
   1. Only public author metadata from the sources is stored: name, source identifiers such as ORCID, and affiliation.
   2. User data is limited to the name and email address that accounts need (REQ-ACC-003), sign-in records, roles (REQ-NFR-012), score reviews (REQ-SCORE-007), and REQ-DASH-004.
   3. The processing of personal data is described in the security document.
-- Verification: code review
+- Verification: the schema test of the stored columns and the test of the personal data section of the security document (ADR 0190)
 
 ### REQ-NFR-015: Data retention
 
@@ -44,7 +44,7 @@ The platform has a documented lawful basis and an erasure process for the author
 
 - Phase: 1
 - Priority: must
-- Status: done
+- Status: in-progress
 - Source: Readiness assessment (GDPR); REQ-NFR-009
 - Acceptance criteria:
   1. The [privacy](../../architecture/privacy.md) document states the lawful basis for storing author names, ORCIDs, and affiliations, and how the notice to authors is given.

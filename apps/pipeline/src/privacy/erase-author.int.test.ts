@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 
 import { describe, expect, it } from "vitest";
@@ -337,5 +338,42 @@ describe("REQ-NFR-009: only public author metadata is stored", () => {
       "invitation.email",
       "publication.title_author_key",
     ]);
+  });
+
+  it("REQ-NFR-009 AC3: the security document describes each class of personal data and who receives it", () => {
+    const text = readFileSync(
+      new URL("../../../../docs/kt/architecture/security.md", import.meta.url),
+      "utf8",
+    );
+    const section = (text.split("\n## Personal data\n")[1] ?? "").split("\n## ")[0] ?? "";
+    // The author columns by name; the account data by what a person would call it.
+    for (const column of [
+      "author.display_name",
+      "author.orcid",
+      "authorship.affiliation",
+      "authorship.affiliations_json",
+      "publication.title_author_key",
+    ]) {
+      expect(section, column).toContain(`\`${column}\``);
+    }
+    for (const data of [
+      "name and email address",
+      "sign-in records",
+      "role",
+      "score reviews",
+      "status notes",
+    ]) {
+      expect(section, data).toContain(data);
+    }
+    // Why it is stored, who receives it, how long it is kept, and how it is erased.
+    for (const topic of [
+      "provenance",
+      "Resend",
+      "Model providers",
+      "Retention periods",
+      "erasure",
+    ]) {
+      expect(section, topic).toContain(topic);
+    }
   });
 });

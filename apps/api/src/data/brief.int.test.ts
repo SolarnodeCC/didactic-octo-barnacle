@@ -69,6 +69,39 @@ describe("REQ-DASH-009: opportunity brief", () => {
     );
   });
 
+  it("REQ-DASH-009 AC3: builds the brief without a model call", async () => {
+    const { b, viewer } = await setup();
+    // Any call to a model would fail on the empty script and be recorded.
+    b.scriptSearch([]);
+    expect((await viewer.send("GET", "/api/v1/opportunities/o_a/brief")).Status).toBe(200);
+    expect(b.raw.prepare("SELECT COUNT(*) AS n FROM model_call").get()).toEqual({ n: 0 });
+    expect(b.startedRuns).toEqual([]);
+  });
+
+  it("REQ-DASH-009 AC4: shows quotes of at most 500 characters and neither the abstract nor a longer quote", async () => {
+    const { b, viewer } = await setup();
+    b.raw
+      .prepare("UPDATE publication SET abstract = 'The full abstract text.' WHERE id = 'pub_o_a'")
+      .run();
+    const longest = "a".repeat(500);
+    const quote = b.raw.prepare(
+      `INSERT INTO evidence (id, agent_output_id, field, kind, quote, publication_id, retrieved_at)
+       VALUES (?, 'ao_ResearchAnalyst_o_a', 'Novelty', 'publication-quote', ?, 'pub_o_a', '2026-12-01T10:00:00.000Z')`,
+    );
+    b.raw.prepare("DELETE FROM evidence").run();
+    quote.run("ev_max", longest);
+    const html = (await viewer.send("GET", "/api/v1/opportunities/o_a/brief")).Text;
+    expect(html).toContain(`<blockquote>${longest}</blockquote>`);
+    expect(html).not.toContain("The full abstract text.");
+    expect(html).not.toMatch(/\.pdf/u);
+
+    // A longer stored quote breaks the contract, so no brief is served at all.
+    quote.run("ev_over", "b".repeat(501));
+    const refused = await viewer.send("GET", "/api/v1/opportunities/o_a/brief");
+    expect(refused.Status).toBe(500);
+    expect(refused.Text).not.toContain("bbb");
+  });
+
   it("REQ-DASH-009: escapes stored text and loads no script or outside resource", async () => {
     const { b, viewer } = await setup();
     b.raw

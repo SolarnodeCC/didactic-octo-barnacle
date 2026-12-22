@@ -1,14 +1,14 @@
 ---
 title: "0171: A daily retention run of the recovery cron deletes records past their period in bounded batches"
 owner: "@SolarnodeCC"
-status: draft
-last_reviewed: 2026-12-15
+status: approved
+last_reviewed: 2026-12-22
 related: [REQ-NFR-015, REQ-NFR-008, REQ-NFR-019, REQ-NFR-005, REQ-NFR-009, REQ-ACC-008]
 ---
 
 # 0171: A daily retention run of the recovery cron deletes records past their period in bounded batches
 
-- Decision status: Proposed
+- Decision status: Accepted by the owner on 2026-12-22
 - Date: 2026-12-15
 - Builds on: [ADR 0063](0063-automatic-recovery-without-an-admin.md), [ADR 0170](0170-rescore-job-and-active-score-model.md)
 

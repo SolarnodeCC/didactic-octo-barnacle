@@ -59,7 +59,7 @@ With 20 entries, one entry is five percentage points. Grow the golden set before
 
 ## Pipeline evals
 
-Agent evals check each agent alone. The calibration set (REQ-SCORE-006, at least 60 opportunities) checks the whole pipeline: it compares the final scores with a reviewer ranking and reports the correlation with its 95 % confidence interval. It runs nightly and on changes to the scoring rules.
+Agent evals check each agent alone. The calibration set (REQ-SCORE-006, at least 60 opportunities) checks the whole pipeline: it compares the final scores with a reviewer ranking and reports the correlation with its 95 % confidence interval. The owner runs it with the `calibrate` command on changes to the scoring rules (ADR 0152).
 
 ## When evals run
 
@@ -68,7 +68,7 @@ Agent evals check each agent alone. The calibration set (REQ-SCORE-006, at least
 | Pull request from a branch in this repository that changes `packages/prompts`, model configuration, or an agent | live model through AI Gateway | blocks merge below threshold (REQ-TEST-004) |
 | Pull request from a fork with such changes | none until a maintainer runs it from a branch in this repository | merge waits for that run |
 | `Benchmark round`, started by hand on `main` ([ADR 0187](../decisions/0187-manual-benchmark-round-in-evals.md)) | live model through AI Gateway | the configured model or the default candidates, on the plain or the adversarial set; does not block a merge |
-| Nightly | live model through AI Gateway | reports regressions, does not block; not built yet (ADR 0143) |
+| Weekly, Monday 02:00 UTC (`benchmark.yml`, ADR 0188) | live model through AI Gateway, after the owner approves the environment | reports regressions and the announced retirement of pinned models, does not block |
 | Other pull requests | none | no eval run |
 
 The pull-request job is `.github/workflows/evals.yml` ([ADR 0143](../decisions/0143-eval-job-on-pull-requests.md)). Its `plan` job maps the changed paths to the affected steps (`apps/pipeline/src/evals/eval-plan.ts`; the view schemas of `packages/models` in `VIEW_SCHEMA_FILES` affect none); each affected step then runs on its configured model with `roi-benchmark --gate --no-judge`, three runs through the AI Gateway `roi-evals` and at most EUR 3 per step, and fails when any run falls below the threshold minus its tolerance. The report-only judges are skipped. Market Analysis and Competition replay their recorded searches from the private bucket, so for them the token also needs R2 read on `roi-search-fixtures-staging` ([ADR 0179](../decisions/0179-market-and-competition-benchmark-step.md)). Locally: `bash ops/ci/evals.sh plan origin/main /tmp/plan.json`, then `bash ops/ci/evals.sh step /tmp/plan.json <step> /tmp/out` with the two Cloudflare secrets set.
@@ -77,7 +77,7 @@ Eval runs that call live models use the secrets of the `evals` GitHub environmen
 
 ## Cost and latency
 
-Because model calls go through AI Gateway (REQ-NFR-003), each eval run reports tokens, cost, and latency per agent. A large increase compared to the previous nightly run is flagged in the run summary. An eval run stops when it exceeds the eval budget configured for the `evals` environment.
+Because model calls go through AI Gateway (REQ-NFR-003), each eval run reports tokens, cost, and latency per agent. A large increase compared to the previous weekly run is flagged in the run summary. An eval run stops when it exceeds the eval budget configured for the `evals` environment.
 
 ## Search recall
 

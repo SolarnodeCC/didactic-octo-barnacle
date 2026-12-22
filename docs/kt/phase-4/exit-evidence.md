@@ -52,9 +52,9 @@ The items of the [launch checklist](../operations.md#launch-checklist-planned) a
 |---|---|---|
 | Sending domain verified with SPF, DKIM, and DMARC | Owner, in Resend and DNS | open: `wispel.cc` was added to Resend on 2026-12-22 (EU region, sending only, no tracking). The SPF and DKIM records that Resend shows, and a DMARC record at `_dmarc.wispel.cc`, are not in DNS yet |
 | Author erasure reachable by an admin, `ERASURE_HASH_KEY` set, and an erasure tested on staging | Admin route and a staging test | built: `POST /admin/authors/:id/erase` (ADR 0186). Open: `Product deploy` must upload `ERASURE_HASH_KEY` to the API, and a signed-in admin must run an erasure on staging |
-| Terms, privacy policy, author notice, and support contact | Not applicable to a non-commercial platform (ADR 0178); the owner sets `SUPPORT_EMAIL` (ADR 0173) | not applicable: pages built; `SUPPORT_EMAIL` open |
+| Terms, privacy policy, author notice, and support contact | Not applicable to a non-commercial platform (ADR 0178); the owner sets `SUPPORT_EMAIL` (ADR 0173) | not applicable: pages built. Open: `support@wispel.cc` is chosen (ADR 0191), but `wispel.cc` cannot receive mail yet, so `SUPPORT_EMAIL` is not set |
 | Data processing agreements signed | Owner | open |
-| Launch questions 7 to 12 of the legal review brief answered | Legal contact; question 6 is not applicable (ADR 0178) | open |
+| Launch questions 8 to 12 of the legal review brief answered | Legal contact; question 6 is not applicable (ADR 0178), and the owner accepted question 7 (ADR 0191) | open |
 | Retention job running and a restore drill done | A staging run of the retention job; one passing run of `roi-restore-drill --apply` (ADR 0174) | done on 2026-12-21: retention run `ret_7b97e1f3-cea9-4798-a53e-732c9f0fbdf1` succeeded at 14:30 UTC with every class count 0; restore drill on scratch database `roi-restore-drill-20261221t161833`, restore 1,538 ms against the 4-hour objective, 100 rows back, the later row gone, scratch database deleted. Staging and the other account databases were not touched. This environment had no `CLOUDFLARE_API_TOKEN`, so the same D1 Time Travel steps ran through the Cloudflare API |
 | Calibrated daily budget, the `alert` label, and the alert email and issue tested | Owner, after a staging week of usage figures | open: alert email works with `alerts@qesto.cc` (ADR 0149) |
 | At least one active admin and a tested admin recovery path | The bootstrap admin of ADR 0153 in staging | open: the API is in staging; the bootstrap invitation is pending and no admin account exists yet |
@@ -64,3 +64,7 @@ The items of the [launch checklist](../operations.md#launch-checklist-planned) a
 ## Phase 4 requirements
 
 Every phase 4 requirement stays `planned` or `in-progress` until the evidence above closes its last acceptance criterion; it is then set to `done` in the pull request that adds that evidence. As of 2026-12-21 every phase 4 requirement is `in-progress`: each has code and tests that name it, and each waits for at least one staging item above or for the owner.
+
+Since 2026-12-22 every acceptance criterion of these requirements has an asserting test in the repository, in the browser where the Verification names an end-to-end test (`apps/dashboard/e2e/criteria.spec.ts`), so only the staging run is left: REQ-DASH-001 to REQ-DASH-003, REQ-DASH-006 to REQ-DASH-011, REQ-DASH-014 to REQ-DASH-016, REQ-API-002, REQ-API-003, REQ-ACC-002, REQ-ACC-003, REQ-ACC-008 (with a named review), REQ-ACC-009, REQ-ACC-010, REQ-NFR-007, REQ-NFR-013, REQ-NFR-014, and REQ-NFR-018.
+
+These still miss evidence that a test cannot give: REQ-ACC-007 (DNS records and delivered mail), REQ-ACC-011 (a support address that receives mail), REQ-NFR-015 (erasure on a restored backup), REQ-NFR-017 (latency on D1, earlier browser versions, the drill, and accepted targets), and REQ-NFR-022 (the production Worker).

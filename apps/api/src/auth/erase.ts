@@ -1,5 +1,6 @@
 import { ErasureReasonSchema, ErasureRecordSchema, type ErasureReason } from "@roi/models";
 
+import { OrgScope } from "./scoped.js";
 import { type SqlDatabase, type SqlStatement } from "../sql.js";
 
 /** The slice of the R2 bucket the erasure list uses. `R2Bucket` satisfies it. */
@@ -132,11 +133,9 @@ export async function eraseAuthor(
     deps.Db.prepare(
       "INSERT INTO author_erasure (id, subject_hash, reason, erased_at) VALUES (?, ?, ?, ?) ON CONFLICT (subject_hash) DO NOTHING",
     ).bind(erasureId, hash, reason, now),
-    deps.Db.prepare(
-      "INSERT INTO audit_event (id, organization_id, actor_id_opaque, action, created_at, meta_json) VALUES (?, ?, ?, 'author.erased', ?, ?)",
-    ).bind(
+    new OrgScope(deps.Db, options.OrganizationId).prepare(
+      "INSERT INTO audit_event (organization_id, id, actor_id_opaque, action, created_at, meta_json) VALUES (:org, ?, ?, 'author.erased', ?, ?)",
       `aud_${deps.NewId()}`,
-      options.OrganizationId,
       options.Actor,
       now,
       JSON.stringify({

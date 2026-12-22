@@ -1,8 +1,13 @@
 import type Database from "better-sqlite3";
-import { CompetitionOutputSchema, StartupGeneratorOutputSchema } from "@roi/models";
+import {
+  AGENT_OUTPUT_SCHEMAS,
+  AGENT_STEPS,
+  STEP_AGENTS,
+  StartupGeneratorOutputSchema,
+} from "@roi/models";
 
 import { hashToken, newToken } from "../auth/tokens.js";
-import { addScore, seedOpportunity, useExampleOutputs } from "./opportunity-seed.js";
+import { EXPLANATION, addScore, seedOpportunity, useExampleOutputs } from "./opportunity-seed.js";
 import { createTestDatabase } from "./sqlite-d1.js";
 
 /**
@@ -11,13 +16,17 @@ import { createTestDatabase } from "./sqlite-d1.js";
  * `wrangler d1 execute` applies to the local D1 database after its migrations.
  */
 
-export type E2eRole = "viewer" | "analyst" | "admin" | "fresh" | "spare";
+export type E2eRole = "viewer" | "analyst" | "admin" | "fresh" | "spare" | "returning";
 
 export type E2eLinks = {
   /** A live sign-in link of the viewer; a plain GET must not consume it (REQ-ACC-004 AC6). */
   SignIn: string;
   /** A pending invitation token; opening it reaches only create-account (REQ-ACC-003). */
   Invitation: string;
+  /** A second sign-in link of the viewer, to return to a requested page (REQ-DASH-014 AC2). */
+  Return: string;
+  /** An invitation whose holder leaves first and comes back (REQ-ACC-003 AC4, AC5). */
+  Leaving: string;
 };
 
 export type E2eSeed = {
@@ -38,6 +47,11 @@ export const E2E_HIDE_ID = "o_e2e_hide";
 export const E2E_HOSTILE_ID = "o_e2e_hostile";
 export const E2E_ARXIV_ID = "o_e2e_arxiv";
 export const E2E_SEARCH_ID = "o_e2e_search";
+export const E2E_DISPUTE_ID = "o_e2e_dispute";
+/** Hidden, so only an admin reads it, and its stored explanation breaks the contract. */
+export const E2E_BROKEN_ID = "o_e2e_broken";
+
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 const INDUSTRIES = ["public-sector", "life-sciences", "energy-utilities", "automotive", "banking"];
 
@@ -138,7 +152,11 @@ export async function buildE2eSeed(now = new Date()): Promise<E2eSeed> {
     admin: await addUserWithSession(raw, "admin", '<img src=x onerror="alert(1)">', "admin", now),
     fresh: await addUserWithSession(raw, "fresh", "Finn Fresh", "viewer", now),
     spare: await addUserWithSession(raw, "spare", "Sam Spare", "viewer", now),
+    returning: await addUserWithSession(raw, "returning", "Rita Returning", "viewer", now),
   };
+  // The previous visit of the returning user (REQ-DASH-011 AC1).
+  const lastVisit = new Date(now.getTime() - 2 * DAY_MS);
+  await addSession(raw, "ses_e2e_returning_other", "usr_e2e_returning", lastVisit, DAY_MS);
   // A second analyst session, so settings can end the other one (REQ-ACC-010 AC3).
   await addSession(raw, "ses_e2e_analyst_other", "usr_e2e_analyst", now, 24 * 60 * 60 * 1000);
   const expiredSession = await addSession(
@@ -150,21 +168,23 @@ export async function buildE2eSeed(now = new Date()): Promise<E2eSeed> {
   );
   const signIn = newToken();
   const invitation = newToken();
+  const returning = newToken();
+  const leaving = newToken();
   const iso = now.toISOString();
   const later = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000).toISOString();
   const soon = new Date(now.getTime() + 15 * 60 * 1000).toISOString();
-  raw
-    .prepare(
-      `INSERT INTO sign_in_link (id, organization_id, token_hash, user_id, invitation_id, expires_at, used_at, created_at)
-       VALUES ('lnk_e2e_signin', 'org_default', ?, 'usr_e2e_viewer', NULL, ?, NULL, ?)`,
-    )
-    .run(await hashToken(signIn), soon, iso);
-  raw
-    .prepare(
-      `INSERT INTO invitation (id, organization_id, email, role, invited_by, token_hash, expires_at, status, created_at, updated_at)
-       VALUES ('inv_e2e_new', 'org_default', 'new@e2e.example', 'viewer', 'usr_e2e_admin', ?, ?, 'pending', ?, ?)`,
-    )
-    .run(await hashToken(invitation), later, iso, iso);
+  const addLink = raw.prepare(
+    `INSERT INTO sign_in_link (id, organization_id, token_hash, user_id, invitation_id, expires_at, used_at, created_at)
+     VALUES (?, 'org_default', ?, 'usr_e2e_viewer', NULL, ?, NULL, ?)`,
+  );
+  addLink.run("lnk_e2e_signin", await hashToken(signIn), soon, iso);
+  addLink.run("lnk_e2e_return", await hashToken(returning), soon, iso);
+  const invite = raw.prepare(
+    `INSERT INTO invitation (id, organization_id, email, role, invited_by, token_hash, expires_at, status, created_at, updated_at)
+     VALUES (?, 'org_default', ?, 'viewer', 'usr_e2e_admin', ?, ?, 'pending', ?, ?)`,
+  );
+  invite.run("inv_e2e_new", "new@e2e.example", await hashToken(invitation), later, iso, iso);
+  invite.run("inv_e2e_leaving", "leaving@e2e.example", await hashToken(leaving), later, iso, iso);
   for (let index = 0; index < 30; index += 1) {
     const score = 95 - index * 3;
     seedOpportunity(raw, {
@@ -182,7 +202,8 @@ export async function buildE2eSeed(now = new Date()): Promise<E2eSeed> {
     Doi: "10.0000/example.0001",
   });
   useExampleOutputs(raw, E2E_DETAIL_ID);
-  addScore(raw, E2E_DETAIL_ID, "sc_" + E2E_DETAIL_ID + "_2", 74, true);
+  addScore(raw, E2E_DETAIL_ID, "sc_" + E2E_DETAIL_ID + "_2", 74, true, {}, true);
+  explainWithEvidence(raw);
   seedOpportunity(raw, { Id: "o_e2e_hidden", Score: 99, Status: "hidden", StartupName: "Hidden" });
   seedOpportunity(raw, { Id: "o_e2e_incomplete", Status: "incomplete" });
   seedOpportunity(raw, {
@@ -230,19 +251,50 @@ export async function buildE2eSeed(now = new Date()): Promise<E2eSeed> {
   raw
     .prepare("UPDATE publication SET title = ? WHERE id = ?")
     .run("Battery recycling of lithium cells", "pub_" + E2E_SEARCH_ID);
+  seedOpportunity(raw, {
+    Id: E2E_DISPUTE_ID,
+    Score: 60,
+    StartupName: "Dispute Target",
+    Industries: ["banking"],
+  });
+  openDetail(raw, E2E_DISPUTE_ID, "Dispute Target");
+  // Equal scores: the later publication comes first, against the order of the IDs.
+  for (const [id, name, date] of [
+    ["o_e2e_tie_a", "Tie Older", "2026-02-10"],
+    ["o_e2e_tie_b", "Tie Newer", "2026-08-20"],
+  ] as const) {
+    seedOpportunity(raw, {
+      Id: id,
+      Score: 52,
+      StartupName: name,
+      PublishedAt: date,
+      Industries: ["aerospace-defense"],
+    });
+  }
+  // Two scores after the returning user's last visit, one of them High.
+  const yesterday = new Date(now.getTime() - DAY_MS).toISOString();
+  raw
+    .prepare("UPDATE score SET created_at = ? WHERE opportunity_id IN ('o_e2e_05', 'o_e2e_15')")
+    .run(yesterday);
+  seedBroken(raw);
   seedHostile(raw);
+  seedTopics(raw);
   seedUsageAndPipeline(raw, now);
   return {
     Sql: dump(raw),
     Sessions: sessions,
     ExpiredSession: expiredSession,
-    Links: { SignIn: signIn, Invitation: invitation },
+    Links: { SignIn: signIn, Invitation: invitation, Return: returning, Leaving: leaving },
   };
 }
 
 const HOSTILE_MARKUP = "<script>alert(1)</script>";
 const HOSTILE_FINDING = (HOSTILE_MARKUP + " javascript:alert(1) " + "x".repeat(280)).slice(0, 280);
 const HOSTILE_LONG = "x".repeat(400);
+/** Longest first, so each field gets the longest text its contract accepts. */
+const HOSTILE_TEXTS = [600, 280, 180, 100, 60]
+  .map((length) => (HOSTILE_MARKUP + " javascript:alert(1) " + "x".repeat(length)).slice(0, length))
+  .concat(HOSTILE_MARKUP);
 
 function outputJson(raw: Database.Database, id: string): string {
   const row: unknown = raw.prepare("SELECT output_json FROM agent_output WHERE id = ?").get(id);
@@ -269,7 +321,130 @@ function openDetail(raw: Database.Database, id: string, startupName: string): vo
     .run(JSON.stringify(output), "ao_StartupGenerator_" + id);
 }
 
-/** Model-written fields of one opportunity carry markup, a javascript URL, and a long string. */
+/** The five categories of the worked example, each with the evidence of its fields. */
+function explainWithEvidence(raw: Database.Database): void {
+  const field = (Step: string, Field: string, Value: unknown, Evidence: unknown[]) => ({
+    Step,
+    Field,
+    Value,
+    Evidence,
+  });
+  const item = (Field: string, values: Record<string, unknown>) => ({
+    Field,
+    Quote: null,
+    PublicationId: null,
+    Url: null,
+    Note: null,
+    RetrievedAt: "2026-10-01T12:00:00Z",
+    ...values,
+  });
+  const explanation = {
+    ScientificNovelty: {
+      Value: 60,
+      Fields: [
+        field("research_analyst", "Novelty", 60, [
+          item("Novelty", {
+            Kind: "publication-quote",
+            Quote: "Frequent switching between tasks reduced sustained focus.",
+            PublicationId: "pub-example-0001",
+          }),
+        ]),
+      ],
+    },
+    MarketPotential: {
+      Value: 70,
+      Fields: [
+        field("market_analysis", "TAM", "EUR 8bn to 12bn", [
+          item("TAM", { Kind: "none-found", Note: "No market study was found." }),
+        ]),
+      ],
+    },
+    CompetitiveGap: {
+      Value: 50,
+      Fields: [
+        field("competition", "GapStrength", 3, [
+          item("Gap", { Kind: "external-url", Url: "https://example.com/focus-tools" }),
+        ]),
+      ],
+    },
+    TechnicalFeasibility: {
+      Value: 80,
+      Fields: [field("relevance", "TechnicalFeasibility", 80, [])],
+    },
+    StrategicRelevance: { Value: 90, Fields: [field("relevance", "IndustryFit", 80, [])] },
+  };
+  raw
+    .prepare("UPDATE score SET explanation_json = ? WHERE id = ?")
+    .run(JSON.stringify(explanation), "sc_" + E2E_DETAIL_ID + "_2");
+}
+
+/** An opportunity whose detail fails in the API, for the error page (REQ-DASH-014 AC3). */
+function seedBroken(raw: Database.Database): void {
+  seedOpportunity(raw, { Id: E2E_BROKEN_ID, Score: 50, Status: "hidden", StartupName: "Broken" });
+  openDetail(raw, E2E_BROKEN_ID, "Broken");
+  raw
+    .prepare("UPDATE score SET explanation_json = ? WHERE opportunity_id = ?")
+    .run(JSON.stringify({ ScientificNovelty: { Value: "sixty" } }), E2E_BROKEN_ID);
+}
+
+/** 22 topics in one month: twenty with two publications, and two with one, grouped as Other. */
+function seedTopics(raw: Database.Database): void {
+  const insert = raw.prepare(
+    `INSERT INTO publication (id, title, published_at, abstract, completeness, primary_topic, primary_topic_checked, created_at, updated_at)
+     VALUES (?, ?, '2026-10-05', 'An abstract.', 'complete', ?, 1, '2026-10-06T00:00:00.000Z', '2026-10-06T00:00:00.000Z')`,
+  );
+  for (let topic = 1; topic <= 22; topic += 1) {
+    const name = "Topic " + String(topic).padStart(2, "0");
+    for (let copy = 0; copy < (topic <= 20 ? 2 : 1); copy += 1) {
+      const id = `pub_e2e_topic_${topic}_${copy}`;
+      insert.run(id, "Paper " + id, name);
+    }
+  }
+}
+
+/** Puts hostile text in every string of `value` that `accepts` allows; counts what it replaced. */
+function poison(
+  value: unknown,
+  accepts: (candidate: unknown) => boolean,
+): { Value: unknown; Replaced: number } {
+  let root = structuredClone(value);
+  let replaced = 0;
+  const paths: (string | number)[][] = [];
+  const walk = (node: unknown, path: (string | number)[]) => {
+    if (typeof node === "string") paths.push(path);
+    else if (Array.isArray(node)) node.forEach((entry, index) => walk(entry, [...path, index]));
+    else if (typeof node === "object" && node !== null) {
+      for (const [key, entry] of Object.entries(node)) walk(entry, [...path, key]);
+    }
+  };
+  walk(root, []);
+  const put = (node: unknown, path: (string | number)[], text: string): unknown => {
+    const [key, ...rest] = path;
+    if (key === undefined) return text;
+    if (Array.isArray(node)) {
+      return node.map((entry: unknown, index) => (index === key ? put(entry, rest, text) : entry));
+    }
+    return Object.fromEntries(
+      Object.entries(node ?? {}).map(([name, entry]) => [
+        name,
+        name === key ? put(entry, rest, text) : entry,
+      ]),
+    );
+  };
+  for (const path of paths) {
+    // The longest text the contract accepts; an enum value accepts none and stays.
+    const candidate = HOSTILE_TEXTS.map((text) => put(root, path, text)).find(accepts);
+    if (candidate === undefined) continue;
+    root = candidate;
+    replaced += 1;
+  }
+  return { Value: root, Replaced: replaced };
+}
+
+/**
+ * One opportunity with markup, a javascript URL, and a very long word in every free-text field a
+ * model writes (REQ-NFR-013 AC4): the candidate, the six agent outputs, and the evidence.
+ */
 function seedHostile(raw: Database.Database): void {
   seedOpportunity(raw, {
     Id: E2E_HOSTILE_ID,
@@ -280,31 +455,58 @@ function seedHostile(raw: Database.Database): void {
   openDetail(raw, E2E_HOSTILE_ID, HOSTILE_MARKUP);
   addScore(raw, E2E_HOSTILE_ID, "sc_" + E2E_HOSTILE_ID + "_2", 54, true);
   raw
-    .prepare("UPDATE candidate SET finding = ?, customer = ? WHERE id = ?")
-    .run(HOSTILE_FINDING, HOSTILE_MARKUP, "cand_" + E2E_HOSTILE_ID);
+    .prepare(
+      "UPDATE candidate SET finding = ?, customer = ?, evidence_quote = ?, customer_quote = ? WHERE id = ?",
+    )
+    .run(
+      HOSTILE_FINDING,
+      HOSTILE_MARKUP,
+      HOSTILE_FINDING,
+      HOSTILE_FINDING,
+      "cand_" + E2E_HOSTILE_ID,
+    );
   raw
     .prepare("UPDATE publication SET title = ? WHERE id = ?")
     .run(HOSTILE_LONG, "pub_" + E2E_HOSTILE_ID);
-  const startup = StartupGeneratorOutputSchema.parse(
-    parseJson(outputJson(raw, "ao_StartupGenerator_" + E2E_HOSTILE_ID)),
-  );
-  startup.StartupName = HOSTILE_MARKUP;
-  startup.ValueProposition = HOSTILE_FINDING;
-  raw
-    .prepare("UPDATE agent_output SET output_json = ? WHERE id = ?")
-    .run(JSON.stringify(startup), "ao_StartupGenerator_" + E2E_HOSTILE_ID);
-  const competition = CompetitionOutputSchema.parse(
-    parseJson(outputJson(raw, "ao_Competition_" + E2E_HOSTILE_ID)),
-  );
-  const first = competition.Competitors[0];
-  if (first !== undefined) {
-    first.Name = HOSTILE_MARKUP;
-    first.Url = null;
-    first.Description = "javascript:alert(1) " + "x".repeat(180);
+  for (const step of AGENT_STEPS) {
+    const id = "ao_" + STEP_AGENTS[step] + "_" + E2E_HOSTILE_ID;
+    const schema = AGENT_OUTPUT_SCHEMAS[step];
+    const { Value: value, Replaced: replaced } = poison(
+      parseJson(outputJson(raw, id)),
+      (candidate) => schema.safeParse(candidate).success,
+    );
+    if (replaced === 0) throw new Error("no hostile text fits the output of " + step);
+    raw
+      .prepare("UPDATE agent_output SET output_json = ? WHERE id = ?")
+      .run(JSON.stringify(value), id);
   }
+  const evidence = {
+    ...EXPLANATION,
+    ScientificNovelty: {
+      Value: 60,
+      Fields: [
+        {
+          Step: "research_analyst",
+          Field: "NoveltyRationale",
+          Value: HOSTILE_FINDING,
+          Evidence: [
+            {
+              Field: "NoveltyRationale",
+              Kind: "publication-quote",
+              Quote: HOSTILE_FINDING,
+              PublicationId: HOSTILE_MARKUP,
+              Url: "javascript:alert(1)",
+              Note: HOSTILE_MARKUP,
+              RetrievedAt: null,
+            },
+          ],
+        },
+      ],
+    },
+  };
   raw
-    .prepare("UPDATE agent_output SET output_json = ? WHERE id = ?")
-    .run(JSON.stringify(competition), "ao_Competition_" + E2E_HOSTILE_ID);
+    .prepare("UPDATE score SET explanation_json = ? WHERE id = ?")
+    .run(JSON.stringify(evidence), "sc_" + E2E_HOSTILE_ID + "_2");
 }
 
 /** Model calls and one ingestion run, so usage and pipeline health have figures to show. */
@@ -334,4 +536,57 @@ function seedUsageAndPipeline(raw: Database.Database, now: Date): void {
        VALUES ('prn_e2e_1', 'daily', ?, 'succeeded', ?, ?, '{}', '[]')`,
     )
     .run(day, iso, iso);
+
+  // Two past days with known figures (REQ-DASH-008 AC1 to AC3).
+  const daysAgo = (days: number) =>
+    new Date(now.getTime() - days * DAY_MS).toISOString().slice(0, 10);
+  const call = raw.prepare(
+    `INSERT INTO model_call (id, run_kind, run_id, step_name, agent, candidate_id, model, prompt_version, attempt, input_tokens, output_tokens, latency_ms, cost_amount, cost_currency, price_table_version, estimated, outcome, call_kind, created_at)
+     VALUES (?, ?, 'pr_e2e_usage', ?, ?, ?, 'm', 'p', 1, ?, ?, 12, ?, 'EUR', 'prices-1', 0, ?, 'model', ?)`,
+  );
+  const [first, second] = [daysAgo(5), daysAgo(4)];
+  const candidates = ["cand_o_e2e_example", "cand_o_e2e_00", "cand_o_e2e_01"] as const;
+  const at = (date: string) => date + "T12:00:00.000Z";
+  // prettier-ignore
+  const calls = [
+    ["competition", "competition", candidates[0], 1000, 200, 0.3, "ok", first],
+    ["competition", "competition", candidates[0], 500, 100, 0.1, "invalid-output", first],
+    ["relevance", "relevance", candidates[1], 300, 50, 0.2, "ok", second],
+    ["relevance", "relevance", candidates[2], 100, 20, 0.9, "ok", second],
+    ["triage", null, null, 200, 10, 0.05, "ok", second],
+  ] as const;
+  calls.forEach(([step, agent, candidate, input, output, cost, outcome, date], index) => {
+    const kind = candidate === null ? "processing" : "pipeline";
+    call.run(
+      "mc_e2e_u" + index,
+      kind,
+      step,
+      agent,
+      candidate,
+      input,
+      output,
+      cost,
+      outcome,
+      at(date),
+    );
+  });
+  const budget = raw.prepare(
+    "INSERT INTO budget_day (day, limit_amount, spent_amount, currency) VALUES (?, ?, ?, 'EUR')",
+  );
+  budget.run(first, 1, 0.4);
+  budget.run(second, 2, 1.15);
+  // One of two Competition outputs of the first day needed a repair.
+  const output = raw.prepare(
+    `INSERT INTO agent_output (id, pipeline_run_id, candidate_id, agent, envelope_json, output_json, created_at)
+     VALUES (?, 'pr_o_e2e_hidden', 'cand_o_e2e_hidden', 'Competition', ?, '{}', ?)`,
+  );
+  output.run("ao_e2e_repaired", JSON.stringify({ Repairs: ["code-fence"] }), at(first));
+  output.run("ao_e2e_clean", JSON.stringify({ Repairs: [] }), at(first));
+  // A stored PDF whose license allows no redistribution (REQ-DATA-010 AC3).
+  raw
+    .prepare(
+      `INSERT INTO document (id, publication_id, pdf_r2_key, content_hash, license, status, stored_at)
+       VALUES ('doc_e2e', 'pub_o_e2e_example', 'pdf/doc_e2e.pdf', 'hash-e2e', 'arxiv-nonexclusive', 'stored', ?)`,
+    )
+    .run(iso);
 }

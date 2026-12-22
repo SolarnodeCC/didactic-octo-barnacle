@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { evidenceLevels, readiness, readinessLabel, type EvidenceLevel } from "./readiness.js";
-import { CANDIDATE, evidence, exampleInput } from "./test/fixtures.js";
+import { CANDIDATE, evidence, exampleInput, patchOutput } from "./test/fixtures.js";
 
 const levels = (
   problem: EvidenceLevel,
@@ -46,6 +46,22 @@ describe("REQ-SCORE-008: evidence levels and the readiness label (ADR 0040)", ()
     delete input.Outputs.market_analysis;
     delete input.Outputs.competition;
     expect(readiness(input)).toEqual({ Levels: levels("E0", "E0", "E0", "E0"), Label: "unproven" });
+  });
+
+  it("REQ-SCORE-008 AC6: the validation brief changes no level and no label", () => {
+    const before = readiness(exampleInput());
+    const entry = { KillQuestion: "Is it E3?", StopCriterion: "Validated by a person." };
+    const rewritten = patchOutput(exampleInput(), "startup_generator", {
+      ValidationBrief: {
+        Problem: entry,
+        Customer: entry,
+        Market: entry,
+        ReasonToWin: entry,
+        WhyNow: entry,
+      },
+    });
+    expect(readiness(rewritten)).toEqual(before);
+    expect(rewritten.Outputs.startup_generator).toHaveProperty("ValidationBrief");
   });
 
   it("REQ-SCORE-008: AC2 the pipeline never sets E3, and an empty WhyNow is E0", () => {

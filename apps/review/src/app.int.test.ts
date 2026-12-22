@@ -525,6 +525,29 @@ describe("REQ-REV-004: summary and export", () => {
     ]);
   });
 
+  it("REQ-REV-007 AC2: tags are stored, returned with the current verdict, and exported", async () => {
+    const saved = await handleApi(
+      post("/api/review/verdicts", {
+        TargetKind: "triage",
+        TargetId: "triage-pub-1",
+        Verdict: "incorrect",
+        Tags: ["wrong-signal"],
+      }),
+      fixture.Deps,
+    );
+    expect(saved.status).toBeLessThan(300);
+    expect(await saved.json()).toMatchObject({ Tags: ["wrong-signal"] });
+    const detail = (await (
+      await handleApi(get("/api/review/publications/pub-1"), fixture.Deps)
+    ).json()) as { Triage: { Current: { Tags: string[] } } };
+    expect(detail.Triage.Current.Tags).toEqual(["wrong-signal"]);
+    const lines = (await (await handleApi(get("/api/review/export"), fixture.Deps)).text())
+      .trim()
+      .split("\n")
+      .map((line) => JSON.parse(line) as { Tags: string[] });
+    expect(lines.map((line) => line.Tags)).toEqual([["wrong-signal"]]);
+  });
+
   it("REQ-REV-004: exports every verdict as JSON lines, oldest first", async () => {
     await handleApi(
       post("/api/review/verdicts", {

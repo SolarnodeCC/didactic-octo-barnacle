@@ -2,6 +2,8 @@ name: Configuration
 
 on:
   pull_request:
+    # `edited`: the owner records a golden-set review in the description (ADR 0188).
+    types: [opened, synchronize, reopened, edited]
   push:
     branches:
       - main
@@ -10,7 +12,9 @@ permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  # A run for an edited description has its own group: a cancelled `parse` on the same commit
+  # would block the merge.
+  group: ${{ github.workflow }}-${{ github.event.action == 'edited' && github.run_id || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -21,6 +25,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
 
       # Corepack runs first so setup-node finds pnpm for the store cache.
       - name: Enable Corepack and pnpm
@@ -43,4 +48,7 @@ jobs:
 
       # The commands live in ops/ci/config.sh, so `scripts/ci-local.sh config` runs the same (ADR 0132).
       - name: Run the config lane
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_BODY: ${{ github.event.pull_request.body }}
         run: bash ops/ci/config.sh

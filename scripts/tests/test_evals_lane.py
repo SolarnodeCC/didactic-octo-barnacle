@@ -101,6 +101,36 @@ class EvalsLaneTest(unittest.TestCase):
             self.assertEqual(output.read_text(encoding="utf-8"), f"steps={json.dumps(steps, separators=(',', ':'))}\n")
         self.assertNotEqual(self.lane("plan-round", "other", str(self.dir / "round.json")).returncode, 0)
 
+    def test_req_agent_014_ac3_the_weekly_run_gates_every_step_on_its_configured_model(self) -> None:
+        workflow = yaml.safe_load(
+            (REPO / ".github/workflows/benchmark.yml").read_text(encoding="utf-8")
+        )
+        cron = workflow[True]["schedule"][0]["cron"].split()
+        # Once a week: a fixed minute, hour, and weekday.
+        self.assertEqual(cron[2:4], ["*", "*"])
+        self.assertTrue(all(field.isdigit() for field in (cron[0], cron[1], cron[4])), cron)
+        steps = workflow["jobs"]["round"]["steps"]
+        env = {name: value for step in steps for name, value in (step.get("env") or {}).items()}
+        plan = workflow["jobs"]["plan"]["steps"][-1]["env"]["ROUND_STEP"]
+        # A scheduled run has no inputs, so each falls back to its default.
+        self.assertEqual(plan, "${{ inputs.step || 'every' }}")
+        self.assertEqual(env["EVAL_MODELS"], "${{ inputs.models || 'configured' }}")
+        self.assertEqual(env["EVAL_INJECTION"], "${{ inputs.injection || 'false' }}")
+        runs = [step.get("run", "") for step in workflow["jobs"]["models"]["steps"]]
+        self.assertIn("bash ops/ci/evals.sh models", runs)
+
+    def test_req_agent_014_ac4_the_model_report_reaches_the_summary_and_fails_on_a_date(self) -> None:
+        summary = self.dir / "summary"
+        for exit_code in (0, 1):
+            summary.write_text("", encoding="utf-8")
+            self.stub(
+                self.dir / "bin" / "pnpm",
+                f'case "$*" in *model-retirement*) echo "PINNED MODELS"; exit {exit_code} ;; esac\n',
+            )
+            result = self.lane("models", GITHUB_STEP_SUMMARY=str(summary))
+            self.assertEqual(result.returncode, exit_code, result.stderr)
+            self.assertIn("PINNED MODELS", summary.read_text(encoding="utf-8"))
+
     def test_req_test_004_the_workflow_offers_every_eval_step(self) -> None:
         workflow = yaml.safe_load(
             (REPO / ".github/workflows/benchmark.yml").read_text(encoding="utf-8")

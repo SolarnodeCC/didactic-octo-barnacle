@@ -101,7 +101,7 @@ confirmedBy: "@SolarnodeCC"     # the owner, the only reviewer who confirms a la
 confirmedOn: 2026-12-06         # the date of the review
 ```
 
-`scripts/check-golden-sets.py` fails when `confirmedBy` names someone else or `confirmedOn` is not a date, and prints the confirmed count per step. The eval job of pull requests prints those counts, and a step with unconfirmed entries reads as provisional. The fields are named so because YAML reads a bare `on` key as true.
+`scripts/check-golden-sets.py` fails when `confirmedBy` names someone else or `confirmedOn` is not a date, and prints the confirmed count per step. The eval job of pull requests prints those counts, and a step with unconfirmed entries reads as provisional. The fields are named so because YAML reads a bare `on` key as true. A pull request that changes a golden set carries either these fields, new in each changed entry, or the line `Golden-set review: @SolarnodeCC <YYYY-MM-DD>` in its description; only the owner writes them ([ADR 0188](../decisions/0188-weekly-eval-run-and-recorded-golden-set-review.md)).
 
 Every quote must occur in the fixture text after the quote normalisation of the [contract conventions](../agents/contract-conventions.md) (ADR 0064). `scripts/check-golden-sets.py` and the eval runner apply the same normalisation, so a golden quote and a model quote are judged alike. Extraction quotes come from the fixture text without LaTeX markup, the text the step receives; both the script and the eval runner remove the markup by the same rules ([ADR 0089](../decisions/0089-extraction-reads-text-without-latex-markup.md)).
 

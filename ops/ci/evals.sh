@@ -7,6 +7,7 @@
 #   ops/ci/evals.sh plan <base commit> <plan file>        # no network, no secret
 #   ops/ci/evals.sh plan-round <step|every> <plan file>   # no network, no secret
 #   ops/ci/evals.sh step <plan file> <step> <out dir>     # one step, gated
+#   ops/ci/evals.sh models                                # retirement dates of the pinned models
 #
 # `plan` writes the affected steps and their configured models as JSON, and, when
 # $GITHUB_OUTPUT is set, `runnable=true|false` and `steps=<JSON list>` for the job matrix. `step`
@@ -171,12 +172,26 @@ eval_step() {
   return "$status"
 }
 
+# Lists the pinned models with their announced retirement dates, and fails when one has a date
+# (REQ-AGENT-014 AC3, AC4, ADR 0188). It reads the model catalog and calls no model.
+models() {
+  local status=0 report
+  step "Build the model report"
+  pnpm --filter "@roi/pipeline..." run build >/dev/null
+  step "Retirement dates of the pinned models"
+  report="$(pnpm --silent --filter @roi/pipeline run model-retirement)" || status=$?
+  finish
+  summary "${report:-The model catalog could not be read; see the log.}"
+  return "$status"
+}
+
 case "${1:-}" in
+  models) models ;;
   plan) plan "${2:?base commit}" "${3:?plan file}" ;;
   plan-round) plan_round "${2:?step or every}" "${3:?plan file}" ;;
   step) eval_step "${2:?plan file}" "${3:?step}" "${4:?out dir}" ;;
   *)
-    echo "usage: ops/ci/evals.sh plan <base commit> <plan file> | plan-round <step|every> <plan file> | step <plan file> <step> <out dir>" >&2
+    echo "usage: ops/ci/evals.sh plan <base commit> <plan file> | plan-round <step|every> <plan file> | step <plan file> <step> <out dir> | models" >&2
     exit 2
     ;;
 esac

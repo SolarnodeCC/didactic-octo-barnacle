@@ -5,6 +5,7 @@ import { redriveCandidates } from "./candidate-redrive.js";
 import { handleCandidateRun } from "../candidate/run-consumer.js";
 import { StepFailure, stubStep, type AgentStep } from "../candidate/steps.js";
 import { candidateRunEnvelope, type StepVersions } from "../queue/deps.js";
+import { buildProcessingReport } from "../report/processing-report.js";
 import { createHarness, type Harness } from "../test/harness.js";
 
 beforeEach(() => {
@@ -191,6 +192,51 @@ describe("REQ-AGENT-016: automatic recovery of candidate runs", () => {
       Counts: { Redriven: 0, FailedFinal: 0, WaitingForChange: 0, OverDailyCap: 0 },
     });
     expect(h.Workflows).toHaveLength(2);
+  });
+
+  it("REQ-AGENT-009 AC3: a failed agent step is listed in the run report of its day, before its re-drives are used up", async () => {
+    const { Harness: h } = setup({ Relevance: flakyRelevance(["invalid-output"]) });
+    await handleCandidateRun(h.Deps, candidateRunEnvelope(CANDIDATE, "run_1"));
+    const day = h.Database.Raw.prepare(
+      `INSERT INTO processing_run (id, kind, day, status, started_at, counts_json, failures_json)
+       VALUES (?, 'daily', ?, 'running', ?, '{}', '[]')`,
+    );
+    day.run("prun_report", DAY_1, at(DAY_1));
+    day.run("prun_other", DAY_2, at(DAY_2));
+
+    expect((await buildProcessingReport(h.Deps.Db, "prun_report"))?.Failures).toEqual([
+      {
+        PublicationId: PUBLICATION,
+        Reason: `candidate ${CANDIDATE} failed at relevance (content)`,
+      },
+    ]);
+    expect((await buildProcessingReport(h.Deps.Db, "prun_other"))?.Failures).toEqual([]);
+  });
+
+  it("REQ-AGENT-016 AC4: an admin rerun does not count toward the automatic limit, even when it fails", async () => {
+    const relevance = flakyRelevance(["provider-error", "provider-error", "provider-error"]);
+    const { Harness: h } = setup({ Relevance: relevance });
+    await handleCandidateRun(h.Deps, candidateRunEnvelope(CANDIDATE, "run_1"));
+    await cron(h, DAY_2);
+    expect(redriveRow(h)).toMatchObject({ count: 1 });
+
+    // The rerun as the admin API stores it (ADR 0166); it fails at the same step.
+    h.Clock.Now = `${DAY_2}T15:00:00.000Z`;
+    h.Database.Raw.prepare(
+      `INSERT INTO pipeline_run (id, candidate_id, status, started_at, rerun_of, reuse_completed)
+       VALUES ('pr_rerun', ?, 'running', ?, ?, 1)`,
+    ).run(CANDIDATE, h.Clock.Now, RUN);
+    await h.Deps.Candidate?.Workflow.create({
+      id: "pr_rerun",
+      params: { PipelineRunId: "pr_rerun" },
+    });
+    expect(relevance.Runs).toBe(3);
+    expect(redriveRow(h)).toMatchObject({ count: 1, final: 0 });
+
+    // The next automatic re-drive is the second, and it resumes the rerun.
+    expect(await cron(h, dayAfter(DAY_2, 1))).toMatchObject({ Counts: { Redriven: 1 } });
+    expect(redriveRow(h)).toMatchObject({ count: 2 });
+    expect(h.Workflows.at(-1)?.Id).toBe("pr_rerun-r2");
   });
 
   it("REQ-AGENT-016: AC1 a candidate is re-driven at most once a day", async () => {

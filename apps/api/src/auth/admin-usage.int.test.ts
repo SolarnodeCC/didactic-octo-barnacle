@@ -130,7 +130,8 @@ describe("REQ-DASH-008: usage and cost", () => {
     seedOpportunity(b.raw, { Id: "o_a" });
     seedOpportunity(b.raw, { Id: "o_b" });
     const day = "2026-12-14";
-    call({ Day: day, Step: "research_analyst", Agent: "ResearchAnalyst", Cost: 1 });
+    // The pipeline stores the step name with a call and the agent name with an output.
+    call({ Day: day, Step: "research_analyst", Agent: "research_analyst", Cost: 1 });
     b.raw
       .prepare("UPDATE agent_output SET envelope_json = ?, created_at = ? WHERE id = 'ao_o_a'")
       .run(

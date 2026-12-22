@@ -206,49 +206,51 @@ export function PriorityMatrix({ matrix }: { matrix: MatrixResponse }) {
 /** The same points with their quadrant: the accessible alternative to the chart (AC5). */
 export function MatrixTable({ matrix }: { matrix: MatrixResponse }) {
   return (
-    <table className="w-full border-collapse text-left">
-      <caption className="mb-2 text-left font-semibold">
-        The plotted opportunities with their quadrant
-      </caption>
-      <thead>
-        <tr className="border-b border-line">
-          <th scope="col" className="py-2 pr-4">
-            Opportunity
-          </th>
-          <th scope="col" className="py-2 pr-4">
-            Score
-          </th>
-          <th scope="col" className="py-2 pr-4">
-            Market Potential
-          </th>
-          <th scope="col" className="py-2 pr-4">
-            Technical Feasibility
-          </th>
-          <th scope="col" className="py-2">
-            Quadrant
-          </th>
-        </tr>
-      </thead>
-      <tbody>
-        {matrix.Points.map((point) => (
-          <tr key={point.Id} className="border-b border-line align-top">
-            <td className="break-anywhere py-2 pr-4">
-              <a
-                href={`/opportunities/${encodeURIComponent(point.Id)}`}
-                className="text-accent underline underline-offset-2"
-              >
-                {name(point)}
-              </a>
-            </td>
-            <td className="py-2 pr-4">
-              <ScoreBadge band={point.Band} score={point.Score} />
-            </td>
-            <td className="py-2 pr-4">{point.MarketPotential}</td>
-            <td className="py-2 pr-4">{point.TechnicalFeasibility}</td>
-            <td className="py-2">{matrix.Config.Names[point.Quadrant]}</td>
+    <div className="overflow-x-auto" role="region" aria-labelledby="matrix-table" tabIndex={0}>
+      <table className="w-full border-collapse text-left">
+        <caption id="matrix-table" className="mb-2 text-left font-semibold">
+          The plotted opportunities with their quadrant
+        </caption>
+        <thead>
+          <tr className="border-b border-line">
+            <th scope="col" className="py-2 pr-4">
+              Opportunity
+            </th>
+            <th scope="col" className="py-2 pr-4">
+              Score
+            </th>
+            <th scope="col" className="py-2 pr-4">
+              Market Potential
+            </th>
+            <th scope="col" className="py-2 pr-4">
+              Technical Feasibility
+            </th>
+            <th scope="col" className="py-2">
+              Quadrant
+            </th>
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {matrix.Points.map((point) => (
+            <tr key={point.Id} className="border-b border-line align-top">
+              <td className="break-anywhere py-2 pr-4">
+                <a
+                  href={`/opportunities/${encodeURIComponent(point.Id)}`}
+                  className="text-accent underline underline-offset-2"
+                >
+                  {name(point)}
+                </a>
+              </td>
+              <td className="py-2 pr-4">
+                <ScoreBadge band={point.Band} score={point.Score} />
+              </td>
+              <td className="py-2 pr-4">{point.MarketPotential}</td>
+              <td className="py-2 pr-4">{point.TechnicalFeasibility}</td>
+              <td className="py-2">{matrix.Config.Names[point.Quadrant]}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }

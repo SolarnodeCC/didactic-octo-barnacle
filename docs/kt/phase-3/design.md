@@ -59,7 +59,7 @@ A failed or budget-deferred candidate run is re-driven by the `redrive-candidate
 
 WP7 adds an eval job for pull requests from this repository that change a prompt, the model configuration, a golden set, or an agent (ADR 0006, REQ-TEST-004). A job without secrets maps the changed files to the affected steps and their configured models; a second job runs them in the GitHub environment `evals`, after a reviewer approves, through the AI Gateway `roi-evals`, and fails when a run falls below the step's minimum minus its tolerance ([golden sets](../test/golden-sets.md)). Report-only judges are skipped. A step whose golden set the owner has not confirmed is marked provisional (REQ-TEST-005). The details are recorded in an ADR with the WP7 pull request.
 
-The nightly eval run that ADR 0006, REQ-TEST-003 AC2, and REQ-AGENT-014 AC3 name does not exist yet. A scheduled job in an environment with a required reviewer waits for an approval every night, so WP7 decides how it runs.
+The scheduled eval run of REQ-TEST-003 AC2 and REQ-AGENT-014 AC3 is weekly instead of nightly, because it waits for the approval of the `evals` environment each time ([ADR 0188](../decisions/0188-weekly-eval-run-and-recorded-golden-set-review.md)).
 
 ## Rollout
 

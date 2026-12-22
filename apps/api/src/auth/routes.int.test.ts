@@ -1,8 +1,11 @@
+import { readFileSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import { AUTH_ROUTES } from "./routes.js";
 import { OrgScope } from "./scoped.js";
+import { DATA_ROUTES } from "../data/routes.js";
 import { bench, OWNER, SITE } from "../test/auth-bench.js";
+import { seedOpportunity } from "../test/opportunity-seed.js";
 
 const HOUR = 60 * 60 * 1000;
 const DAY = 24 * HOUR;
@@ -125,6 +128,35 @@ describe("REQ-ACC-004: sign in with a one-time link", () => {
     const before = b.mails.length;
     await b.flush();
     expect(b.mails.slice(before).map((mail) => mail.To)).toEqual([OWNER]);
+  });
+
+  it("REQ-NFR-007 AC4, REQ-ACC-004: nothing that depends on the address runs before the answer, so its timing reveals no account", async () => {
+    const b = bench();
+    await b.bootstrapAdmin();
+    const written = () => ({
+      Links: b.raw.prepare("SELECT COUNT(*) AS n FROM sign_in_link").get(),
+      Audit: b.raw.prepare("SELECT COUNT(*) AS n FROM audit_event").get(),
+      Mails: b.mails.length,
+    });
+    const before = written();
+    for (const email of [OWNER, "nobody@example.com"]) {
+      expect((await b.client().send("POST", "/auth/sign-in", { Email: email })).Status).toBe(202);
+      expect(written()).toEqual(before);
+    }
+    await b.flush();
+    expect(written().Mails).toBe(before.Mails + 1);
+  });
+
+  it("REQ-NFR-007 AC4, REQ-ACC-004: no code compares a token or its hash with ===", () => {
+    const directory = new URL("./", import.meta.url);
+    for (const file of readdirSync(directory).filter((name) => /(?<!\.test)\.ts$/u.test(name))) {
+      const source = readFileSync(new URL(file, directory), "utf8");
+      const compared = source
+        .split("\n")
+        .filter((line) => /[!=]==/u.test(line) && /token_?hash|csrf/iu.test(line))
+        .filter((line) => !/[!=]== (?:null|undefined|"[^"]*")/u.test(line));
+      expect(compared, file).toEqual([]);
+    }
   });
 
   it("REQ-ACC-004: a plain GET of the link shows Continue and uses nothing; Continue signs in once", async () => {
@@ -354,6 +386,31 @@ describe("REQ-ACC-002, REQ-ACC-006, REQ-NFR-012: invitations, roles, and revocat
     });
   });
 
+  it("REQ-ACC-002 AC4: replaced, revoked, expired, and unknown links get one answer that names no account", async () => {
+    const b = bench();
+    const admin = await b.bootstrapAdmin();
+    const invite = async (email: string) => {
+      const sent = await admin.send("POST", "/admin/invitations", { Email: email, Role: "viewer" });
+      await b.flush();
+      return { Id: (sent.Body as { Id: string }).Id, Token: b.lastToken(email) };
+    };
+    const replaced = await invite("replaced@example.com");
+    const revoked = await invite("revoked@example.com");
+    const expired = await invite("expired@example.com");
+    await admin.send("POST", `/admin/invitations/${replaced.Id}/resend`);
+    await admin.send("POST", `/admin/invitations/${revoked.Id}/revoke`);
+    b.advance(7 * DAY);
+    const answers = [];
+    for (const token of [replaced.Token, revoked.Token, expired.Token, "u".repeat(43)]) {
+      const answer = await b.openLink(b.client(), token);
+      expect(answer.Status).toBe(410);
+      const { Code, Message } = (answer.Body as { Error: { Code: string; Message: string } }).Error;
+      answers.push(`${Code}: ${Message}`);
+    }
+    expect(new Set(answers).size).toBe(1);
+    expect(answers[0]).not.toMatch(/account exists|registered|@/iu);
+  });
+
   it("REQ-ACC-002: the domain allowlist and the pending cap refuse an invitation with a clear message", async () => {
     const b = bench({ AllowedDomains: ["example.com"], PendingInvitationCap: 2 });
     const admin = await b.bootstrapAdmin();
@@ -407,6 +464,72 @@ describe("REQ-ACC-002, REQ-ACC-006, REQ-NFR-012: invitations, roles, and revocat
     expect((await admin.send("GET", "/admin/users")).Status).toBe(404);
   });
 
+  it("REQ-ACC-009 AC1: invitations, sign-in, role changes, deactivation, deletion, and admin operations are recorded with actor and time", async () => {
+    const b = bench();
+    const admin = await b.bootstrapAdmin();
+    const userId = (email: string) =>
+      (b.raw.prepare("SELECT id FROM app_user WHERE email = ?").get(email) as { id: string }).id;
+    const owner = userId(OWNER);
+    const invited = await admin.send("POST", "/admin/invitations", {
+      Email: "r@example.com",
+      Role: "viewer",
+    });
+    const invitation = (invited.Body as { Id: string }).Id;
+    await admin.send("POST", `/admin/invitations/${invitation}/resend`);
+    await admin.send("POST", `/admin/invitations/${invitation}/revoke`);
+    await b.addUser(admin, "u@example.com", "viewer");
+    const user = userId("u@example.com");
+    await admin.send("PATCH", `/admin/users/${user}`, { Role: "analyst" });
+    await admin.send("PATCH", `/admin/users/${user}`, { Status: "deactivated" });
+    const leaver = await b.addUser(admin, "l@example.com", "viewer");
+    const left = userId("l@example.com");
+    expect((await leaver.send("DELETE", "/auth/me")).Status).toBeLessThan(300);
+    const back = b.client();
+    await back.send("POST", "/auth/sign-in", { Email: OWNER });
+    await b.flush();
+    await b.openLink(back, b.lastToken(OWNER));
+    seedOpportunity(b.raw, { Id: "o_audit", Score: 70 });
+    await admin.send("POST", "/admin/opportunities/o_audit/hide", { Reason: "Duplicate." });
+    await admin.send("POST", "/admin/opportunities/o_audit/unhide", {});
+    await admin.send("POST", "/admin/candidates/cand_o_audit/rerun", { FromStart: true });
+    await admin.send("POST", "/admin/opportunities/rescore", { ScoreModelVersion: "v1" });
+
+    const events = b.raw
+      .prepare(
+        `SELECT action, actor_id_opaque AS actor, json_extract(meta_json, '$.TargetId') AS target, created_at
+         FROM audit_event`,
+      )
+      .all() as {
+      action: string;
+      actor: string | null;
+      target: string | null;
+      created_at: string;
+    }[];
+    const byAdmin = (action: string, target: string | null) =>
+      expect(events, action).toContainEqual({
+        action,
+        actor: owner,
+        target,
+        created_at: "2026-12-14T10:00:00.000Z",
+      });
+    byAdmin("invitation.created", invitation);
+    byAdmin("invitation.resent", invitation);
+    byAdmin("invitation.revoked", invitation);
+    byAdmin("user.role_changed", user);
+    byAdmin("user.deactivated", user);
+    byAdmin("sign-in", null);
+    byAdmin("opportunity.hidden", "o_audit");
+    byAdmin("opportunity.unhidden", "o_audit");
+    byAdmin("candidate.rerun", "cand_o_audit");
+    expect(events.map((event) => event.action)).toEqual(
+      expect.arrayContaining(["invitation.accepted", "account.deleted", "scores.rescore_started"]),
+    );
+    expect(events.find((event) => event.action === "account.deleted")).toMatchObject({
+      target: left,
+    });
+    expect(events.every((event) => event.created_at === "2026-12-14T10:00:00.000Z")).toBe(true);
+  });
+
   it("REQ-ACC-009: the audit log records account events without names, addresses, or tokens", async () => {
     const b = bench();
     const admin = await b.bootstrapAdmin();
@@ -453,6 +576,28 @@ describe("REQ-NFR-014: request integrity", () => {
       ).Status,
     ).toBe(403);
     expect((await admin.send("POST", "/admin/invitations", invite)).Status).toBe(201);
+  });
+});
+
+describe("REQ-NFR-014: no other origin reads the API", () => {
+  it("REQ-NFR-014 AC2: no route answers another origin with a CORS header, also on a preflight", async () => {
+    const b = bench();
+    const admin = await b.bootstrapAdmin();
+    const Headers = { Origin: "https://evil.test", "Access-Control-Request-Method": "POST" };
+    for (const route of [...AUTH_ROUTES, ...DATA_ROUTES]) {
+      const path = route.Path.replace(/:[a-zA-Z]+/u, "id_1");
+      for (const method of [route.Method, "OPTIONS"]) {
+        const body = method === "GET" || method === "OPTIONS" ? undefined : {};
+        const answer = await admin.send(method, path, body, { Headers });
+        const cors = [...answer.Headers.keys()].filter((name) =>
+          name.startsWith("access-control-"),
+        );
+        expect(cors, `${method} ${path}`).toEqual([]);
+        if (method === "OPTIONS") {
+          expect(answer.Status, `${method} ${path}`).toBeGreaterThanOrEqual(400);
+        }
+      }
+    }
   });
 });
 
