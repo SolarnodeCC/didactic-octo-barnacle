@@ -2,7 +2,7 @@
 title: AI evals
 owner: "@SolarnodeCC"
 status: approved
-last_reviewed: 2026-12-14
+last_reviewed: 2026-12-22
 related: [REQ-TEST-004, REQ-TEST-005, REQ-NFR-003, REQ-NFR-006, REQ-AGENT-008, REQ-SCORE-006]
 ---
 
@@ -67,6 +67,7 @@ Agent evals check each agent alone. The calibration set (REQ-SCORE-006, at least
 |---|---|---|
 | Pull request from a branch in this repository that changes `packages/prompts`, model configuration, or an agent | live model through AI Gateway | blocks merge below threshold (REQ-TEST-004) |
 | Pull request from a fork with such changes | none until a maintainer runs it from a branch in this repository | merge waits for that run |
+| `Benchmark round`, started by hand on `main` ([ADR 0187](../decisions/0187-manual-benchmark-round-in-evals.md)) | live model through AI Gateway | the configured model or the default candidates, on the plain or the adversarial set; does not block a merge |
 | Nightly | live model through AI Gateway | reports regressions, does not block; not built yet (ADR 0143) |
 | Other pull requests | none | no eval run |
 

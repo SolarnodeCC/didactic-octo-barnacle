@@ -2,7 +2,7 @@
 title: Running a model benchmark round
 owner: "@SolarnodeCC"
 status: approved
-last_reviewed: 2026-11-11
+last_reviewed: 2026-12-22
 related: [REQ-NFR-003, REQ-NFR-005, REQ-NFR-011, REQ-AGENT-012, REQ-TEST-006]
 ---
 
@@ -75,6 +75,15 @@ pnpm --filter @roi/agent-extraction benchmark --step analysis --budget-eur 5 --o
 pnpm --filter @roi/agent-extraction benchmark --step market --budget-eur 5 --gateway roi-evals --out "$PWD/benchmark-out"
 # One step with other candidates.
 pnpm --filter @roi/agent-extraction benchmark --step triage --models @cf/zai-org/glm-4.7-flash,@cf/qwen/qwen3.8-27b
+```
+
+Without a local token, start the workflow `Benchmark round` on `main` ([ADR 0187](../decisions/0187-manual-benchmark-round-in-evals.md)): in the Actions tab, or as below. The reviewer of the `evals` environment approves each step.
+
+```bash
+# WP5: both candidates of the Startup Generator, compared without a gate.
+gh workflow run benchmark.yml --ref main -f step=startup-generator -f models=candidates -f injection=false
+# WP6: the adversarial set of every step on its configured model, gated.
+gh workflow run benchmark.yml --ref main -f step=every -f models=configured -f injection=true
 ```
 
 `--out` is resolved from the package directory when it is relative, so pass an absolute path. `benchmark-out/` is ignored by git.

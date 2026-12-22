@@ -50,7 +50,7 @@ The items of the [launch checklist](../operations.md#launch-checklist-planned) a
 
 | Item | Closed by | Status |
 |---|---|---|
-| Sending domain verified with SPF, DKIM, and DMARC | Owner, in Resend and DNS | open |
+| Sending domain verified with SPF, DKIM, and DMARC | Owner, in Resend and DNS | open: `wispel.cc` was added to Resend on 2026-12-22 (EU region, sending only, no tracking). The SPF and DKIM records that Resend shows, and a DMARC record at `_dmarc.wispel.cc`, are not in DNS yet |
 | Author erasure reachable by an admin, `ERASURE_HASH_KEY` set, and an erasure tested on staging | Admin route and a staging test | built: `POST /admin/authors/:id/erase` (ADR 0186). Open: `Product deploy` must upload `ERASURE_HASH_KEY` to the API, and a signed-in admin must run an erasure on staging |
 | Terms, privacy policy, author notice, and support contact | Not applicable to a non-commercial platform (ADR 0178); the owner sets `SUPPORT_EMAIL` (ADR 0173) | not applicable: pages built; `SUPPORT_EMAIL` open |
 | Data processing agreements signed | Owner | open |
