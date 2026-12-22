@@ -1,3 +1,4 @@
+import { type AccessEnv, refuseWithoutAccess } from "./access-gate";
 import { type ApiPort, forwardToApi } from "./lib/api";
 import {
   BRIEF_CONTENT_SECURITY_POLICY,
@@ -8,8 +9,8 @@ import {
 } from "./lib/csp";
 import { NEXT_PATH_COOKIE, PATH_HEADER, safeNextPath } from "./lib/next-path";
 
-/** What the edge of the dashboard Worker needs: the API binding (wrangler.toml). */
-export type EdgeEnv = { API: ApiPort };
+/** What the edge of the dashboard Worker needs: the API binding and the staging Access gate. */
+export type EdgeEnv = { API: ApiPort } & AccessEnv;
 
 /** The Next.js app, as the OpenNext build serves it. */
 export type RenderPage = (request: Request) => Promise<Response>;
@@ -36,6 +37,11 @@ export async function handle(
   env: EdgeEnv,
   render: RenderPage,
 ): Promise<Response> {
+  const denied = await refuseWithoutAccess(request, env);
+  if (denied !== null) {
+    return denied;
+  }
+
   const url = new URL(request.url);
   const path = url.pathname;
   if (

@@ -150,10 +150,10 @@ One decision per file, numbered in order: `NNNN-short-title.md`. A decision is n
 | [0139](0139-id-list-queries-and-queueing-retry.md) | ID-list queries search by the ID index, and the queueing of extractions is retried | Accepted |
 | [0140](0140-retraction-check-pages-by-key.md) | The retraction check pages arXiv records by key, and arXiv requests may take 60 seconds | Accepted |
 | [0141](0141-extraction-queueing-reads-admitted-by-index.md) | Queueing the admitted extractions reads the admitted decisions by index | Accepted |
-| [0142](0142-daily-extraction-limit-400.md) | Daily extraction limit of 400 from the measured cost, and a triage pass rate that does not follow it | Accepted |
+| [0142](0142-daily-extraction-limit-400.md) | Daily extraction limit of 400 from the measured cost | Accepted |
 | [0143](0143-eval-job-on-pull-requests.md) | The eval job on pull requests | Accepted |
 | [0144](0144-review-reads-decisions-by-created-index.md) | The review tool reads triage decisions in time order by index | Accepted |
-| [0145](0145-review-list-and-pool-read-by-index.md) | The review list and the daily sample pool read triage decisions and prompt versions by index | Accepted |
+| [0145](0145-review-list-and-pool-read-by-index.md) | The review list and the daily sample pool read by index | Accepted |
 | [0146](0146-run-report-reads-its-window-by-index.md) | The run report of an alert reads its run's window by index | Accepted |
 | [0147](0147-drift-alert-needs-expected-events.md) | A drift alert needs enough expected events behind the rate | Accepted |
 | [0148](0148-recall-relevance-labelled-by-meaning.md) | The recall corpus labels relevance by meaning | Accepted |
@@ -178,9 +178,9 @@ One decision per file, numbered in order: `NNNN-short-title.md`. A decision is n
 | [0167](0167-role-matrix-gates-dispatch.md) | The role matrix fixture gates dispatch and is checked against the route catalog | Proposed |
 | [0168](0168-usage-and-cost-view.md) | The usage and cost view sums model_call per day, step, and agent for admins | Proposed |
 | [0169](0169-pipeline-health-view.md) | The pipeline health view reads the last runs, counts, and budget stops for admins | Proposed |
-| [0170](0170-rescore-job-and-active-score-model.md) | A rescore is a job the recovery cron runs, and a model becomes active only when it covers every scored opportunity | Proposed |
-| [0171](0171-daily-retention-job.md) | A daily retention run of the recovery cron deletes records past their period in bounded batches | Accepted |
-| [0172](0172-latency-check-on-10000-opportunities.md) | An integration test checks the list and detail latency on 10,000 seeded opportunities | Accepted |
+| [0170](0170-rescore-job-and-active-score-model.md) | Rescore job and the switch of the active score model | Proposed |
+| [0171](0171-daily-retention-job.md) | A daily retention run deletes records past their period | Accepted |
+| [0172](0172-latency-check-on-10000-opportunities.md) | Latency check on 10,000 seeded opportunities | Accepted |
 | [0173](0173-legal-pages-as-drafts-with-a-support-variable.md) | The legal pages ship as marked drafts, and the support address is a Worker variable | Proposed |
 | [0174](0174-d1-restore-drill-on-a-scratch-database.md) | The D1 restore drill runs Time Travel on a scratch database | Accepted |
 | [0175](0175-openapi-document-generated-from-the-route-lists.md) | The OpenAPI document is generated from the shared schemas and the route lists | Proposed |
@@ -201,6 +201,7 @@ One decision per file, numbered in order: `NNNN-short-title.md`. A decision is n
 | [0190](0190-tests-replace-named-reviews-where-possible.md) | Tests replace named reviews where possible | Accepted |
 | [0191](0191-owner-confirmations-of-2026-12-22.md) | The owner's confirmations of 2026-12-22 | Accepted |
 | [0192](0192-wp5-round-selects-the-startup-generator-model.md) | The WP5 round selects Gemma for the Startup Generator | Proposed |
+| [0193](0193-staging-product-behind-cloudflare-access.md) | Staging product sits behind Cloudflare Access, and keeps invitation sign-in | Proposed |
 
 ## When an ADR is needed
 

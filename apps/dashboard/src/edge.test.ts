@@ -125,6 +125,17 @@ describe("REQ-NFR-013, REQ-NFR-014: dashboard edge", () => {
     expect(pageRequests).toHaveLength(0);
   });
 
+  it("REQ-NFR-007: staging refuses a page and an API call without an Access token (ADR 0193)", async () => {
+    const { env, render, apiRequests, pageRequests } = setup();
+    const staging = { ...env, ENVIRONMENT: "staging" };
+    const page = await handle(new Request(`${SITE}/sign-in`), staging, render);
+    const api = await handle(new Request(`${SITE}/api/v1/opportunities`), staging, render);
+    expect(page.status).toBe(403);
+    expect(api.status).toBe(403);
+    expect(pageRequests).toHaveLength(0);
+    expect(apiRequests).toHaveLength(0);
+  });
+
   it("REQ-DASH-014 AC2: a return target of another site is dropped", async () => {
     const { env, render, pageRequests } = setup();
     const response = await handle(

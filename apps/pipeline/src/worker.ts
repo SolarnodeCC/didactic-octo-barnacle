@@ -93,6 +93,9 @@ export type Env = {
   CANDIDATE_WORKFLOW?: CandidateWorkflowBinding;
   /** The dashboard origin the availability probe calls (ADR 0186). */
   SITE_ORIGIN?: string;
+  /** Access service token that lets the availability probe through staging Access (ADR 0193). */
+  ACCESS_CLIENT_ID?: string;
+  ACCESS_CLIENT_SECRET?: string;
 };
 
 type WorkersAiBinding = CallModelDeps["Ai"];
@@ -256,6 +259,10 @@ function buildDeps(env: Env): PipelineDeps {
     Log: log,
     Fetch: workerFetch,
     ...(env.SITE_ORIGIN?.trim() ? { SiteOrigin: env.SITE_ORIGIN.trim() } : {}),
+    ...(env.ACCESS_CLIENT_ID?.trim() ? { AccessClientId: env.ACCESS_CLIENT_ID.trim() } : {}),
+    ...(env.ACCESS_CLIENT_SECRET?.trim()
+      ? { AccessClientSecret: env.ACCESS_CLIENT_SECRET.trim() }
+      : {}),
     // Text is consumed whenever a message arrives; new messages are sent only where
     // `processing.enabled` is on (REQ-DATA-006).
     Text: {

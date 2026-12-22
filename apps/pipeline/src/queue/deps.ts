@@ -198,6 +198,12 @@ export type PipelineDeps = {
   SiteOrigin?: string;
   /** Outbound fetch of the availability probe; unset skips the probe. */
   Fetch?: (input: string, init?: RequestInit) => Promise<Response>;
+  /**
+   * Access service token for the staging probe (ADR 0193). Both values must be set, or the
+   * probe calls the origin without them.
+   */
+  AccessClientId?: string;
+  AccessClientSecret?: string;
 };
 
 /** The queue that carries `document.ingest` messages. */
