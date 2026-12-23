@@ -20,7 +20,7 @@
     "@opennextjs/cloudflare": "1.21.0",
     "@roi/access": "workspace:*",
     "@roi/models": "workspace:*",
-    "next": "16.5.1",
+    "next": "16.5.2",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "zod": "^4.1.12"
