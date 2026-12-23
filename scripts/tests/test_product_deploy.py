@@ -7,6 +7,7 @@ import re
 import unittest
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
+WORKFLOWS = REPO / ".github" / "workflows"
 SCRIPT = (REPO / "ops" / "ci" / "product-deploy.sh").read_text(encoding="utf-8")
 
 
@@ -32,6 +33,21 @@ class ProductDeployTest(unittest.TestCase):
 
     def test_req_nfr_007_staging_gets_no_account_mail_secret(self) -> None:
         self.assertNotIn("RESEND", SCRIPT)
+
+    def test_req_nfr_021_no_deploy_prints_an_email_address(self) -> None:
+        sources = {path.name: path.read_text(encoding="utf-8") for path in WORKFLOWS.glob("*.yml")}
+        sources["product-deploy.sh"] = SCRIPT
+        listings = 0
+        for name, text in sources.items():
+            for line in text.splitlines():
+                if "wrangler deployments list" in line:
+                    listings += 1
+                    # Wrangler prints the address of the token's owner on the Author lines.
+                    self.assertTrue(line.endswith("| sed '/^Author:/d'"), f"{name}: {line}")
+                # GitHub masks a secret in the log and prints a variable.
+                for match in re.finditer(r"vars\.(\w*EMAIL\w*)", line):
+                    self.assertIn(f"secrets.{match[1]} || {match[0]}", line, name)
+        self.assertEqual(listings, 5)
 
 
 if __name__ == "__main__":
