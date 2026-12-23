@@ -312,7 +312,7 @@ describe("REQ-TEST-006: the benchmark command", () => {
     });
     // The price table of `model.price_table_version` (REQ-NFR-011, ADR 0078).
     expect(parseBenchmarkArgs([])?.Prices).toMatch(
-      /infrastructure\/cloudflare\/prices\/2026-11-11\.json$/u,
+      /infrastructure\/cloudflare\/prices\/2026-12-22\.json$/u,
     );
     expect(parseBenchmarkArgs(["--no-stream", "--timeout-ms", "90000"])).toMatchObject({
       Stream: false,
@@ -357,14 +357,14 @@ describe("REQ-TEST-006: the benchmark command", () => {
       ["triage", "@cf/google/gemma-4-26b-a4b-it", 1],
       ["triage", "@cf/google/gemma-4-26b-a4b-it+reasoning=off", 1],
       ["triage", "@cf/openai/gpt-oss-120b", 1],
-      ["extraction", "@cf/deepseek-ai/deepseek-v4.1-flash-1017", 1],
+      ["extraction", "@cf/deepseek-ai/deepseek-v4.1-flash-1214", 1],
       ["extraction", "@cf/openai/gpt-oss-120b", 1],
     ]);
     const dir = join(out, result.BenchmarkId);
     const summary = JSON.parse(readFileSync(join(dir, "summary.json"), "utf8")) as {
       PriceTableVersion: string;
     };
-    expect(summary.PriceTableVersion).toBe("2026-11-11");
+    expect(summary.PriceTableVersion).toBe("2026-12-22");
     expect(readFileSync(join(dir, "report.md"), "utf8")).toContain("# Model benchmark");
     const records = readFileSync(join(dir, "model-calls.jsonl"), "utf8").split("\n");
     expect(records).toHaveLength(result.Records.length);
@@ -466,7 +466,7 @@ describe("REQ-TEST-006: the benchmark command", () => {
       Limit: number;
       PriceTableVersion: string;
     };
-    expect(stored).toMatchObject({ Limit: 3, PriceTableVersion: "2026-11-11" });
+    expect(stored).toMatchObject({ Limit: 3, PriceTableVersion: "2026-12-22" });
     const lines = readFileSync(join(dir, "checkpoint.jsonl"), "utf8").trim().split("\n");
     // Three triage candidates of round two, two runs each.
     expect(lines).toHaveLength(6);
@@ -520,7 +520,7 @@ describe("REQ-TEST-006: the benchmark command", () => {
         ])!,
         {},
       ),
-    ).rejects.toThrow(/price table 2026-11-11, not 2026-11-06/);
+    ).rejects.toThrow(/price table 2026-12-22, not 2026-11-06/);
     await expect(
       runBenchmarkCommand(
         parseBenchmarkArgs(["--dry-run", "--resume", "bench-none", "--out", out])!,
@@ -649,7 +649,7 @@ describe("REQ-TEST-005: analysis steps in the benchmark round (ADR 0093)", () =>
     expect(parseBenchmarkArgs(["--step", "scoring"])).toBeNull();
     expect(ANALYSIS_ROUND["relevance"]).toEqual([
       "@cf/google/gemma-4-26b-a4b-it+reasoning=off",
-      "@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+      "@cf/deepseek-ai/deepseek-v4.1-flash-1214",
     ]);
   });
 });
@@ -888,7 +888,7 @@ describe("REQ-TEST-004: the gate of the pull-request eval job (ADR 0143)", () =>
       "--step",
       "startup-generator",
       "--models",
-      "@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+      "@cf/deepseek-ai/deepseek-v4.1-flash-1214",
       "--runs",
       "1",
       "--out",

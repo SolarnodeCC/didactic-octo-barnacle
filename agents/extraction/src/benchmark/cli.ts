@@ -98,7 +98,7 @@ export const ROUND_TWO: Partial<Record<BenchmarkStep, string[]>> = {
     "@cf/google/gemma-4-26b-a4b-it+reasoning=off",
     "@cf/openai/gpt-oss-120b",
   ],
-  extraction: ["@cf/deepseek-ai/deepseek-v4.1-flash-1017", "@cf/openai/gpt-oss-120b"],
+  extraction: ["@cf/deepseek-ai/deepseek-v4.1-flash-1214", "@cf/openai/gpt-oss-120b"],
 };
 
 /**
@@ -107,7 +107,7 @@ export const ROUND_TWO: Partial<Record<BenchmarkStep, string[]>> = {
  */
 const ANALYSIS_CANDIDATES = [
   "@cf/google/gemma-4-26b-a4b-it+reasoning=off",
-  "@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+  "@cf/deepseek-ai/deepseek-v4.1-flash-1214",
 ];
 export const ANALYSIS_ROUND: Partial<Record<BenchmarkStep, string[]>> = {
   "research-analyst": ANALYSIS_CANDIDATES,
@@ -287,7 +287,7 @@ export function parseBenchmarkArgs(args: readonly string[]): BenchmarkArgs | nul
     Out: "benchmark-out",
     Limit: null,
     OutputMode: "json-schema",
-    Prices: join(REPO_ROOT, "infrastructure/cloudflare/prices/2026-11-11.json"),
+    Prices: join(REPO_ROOT, "infrastructure/cloudflare/prices/2026-12-22.json"),
     R2Bucket: null,
     MinIntervalMs: 3000,
     TimeoutMs: 600_000,

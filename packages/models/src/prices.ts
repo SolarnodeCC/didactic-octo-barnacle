@@ -7,7 +7,7 @@ import { PriceTableSchema, type PriceTable } from "./price-table.js";
  * keeps this copy equal to it, so a price change is one reviewed file plus this mirror.
  */
 export const PRICE_TABLE: PriceTable = PriceTableSchema.parse({
-  Version: "2026-11-28",
+  Version: "2026-12-22",
   Source: "https://developers.cloudflare.com/workers-ai/platform/pricing/",
   UsdPerEur: 1.1193,
   ExchangeRateDate: "2026-11-09",
@@ -22,6 +22,11 @@ export const PRICE_TABLE: PriceTable = PriceTableSchema.parse({
       OutputUsdPerMillionTokens: 0.3,
     },
     "@cf/deepseek-ai/deepseek-v4.1-flash-1017": {
+      InputUsdPerMillionTokens: 0.3,
+      CachedInputUsdPerMillionTokens: 0.006,
+      OutputUsdPerMillionTokens: 1.2,
+    },
+    "@cf/deepseek-ai/deepseek-v4.1-flash-1214": {
       InputUsdPerMillionTokens: 0.3,
       CachedInputUsdPerMillionTokens: 0.006,
       OutputUsdPerMillionTokens: 1.2,

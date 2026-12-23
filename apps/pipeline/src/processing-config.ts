@@ -134,7 +134,7 @@ export type ProcessingConfig = {
   AgentModels: AgentModels;
 };
 
-const DEEPSEEK = "@cf/deepseek-ai/deepseek-v4.1-flash-1017";
+const DEEPSEEK = "@cf/deepseek-ai/deepseek-v4.1-flash-1214";
 const GEMMA = "@cf/google/gemma-4-26b-a4b-it";
 
 export const DEFAULT_PROCESSING_CONFIG: ProcessingConfig = {
@@ -145,7 +145,7 @@ export const DEFAULT_PROCESSING_CONFIG: ProcessingConfig = {
   GenericCustomerTerms: DEFAULT_GENERIC_CUSTOMER_TERMS,
   EmbeddingBatchSize: 50,
   RetractionLookbackDays: 30,
-  PriceTableVersion: "2026-11-28",
+  PriceTableVersion: "2026-12-22",
   TextMaxPdfBytes: 20 * 1024 * 1024,
   TextMaxPages: 100,
   TextMinChars: 200,
@@ -215,11 +215,12 @@ export const DEFAULT_PROCESSING_CONFIG: ProcessingConfig = {
       Reasoning: { Thinking: false },
     },
     relevance: { Model: DEEPSEEK, PromptVersion: "relevance@5", OutputMode: "json-schema" },
-    // Provisional until the benchmark round of WP5 picks the model (ADR 0138, OQ-036).
+    // Chosen by the WP5 benchmark round (ADR 0192, OQ-036).
     startup_generator: {
-      Model: DEEPSEEK,
+      Model: GEMMA,
       PromptVersion: "startup-generator@1",
       OutputMode: "json-schema",
+      Reasoning: { Thinking: false },
     },
   },
 };

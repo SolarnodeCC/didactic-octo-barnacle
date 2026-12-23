@@ -59,7 +59,7 @@ describe("REQ-NFR-005: processing configuration", () => {
       ],
       EmbeddingBatchSize: 50,
       RetractionLookbackDays: 30,
-      PriceTableVersion: "2026-11-28",
+      PriceTableVersion: "2026-12-22",
       TextMaxPdfBytes: 20 * 1024 * 1024,
       TextMaxPages: 100,
       TextMinChars: 200,
@@ -100,13 +100,13 @@ describe("REQ-NFR-005: processing configuration", () => {
         Reasoning: { Thinking: false },
       },
       ExtractionModel: {
-        Model: "@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+        Model: "@cf/deepseek-ai/deepseek-v4.1-flash-1214",
         PromptVersion: "extraction@4",
         OutputMode: "json-schema",
       },
       AgentModels: {
         research_analyst: {
-          Model: "@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+          Model: "@cf/deepseek-ai/deepseek-v4.1-flash-1214",
           PromptVersion: "research-analyst@3",
           OutputMode: "json-schema",
         },
@@ -117,7 +117,7 @@ describe("REQ-NFR-005: processing configuration", () => {
           Reasoning: { Thinking: false },
         },
         market_analysis: {
-          Model: "@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+          Model: "@cf/deepseek-ai/deepseek-v4.1-flash-1214",
           PromptVersion: "market-analysis@2",
           OutputMode: "json-schema",
         },
@@ -128,14 +128,15 @@ describe("REQ-NFR-005: processing configuration", () => {
           Reasoning: { Thinking: false },
         },
         relevance: {
-          Model: "@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+          Model: "@cf/deepseek-ai/deepseek-v4.1-flash-1214",
           PromptVersion: "relevance@5",
           OutputMode: "json-schema",
         },
         startup_generator: {
-          Model: "@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+          Model: "@cf/google/gemma-4-26b-a4b-it",
           PromptVersion: "startup-generator@1",
           OutputMode: "json-schema",
+          Reasoning: { Thinking: false },
         },
       },
     });

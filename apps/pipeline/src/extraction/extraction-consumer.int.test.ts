@@ -184,7 +184,7 @@ describe("REQ-PROC-004: the extraction consumer", () => {
 
     expect(result(h, id)).toMatchObject({
       candidate_count: 1,
-      model: "@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+      model: "@cf/deepseek-ai/deepseek-v4.1-flash-1214",
       prompt_version: "extraction@4",
     });
     const [stored] = candidates(h, id);

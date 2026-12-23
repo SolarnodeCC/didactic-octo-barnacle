@@ -25,6 +25,7 @@ The owner decided the following on 2026-11-01, and the rows marked 2026-11-06 on
 | Benchmark budget | Model cost of at most 50 euro in total. |
 | Account plan | The account has an active Workers Paid subscription, so no upgrade is needed (see [Account plan](#account-plan)). |
 | Deprecated candidates (2026-11-07) | Candidates that Cloudflare deprecates on 2026-11-20 are replaced: `gemma-4-26b-a4b-it` for the smaller steps, `deepseek-v4.1-flash-1017` next to `glm-5.3` for the larger ones ([ADR 0062](../decisions/0062-replace-deprecated-benchmark-candidates.md)). |
+| Successor of `deepseek-v4.1-flash-1017` (2026-12-22) | Cloudflare serves `deepseek-v4.1-flash-1214` for `deepseek-v4.1-flash-1017` from 2026-12-28, so `1214` takes the place of `1017` in the candidates below ([ADR 0189](../decisions/0189-deepseek-flash-1214-replaces-1017.md)) |
 
 ## Scope
 
