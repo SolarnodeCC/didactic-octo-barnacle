@@ -17,3 +17,5 @@ basis:
   existingAlternative: "reactive and isolated tools that still rely heavily on human operators"
   adoptable: "none: a conceptual architecture"
 notes: "Defense decision support; the paper calls its architecture conceptual, so Adoptable is false. Industry: aerospace-defense. Reviewer: Remco Oostelaar (round 3 review). Signals read under ADR 0036 and confirmed by merging this pull request."
+confirmedBy: "@SolarnodeCC"
+confirmedOn: 2026-12-23

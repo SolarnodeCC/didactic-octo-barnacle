@@ -12,3 +12,5 @@ expected:
       currentAlternative: "Proprietary cloud-based models or large open models requiring high-end GPUs."
       alternativeQuote: "either proprietary cloud-based models or large open models requiring high-end GPUs"
 notes: "Reviewer: Remco Oostelaar (round 2 review, 2026-11-02). Signals read under ADR 0036."
+confirmedBy: "@SolarnodeCC"
+confirmedOn: 2026-12-23

@@ -71,6 +71,6 @@ The prompt is `startup-generator@1` (`packages/prompts/src/startup-generator.ts`
 
 ## Evals
 
-The golden set in `agents/startup/evals` holds 33 entries on the candidates of the analysis and market sets. Each builds a frozen input from the labels of those sets and its own `handoff` (the Relevance constraints and the Competition gap and differentiation), and lists the terms that the customer, the USP, the risks or next steps, and, with a trigger, the WhyNow brief entry must name.
+The golden set in `agents/startup/evals` holds 31 entries on the candidates of the analysis and market sets. Each builds a frozen input from the labels of those sets and its own `handoff` (the Relevance constraints and the Competition gap and differentiation), and lists the terms that the customer, the USP, the risks or next steps, and, with a trigger, the WhyNow brief entry must name.
 
 Code checks decide whether an entry passes: the contract, the allowed types and models, a price in EUR above zero, the expected terms, and no claim that an element was validated. A model judge grades the value proposition, the next steps, and the kill question and stop criterion of each brief entry with the rubric `startup-generator.rubric.md`. Its verdicts are reported only until it is calibrated against the owner ([ADR 0138](../decisions/0138-startup-generator-evals-on-code-checks.md), [AI evals](../test/ai-evals.md)).

@@ -12,3 +12,5 @@ expected:
       currentAlternative: "Manual migration of the test suites."
       alternativeQuote: "a manual and time-consuming process"
 notes: "One primary candidate. Added because gs-triage-057 is accepted after the round-two label review (2026-11-11, ADR 0084), confirmed by the owner."
+confirmedBy: "@SolarnodeCC"
+confirmedOn: 2026-12-23

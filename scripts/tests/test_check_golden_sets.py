@@ -29,10 +29,10 @@ class GoldenSetsTest(ScriptTestCase):
 
     def test_req_test_005_counts_an_entry_the_owner_confirmed(self) -> None:
         result = self.assert_passes()
-        self.assertIn("research-analyst 33/33", result.stdout)
+        self.assertIn("research-analyst 31/31", result.stdout)
         self.replace(ANALYST, ANALYST_CONFIRMATION, "")
         result = self.assert_passes()
-        self.assertIn("research-analyst 32/33", result.stdout)
+        self.assertIn("research-analyst 30/31", result.stdout)
 
     def test_req_test_005_fails_on_a_confirmation_by_someone_else(self) -> None:
         self.replace(ANALYST, 'confirmedBy: "@SolarnodeCC"', "confirmedBy: claude")

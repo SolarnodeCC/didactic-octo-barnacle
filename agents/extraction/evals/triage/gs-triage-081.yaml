@@ -17,3 +17,5 @@ basis:
   existingAlternative: "remains largely human-driven"
   adoptable: "none: an experiment with prompts"
 notes: "Evaluation of LLMs on air traffic control transcripts; research only. Industry: aerospace-defense. Reviewer: Remco Oostelaar (round 3 review). Signals read under ADR 0036 and confirmed by merging this pull request."
+confirmedBy: "@SolarnodeCC"
+confirmedOn: 2026-12-23

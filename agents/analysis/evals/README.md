@@ -12,23 +12,24 @@ problem-discovery.rubric.md                      the versioned rubric of the fac
 
 Publications are read from `agents/extraction/evals/fixtures/arxiv/`. Candidates are read from the expected candidates of the extraction golden set, through `candidateRef`.
 
-## State after the label reviews of ADR 0099, ADR 0101, and ADR 0108
+## State after the label reviews of ADR 0099, ADR 0101, ADR 0108, and ADR 0195
 
 | Agent | Entries | Minimum (REQ-TEST-005) |
 |---|---|---|
-| Research Analyst | 33 | 20 |
-| Problem Discovery | 33 | 20 |
-| Relevance | 33 | 20 |
+| Research Analyst | 31 | 20 |
+| Problem Discovery | 31 | 20 |
+| Relevance | 31 | 20 |
 
 - Round 3 left 35 candidates per set: the 34 publications of the extraction set that yield a candidate, plus a second candidate of `2610.40071` (`gs-extraction-003`, index 1). The round-two label review removed two of them with their entries in all three sets: the candidate of `gs-extraction-004`, which yields none after the review (ADR 0084), and the second candidate of `gs-extraction-003` (ADR 0085). Entry numbers are not reused.
+- The owner review of 2026-12-23 rejected the publications of entries 022 and 026 in triage, so both were removed from all three sets ([ADR 0195](../../../docs/kt/decisions/0195-owner-review-of-the-triage-and-extraction-labels.md)).
 - Industries use the eight target industries of ADR 0037 plus `other`. Entries per value:
 
 | Value | Research Analyst (industries that must appear) | Problem Discovery (customer industry) | Relevance (best industry) |
 |---|---|---|---|
-| `automotive` | 2 | 2 | 2 |
+| `automotive` | 1 | 1 | 1 |
 | `aerospace-defense` | 3 | 3 | 4 |
 | `consumer-retail` | 3 | 3 | 3 |
-| `energy-utilities` | 3 | 3 | 3 |
+| `energy-utilities` | 2 | 2 | 2 |
 | `banking` | 4 | 4 | 5 |
 | `insurance` | 2 | 2 | 3 |
 | `public-sector` | 5 | 5 | 5 |

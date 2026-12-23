@@ -17,3 +17,5 @@ basis:
   existingAlternative: "proprietary cloud models or large open models"
   adoptable: "the MedPAO-Assist edge system"
 notes: "Named party, a bottleneck, an alternative, and a system. Reviewer: Remco Oostelaar (round 2 review, 2026-11-02). Signals read under ADR 0036."
+confirmedBy: "@SolarnodeCC"
+confirmedOn: 2026-12-23

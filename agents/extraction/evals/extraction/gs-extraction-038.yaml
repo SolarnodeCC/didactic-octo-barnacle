@@ -12,3 +12,5 @@ expected:
       currentAlternative: "Expert-led causality assessment."
       alternativeQuote: "expert-led causality assessment"
 notes: "Reviewer: Remco Oostelaar (round 3 review). Signals read under ADR 0036 and confirmed by merging this pull request."
+confirmedBy: "@SolarnodeCC"
+confirmedOn: 2026-12-23

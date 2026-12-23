@@ -17,3 +17,5 @@ basis:
   existingAlternative: "migrating suites from unittest remains a manual and time-consuming process"
   adoptable: "none: an empirical study"
 notes: "Named developers, a stated harm, and a manual process they use today; accepted at 0.6. The round 2 review had set existingAlternative to false; the signal table counts a manual process. Reviewer: Remco Oostelaar (round 2 review, 2026-11-02). Round-two label review (2026-11-11, ADR 0084), confirmed by the owner."
+confirmedBy: "@SolarnodeCC"
+confirmedOn: 2026-12-23

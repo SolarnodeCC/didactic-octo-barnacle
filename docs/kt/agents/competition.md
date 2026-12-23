@@ -71,4 +71,4 @@ Source: integer 1..50?                      # the number of the search result; r
 
 ## Evals
 
-The golden set is in `agents/market/evals/competition` (33 entries). Each entry freezes the inputs and the recorded results of two searches, and holds one to three competitors that must be listed (by name, alias, or site, all present in the recorded results) and a Saturation range at most 2 wide. An entry also fails when a `Source` names a result that was not given, or a verified competitor's result neither is on its site nor names it. Gap and Differentiation are not graded: code checks only, no judge (ADR 0129).
+The golden set is in `agents/market/evals/competition` (31 entries). Each entry freezes the inputs and the recorded results of two searches, and holds one to three competitors that must be listed (by name, alias, or site, all present in the recorded results) and a Saturation range at most 2 wide. An entry also fails when a `Source` names a result that was not given, or a verified competitor's result neither is on its site nor names it. Gap and Differentiation are not graded: code checks only, no judge (ADR 0129).

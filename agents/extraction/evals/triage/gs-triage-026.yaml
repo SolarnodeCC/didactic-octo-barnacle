@@ -17,3 +17,5 @@ basis:
   existingAlternative: "analyst rules"
   adoptable: "none: a synthetic study"
 notes: "Fraud screening method on synthetic data; no named party. Reviewer: Remco Oostelaar (round 2 review, 2026-11-02). Signals read under ADR 0036. Round-two label review (2026-11-11, ADR 0084), confirmed by the owner: statedHarm set to false."
+confirmedBy: "@SolarnodeCC"
+confirmedOn: 2026-12-23

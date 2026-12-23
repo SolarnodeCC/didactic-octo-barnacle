@@ -3,17 +3,19 @@ publicationFixture: fixtures/arxiv/2610.38631.json
 industry: banking
 expected:
   signals:
-    namedParty: true
+    namedParty: false
     statedHarm: true
     trigger: false
     existingAlternative: true
     adoptable: false
-  accepted: true
-  reason: accepted
+  accepted: false
+  reason: low-score
 basis:
-  namedParty: "the investor"
+  namedParty: "none: the investor is a consumer whose situation is ignored, not a role or organization that carries the problem"
   statedHarm: "answers that sound factual but answer a different question"
   trigger: "none"
   existingAlternative: "checks against the data pass these answers"
   adoptable: "none: controls proposed"
-notes: "Failure study of financial assistants. Reviewer: Remco Oostelaar (round 2 review, 2026-11-02). Signals read under ADR 0036."
+notes: "Failure study of financial assistants. Reviewer: Remco Oostelaar (round 2 review, 2026-11-02). Signals read under ADR 0036. Owner review of 2026-12-23: namedParty set to false by the owner; rejected because NamedParty is required. Claude drafted the basis text."
+confirmedBy: "@SolarnodeCC"
+confirmedOn: 2026-12-23

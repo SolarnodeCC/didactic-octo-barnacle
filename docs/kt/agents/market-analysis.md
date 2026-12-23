@@ -65,4 +65,4 @@ Source: integer 1..50?                      # the number of the search result; r
 
 ## Evals
 
-The golden set is in `agents/market/evals/market-analysis` (33 entries). Each entry freezes the inputs and the recorded results of two searches, and holds the SAM range in EUR (at most two decades wide, so an estimate may be one order of magnitude off either way), the CAGR range (at most 20 points wide), and the SAM geographies that pass. An entry also fails when a `Source` names a result that was not given. Code checks only, no judge (ADR 0129).
+The golden set is in `agents/market/evals/market-analysis` (31 entries). Each entry freezes the inputs and the recorded results of two searches, and holds the SAM range in EUR (at most two decades wide, so an estimate may be one order of magnitude off either way), the CAGR range (at most 20 points wide), and the SAM geographies that pass. An entry also fails when a `Source` names a result that was not given. Code checks only, no judge (ADR 0129).

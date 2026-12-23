@@ -5,3 +5,5 @@ expected:
   candidates: []
   reason: "A population-level burden of chronic disease and lessons from pilots; no specific problem that a named customer carries and acts on."
 notes: "Reviewer: Remco Oostelaar (round 2 review, 2026-11-02). Signals read under ADR 0036."
+confirmedBy: "@SolarnodeCC"
+confirmedOn: 2026-12-23

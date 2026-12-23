@@ -17,3 +17,5 @@ basis:
   existingAlternative: "the rule-based tool Rector"
   adoptable: "none: an empirical study"
 notes: "Stated harm and an alternative, but no named party; rejected because NamedParty is required. Reviewer: Remco Oostelaar (round 1 review, 2026-11-02). Signals read under ADR 0036 and confirmed by merging this pull request."
+confirmedBy: "@SolarnodeCC"
+confirmedOn: 2026-12-23

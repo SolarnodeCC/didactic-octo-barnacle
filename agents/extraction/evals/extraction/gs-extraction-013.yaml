@@ -12,3 +12,5 @@ expected:
       currentAlternative: "ED return visits are reviewed, but only those within 48-72 hours."
       alternativeQuote: "Emergency Department (ED) return visits are commonly reviewed for quality assurance, but are often limited (e.g., to revisits within 48-72 hours)"
 notes: "Reviewer: Remco Oostelaar (round 2 review, 2026-11-02). Signals read under ADR 0036."
+confirmedBy: "@SolarnodeCC"
+confirmedOn: 2026-12-23

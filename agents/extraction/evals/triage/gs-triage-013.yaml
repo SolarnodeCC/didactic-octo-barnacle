@@ -17,3 +17,5 @@ basis:
   existingAlternative: "none"
   adoptable: "none"
 notes: "Benchmark dataset for AI code generation; a research resource. Reviewer: Remco Oostelaar (round 1 review, 2026-11-02). Signals read under ADR 0036 and confirmed by merging this pull request."
+confirmedBy: "@SolarnodeCC"
+confirmedOn: 2026-12-23

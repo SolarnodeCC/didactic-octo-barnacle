@@ -17,3 +17,5 @@ basis:
   existingAlternative: "none"
   adoptable: "the InterviewPlayground evaluation platform"
 notes: "Named health systems, a stated burden, and a platform. Score is exactly 0.6, on the boundary of the cut. Reviewer: Remco Oostelaar (round 2 review, 2026-11-02). Signals read under ADR 0036."
+confirmedBy: "@SolarnodeCC"
+confirmedOn: 2026-12-23

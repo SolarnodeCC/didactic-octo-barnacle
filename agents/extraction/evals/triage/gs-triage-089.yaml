@@ -17,3 +17,5 @@ basis:
   existingAlternative: "expert-led causality assessment"
   adoptable: "MARCA (Multi-Agent Retrieval-Augmented Causality Assessment), a four-agent framework"
 notes: "Boundary case: the party is the pharmacovigilance expert, named through the role rather than a noun of its own. All five signals true (score 1.0). Industry: life-sciences. Reviewer: Remco Oostelaar (round 3 review). Signals read under ADR 0036 and confirmed by merging this pull request."
+confirmedBy: "@SolarnodeCC"
+confirmedOn: 2026-12-23

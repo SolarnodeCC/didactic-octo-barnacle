@@ -4,16 +4,18 @@ industry: automotive
 expected:
   signals:
     namedParty: true
-    statedHarm: true
+    statedHarm: false
     trigger: false
     existingAlternative: true
     adoptable: true
-  accepted: true
-  reason: accepted
+  accepted: false
+  reason: low-score
 basis:
   namedParty: "independent automotive workshops"
-  statedHarm: "advanced diagnostic capabilities previously limited to manufacturer tools"
+  statedHarm: "none: access to capabilities previously limited to manufacturer tools is a gain; no cost, delay, loss, or risk is stated"
   trigger: "none"
   existingAlternative: "previously limited to manufacturer tools"
   adoptable: "a modular measurement platform enabling flexible hardware integration"
-notes: "Boundary case: the harm is a capability gap that costs competitiveness, not a stated number, and the score is exactly on the cut (0.6). Industry: automotive. Reviewer: Remco Oostelaar (round 3 review). Signals read under ADR 0036 and confirmed by merging this pull request."
+notes: "Industry: automotive. Reviewer: Remco Oostelaar (round 3 review). Signals read under ADR 0036 and confirmed by merging this pull request. Owner review of 2026-12-23: statedHarm set to false by the owner; rejected because StatedHarm is required. Claude drafted the basis text."
+confirmedBy: "@SolarnodeCC"
+confirmedOn: 2026-12-23

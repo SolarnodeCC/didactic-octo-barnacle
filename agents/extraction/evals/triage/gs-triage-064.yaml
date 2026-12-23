@@ -17,3 +17,5 @@ basis:
   existingAlternative: "none"
   adoptable: "none: the paper offers a conceptual blueprint"
 notes: "NamedParty and StatedHarm are true but the score is 0.4; a conceptual architecture counts as not adoptable. Industry: automotive. Reviewer: Remco Oostelaar (round 3 review). Signals read under ADR 0036 and confirmed by merging this pull request."
+confirmedBy: "@SolarnodeCC"
+confirmedOn: 2026-12-23

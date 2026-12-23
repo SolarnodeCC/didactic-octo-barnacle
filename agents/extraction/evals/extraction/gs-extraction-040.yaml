@@ -12,3 +12,5 @@ expected:
       currentAlternative: "Participatory design, with documented community input."
       alternativeQuote: "participatory design"
 notes: "One primary candidate. Added because gs-triage-040 is accepted after the round-two label review (2026-11-11, ADR 0084), confirmed by the owner."
+confirmedBy: "@SolarnodeCC"
+confirmedOn: 2026-12-23

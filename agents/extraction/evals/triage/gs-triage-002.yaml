@@ -17,3 +17,5 @@ basis:
   existingAlternative: "forecasts say where a storm strikes, not which crops suffer; records span many sources"
   adoptable: "an agent that predicts crop loss"
 notes: "Concrete problem with named parties and a working approach. Reviewer: Remco Oostelaar (round 1 review, 2026-11-02). Signals read under ADR 0036 and confirmed by merging this pull request."
+confirmedBy: "@SolarnodeCC"
+confirmedOn: 2026-12-23

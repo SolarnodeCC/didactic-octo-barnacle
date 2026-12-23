@@ -17,3 +17,5 @@ basis:
   existingAlternative: "a single submission takes about 40 minutes by hand"
   adoptable: "Governing the Edge, a multi-agent framework"
 notes: "Commercial P&C underwriting. Industry: insurance. Reviewer: Remco Oostelaar (round 3 review). Signals read under ADR 0036 and confirmed by merging this pull request."
+confirmedBy: "@SolarnodeCC"
+confirmedOn: 2026-12-23
