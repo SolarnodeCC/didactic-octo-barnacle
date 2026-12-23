@@ -106,7 +106,7 @@ Set these in the GitHub environment `staging` before the first run:
 | Secret | `ERASURE_HASH_KEY` (32 or more random characters) | yes; the workflow stops without it |
 | Secret | `OPENALEX_API_KEY` | yes for full OpenAlex runs; cursor paging past the first page needs a free key (ADR 0034) |
 | Secret | `ALERT_GITHUB_TOKEN`, `RESEND_API_KEY` | for alerts; without them that channel is off |
-| Variable | `ALERT_EMAIL_TO` | for alert emails |
+| Secret | `ALERT_EMAIL_TO` | for alert emails (a variable shows in the log) |
 | Secret | `SCOPE_PR_TOKEN` | for the monthly `OpenAlex scope sync` (ADR 0046) |
 | Variable | `PRODUCTION_AUTO_RELEASE` (repository), `RELEASE_SOAK_HOURS` (optional, default 48) | `true` switches on the weekly production deploy (ADR 0044) |
 

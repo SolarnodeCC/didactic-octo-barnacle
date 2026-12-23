@@ -3,8 +3,9 @@ name: Product deploy
 # Deploy of the data API and the dashboard to staging at staging.wispel.cc, by hand from
 # main (ADR 0182, ADR 0194, REQ-NFR-007, REQ-NFR-022). Run `Staging deploy` first. The commands live
 # in ops/ci/product-deploy.sh. The GitHub environment `staging` supplies:
-#   secrets: CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, ERASURE_HASH_KEY
-#   variables: STAGING_BOOTSTRAP_ADMIN_EMAIL, STAGING_ACCESS_TEAM_DOMAIN, STAGING_ACCESS_AUD
+#   secrets: CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, ERASURE_HASH_KEY,
+#            STAGING_BOOTSTRAP_ADMIN_EMAIL (a secret, so GitHub masks it in the log)
+#   variables: STAGING_ACCESS_TEAM_DOMAIN, STAGING_ACCESS_AUD
 # See docs/kt/staging-product.md.
 
 on:
@@ -40,7 +41,7 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           ERASURE_HASH_KEY: ${{ secrets.ERASURE_HASH_KEY }}
-          BOOTSTRAP_ADMIN_EMAIL: ${{ vars.STAGING_BOOTSTRAP_ADMIN_EMAIL }}
+          BOOTSTRAP_ADMIN_EMAIL: ${{ secrets.STAGING_BOOTSTRAP_ADMIN_EMAIL }}
           ACCESS_TEAM_DOMAIN: ${{ vars.STAGING_ACCESS_TEAM_DOMAIN }}
           ACCESS_AUD: ${{ vars.STAGING_ACCESS_AUD }}
         run: bash ops/ci/product-deploy.sh

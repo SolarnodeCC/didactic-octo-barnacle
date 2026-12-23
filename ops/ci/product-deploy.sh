@@ -22,7 +22,7 @@ require_green_checks() {
 
 require_bootstrap_and_erasure() {
   if [[ ! "${BOOTSTRAP_ADMIN_EMAIL:-}" =~ ^[^[:space:]@]+@[^[:space:]@]+\.[^[:space:]@]+$ ]]; then
-    printf 'Set STAGING_BOOTSTRAP_ADMIN_EMAIL to the address that may claim the first admin account\n' >&2
+    printf 'Set STAGING_BOOTSTRAP_ADMIN_EMAIL in the secrets of the environment staging to the address that may claim the first admin account\n' >&2
     exit 1
   fi
   if [ "${#ERASURE_HASH_KEY}" -lt 32 ]; then
@@ -76,8 +76,9 @@ deploy() {
       --message "$deploy_message"
   )
 
-  pnpm --filter @roi/api exec wrangler deployments list --env staging
-  pnpm --filter @roi/dashboard exec wrangler deployments list --env staging
+  # Wrangler prints the email address of the token's owner as Author; keep it out of the log.
+  pnpm --filter @roi/api exec wrangler deployments list --env staging | sed '/^Author:/d'
+  pnpm --filter @roi/dashboard exec wrangler deployments list --env staging | sed '/^Author:/d'
 }
 
 require_green_checks

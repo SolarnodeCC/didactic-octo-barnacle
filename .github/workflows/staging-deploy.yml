@@ -7,7 +7,7 @@ name: Staging deploy
 #   secrets: CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, ERASURE_HASH_KEY (required),
 #            OPENALEX_API_KEY, ALERT_GITHUB_TOKEN, RESEND_API_KEY,
 #            STAGING_ACCESS_CLIENT_ID, STAGING_ACCESS_CLIENT_SECRET (optional; staging Access probe)
-#   variable: ALERT_EMAIL_TO (optional)
+#            ALERT_EMAIL_TO (optional; a variable of that name still works, but GitHub prints it)
 # A missing optional value only switches that feature off. See docs/kt/operations.md.
 
 on:
@@ -102,7 +102,7 @@ jobs:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           ACCESS_CLIENT_ID: ${{ secrets.STAGING_ACCESS_CLIENT_ID }}
           ACCESS_CLIENT_SECRET: ${{ secrets.STAGING_ACCESS_CLIENT_SECRET }}
-          ALERT_EMAIL_TO: ${{ vars.ALERT_EMAIL_TO }}
+          ALERT_EMAIL_TO: ${{ secrets.ALERT_EMAIL_TO || vars.ALERT_EMAIL_TO }}
         run: |
           umask 077
           secrets_file="$RUNNER_TEMP/worker-secrets.json"
@@ -123,4 +123,7 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: pnpm exec wrangler deployments list --env staging
+        run: |
+          set -o pipefail
+          # Wrangler prints the email address of the token's owner as Author; keep it out of the log.
+          pnpm exec wrangler deployments list --env staging | sed '/^Author:/d'
