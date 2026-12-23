@@ -4,7 +4,7 @@ industry: life-sciences
 expected:
   signals:
     namedParty: false
-    statedHarm: true
+    statedHarm: false
     trigger: true
     existingAlternative: false
     adoptable: true
@@ -12,8 +12,10 @@ expected:
   reason: low-score
 basis:
   namedParty: "none: the text names no party that triages recalls"
-  statedHarm: "The growing volume of FDA recall records presents challenges in post-report recall triage, severity assessment, and root-cause interpretation"
+  statedHarm: "none: a growing volume that presents challenges is not a stated cost, delay, loss, or risk"
   trigger: "The growing volume of FDA recall records"
   existingAlternative: "none: only other models"
   adoptable: "an automated recall triage framework"
-notes: "Boundary case: the score reaches the cut (0.6) but NamedParty is false. Industry: life-sciences. Reviewer: Remco Oostelaar (round 3 review). Signals read under ADR 0036 and confirmed by merging this pull request."
+notes: "NamedParty is false. Industry: life-sciences. Reviewer: Remco Oostelaar (round 3 review). Signals read under ADR 0036 and confirmed by merging this pull request. Owner review of 2026-12-23: statedHarm set to false by the owner; still rejected, the score is now 0.4. Claude drafted the basis text."
+confirmedBy: "@SolarnodeCC"
+confirmedOn: 2026-12-23

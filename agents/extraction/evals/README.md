@@ -8,20 +8,19 @@ triage/gs-triage-NNN.yaml         the five expected signals and the decision (RE
 extraction/gs-extraction-NNN.yaml the expected candidates with quotes (REQ-PROC-009)
 ```
 
-## State after round 3
+## State after the owner review of 2026-12-23
 
 | Set | Entries | Minimum (REQ-TEST-006) |
 |---|---|---|
 | Triage | 91 | 20 |
-| Extraction | 38 | 20 |
+| Extraction | 36 | 20 |
 
-- Round 3 (draft, awaiting owner review) adds 32 triage and 15 extraction entries: 6 publications each for automotive, consumer products and retail, energy and utilities, and aerospace and defense, and 4 each for insurance and life sciences, which had too few entries. Of the 32, 15 are accepted and 17 rejected.
-- Both sets reach the minimum, so the eval thresholds of triage and extraction are runnable once the harness exists.
-- Triage: 38 accepted and 53 rejected. Three entries from round 1 (`gs-triage-009`, `-010`, `-011`) reach the score cut but are rejected because `namedParty` is false.
-- Extraction: 38 entries for the 38 accepted publications. 34 have candidates (`gs-extraction-003` has two, added in the agent pilot) and 4 pass triage and yield no candidate (`gs-extraction-006`, `-015`, `-020`, `-022`, each with `candidates: []` and a `reason`).
-- Industries: every extraction entry has an `industry` field (the eight values of ADR 0037 or `other`). Entries per value: automotive 2, aerospace-defense 3, consumer-retail 3, energy-utilities 3, banking 6, insurance 2, public-sector 5, life-sciences 3, other 11. Triage entries carry the industry only in the notes of the round 3 entries.
-- Boundary cases are marked in the notes, for example a method paper that passes the rule and a score exactly on the cut.
+- Every entry carries the owner's confirmation (`confirmedBy`, `confirmedOn`), recorded on 2026-12-23 ([ADR 0195](../../../docs/kt/decisions/0195-owner-review-of-the-triage-and-extraction-labels.md)).
+- Triage: 36 accepted and 55 rejected. 16 rejected entries reach the score cut and fail because `namedParty` or `statedHarm` is false.
+- Extraction: 36 entries for the 36 accepted publications. 33 have one candidate and 3 yield none (`gs-extraction-015`, `-020`, `-022`, each with `candidates: []` and a `reason`), exactly the minimum of REQ-TEST-006.
+- Industries of the extraction entries: automotive 1, aerospace-defense 3, consumer-retail 3, energy-utilities 2, banking 5, insurance 2, public-sector 6, life-sciences 3, other 11. Automotive is at the minimum of one.
+- Numbers are not reused: `gs-extraction-004`, `-006`, `-025`, and `-029` were removed.
 
 ## How the labels were made
 
-Remco Oostelaar reviewed rounds 1 and 2 on 2026-11-02. Claude read the five signals under ADR 0036 and drafted the quotes, and the owner confirms them by merging the pull request. Claude is not a candidate model in the benchmark. A fixture holds a title, an abstract, and categories; it holds no author data.
+Remco Oostelaar reviewed rounds 1 and 2 on 2026-11-02. Claude read the five signals under ADR 0036 and drafted the quotes, and the owner confirms them by merging the pull request. On 2026-12-23 the owner recorded a decision on every entry of both sets on a review page: 126 confirmed as they were and 4 triage labels changed. Claude is not a candidate model in the benchmark. A fixture holds a title, an abstract, and categories; it holds no author data.

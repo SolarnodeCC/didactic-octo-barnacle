@@ -17,3 +17,5 @@ basis:
   existingAlternative: "remain predominantly manual, reactive, and fragmented across outlets, distribution centers, and supplier networks"
   adoptable: "Flowr, a novel agentic AI framework"
 notes: "Supermarket supply chain automation. Industry: consumer-retail. Reviewer: Remco Oostelaar (round 3 review). Signals read under ADR 0036 and confirmed by merging this pull request."
+confirmedBy: "@SolarnodeCC"
+confirmedOn: 2026-12-23

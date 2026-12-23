@@ -17,3 +17,5 @@ basis:
   existingAlternative: "Classical reserve methods based on Thiele's differential equation"
   adoptable: "an Insurance Reserve Intelligence Platform"
 notes: "Boundary case: harm, alternative, and adoptable are true, but no party is named, so NamedParty is false. Industry: insurance. Reviewer: Remco Oostelaar (round 3 review). Signals read under ADR 0036 and confirmed by merging this pull request."
+confirmedBy: "@SolarnodeCC"
+confirmedOn: 2026-12-23

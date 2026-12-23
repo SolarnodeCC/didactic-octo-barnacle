@@ -12,3 +12,5 @@ expected:
       currentAlternative: "Standard Erlang-A queueing guidance, which understaffs."
       alternativeQuote: "Standard queueing guidance from Erlang-A that does not address endogenous congestion fundamentally understaffs"
 notes: "Reviewer: Remco Oostelaar (round 2 review, 2026-11-02). Signals read under ADR 0036."
+confirmedBy: "@SolarnodeCC"
+confirmedOn: 2026-12-23

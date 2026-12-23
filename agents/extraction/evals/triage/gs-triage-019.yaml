@@ -17,3 +17,5 @@ basis:
   existingAlternative: "general-purpose AI chatbots"
   adoptable: "an LLM visit-preparation agent"
 notes: "Patients are the party and the agent is adoptable, but no harm is stated, so the rule rejects it. Reviewer: Remco Oostelaar (round 2 review, 2026-11-02). Round-two label review (2026-11-11, ADR 0084), confirmed by the owner."
+confirmedBy: "@SolarnodeCC"
+confirmedOn: 2026-12-23

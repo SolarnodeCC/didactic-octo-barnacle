@@ -17,3 +17,5 @@ basis:
   existingAlternative: "ITIL, COBIT, TOGAF, and agile frameworks"
   adoptable: "the EMRGF governance framework"
 notes: "All signals except a trigger. Reviewer: Remco Oostelaar (round 2 review, 2026-11-02). Signals read under ADR 0036."
+confirmedBy: "@SolarnodeCC"
+confirmedOn: 2026-12-23

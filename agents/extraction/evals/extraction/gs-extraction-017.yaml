@@ -12,3 +12,5 @@ expected:
       currentAlternative: "Manual identification of recurring, correctable patterns."
       alternativeQuote: "remains largely manual and does not scale to hospital claim volumes"
 notes: "Reviewer: Remco Oostelaar (round 2 review, 2026-11-02). Signals read under ADR 0036."
+confirmedBy: "@SolarnodeCC"
+confirmedOn: 2026-12-23

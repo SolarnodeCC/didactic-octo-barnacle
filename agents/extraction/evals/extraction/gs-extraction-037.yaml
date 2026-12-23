@@ -12,3 +12,5 @@ expected:
       currentAlternative: "Parsing the regulations by hand."
       alternativeQuote: "require significant human effort to parse"
 notes: "Reviewer: Remco Oostelaar (round 3 review). Signals read under ADR 0036 and confirmed by merging this pull request."
+confirmedBy: "@SolarnodeCC"
+confirmedOn: 2026-12-23

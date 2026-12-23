@@ -12,3 +12,5 @@ expected:
       currentAlternative: "Weather forecasts that say where a storm will strike, with crop records spread across many sources."
       alternativeQuote: "the records that could tell span many sources"
 notes: "Reviewer: Remco Oostelaar (round 1 review, 2026-11-02). Signals read under ADR 0036 and confirmed by merging this pull request."
+confirmedBy: "@SolarnodeCC"
+confirmedOn: 2026-12-23

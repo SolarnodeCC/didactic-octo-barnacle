@@ -8,19 +8,19 @@ competition/gs-competition-NNN.yaml           competitors that must be listed an
 recordings/rec-NNNk.json                      one manifest per recorded search, without result text (ADR 0039)
 ```
 
-Entry numbers follow the analysis sets in `agents/analysis/evals` (001 to 035, without 004 and 020). Each entry reads the candidate, the frozen Research Analyst handoff, and the Problem Discovery facts of the same number, and names two recordings: `rec-NNN1` and `rec-NNN2` hold the market searches, `rec-NNN3` and `rec-NNN4` the competitor searches. The answer step reads their results in that order, numbered from 1.
+Entry numbers follow the analysis sets in `agents/analysis/evals` (001 to 035, without 004, 020, 022, and 026). Each entry reads the candidate, the frozen Research Analyst handoff, and the Problem Discovery facts of the same number, and names two recordings: `rec-NNN1` and `rec-NNN2` hold the market searches, `rec-NNN3` and `rec-NNN4` the competitor searches. The answer step reads their results in that order, numbered from 1.
 
-## State on 2026-12-04
+## State on 2026-12-23
 
 | Set | Entries | Minimum (REQ-TEST-005) |
 |---|---|---|
-| Market Analysis | 33 | 20 |
-| Competition | 33 | 20 |
+| Market Analysis | 31 | 20 |
+| Competition | 31 | 20 |
 
-- Industries come from the Research Analyst handoff, as in the analysis sets: `automotive` 2, `aerospace-defense` 3, `consumer-retail` 3, `energy-utilities` 3, `banking` 4, `insurance` 2, `public-sector` 5, `life-sciences` 2, `other` 9.
-- Market Analysis: 26 entries accept only the EU spellings as the SAM geography. Four also accept the United States (015, 019, 028, 034), and three accept only a national or world market (009 and 021 India, 031 Brazil), because the customer is national. Every SAM range spans two decades and every CAGR range at most 20 points.
-- Competition: 29 entries require two competitors and 4 require one. Saturation ranges: [1, 2] twice, [2, 4] 11 times, [3, 4] 11 times, [3, 5] 6 times, [4, 5] 3 times.
-- 132 recordings: 131 with five results, one with four.
+- Industries come from the Research Analyst handoff, as in the analysis sets: `automotive` 1, `aerospace-defense` 3, `consumer-retail` 3, `energy-utilities` 2, `banking` 4, `insurance` 2, `public-sector` 5, `life-sciences` 2, `other` 9.
+- Market Analysis: 24 entries accept only the EU spellings as the SAM geography. Four also accept the United States (015, 019, 028, 034), and three accept only a national or world market (009 and 021 India, 031 Brazil), because the customer is national. Every SAM range spans two decades and every CAGR range at most 20 points.
+- Competition: 27 entries require two competitors and 4 require one. Saturation ranges: [1, 2] twice, [2, 4] 11 times, [3, 4] 10 times, [3, 5] 5 times, [4, 5] 3 times.
+- 132 recordings: 131 with five results, one with four. The 8 recordings of entries 022 and 026, removed by [ADR 0195](../../../docs/kt/decisions/0195-owner-review-of-the-triage-and-extraction-labels.md), stay and are read by no entry.
 
 ## How the labels were made
 

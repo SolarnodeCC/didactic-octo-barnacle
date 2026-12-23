@@ -17,3 +17,5 @@ basis:
   existingAlternative: "a lifecycle model of the compliance document with manual bottlenecks"
   adoptable: "none: a systematisation and a research agenda"
 notes: "Systematisation of compliance evidence for Indian EV makers; four signals but no tool offered. Industry: automotive. Reviewer: Remco Oostelaar (round 3 review). Signals read under ADR 0036 and confirmed by merging this pull request."
+confirmedBy: "@SolarnodeCC"
+confirmedOn: 2026-12-23

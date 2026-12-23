@@ -17,3 +17,5 @@ basis:
   existingAlternative: "Current Mixed Integer Programming based methods"
   adoptable: "a reinforcement learning framework based on Proximal Policy Optimization"
 notes: "All five signals are true (score 1.0). Industry: energy-utilities. Reviewer: Remco Oostelaar (round 3 review). Signals read under ADR 0036 and confirmed by merging this pull request."
+confirmedBy: "@SolarnodeCC"
+confirmedOn: 2026-12-23

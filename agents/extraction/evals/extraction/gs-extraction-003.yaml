@@ -12,3 +12,5 @@ expected:
       currentAlternative: "The git log, which was designed for human commits."
       alternativeQuote: "The git log was designed for human commits."
 notes: "Reviewer: Remco Oostelaar (round 1 review, 2026-11-02). Signals read under ADR 0036 and confirmed by merging this pull request. Second candidate added in the agent pilot review, 2026-11-02. Under the rule of one primary candidate (ADR 0085), the second candidate (the agentic coder as a supply-chain risk, the same customer) was removed; confirmed by the owner, 2026-11-11. After round three the customer quote was widened to the whole sentence, so it shows that the organization runs the agentic coder (ADR 0092); confirmed by the owner, 2026-11-11."
+confirmedBy: "@SolarnodeCC"
+confirmedOn: 2026-12-23

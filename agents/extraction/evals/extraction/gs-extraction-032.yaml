@@ -12,3 +12,5 @@ expected:
       currentAlternative: "Consulting the aircraft maintenance manual directly, or text-only retrieval models."
       alternativeQuote: "existing models focus solely on textual retrieval"
 notes: "Industry: aerospace-defense. Reviewer: Remco Oostelaar (round 3 review). Signals read under ADR 0036 and confirmed by merging this pull request."
+confirmedBy: "@SolarnodeCC"
+confirmedOn: 2026-12-23

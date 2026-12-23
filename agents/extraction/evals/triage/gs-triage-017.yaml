@@ -17,3 +17,5 @@ basis:
   existingAlternative: "the DHIS2 Tracker program"
   adoptable: "a registry design and bulk-loader lessons"
 notes: "Party and an adoptable design, but no stated harm. Reviewer: Remco Oostelaar (round 2 review, 2026-11-02). Signals read under ADR 0036."
+confirmedBy: "@SolarnodeCC"
+confirmedOn: 2026-12-23

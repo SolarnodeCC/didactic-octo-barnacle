@@ -17,3 +17,5 @@ basis:
   existingAlternative: "none: 'traditional machine learning approaches' are research baselines"
   adoptable: "a spatiotemporal graph-based deep learning framework"
 notes: "NamedParty is false, so the publication is rejected at 0.4. Industry: energy-utilities. Reviewer: Remco Oostelaar (round 3 review). Signals read under ADR 0036 and confirmed by merging this pull request. Round-two label review (2026-11-11, ADR 0084), confirmed by the owner: basis made explicit, label kept."
+confirmedBy: "@SolarnodeCC"
+confirmedOn: 2026-12-23

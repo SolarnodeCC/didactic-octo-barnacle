@@ -17,3 +17,5 @@ basis:
   existingAlternative: "surgeon experience and mental mapping of imaging"
   adoptable: "the HILMARTS iPad AR system"
 notes: "Owner resolved the doubt on statedHarm in favour of false: the text calls precision vital but states no risk or cost; rejected because StatedHarm is required. Reviewer: Remco Oostelaar (round 2 review, 2026-11-02). Signals read under ADR 0036."
+confirmedBy: "@SolarnodeCC"
+confirmedOn: 2026-12-23

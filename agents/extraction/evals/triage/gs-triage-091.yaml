@@ -17,3 +17,5 @@ basis:
   existingAlternative: "none: the baselines are other LLM approaches"
   adoptable: "GxP-Agent, a multi-agent system"
 notes: "NamedParty is false, so the publication is rejected at 0.4. Industry: life-sciences. Reviewer: Remco Oostelaar (round 3 review). Signals read under ADR 0036 and confirmed by merging this pull request."
+confirmedBy: "@SolarnodeCC"
+confirmedOn: 2026-12-23

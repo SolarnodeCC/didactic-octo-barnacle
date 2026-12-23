@@ -300,8 +300,8 @@ describe("REQ-AGENT-013: the market sets replay their recordings, or none for a 
     const manifests = await loadManifests();
     const market = await loadMarketAnalysisSet(manifests, null);
     const competition = await loadCompetitionSet(manifests, null);
-    expect(market).toHaveLength(33);
-    expect(competition).toHaveLength(33);
+    expect(market).toHaveLength(31);
+    expect(competition).toHaveLength(31);
     for (const entry of [...market, ...competition]) {
       expect(entry.Results).toEqual([]);
       expect(entry.Context.Candidate.Finding.length).toBeGreaterThan(0);

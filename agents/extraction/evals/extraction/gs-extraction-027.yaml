@@ -12,3 +12,5 @@ expected:
       currentAlternative: "A fixed share of discounted sales is counted as regular demand in the forecast."
       alternativeQuote: "as commonly applied in practice"
 notes: "Industry: consumer-retail. Reviewer: Remco Oostelaar (round 3 review). Signals read under ADR 0036 and confirmed by merging this pull request."
+confirmedBy: "@SolarnodeCC"
+confirmedOn: 2026-12-23

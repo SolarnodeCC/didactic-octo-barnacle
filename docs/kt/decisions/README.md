@@ -203,6 +203,7 @@ One decision per file, numbered in order: `NNNN-short-title.md`. A decision is n
 | [0192](0192-wp5-round-selects-the-startup-generator-model.md) | The WP5 round selects Gemma for the Startup Generator | Proposed |
 | [0193](0193-staging-product-behind-cloudflare-access.md) | Staging product sits behind Cloudflare Access, and keeps invitation sign-in | Proposed; sign-in changed by 0194 |
 | [0194](0194-staging-signs-in-with-cloudflare-access.md) | Staging signs in with Cloudflare Access only | Proposed |
+| [0195](0195-owner-review-of-the-triage-and-extraction-labels.md) | Owner review of the triage and extraction labels | Proposed |
 
 ## When an ADR is needed
 

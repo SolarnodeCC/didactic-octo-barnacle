@@ -17,3 +17,5 @@ basis:
   existingAlternative: "none"
   adoptable: "the CFC-Prop model and early-warning model"
 notes: "Named supervisors, losses, a trigger, and a model. Reviewer: Remco Oostelaar (round 2 review, 2026-11-02). Signals read under ADR 0036."
+confirmedBy: "@SolarnodeCC"
+confirmedOn: 2026-12-23

@@ -17,3 +17,5 @@ basis:
   existingAlternative: "carry-forward baseline"
   adoptable: "none: the authors state no deployment claims"
 notes: "Price-reconstruction method; the authors state that the findings do not support deployment claims. Reviewer: Remco Oostelaar (round 1 review, 2026-11-02). Signals read under ADR 0036 and confirmed by merging this pull request."
+confirmedBy: "@SolarnodeCC"
+confirmedOn: 2026-12-23

@@ -17,3 +17,5 @@ basis:
   existingAlternative: "existing ad-hoc curtailment rules"
   adoptable: "none: an axiomatic framework"
 notes: "Theory-only: a social-choice argument for fair curtailment. Industry: energy-utilities. Reviewer: Remco Oostelaar (round 3 review). Signals read under ADR 0036 and confirmed by merging this pull request."
+confirmedBy: "@SolarnodeCC"
+confirmedOn: 2026-12-23
