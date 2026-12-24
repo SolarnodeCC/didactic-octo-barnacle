@@ -95,7 +95,7 @@ describe("REQ-NFR-005: processing configuration", () => {
       ModelSemaphoreLeaseMs: 300_000,
       TriageModel: {
         Model: "@cf/google/gemma-4-26b-a4b-it",
-        PromptVersion: "triage@2",
+        PromptVersion: "triage@3",
         OutputMode: "json-schema",
         Reasoning: { Thinking: false },
       },
