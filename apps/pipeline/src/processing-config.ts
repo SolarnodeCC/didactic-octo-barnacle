@@ -181,7 +181,7 @@ export const DEFAULT_PROCESSING_CONFIG: ProcessingConfig = {
   ModelSemaphoreLeaseMs: 300_000,
   TriageModel: {
     Model: GEMMA,
-    PromptVersion: "triage@2",
+    PromptVersion: "triage@3",
     OutputMode: "json-schema",
     Reasoning: { Thinking: false },
   },

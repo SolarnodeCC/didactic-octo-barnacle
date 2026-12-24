@@ -85,7 +85,7 @@ Only the owner can reach the review tool.
   2. The Worker also verifies the Access token (`Cf-Access-Jwt-Assertion`) of every API request: an RS256 signature from the team's published keys, the audience tag, the issuer, and the expiry. A request without a valid token gets 401 and no data; while the team domain or audience is not configured, every API request is refused.
   3. A state-changing request needs a same-origin `Origin` header (REQ-NFR-014). Responses carry a Content Security Policy without inline scripts, `frame-ancestors 'none'`, `X-Content-Type-Options: nosniff`, and a `Referrer-Policy`.
   4. The Worker has no workers.dev address and no preview URLs, and only staging has a route.
-- Verification: unit test, integration test, and the hardening check
+- Verification: unit test, integration test, the hardening check, and a named review of the Access application (criterion 1)
 
 ### REQ-REV-006: Daily review queue
 

@@ -22,7 +22,7 @@ export type TriageStepInput = {
 };
 
 /**
- * The model part of triage (REQ-PROC-008 AC1): the versioned prompt `triage@2` reads the five
+ * The model part of triage (REQ-PROC-008 AC1): the versioned prompt `triage@3` reads the five
  * signals from the title and abstract, inside the delimiters that mark them as data, and
  * `callModel` validates the strict contract, retries, and records usage. It lives in the
  * pipeline rather than `agents/extraction` so the Worker bundle stays free of the benchmark
