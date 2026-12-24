@@ -2,8 +2,8 @@ import { BUDGET_CURRENCY, estimateCost, type Money, type PriceTable } from "@roi
 
 import { type SqlDatabase } from "../store/sql.js";
 
-/** The model steps the daily budget is made of (ADR 0059). */
-export type BudgetStep = "triage" | "extraction" | "embedding";
+/** The parts of the daily budget (ADR 0059); `candidate` is a whole candidate run (ADR 0196). */
+export type BudgetStep = "triage" | "extraction" | "embedding" | "candidate";
 
 /**
  * What the budget estimates a step's cost from before it has a measured cost (ADR 0032,
@@ -21,6 +21,11 @@ export type BudgetEstimate = {
   CharsPerToken: number;
   /** Tokens of one embedding input: the mean abstract plus a title. */
   EmbeddingInputTokens: number;
+  /**
+   * One candidate run: six basic searches at USD 0.008 (at most three queries for each of the two
+   * search agents), and about USD 0.015 for the agents' model calls in their benchmarks (ADR 0196).
+   */
+  CandidateUsdPerItem: number;
 };
 
 /** The inputs of the ADR 0059 formula for one environment. */
@@ -31,6 +36,8 @@ export type BudgetInputs = {
   DailyExtractionLimit: number;
   /** `budget.expected_daily_embeddings`. */
   ExpectedDailyEmbeddings: number;
+  /** `candidate.daily_runs`. */
+  DailyCandidateRuns: number;
   /** `budget.phase2_multiplier`. */
   Multiplier: number;
 };
@@ -54,20 +61,24 @@ function round(amount: number): number {
 
 /**
  * The ADR 0059 formula: (expected daily triage calls × triage cost + daily extraction limit ×
- * extraction cost + expected daily embeddings × embedding cost) × multiplier (REQ-NFR-005 AC1).
+ * extraction cost + expected daily embeddings × embedding cost + daily candidate runs × candidate
+ * cost) × multiplier (REQ-NFR-005 AC1, ADR 0196).
  */
 export function dailyBudget(inputs: BudgetInputs, costs: StepCosts): DailyBudgetResult {
   const parts = {
     triage: round(inputs.ExpectedDailyTriaged * costs.triage.Amount),
     extraction: round(inputs.DailyExtractionLimit * costs.extraction.Amount),
     embedding: round(inputs.ExpectedDailyEmbeddings * costs.embedding.Amount),
+    candidate: round(inputs.DailyCandidateRuns * costs.candidate.Amount),
   };
-  const amount = round((parts.triage + parts.extraction + parts.embedding) * inputs.Multiplier);
+  const amount = round(
+    (parts.triage + parts.extraction + parts.embedding + parts.candidate) * inputs.Multiplier,
+  );
   return { Limit: { Amount: amount, Currency: BUDGET_CURRENCY }, Parts: parts, Costs: costs };
 }
 
-/** The models each step runs on; every one needs a price in the table. */
-export type BudgetModels = Record<BudgetStep, string>;
+/** The models the estimate prices; every one needs a price in the table. */
+export type BudgetModels = Record<Exclude<BudgetStep, "candidate">, string>;
 
 /**
  * The estimated cost per item of each step in euro. A model with no price in the table throws,
@@ -106,6 +117,7 @@ export function estimatedCosts(
       Source: "estimated",
     },
     embedding: { Amount: embedding.Amount, Source: "estimated" },
+    candidate: { Amount: usdToEur(estimate.CandidateUsdPerItem), Source: "estimated" },
   };
 }
 
@@ -122,7 +134,8 @@ function dayStart(day: string, offsetDays: number): string {
  * The measured cost per item of a step over the complete days before `day`: the cost of all its
  * calls, retries included, divided by the items they served. Triage and extraction count
  * distinct publications; embedding counts the `embedding` rows written, since one call embeds
- * a batch. Null while fewer than `MinItems` items are behind it (ADR 0032: the first measured
+ * a batch; a candidate run counts distinct candidates over all its model calls and searches
+ * (ADR 0196). Null while fewer than `MinItems` items are behind it (ADR 0032: the first measured
  * cost replaces the estimate).
  */
 export async function measuredCostPerItem(
@@ -133,6 +146,17 @@ export async function measuredCostPerItem(
 ): Promise<number | null> {
   const from = dayStart(day, -window.Days);
   const to = dayStart(day, 0);
+  if (step === "candidate") {
+    const runs = await db
+      .prepare(
+        `SELECT COALESCE(SUM(cost_amount), 0) AS cost, COUNT(DISTINCT candidate_id) AS items
+         FROM model_call WHERE run_kind = 'pipeline' AND created_at >= ? AND created_at < ?`,
+      )
+      .bind(from, to)
+      .first<{ cost: number; items: number }>();
+    const served = runs?.items ?? 0;
+    return served < window.MinItems || served === 0 ? null : round((runs?.cost ?? 0) / served);
+  }
   const cost = await db
     .prepare(
       `SELECT COALESCE(SUM(cost_amount), 0) AS cost, COUNT(DISTINCT publication_id) AS items
@@ -162,7 +186,7 @@ export async function stepCosts(
   window: MeasuredCostWindow,
 ): Promise<StepCosts> {
   const result = { ...estimated };
-  for (const step of ["triage", "extraction", "embedding"] as const) {
+  for (const step of ["triage", "extraction", "embedding", "candidate"] as const) {
     const measured = await measuredCostPerItem(db, step, day, window);
     if (measured !== null) {
       result[step] = { Amount: measured, Source: "measured" };
@@ -194,9 +218,11 @@ export function formulaDailyLimit(options: {
       triage: result.Parts.triage,
       extraction: result.Parts.extraction,
       embedding: result.Parts.embedding,
+      candidate: result.Parts.candidate,
       triageCost: costs.triage.Source,
       extractionCost: costs.extraction.Source,
       embeddingCost: costs.embedding.Source,
+      candidateCost: costs.candidate.Source,
     });
     return result.Limit;
   };

@@ -95,8 +95,8 @@ Settings outside the repository cannot be checked by `scripts/check-hardening.py
 | Cloudflare API token | Least permissions for the environment (see the secrets table); one token per environment (ADR 0046, ADR 0074) |
 | Repository visibility | Private while alert issues are opened here: they hold run IDs, failure reasons, and host names (REQ-NFR-019). Move `ALERT_GITHUB_REPO` to a private operations repository before this one is made public |
 | Workers Builds on `roi-pipeline-staging` | Preview Builds off; no automatic deploy that replaces Staging deploy |
-| Authenticated Gateway on `roi-staging`, `roi-production`, and `roi-evals` | On; the bootstrap drift check fails when it is off (ADR 0120), so a failed `Staging deploy` names the gateway to fix. `roi-evals`, for evals and benchmarks, was created by hand on 2026-12-05 and is not in bootstrap |
-| Who can read `ERASURE_HASH_KEY` and the erasure list | Admins of the GitHub environments, holders of the offline copy, and Cloudflare account members with D1 read: list them and remove anyone who no longer needs it (ADR 0123) |
+| Authenticated Gateway on `roi-staging`, `roi-production`, and `roi-evals` | On; the bootstrap drift check fails when it is off (ADR 0120), so a failed `Staging deploy` names the gateway. `roi-evals`, for evals and benchmarks, was created by hand on 2026-12-05 and is not in bootstrap |
+| Who can read `ERASURE_HASH_KEY` and the erasure list | Admins of the GitHub environments, holders of the offline copy, and Cloudflare account members with D1 read: remove anyone who no longer needs it (ADR 0123) |
 
 Set these in the GitHub environment `staging` before the first run:
 
@@ -106,11 +106,12 @@ Set these in the GitHub environment `staging` before the first run:
 | Secret | `ERASURE_HASH_KEY` (32 or more random characters) | yes; the workflow stops without it |
 | Secret | `OPENALEX_API_KEY` | yes for full OpenAlex runs; cursor paging past the first page needs a free key (ADR 0034) |
 | Secret | `ALERT_GITHUB_TOKEN`, `RESEND_API_KEY` | for alerts; without them that channel is off |
+| Secret | `SEARCH_PROVIDER_API_KEY` | for candidate runs (ADR 0196) |
 | Secret | `ALERT_EMAIL_TO` | for alert emails (a variable shows in the log) |
 | Secret | `SCOPE_PR_TOKEN` | for the monthly `OpenAlex scope sync` (ADR 0046) |
 | Variable | `PRODUCTION_AUTO_RELEASE` (repository), `RELEASE_SOAK_HOURS` (optional, default 48) | `true` switches on the weekly production deploy (ADR 0044) |
 
-Also create the GitHub label `alert` once. The first scheduled runs start at the next 06:00 UTC (OpenAlex) and 07:30 UTC (arXiv); a run cannot be started by hand before phase 4. The manual workflow `.github/workflows/openalex-scope-lookup.yml` looks up the OpenAlex subfield IDs of the topic map and the volume per subfield with the staging `OPENALEX_API_KEY` (read-only; see [ingestion scope](data-sources/ingestion-scope.md)). After a few runs, `Staging measure` reports the volume, the data quality, and the cost estimate (ADR 0032).
+Also create the GitHub label `alert` once. The first runs start at the next 06:00 UTC (OpenAlex) and 07:30 UTC (arXiv); a run cannot be started by hand before phase 4. The manual workflow `.github/workflows/openalex-scope-lookup.yml` looks up the OpenAlex subfield IDs of the topic map and the volume per subfield with the staging `OPENALEX_API_KEY` (read-only; see [ingestion scope](data-sources/ingestion-scope.md)). After a few runs, `Staging measure` reports volume, data quality, and cost (ADR 0032).
 
 ## Schedules
 
@@ -159,7 +160,7 @@ D1 Time Travel restores the database to an earlier point. Targets are a recovery
 
 ## Secrets
 
-Store OpenAlex, model-provider, and Cloudflare credentials in the Cursor environment Secrets tab or in GitHub Actions secrets. Never commit them. When a secret is introduced, add its name and purpose to the table below, not its value.
+Store OpenAlex, model-provider, and Cloudflare credentials in the Cursor environment Secrets tab or in GitHub Actions secrets. Never commit them. Add the name and purpose of a new secret to the table below, not its value.
 
 | Secret name | Purpose | Stored in | Environments |
 |---|---|---|---|

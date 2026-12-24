@@ -63,6 +63,17 @@ export type ProcessingConfig = {
   ExpectedDailyTriaged: number;
   /** `budget.expected_daily_embeddings`: embeddings a day, per environment (`BUDGET_EXPECTED_DAILY_EMBEDDINGS`). */
   ExpectedDailyEmbeddings: number;
+  /**
+   * `candidate.daily_runs`: candidate runs started a UTC day, per environment
+   * (`CANDIDATE_DAILY_RUNS`); 0 starts none. Also the volume of the budget's candidate part
+   * (ADR 0196).
+   */
+  DailyCandidateRuns: number;
+  /**
+   * `candidate.runs_per_minute`: the pace of the starts. A run makes at least four calls to the
+   * extraction model, whose limit is 20 requests a minute (ADR 0118, ADR 0196).
+   */
+  CandidateRunsPerMinute: number;
   /** `budget.phase2_multiplier`: the margin on the daily budget (ADR 0059). */
   BudgetMultiplier: number;
   /**
@@ -155,6 +166,8 @@ export const DEFAULT_PROCESSING_CONFIG: ProcessingConfig = {
   FullTextWaitHours: 24,
   ExpectedDailyTriaged: 100,
   ExpectedDailyEmbeddings: 100,
+  DailyCandidateRuns: 0,
+  CandidateRunsPerMinute: 1,
   BudgetMultiplier: 1.5,
   BudgetMeasuredDays: 7,
   BudgetMeasuredMinItems: 20,
@@ -164,6 +177,7 @@ export const DEFAULT_PROCESSING_CONFIG: ProcessingConfig = {
     MeanAbstractTokens: 373,
     CharsPerToken: 4,
     EmbeddingInputTokens: 400,
+    CandidateUsdPerItem: 0.063,
   },
   MonitorBaselineDays: 14,
   MonitorDriftBand: 0.5,
@@ -262,11 +276,12 @@ export type ProcessingVars = {
   PROCESSING_ENABLED?: string;
   BUDGET_EXPECTED_DAILY_TRIAGED?: string;
   BUDGET_EXPECTED_DAILY_EMBEDDINGS?: string;
+  CANDIDATE_DAILY_RUNS?: string;
 };
 
 /**
- * The processing configuration for an environment. `processing.enabled` and the two expected
- * daily volumes of the budget vary per environment (`wrangler.toml` vars); the other keys
+ * The processing configuration for an environment. `processing.enabled`, the two expected
+ * daily volumes of the budget, and the daily candidate runs vary per environment (`wrangler.toml` vars); the other keys
  * change by reviewed pull request. An unrecognized value throws, so a typo cannot turn
  * processing on or change the budget.
  */
@@ -283,6 +298,11 @@ export function loadProcessingConfig(vars: ProcessingVars): ProcessingConfig {
       "BUDGET_EXPECTED_DAILY_EMBEDDINGS",
       vars.BUDGET_EXPECTED_DAILY_EMBEDDINGS,
       DEFAULT_PROCESSING_CONFIG.ExpectedDailyEmbeddings,
+    ),
+    DailyCandidateRuns: parseCount(
+      "CANDIDATE_DAILY_RUNS",
+      vars.CANDIDATE_DAILY_RUNS,
+      DEFAULT_PROCESSING_CONFIG.DailyCandidateRuns,
     ),
   };
 }

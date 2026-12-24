@@ -143,10 +143,11 @@ describe("REQ-PROC-005: the daily admission runs in the deployed environments", 
 });
 
 describe("REQ-PROC-007: the candidate Workflow of the thin slice", () => {
-  it("REQ-PROC-007: local and preview bind CANDIDATE_WORKFLOW to the CandidateWorkflow class", () => {
+  it("REQ-PROC-007: local, preview, and staging bind CANDIDATE_WORKFLOW to the CandidateWorkflow class", () => {
     for (const [table, environment] of [
       ["[[workflows]]", "local"],
       ["[[env.preview.workflows]]", "preview"],
+      ["[[env.staging.workflows]]", "staging"],
     ] as const) {
       expect(wrangler).toContain(
         `${table}\nname = "roi-candidate-${environment}"\nbinding = "CANDIDATE_WORKFLOW"\nclass_name = "CandidateWorkflow"`,
@@ -154,8 +155,14 @@ describe("REQ-PROC-007: the candidate Workflow of the thin slice", () => {
     }
   });
 
-  it("REQ-PROC-007: staging and production have no Workflow in phase 2 (ADR 0117)", () => {
-    expect(wrangler).not.toMatch(/^\[\[env\.(staging|production)\.workflows\]\]/m);
+  it("REQ-PROC-007: only staging starts candidate runs, and production has no Workflow (ADR 0196)", () => {
+    expect(wrangler).not.toMatch(/^\[\[env\.production\.workflows\]\]/m);
+    expect(wrangler.match(/CANDIDATE_DAILY_RUNS = "\d+"/g)).toEqual([
+      'CANDIDATE_DAILY_RUNS = "20"',
+    ]);
+    expect(/^vars = \{ ENVIRONMENT = "staging",.*\}$/m.exec(wrangler)?.[0]).toContain(
+      'CANDIDATE_DAILY_RUNS = "20"',
+    );
   });
 });
 

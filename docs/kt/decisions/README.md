@@ -7,7 +7,7 @@ last_reviewed: 2026-12-04
 
 # Architecture decision records
 
-One decision per file, numbered in order: `NNNN-short-title.md`. A decision is never edited after it is accepted; a new ADR supersedes it. Accepted ADRs are exempt from the 90-day review warning of `scripts/check-kt.py`.
+One decision per file, numbered in order: `NNNN-short-title.md`. A decision is never edited after it is accepted; a new ADR supersedes it. Accepted ADRs are exempt from the 90-day warning of `scripts/check-kt.py`.
 
 | ADR | Title | Status |
 |---|---|---|
@@ -204,6 +204,7 @@ One decision per file, numbered in order: `NNNN-short-title.md`. A decision is n
 | [0193](0193-staging-product-behind-cloudflare-access.md) | Staging product sits behind Cloudflare Access, and keeps invitation sign-in | Proposed; sign-in changed by 0194 |
 | [0194](0194-staging-signs-in-with-cloudflare-access.md) | Staging signs in with Cloudflare Access only | Proposed |
 | [0195](0195-owner-review-of-the-triage-and-extraction-labels.md) | Owner review of the triage and extraction labels | Proposed |
+| [0196](0196-daily-candidate-runs-in-staging.md) | Daily candidate runs in staging | Proposed |
 
 ## When an ADR is needed
 
@@ -218,11 +219,11 @@ A choice that is easy to change later and touches one package, such as a helper 
 
 ## Lifecycle
 
-1. **Proposed**: the ADR is merged with frontmatter `status: draft`. The documents may refer to it as a proposal, not as a decision.
+1. **Proposed**: the ADR is merged with frontmatter `status: draft`. Documents may cite it only as a proposal.
 2. **Accepted**: a code owner of `docs/kt` accepts it in a pull request that sets `Decision status: Accepted`, sets frontmatter `status: approved`, and updates the documents it affects.
 3. **Superseded**: a new ADR replaces it. The old ADR only gets `Superseded by NNNN` in its decision status.
 
-Open questions that may become ADRs are listed in [open questions](../open-questions.md).
+Open questions are listed in [open questions](../open-questions.md).
 
 ## Template
 

@@ -10,11 +10,12 @@ import { continueRetention } from "../privacy/retention.js";
 import { probeAvailability } from "../recovery/availability.js";
 import { startRetractionCheck } from "../retraction/check.js";
 import { sweepRetractions } from "../retraction/sweep.js";
+import { queueCandidateRuns } from "../candidate/queue-runs.js";
 import { queueAdmittedExtractions } from "../extraction/queue-extractions.js";
 import { continueEmbeddingBackfills } from "../embedding/backfill.js";
 import { notify } from "../alerts/notify.js";
 import { reportProcessingRuns } from "../report/processing-report.js";
-import { textExtractEnvelope, type PipelineDeps } from "../queue/deps.js";
+import { pacedDelaySeconds, textExtractEnvelope, type PipelineDeps } from "../queue/deps.js";
 import { documentsAwaitingText } from "../store/document-repo.js";
 import { SEND_BATCH_LIMIT } from "../queue/types.js";
 import { startRun, StartRunError, type StartRunResult } from "./start-run.js";
@@ -100,7 +101,8 @@ export async function runScheduled(
 /**
  * The daily admission cron (ADR 0055, ADR 0063, ADR 0127). Yesterday's daily run is reported
  * first (REQ-NFR-005 AC3), retracted publications are swept (REQ-DATA-008), failed steps are
- * re-driven, then the day's admission runs and extraction is queued for the admitted.
+ * re-driven, then the day's admission runs and extraction is queued for the admitted, and the
+ * day's candidate runs are queued (ADR 0196).
  *
  * Each step runs on its own: a step that throws is logged and raises a `failed-run` alert, and
  * the later steps still run, so one failing step does not hold back the day's admission. Only
@@ -135,16 +137,20 @@ export async function runAdmissionCron(deps: PipelineDeps, day: string): Promise
   // Failed candidate runs start again from their failed step (REQ-AGENT-016, ADR 0136).
   await step("redrive-candidates", () => redriveCandidates(deps, day));
   const admitted = await step("admission", () => admitDay(deps, day));
+  const redrivenCount = redriven?.Outcome === "redriven" ? redriven.Counts.Redriven : 0;
+  let queued: number | undefined;
   if (admitted !== undefined) {
     // Admitted extractions are paced after the re-driven ones (ADR 0118).
-    await step("queue-extractions", () =>
-      queueExtractionsOfDay(
-        deps,
-        day,
-        redriven?.Outcome === "redriven" ? redriven.Counts.Redriven : 0,
-      ),
-    );
+    queued = await step("queue-extractions", () => queueExtractionsOfDay(deps, day, redrivenCount));
   }
+  // The day's best candidates start once the paced extractions are out (ADR 0196).
+  await step("queue-candidates", () =>
+    queueCandidateRuns(
+      deps,
+      day,
+      pacedDelaySeconds(redrivenCount + (queued ?? 0), deps.Extraction?.RequestsPerMinute),
+    ),
+  );
   // A new embedding index fills a little more each day until its backfill is done (ADR 0056).
   await step("embedding-backfill", () => continueEmbeddingBackfills(deps, day));
 

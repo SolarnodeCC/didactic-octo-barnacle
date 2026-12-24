@@ -89,7 +89,9 @@ export type Env = {
   /** `budget.expected_daily_triaged` and `budget.expected_daily_embeddings` of the environment (ADR 0059). */
   BUDGET_EXPECTED_DAILY_TRIAGED?: string;
   BUDGET_EXPECTED_DAILY_EMBEDDINGS?: string;
-  /** The candidate Workflow of the thin slice; bound in local and preview only (ADR 0117). */
+  /** `candidate.daily_runs` of the environment; unset starts none (ADR 0196). */
+  CANDIDATE_DAILY_RUNS?: string;
+  /** The candidate Workflow; bound in local, preview, and staging (ADR 0117, ADR 0196). */
   CANDIDATE_WORKFLOW?: CandidateWorkflowBinding;
   /** The dashboard origin the availability probe calls (ADR 0186). */
   SITE_ORIGIN?: string;
@@ -362,6 +364,16 @@ function buildDeps(env: Env): PipelineDeps {
       Steps: candidateSteps(env, deps, processing),
       // The re-drive's change check compares a content failure with these (ADR 0136).
       ...(deps.Triage?.Call ? { Versions: stepVersions(processing.AgentModels) } : {}),
+      ...(processing.Enabled && env.MODEL_QUEUE
+        ? {
+            Runs: {
+              Queue: env.MODEL_QUEUE,
+              DailyLimit: processing.DailyCandidateRuns,
+              PerMinute: processing.CandidateRunsPerMinute,
+              SearchReady: Boolean(env.SEARCH_PROVIDER_API_KEY),
+            },
+          }
+        : {}),
     };
   }
   return deps;
