@@ -148,8 +148,8 @@ export type PipelineDeps = {
   /** The daily quality section and its drift alert (REQ-NFR-023, ADR 0071). */
   /**
    * The candidate pipeline of the thin slice (REQ-PROC-007, ADR 0117): `candidate.run` starts one
-   * Workflow instance per candidate, whose steps are these. Phase 2 binds it in local and
-   * preview only.
+   * Workflow instance per candidate, whose steps are these. Bound in local, preview, and staging
+   * (ADR 0196).
    */
   Candidate?: {
     Workflow: CandidateWorkflowBinding;
@@ -160,6 +160,19 @@ export type PipelineDeps = {
      * as for the thin-slice steps, a content failure is re-driven once.
      */
     Versions?: StepVersions;
+    /**
+     * The daily start of candidate runs (ADR 0196). Set only where `processing.enabled` is on;
+     * without it only the `slice` command, the re-drive, and an admin's rerun start a run.
+     */
+    Runs?: {
+      Queue: QueueSender;
+      /** `candidate.daily_runs`: first runs started a UTC day; 0 starts none. */
+      DailyLimit: number;
+      /** `candidate.runs_per_minute`: the pace of the starts. */
+      PerMinute: number;
+      /** False while the search key is missing: the runs would fail after paid calls. */
+      SearchReady: boolean;
+    };
   };
   Monitor?: {
     /** `monitor.baseline_days`: days in each metric's median; no alert before that many. */

@@ -63,7 +63,6 @@ The scheduled eval run of REQ-TEST-003 AC2 and REQ-AGENT-014 AC3 is weekly inste
 
 ## Rollout
 
-- **Today.** The real steps run locally and in preview, where `CANDIDATE_WORKFLOW` is bound. Staging and production bind no candidate Workflow, and only the slice and the re-drive send `candidate.run`.
-- **After the phase 2 exit (WP2).** Bind `CANDIDATE_WORKFLOW` in staging, and send `candidate.run` for the candidates of the day's extractions, within a daily limit of candidate runs and the daily budget. This needs its own ADR, because six agent calls per candidate change the budget formula of ADR 0059.
+- **Staging (WP2).** `CANDIDATE_WORKFLOW` is bound in local, preview, and staging. In staging the admission cron sends `candidate.run` for the best candidates without a run, at most `candidate.daily_runs` a day and within the daily budget, once the search key is set ([ADR 0196](../decisions/0196-daily-candidate-runs-in-staging.md)). It was moved ahead of the phase 2 exit. Production binds no candidate Workflow.
 - **WP9.** Run the pipeline on the golden set in staging, record the cost per complete opportunity, and add the opportunity ID to the pipeline's log lines (REQ-NFR-008 AC1).
 - Production follows the release rules of [operations](../operations.md) after the phase 3 exit.

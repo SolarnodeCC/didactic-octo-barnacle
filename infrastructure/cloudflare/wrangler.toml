@@ -135,8 +135,8 @@ index_name = "roi-publications-local"
 [ai]
 binding = "AI"
 
-# The candidate Workflow of the thin slice (REQ-PROC-007, ADR 0117): local and preview only in
-# phase 2. Staging and production get it with the phase 3 agents.
+# The candidate Workflow (REQ-PROC-007, ADR 0117): local, preview, and staging (ADR 0196).
+# Production gets it after the phase 3 exit.
 [[workflows]]
 name = "roi-candidate-local"
 binding = "CANDIDATE_WORKFLOW"
@@ -285,7 +285,7 @@ class_name = "CandidateWorkflow"
 [env.staging]
 name = "roi-pipeline-staging"
 # Processing is on in staging for the seven staging days of WP11 (ADR 0118); production stays off.
-vars = { ENVIRONMENT = "staging", ALERT_GITHUB_REPO = "SolarnodeCC/didactic-octo-barnacle", ALERT_EMAIL_FROM = "alerts@qesto.cc", BUDGET_EXPECTED_DAILY_TRIAGED = "4634", BUDGET_EXPECTED_DAILY_EMBEDDINGS = "4634", PROCESSING_ENABLED = "true", SITE_ORIGIN = "https://staging.wispel.cc" }
+vars = { ENVIRONMENT = "staging", ALERT_GITHUB_REPO = "SolarnodeCC/didactic-octo-barnacle", ALERT_EMAIL_FROM = "alerts@qesto.cc", BUDGET_EXPECTED_DAILY_TRIAGED = "4634", BUDGET_EXPECTED_DAILY_EMBEDDINGS = "4634", PROCESSING_ENABLED = "true", CANDIDATE_DAILY_RUNS = "20", SITE_ORIGIN = "https://staging.wispel.cc" }
 
 [env.staging.triggers]
 crons = ["0 6 * * *", "30 7 * * *", "0 8 * * 1", "0 11 * * *", "*/30 * * * *"]
@@ -431,6 +431,13 @@ binding = "AI"
 [[env.staging.durable_objects.bindings]]
 name = "MODEL_LIMITER"
 class_name = "ModelLimiter"
+
+# The candidate Workflow (ADR 0196). The admission cron starts at most CANDIDATE_DAILY_RUNS a day,
+# and none while the Worker secret SEARCH_PROVIDER_API_KEY is missing.
+[[env.staging.workflows]]
+name = "roi-candidate-staging"
+binding = "CANDIDATE_WORKFLOW"
+class_name = "CandidateWorkflow"
 
 [env.production]
 name = "roi-pipeline-production"

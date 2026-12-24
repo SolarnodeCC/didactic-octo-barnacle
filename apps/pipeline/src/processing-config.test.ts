@@ -28,6 +28,11 @@ describe("REQ-NFR-005: processing configuration", () => {
     expect(config.ExpectedDailyTriaged).toBe(4634);
     expect(config.ExpectedDailyEmbeddings).toBe(4634);
     expect(loadProcessingConfig({}).ExpectedDailyTriaged).toBe(100);
+    expect(loadProcessingConfig({ CANDIDATE_DAILY_RUNS: "20" }).DailyCandidateRuns).toBe(20);
+    expect(loadProcessingConfig({}).DailyCandidateRuns).toBe(0);
+    expect(() => loadProcessingConfig({ CANDIDATE_DAILY_RUNS: "all" })).toThrow(
+      /CANDIDATE_DAILY_RUNS/,
+    );
     expect(() => loadProcessingConfig({ BUDGET_EXPECTED_DAILY_TRIAGED: "4,634" })).toThrow(
       /BUDGET_EXPECTED_DAILY_TRIAGED/,
     );
@@ -69,6 +74,8 @@ describe("REQ-NFR-005: processing configuration", () => {
       FullTextWaitHours: 24,
       ExpectedDailyTriaged: 100,
       ExpectedDailyEmbeddings: 100,
+      DailyCandidateRuns: 0,
+      CandidateRunsPerMinute: 1,
       BudgetMultiplier: 1.5,
       BudgetMeasuredDays: 7,
       BudgetMeasuredMinItems: 20,
@@ -78,6 +85,7 @@ describe("REQ-NFR-005: processing configuration", () => {
         MeanAbstractTokens: 373,
         CharsPerToken: 4,
         EmbeddingInputTokens: 400,
+        CandidateUsdPerItem: 0.063,
       },
       MonitorBaselineDays: 14,
       MonitorDriftBand: 0.5,
