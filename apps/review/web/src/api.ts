@@ -25,13 +25,20 @@ export class ApiError extends Error {
   }
 }
 
+/** The message of an `{ Error: { Message } }` body, or null when the body has another shape. */
+function errorMessage(body: unknown): string | null {
+  if (typeof body !== "object" || body === null || !("Error" in body)) return null;
+  const error = body.Error;
+  if (typeof error !== "object" || error === null || !("Message" in error)) return null;
+  return typeof error.Message === "string" ? error.Message : null;
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(path, { credentials: "same-origin", ...init });
   if (!response.ok) {
     let message = `${response.status} ${response.statusText}`;
     try {
-      const body = (await response.json()) as { Error?: { Message?: string } };
-      message = body.Error?.Message ?? message;
+      message = errorMessage(await response.json()) ?? message;
     } catch {
       // Keep the status line: Access may answer with an HTML page.
     }

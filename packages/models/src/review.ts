@@ -41,6 +41,9 @@ export type TriageTag = (typeof TRIAGE_TAGS)[number];
 export type CandidateTag = (typeof CANDIDATE_TAGS)[number];
 export type ReviewTag = TriageTag | CandidateTag;
 
+/** The error tags of one verdict, as a request sends them and `output_review.tags_json` keeps them. */
+export const ReviewTagsSchema = z.array(z.enum([...TRIAGE_TAGS, ...CANDIDATE_TAGS]));
+
 /** A corrected candidate (REQ-REV-008): only the fields the reviewer changed. */
 export const CandidateCorrectionSchema = z
   .object({
@@ -52,6 +55,15 @@ export const CandidateCorrectionSchema = z
   .strict()
   .refine((value) => Object.keys(value).length > 0, "a correction changes at least one field");
 export type CandidateCorrection = z.infer<typeof CandidateCorrectionSchema>;
+
+/** `output_review.corrected_json`: the correction kept with a verdict (REQ-REV-008). */
+export const StoredCorrectionSchema = z
+  .object({
+    Signals: TriageSignalsSchema.optional(),
+    Candidate: CandidateCorrectionSchema.optional(),
+  })
+  .strict();
+export type StoredCorrection = z.infer<typeof StoredCorrectionSchema>;
 
 /** Body of `POST /api/review/verdicts` (REQ-REV-003, REQ-REV-007, REQ-REV-008). Empty strings count as absent. */
 export const RecordVerdictRequestSchema = z
@@ -69,9 +81,7 @@ export const RecordVerdictRequestSchema = z
       .max(REVIEW_CORRECTED_MAX)
       .nullish()
       .transform((value) => (value ? value : null)),
-    Tags: z
-      .array(z.enum([...TRIAGE_TAGS, ...CANDIDATE_TAGS]))
-      .max(6)
+    Tags: ReviewTagsSchema.max(6)
       .default([])
       .transform((tags) => [...new Set(tags)]),
     /** Triage only: the signals as the reviewer reads them. */

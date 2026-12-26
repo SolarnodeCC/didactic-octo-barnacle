@@ -1,4 +1,5 @@
 import {
+  StoredJsonError,
   type CurrentVerdict,
   type ReviewDetailResponse,
   type ReviewInsightsResponse,
@@ -547,6 +548,33 @@ describe("REQ-REV-004: summary and export", () => {
       .map((line) => JSON.parse(line) as { Tags: string[] });
     expect(lines.map((line) => line.Tags)).toEqual([["wrong-signal"]]);
   });
+
+  it.each([
+    ["tags_json", '["secret-tag"]'],
+    ["corrected_json", '{"Signals":{"NamedParty":"secret"}}'],
+    ["corrected_json", "{secret"],
+  ])(
+    "REQ-NFR-021: AC15 a malformed %s (%s) fails the detail and the export without its value",
+    async (column, text) => {
+      await handleApi(
+        post("/api/review/verdicts", {
+          TargetKind: "triage",
+          TargetId: "triage-pub-1",
+          Verdict: "incorrect",
+        }),
+        fixture.Deps,
+      );
+      fixture.Raw.prepare(`UPDATE output_review SET ${column} = ?`).run(text);
+      for (const path of ["/api/review/publications/pub-1", "/api/review/export"]) {
+        const failure: unknown = await handleApi(get(path), fixture.Deps).catch(
+          (caught: unknown) => caught,
+        );
+        expect(failure).toBeInstanceOf(StoredJsonError);
+        expect(String(failure)).toContain(`output_review.${column}`);
+        expect(String(failure)).not.toContain("secret");
+      }
+    },
+  );
 
   it("REQ-REV-004: exports every verdict as JSON lines, oldest first", async () => {
     await handleApi(

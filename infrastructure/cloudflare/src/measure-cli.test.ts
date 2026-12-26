@@ -4,7 +4,12 @@ import { fileURLToPath } from "node:url";
 
 import { describe, expect, it, vi } from "vitest";
 
-import { MEASURE_USAGE, parseMeasureArgs, runMeasureCli } from "./measure-cli.js";
+import {
+  MEASURE_USAGE,
+  parseMeasureArgs,
+  parseWranglerRows,
+  runMeasureCli,
+} from "./measure-cli.js";
 import { MEASUREMENT_QUERIES } from "./measure/queries.js";
 
 const assumptionsFile = join(
@@ -96,4 +101,14 @@ describe("REQ-NFR-005: measurement CLI", () => {
     expect(h.logs).toEqual([]);
     expect(h.written.size).toBe(0);
   });
+});
+
+describe("REQ-NFR-021: wrangler output is parsed with a schema (AC15)", () => {
+  it.each(['{"error":"secret"}', '[{"results":["secret"]}]', "secret"])(
+    "REQ-NFR-021: refuses %s without repeating it",
+    (stdout) => {
+      expect(() => parseWranglerRows(stdout)).toThrow(/^the wrangler output /u);
+      expect(() => parseWranglerRows(stdout)).not.toThrow(/secret/u);
+    },
+  );
 });

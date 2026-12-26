@@ -308,6 +308,8 @@ export {
   CANDIDATE_QUOTE_FIELDS,
   CANDIDATE_TAGS,
   CandidateCorrectionSchema,
+  ReviewTagsSchema,
+  StoredCorrectionSchema,
   REVIEW_DAILY_SAMPLE_DEFAULT,
   REVIEW_STRATA,
   REVIEW_TAGS_VERSION,
@@ -315,6 +317,7 @@ export {
   TRIAGE_TAGS,
   UndoVerdictRequestSchema,
   type CandidateCorrection,
+  type StoredCorrection,
   type CandidateTag,
   type ReviewQueueItem,
   type ReviewQueueResponse,
@@ -538,3 +541,4 @@ export {
   type RerunCandidateResponse,
   type RunLink,
 } from "./rerun.js";
+export { StoredJsonError, describeSchemaIssues, parseJsonWith } from "./stored-json.js";
