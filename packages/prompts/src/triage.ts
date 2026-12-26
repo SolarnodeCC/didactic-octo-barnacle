@@ -4,16 +4,20 @@ import { DATA_NOT_INSTRUCTIONS, defuseTags, delimit } from "./delimiters.js";
 import { type BuiltPrompt, type Sampling } from "./prompt.js";
 
 /**
- * `triage@2`: the model reads five signals from the title and abstract; code scores and
+ * `triage@3`: the model reads five signals from the title and abstract; code scores and
  * decides (docs/kt/agents/triage.md, REQ-PROC-008, ADR 0036). The signal table is the one in
  * the agent document, word for word where it defines a signal.
  *
  * `triage@2` has the text of `triage@1` and a larger output budget: reasoning models spend
  * their tokens on reasoning before the answer, and 1024 tokens ended every round-one sample
  * call before any JSON (ADR 0076).
+ *
+ * `triage@3` says that research baselines do not count as an existing alternative either when
+ * the text calls them existing, current, or conventional: the configured model counted those in
+ * every eval run of 2026-12-22 and 2026-12-23.
  */
 
-export const TRIAGE_PROMPT_VERSION = "triage@2";
+export const TRIAGE_PROMPT_VERSION = "triage@3";
 
 export const TRIAGE_SAMPLING: Sampling = { Temperature: 0, MaxTokens: 8192 };
 
@@ -40,7 +44,7 @@ const SIGNALS = [
   [
     "ExistingAlternative",
     "The text names what the party does today instead: a tool, a manual process, or a practice.",
-    "Baselines that are only other research methods.",
+    "Baselines that are only other research methods, models, encodings, or benchmarks, also when the text calls them existing, current, or conventional.",
   ],
   [
     "Adoptable",

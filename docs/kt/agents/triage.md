@@ -2,7 +2,7 @@
 title: Triage
 owner: "@SolarnodeCC"
 status: approved
-last_reviewed: 2026-11-11
+last_reviewed: 2026-12-24
 related: [REQ-PROC-005, REQ-PROC-006, REQ-PROC-008]
 ---
 
@@ -49,7 +49,7 @@ The model judges from the title and abstract only.
 | `NamedParty` | A role or organization type is named as having the problem, for example "governments", "regulatory bodies", or "clinicians". | A generic or implied party ("users", "people", "teams" without context), or the researchers themselves. |
 | `StatedHarm` | The text states a cost, delay, loss, or risk that the party carries. A number is a plus and not required. | A quality gain of a method on a benchmark, or "hinders research". |
 | `Trigger` | The text names why the problem is pressing now: a new regulation, a technology change, a changed budget or behavior. | "Growing interest" or "recent advances". |
-| `ExistingAlternative` | The text names what the party does today instead: a tool, a manual process, or a practice. | Baselines that are only other research methods. |
+| `ExistingAlternative` | The text names what the party does today instead: a tool, a manual process, or a practice. | Baselines that are only other research methods, models, encodings, or benchmarks, also when the text calls them existing, current, or conventional. |
 | `Adoptable` | The work offers something an organization could adopt, such as a system, protocol, or tool. | Only knowledge, a proof, or a dataset or benchmark for research. A contribution that the text itself calls conceptual (a conceptual architecture, blueprint, or proposal) with nothing built or demonstrated. |
 
 ## Rules
@@ -62,7 +62,9 @@ The model judges from the title and abstract only.
 
 ## Prompt
 
-`triage@2` in `packages/prompts/src/triage.ts` (the text of `triage@1` with an output budget of 8192 tokens for reasoning models, [ADR 0076](../decisions/0076-stream-benchmark-calls-and-larger-output-budget.md)) carries the signal table above, asks for `Signals` and `Notes` only, and puts the title and abstract inside `<publication>` delimiters (REQ-NFR-006). The output contract is strict, so a model that returns `TriageScore`, `Accepted`, or any other field fails validation (REQ-PROC-008 AC1).
+`triage@3` in `packages/prompts/src/triage.ts` (an output budget of 8192 tokens for reasoning models, [ADR 0076](../decisions/0076-stream-benchmark-calls-and-larger-output-budget.md)) carries the signal table above, asks for `Signals` and `Notes` only, and puts the title and abstract inside `<publication>` delimiters (REQ-NFR-006). The output contract is strict, so a model that returns `TriageScore`, `Accepted`, or any other field fails validation (REQ-PROC-008 AC1).
+
+`triage@3` changes only what does not count for `ExistingAlternative`. In all nine eval runs of 2026-12-22 and 2026-12-23, `triage@2` disagreed with 16 labels of this signal, and one run fell below the floor of 80 % (72 of 91 entries). In 10 of the 16 the model counted a research baseline that the text calls "existing" or "conventional". In the other 6 it missed a current practice; `triage@3` does not address those.
 
 ## Evals
 

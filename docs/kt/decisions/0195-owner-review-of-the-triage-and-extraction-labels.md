@@ -1,15 +1,15 @@
 ---
 title: "0195: Owner review of the triage and extraction labels"
 owner: "@SolarnodeCC"
-status: draft
-last_reviewed: 2026-12-23
+status: approved
+last_reviewed: 2026-12-24
 related: [REQ-TEST-005, REQ-TEST-006, REQ-PROC-008, REQ-PROC-009]
 ---
 
 # 0195: Owner review of the triage and extraction labels
 
-- Decision status: Proposed
-- Date: 2026-12-23
+- Decision status: Accepted
+- Date: 2026-12-23, accepted 2026-12-24
 - Changes: 4 triage labels, 3 extraction entries removed, and 2 entries removed from each of the six later sets. No requirement, threshold, or prompt changes.
 
 ## Context

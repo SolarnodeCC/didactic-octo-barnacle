@@ -41,7 +41,7 @@ The configured model of each step is in [defaults](../architecture/defaults.md) 
 
 | Step | Model | Prompt | Threshold (minimum, tolerance) | State |
 |---|---|---|---|---|
-| Triage | `@cf/google/gemma-4-26b-a4b-it`, thinking off | `triage@2` | 0.85, 0.05 (`agents/extraction/evals/triage.threshold.json`) | chosen (ADR 0088) |
+| Triage | `@cf/google/gemma-4-26b-a4b-it`, thinking off | `triage@3` | 0.85, 0.05 (`agents/extraction/evals/triage.threshold.json`) | chosen (ADR 0088) |
 | Opportunity extraction | `@cf/deepseek-ai/deepseek-v4.1-flash-1017` | `extraction@4` | 0.85, 0.05 (`agents/extraction/evals/extraction.threshold.json`) | chosen (ADR 0091) |
 | Research Analyst | `@cf/deepseek-ai/deepseek-v4.1-flash-1017` | `research-analyst@3` | 0.75, 0.05 (`agents/analysis/evals/research-analyst.threshold.json`) | chosen (ADR 0137) |
 | Problem Discovery | `@cf/google/gemma-4-26b-a4b-it`, thinking off | `problem-discovery@1` | 0.75, 0.05 (`agents/analysis/evals/problem-discovery.threshold.json`) | chosen (ADR 0111); fact judge report-only |
