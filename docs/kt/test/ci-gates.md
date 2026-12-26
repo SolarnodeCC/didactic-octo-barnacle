@@ -2,7 +2,7 @@
 title: CI gates
 owner: "@SolarnodeCC"
 status: draft
-last_reviewed: 2026-12-22
+last_reviewed: 2026-12-26
 related: [REQ-TEST-001, REQ-TEST-002, REQ-TEST-003, REQ-TEST-004, REQ-TEST-008, REQ-TEST-009, REQ-NFR-021]
 ---
 
@@ -103,6 +103,7 @@ Each baseline is the `repo-score.json` of the `Jankurai` run named here (auditor
 | #221 | 56 | 80 | The casts of `apps/pipeline` are fixed (REQ-NFR-021 AC15). `HLT-031` fell under the auditor's limit of 50 listed findings, and 8 hidden findings in `packages/` entered the report |
 | #222 | 56 | 78 | The casts of `agents/extraction` are fixed |
 | `main` at `03e5ac7` | 56 | 74 | The casts of `packages/vector-store` are fixed (#223) |
+| #356 | 59 | 63 | The end-to-end lane (ADR 0177) removed the cap `missing-web-e2e-lane`, and the unparsed JSON of the review tool, the data API, the release plan, and the measuring CLI is parsed (REQ-NFR-021) |
 
 `pnpm typecheck` builds `@roi/models` first so workspace packages can resolve its declaration files, and also typechecks `test-support/`.
 
