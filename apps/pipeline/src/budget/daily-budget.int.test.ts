@@ -12,6 +12,7 @@ const ESTIMATED: StepCosts = {
   triage: { Amount: 0.0001, Source: "estimated" },
   extraction: { Amount: 0.004, Source: "estimated" },
   embedding: { Amount: 0.00003, Source: "estimated" },
+  candidate: { Amount: 0.05, Source: "estimated" },
 };
 const WINDOW = { Days: 7, MinItems: 20 };
 
@@ -77,6 +78,26 @@ describe("REQ-NFR-005: the measured cost replaces the estimate (ADR 0032)", () =
     expect(await measuredCostPerItem(test.Db, "embedding", "2026-11-23", WINDOW)).toBe(0.00002);
   });
 
+  it("REQ-NFR-005: AC1 a candidate run costs all its pipeline calls, per candidate (ADR 0196)", async () => {
+    const test = createTestDatabase();
+    const run = (candidate: number, step: string, kind: string, cost: number) => {
+      callNumber += 1;
+      test.Raw.prepare(
+        `INSERT INTO model_call (id, run_kind, run_id, step_name, candidate_id, model, attempt,
+           cost_amount, cost_currency, outcome, created_at)
+         VALUES (?, ?, 'run_1', ?, ?, 'm', 1, ?, 'EUR', 'ok', '2026-11-22T12:00:00.000Z')`,
+      ).run(`mc_${callNumber}`, kind, step, `cand_${candidate}`, cost);
+    };
+    for (let i = 0; i < 19; i += 1) {
+      run(i, "research_analyst", "pipeline", 0.01);
+      run(i, "market_analysis", "pipeline", 0.03);
+    }
+    run(99, "extraction", "processing", 9);
+    expect(await measuredCostPerItem(test.Db, "candidate", "2026-11-23", WINDOW)).toBeNull();
+    run(19, "relevance", "pipeline", 0.04);
+    expect(await measuredCostPerItem(test.Db, "candidate", "2026-11-23", WINDOW)).toBe(0.04);
+  });
+
   it("REQ-NFR-005: AC1 the day's limit is the formula over the measured and estimated costs", async () => {
     const test = createTestDatabase();
     for (let i = 0; i < 20; i += 1) {
@@ -89,14 +110,15 @@ describe("REQ-NFR-005: the measured cost replaces the estimate (ADR 0032)", () =
         ExpectedDailyTriaged: 1000,
         DailyExtractionLimit: 100,
         ExpectedDailyEmbeddings: 1000,
+        DailyCandidateRuns: 10,
         Multiplier: 1.5,
       },
       Estimated: ESTIMATED,
       Window: WINDOW,
       Log: (_event, fields) => logged.push(fields),
     });
-    // (1000 x 0.0002 + 100 x 0.004 + 1000 x 0.00003) x 1.5 = 0.945
-    expect(await limit("2026-11-23")).toEqual({ Amount: 0.945, Currency: "EUR" });
+    // (1000 x 0.0002 + 100 x 0.004 + 1000 x 0.00003 + 10 x 0.05) x 1.5 = 1.695
+    expect(await limit("2026-11-23")).toEqual({ Amount: 1.695, Currency: "EUR" });
     expect(logged).toEqual([
       expect.objectContaining({
         day: "2026-11-23",

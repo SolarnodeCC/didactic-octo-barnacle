@@ -20,7 +20,7 @@ export function budgetStopAlert(stop: BudgetStop): AlertEvent {
     Source: "budget",
     Summary:
       `The model budget of ${stop.Day} is used up${when}: ${spent} of ${limit} ${stop.Limit.Currency} spent. ` +
-      "Steps that started finish; new triage, extraction, and embedding steps wait as budget-deferred and the next admission run queues them again. " +
+      "Steps that started finish; new triage, extraction, embedding, and candidate steps wait as budget-deferred and the next admission run queues them again. " +
       "Check the cost per opportunity in AI Gateway before raising the budget (ADR 0023).",
   };
 }
@@ -55,6 +55,7 @@ export function environmentBudget(options: {
         ExpectedDailyTriaged: processing.ExpectedDailyTriaged,
         DailyExtractionLimit: processing.DailyExtractionLimit,
         ExpectedDailyEmbeddings: processing.ExpectedDailyEmbeddings,
+        DailyCandidateRuns: processing.DailyCandidateRuns,
         Multiplier: processing.BudgetMultiplier,
       },
       Estimated: estimated,

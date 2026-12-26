@@ -55,14 +55,16 @@ describe("REQ-API-006: search bindings (ADR 0157)", () => {
 });
 
 describe("REQ-ADM-002: candidate Workflow binding (ADR 0166)", () => {
-  it("REQ-ADM-002: binds the pipeline Worker's candidate Workflow in local and preview", () => {
+  it("REQ-ADM-002: binds the pipeline Worker's candidate Workflow in local, preview, and staging (ADR 0196)", () => {
     expect(wrangler).toMatch(
       /^\[\[workflows\]\]\nname = "roi-candidate-local"\nbinding = "CANDIDATE_WORKFLOW"\nclass_name = "CandidateWorkflow"\nscript_name = "roi-pipeline"$/m,
     );
     expect(wrangler).toMatch(
       /^\[\[env\.preview\.workflows\]\]\nname = "roi-candidate-preview"\nbinding = "CANDIDATE_WORKFLOW"\nclass_name = "CandidateWorkflow"\nscript_name = "roi-pipeline-preview"$/m,
     );
-    expect(wrangler).not.toMatch(/roi-candidate-staging/);
+    expect(wrangler).toMatch(
+      /^\[\[env\.staging\.workflows\]\]\nname = "roi-candidate-staging"\nbinding = "CANDIDATE_WORKFLOW"\nclass_name = "CandidateWorkflow"\nscript_name = "roi-pipeline-staging"$/m,
+    );
   });
 });
 

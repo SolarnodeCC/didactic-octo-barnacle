@@ -29,7 +29,7 @@ Starter configuration values. Stored as versioned config in `infrastructure/clou
 
 | Key | Default | Notes |
 |---|---|---|
-| `pipeline.max_candidate_workflows` | `10` | Global in-flight candidate Workflows |
+| `pipeline.max_candidate_workflows` | `10` | Global in-flight candidate Workflows; not enforced yet, the pace of `candidate.runs_per_minute` keeps staging below it (ADR 0196) |
 | `model.semaphore_max` | `8` | Workers AI calls in flight across the platform, held by the `ModelLimiter` Durable Object (REQ-AGENT-012, ADR 0017, ADR 0135) |
 | `model.semaphore_lease_ms` | `300000` | Longest a slot is held; longer than any one model call, so only a crashed holder's slot expires (ADR 0135) |
 | `model.max_attempts` | `3` | Contract validation retries (REQ-AGENT-009) |
@@ -51,7 +51,7 @@ Starter configuration values. Stored as versioned config in `infrastructure/clou
 | `publication.triage` | `1` | Page consumer, when a publication is created and `processing.enabled` is on; runs in parallel with embedding (ADR 0053) | Triage consumer (`roi-models-<env>`, binding `MODEL_QUEUE`, one message per invocation and at most 8 at once); message ID `triage:<publicationId>` |
 | `publication.extract` | `1` | Daily admission cron, for admitted and re-driven publications, only where `processing.enabled` is on (ADR 0055, ADR 0063, ADR 0065) | Extraction consumer (`roi-models-<env>`, binding `MODEL_QUEUE`); message ID `extract:<publicationId>` |
 | `retraction.check_page` | `1` | Weekly retraction check (`0 8 * * 1`, Sunday), one message per page and source (ADR 0112); an arXiv page carries the last record ID of the one before in `Ids.After` (ADR 0140) | Retraction check on the page queue (`roi-publications-<env>`); message ID `retraction:<runId>:<source>:<page>` |
-| `candidate.run` | `1` | The `slice` command in phase 2 (ADR 0117); extraction (0..N) from phase 3 | Starts one candidate Workflow; message ID `candidate:<candidateId>` |
+| `candidate.run` | `1` | The admission cron, at most `candidate.daily_runs` a day (ADR 0196); the `slice` command (ADR 0117) | Starts one candidate Workflow; message ID `candidate:<candidateId>` |
 | `queue.dead_letter` | `1` | Any consumer after max attempts | Automatic replay after `recovery.dead_letter_replay_hours`, at most twice (REQ-DATA-012); admin replay (REQ-DATA-011) |
 
 Payload of every message: `{ schemaVersion, type, ids: { runId?, source?, page?, publicationId?, candidateId?, documentId? }, attempt }`. Large bodies stay in D1/R2; messages carry IDs only, and `packages/models` rejects any other key. A type is added to the `QueueMessageTypeSchema` enum when its producer and consumer exist; `source.fetch_page` is the first. Its message ID is `fetch:<runId>:<page>`, so a page sent twice is one message. The page queue (`roi-publications-<env>`) is consumed one message at a time (`max_batch_size = 1`, `max_concurrency = 1`), so pages are stored in order. `document.ingest` messages have their own queue (`roi-documents-<env>`, binding `DOCUMENT_QUEUE`), consumed in batches of 5 with up to 5 at once (ADR 0047). `document.extract_text` messages have their own queue (`roi-texts-<env>`, binding `TEXT_QUEUE`), one file per invocation with up to 3 at once (ADR 0009, ADR 0053). `publication.triage` and `publication.extract` messages go to `roi-models-<env>` (binding `MODEL_QUEUE`), one per invocation with at most 8 at once, which bounds the model calls in flight (ADR 0053). `publication.embed` messages go to `roi-embeddings-<env>` (binding `EMBEDDING_QUEUE`), 50 per invocation with at most 2 at once, and each batch is one model call (ADR 0053). All six retry three times with a growing delay (ADR 0045) and then move the message to their own dead-letter queue, which the same Worker consumes.
@@ -88,7 +88,7 @@ Payload of every message: `{ schemaVersion, type, ids: { runId?, source?, page?,
 
 ## Processing (phase 2)
 
-Read by `loadProcessingConfig` in `apps/pipeline/src/processing-config.ts`. Only `processing.enabled` varies per environment, through the Worker variable `PROCESSING_ENABLED`.
+Read by `loadProcessingConfig` in `apps/pipeline/src/processing-config.ts`. `processing.enabled` and `candidate.daily_runs` vary per environment, through the Worker variables `PROCESSING_ENABLED` and `CANDIDATE_DAILY_RUNS`.
 
 | Key | Default | Notes |
 |---|---|---|
@@ -141,9 +141,11 @@ Read by `apps/review` from the Worker variable `REVIEW_DAILY_SAMPLE` (ADR 0124).
 
 | Key | Default | Notes |
 |---|---|---|
-| `budget.phase2_multiplier` | `1.5` | Margin on the phase 2 budget: (expected daily triage calls × triage cost + daily limit × extraction cost + expected daily embeddings × embedding cost) × multiplier (ADR 0059) |
+| `candidate.daily_runs` | `20` in staging, `0` elsewhere | Candidate runs started a UTC day, and the volume of the budget's candidate part (ADR 0196) |
+| `candidate.runs_per_minute` | `1` | Pace of the starts, after the day's extractions (ADR 0196) |
+| `budget.phase2_multiplier` | `1.5` | Margin on the phase 2 budget: (expected daily triage calls × triage cost + daily limit × extraction cost + expected daily embeddings × embedding cost + daily candidate runs × candidate cost) × multiplier (ADR 0059, ADR 0196) |
 | `budget.cost_per_opportunity_ceiling_eur` | `2.0` | Until ADR 0023 lock |
-| `budget.daily_eur` | computed | Not configured: the ADR 0059 formula, computed per environment on the first use of each day and stored in `budget_day.limit_amount` (ADR 0113). About EUR 2.87 in staging and production and EUR 2.18 in local and preview with the benchmark costs and a limit of 400; about EUR 2.37 in staging with the measured costs (ADR 0142). The ADR 0023 formula replaces it before phase 4 scoring |
+| `budget.daily_eur` | computed | Not configured: the ADR 0059 formula, computed per environment on the first use of each day and stored in `budget_day.limit_amount` (ADR 0113). About EUR 2.87 in staging and production and EUR 2.18 in local and preview with the benchmark costs and a limit of 400; about EUR 2.37 in staging with the measured costs (ADR 0142). The 20 candidate runs add EUR 1.69 in staging (ADR 0196). The ADR 0023 formula replaces it before phase 4 scoring |
 | `budget.expected_daily_triaged`, `budget.expected_daily_embeddings` | `4634` in staging and production, `100` in local and preview | Worker variables `BUDGET_EXPECTED_DAILY_TRIAGED` and `BUDGET_EXPECTED_DAILY_EMBEDDINGS` in `wrangler.toml`; the largest measured day until a steady state is known (ADR 0059) |
 | `budget.measured_cost_days` | `7` | Complete days of `model_call` rows behind a step's measured cost per item (ADR 0113) |
 | `budget.measured_cost_min_items` | `20` | Items a step needs in that window before its measured cost replaces the estimate (ADR 0032, ADR 0113) |

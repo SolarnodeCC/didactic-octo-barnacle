@@ -21,7 +21,9 @@ Before the first deploy, the owner:
 5. Gives the staging `CLOUDFLARE_API_TOKEN` the permission to edit Workers routes on the `wispel.cc` zone, so the deploy can attach `staging.wispel.cc`.
 6. Confirms that `ERASURE_HASH_KEY` is set in the secrets of the environment `staging`. `Product deploy` uploads it to the API Worker so an admin can erase an author (ADR 0186).
 
-After the deploy, the owner opens `https://staging.wispel.cc` and signs in through Access. On the first visit, while the organization has no user, the owner enters a name and accepts the terms, which creates the admin account. Later visits open Home directly. "Sign out" also ends the Access session. An admin rerun stays unavailable until the pipeline Worker binds the candidate Workflow.
+After the deploy, the owner opens `https://staging.wispel.cc` and signs in through Access. On the first visit, while the organization has no user, the owner enters a name and accepts the terms, which creates the admin account. Later visits open Home directly. "Sign out" also ends the Access session.
+
+Opportunities come from the daily candidate runs ([ADR 0196](decisions/0196-daily-candidate-runs-in-staging.md)). They start after the 11:00 UTC admission, at most 20 a day, and only once `SEARCH_PROVIDER_API_KEY` is set in the GitHub environment `staging` and `Staging deploy` has uploaded it. An admin can rerun a candidate. The API binds the Workflow of the pipeline Worker, so `Product deploy` fails until `Staging deploy` has created it.
 
 `Product deploy` first succeeded on 2026-12-21 from `4798324`. An anonymous `GET /api/v1/opportunities` then answered 401. The first admin invitation was requested the same day. The Worker then called Resend with `fetch` detached from the global scope, so the send failed with an illegal invocation and the invitation stayed `pending` with delivery `failed`. Staging no longer sends that mail (ADR 0194): the first Access sign-in of the bootstrap address uses the pending invitation, or creates a new one after it expires.
 

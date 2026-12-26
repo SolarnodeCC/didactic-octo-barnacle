@@ -145,8 +145,8 @@ migrations_dir = "../../infrastructure/cloudflare/migrations"
 # passed by `Product deploy` from the GitHub environment variable of the same purpose;
 # it is not stored in this file. Cloudflare Access is the only sign-in (ADR 0194), so staging
 # sends no account mail; `Product deploy` passes ACCESS_TEAM_DOMAIN and ACCESS_AUD, and while
-# either is empty nobody can sign in. The candidate Workflow is not bound: staging's pipeline
-# Worker does not export it yet, so an admin rerun answers 503.
+# either is empty nobody can sign in. The candidate Workflow of `roi-pipeline-staging` is bound
+# for admin reruns (ADR 0196), so `Staging deploy` must have run once before this deploy.
 [env.staging]
 name = "roi-api-staging"
 vars = { ENVIRONMENT = "staging", SITE_ORIGIN = "https://staging.wispel.cc", ACCESS_TEAM_DOMAIN = "", ACCESS_AUD = "" }
@@ -165,6 +165,12 @@ index_name = "roi-publications-staging"
 
 [env.staging.ai]
 binding = "AI"
+
+[[env.staging.workflows]]
+name = "roi-candidate-staging"
+binding = "CANDIDATE_WORKFLOW"
+class_name = "CandidateWorkflow"
+script_name = "roi-pipeline-staging"
 
 [[env.staging.d1_databases]]
 binding = "DB"
