@@ -85,6 +85,8 @@ export type SearchOptions = {
   from?: string;
   /** Last publication day, `YYYY-MM-DD`. */
   to?: string;
+  /** Only publications that have an opportunity (REQ-API-006, ADR 0198). */
+  withOpportunity?: boolean;
   topK: number;
 };
 
@@ -134,6 +136,9 @@ export async function searchPublications(
       ...(options.from ? { $gte: publishedDay(options.from) } : {}),
       ...(options.to ? { $lte: publishedDay(options.to) } : {}),
     };
+  }
+  if (options.withOpportunity) {
+    filter.has_opportunity = { $eq: 1 };
   }
   const [vector] = embedded.Vectors;
   const result = await deps.Current.Index.query(vector ?? [], {

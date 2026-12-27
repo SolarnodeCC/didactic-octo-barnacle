@@ -71,3 +71,7 @@ Migration 0038 is `infrastructure/cloudflare/migrations/0038_measure_covering_in
 ## Migration 0039: availability probe
 
 Migration 0039 is `infrastructure/cloudflare/migrations/0039_availability_probe.sql` (ADR 0186; REQ-NFR-017). It adds `availability_probe` (`id`, `probed_at`, `target` `dashboard` or `api`, `ok`, `status`) and an index on `probed_at`. The recovery cron writes one row per target. It is expand-only.
+
+## Migration 0040: opportunity mark of a vector
+
+Migration 0040 is `infrastructure/cloudflare/migrations/0040_embedding_opportunity_mark.sql` (ADR 0198; REQ-API-006). It adds `embedding.opportunity_marked_at`, the time at which the vector of a publication with an opportunity got its `has_opportunity` metadata. Empty means not marked yet. It is expand-only.

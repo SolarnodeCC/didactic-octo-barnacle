@@ -61,6 +61,7 @@ describe("REQ-NFR-020: migrations hold columns required by packages/models", () 
       "0037_processing_report_run_indexes.sql",
       "0038_measure_covering_indexes.sql",
       "0039_availability_probe.sql",
+      "0040_embedding_opportunity_mark.sql",
     ]);
   });
 
@@ -109,6 +110,7 @@ describe("REQ-NFR-020: migrations hold columns required by packages/models", () 
       "0037_processing_report_run_indexes.sql",
       "0038_measure_covering_indexes.sql",
       "0039_availability_probe.sql",
+      "0040_embedding_opportunity_mark.sql",
     ]);
 
     for (const table of [...EXPECTED_PHASE1_TABLES, ...EXPECTED_PHASE2_TABLES]) {

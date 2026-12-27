@@ -40,6 +40,7 @@ describe("REQ-NFR-020: environment bootstrap is idempotent", () => {
       "roi-publications-preview",
       "source@roi-publications-preview",
       "published_day@roi-publications-preview",
+      "has_opportunity@roi-publications-preview",
       "roi-preview",
     ]);
   });
@@ -114,7 +115,7 @@ describe("REQ-NFR-020: apply waits for asynchronous Vectorize metadata indexes",
     expect(sleep).toHaveBeenCalledTimes(2);
     expect(sleep).toHaveBeenCalledWith(10_000);
     expect(result.Message).toBe(
-      "Applied 17 resource(s) for staging; missing now 0 (waited for 2 metadata index(es)).",
+      "Applied 18 resource(s) for staging; missing now 0 (waited for 3 metadata index(es)).",
     );
   });
 
@@ -130,7 +131,7 @@ describe("REQ-NFR-020: apply waits for asynchronous Vectorize metadata indexes",
     expect(sleep).toHaveBeenCalledTimes(3);
     expect(result.Drift.Missing).toEqual(metadataIndexes("staging"));
     expect(result.Message).toBe(
-      "Applied 17 resource(s) for staging; missing now 2 (2 metadata index(es) not listed after 30 s).",
+      "Applied 18 resource(s) for staging; missing now 3 (3 metadata index(es) not listed after 30 s).",
     );
   });
 

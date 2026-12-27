@@ -212,6 +212,7 @@ export const EXPECTED_PHASE2_TABLES: ExpectedTable[] = [
       "model_version",
       "input_kind",
       "created_at",
+      "opportunity_marked_at",
     ],
   },
   {

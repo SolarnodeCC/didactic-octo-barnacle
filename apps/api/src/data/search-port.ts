@@ -13,7 +13,7 @@ import { type SearchPort } from "./search.js";
 /**
  * Search in the Workers runtime (REQ-API-006, ADR 0157): the query is embedded through the
  * environment's AI Gateway with the model of the current index of the registry, and the index
- * bound as `PUBLICATION_VECTORS` is queried. Each attempt is recorded under the day's budget as a
+ * bound as `PUBLICATION_VECTORS` is queried, among publications with an opportunity only (ADR 0198). Each attempt is recorded under the day's budget as a
  * `processing` call of the run `api-search-<day>`, which names no run row: search is not a run.
  */
 
@@ -79,7 +79,7 @@ export function createSearchPort(deps: SearchPortDeps): SearchPort {
         RunKind: "processing",
       },
       query,
-      { topK: MAX_TOP_K },
+      { topK: MAX_TOP_K, withOpportunity: true },
     );
   };
 }
