@@ -35,7 +35,6 @@ describe("REQ-NFR-019: alert types", () => {
       "dead-letter",
       "budget-stop",
       "availability-breach",
-      "availability-unmeasured",
       "step-paused",
       "quality-drift",
     ]);
