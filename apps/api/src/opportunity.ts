@@ -3,6 +3,8 @@ import {
   OpportunityDetailSchema,
   PipelineStepNameSchema,
   STEP_AGENTS,
+  StoredJsonError,
+  parseJsonWith,
   stepSources,
   type AgentStepName,
   type OpportunityDetail,
@@ -51,6 +53,13 @@ const STEP_OF_AGENT = Object.fromEntries(
 
 const StepNamesSchema = z.array(PipelineStepNameSchema);
 
+/** The envelope fields the detail shows; the output stays unknown until its contract is checked. */
+const EnvelopeSchema = z.object({
+  Model: z.string(),
+  PromptVersion: z.string(),
+  Output: z.unknown(),
+});
+
 type OutputRow = { id: string; agent: string; envelope_json: string; pipeline_run_id: string };
 
 /**
@@ -78,7 +87,7 @@ async function latestOutputs(db: SqlDatabase, candidateId: string): Promise<Outp
     Id: run.id,
     RerunOf: run.rerun_of,
     ReusesCompleted: run.reuse_completed === 1,
-    Completed: StepNamesSchema.parse(JSON.parse(run.completed)),
+    Completed: parseStored(StepNamesSchema, run.completed, "pipeline_step.step_name"),
   }));
   const sources = stepSources(links, latest.id);
   const runIds = [...new Set([latest.id, ...sources.values()])];
@@ -99,6 +108,22 @@ async function latestOutputs(db: SqlDatabase, candidateId: string): Promise<Outp
 
 /** Thrown when stored rows do not form a valid opportunity; the route answers 500. */
 export class InvalidStoredOpportunity extends Error {}
+
+/** `parseJsonWith` for the columns of an opportunity: a bad value is an invalid opportunity. */
+function parseStored<Schema extends z.ZodType>(
+  schema: Schema,
+  text: string,
+  source: string,
+): z.output<Schema> {
+  try {
+    return parseJsonWith(schema, text, source);
+  } catch (caught) {
+    if (caught instanceof StoredJsonError) {
+      throw new InvalidStoredOpportunity(caught.message);
+    }
+    throw caught;
+  }
+}
 
 /**
  * The opportunity as the read route returns it (ADR 0058): its publication, its candidate, the
@@ -149,11 +174,11 @@ export async function loadOpportunityDetail(
       if (step === undefined) {
         return [];
       }
-      const envelope = JSON.parse(output.envelope_json) as {
-        Model: string;
-        PromptVersion: string;
-        Output: unknown;
-      };
+      const envelope = parseStored(
+        EnvelopeSchema,
+        output.envelope_json,
+        "agent_output.envelope_json",
+      );
       return [
         {
           Step: step,
@@ -222,7 +247,7 @@ export async function loadOpportunityDetail(
     Score: score
       ? {
           ModelVersion: score.version,
-          Categories: JSON.parse(score.categories_json) as unknown,
+          Categories: parseStored(z.unknown(), score.categories_json, "score.categories_json"),
           WeightedSum: score.weighted_sum,
           OpportunityScore: score.final_score,
           Band: score.band,

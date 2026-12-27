@@ -143,4 +143,26 @@ describe("REQ-PROC-007: the read route of the thin slice (ADR 0058)", () => {
     expect(response.status).toBe(500);
     expect(await response.text()).not.toContain("secret");
   });
+
+  it.each([
+    ["agent_output.envelope_json", "null", "UPDATE agent_output SET envelope_json = ?"],
+    [
+      "agent_output.envelope_json",
+      '{"Model":["secret"],"PromptVersion":"example","Output":{}}',
+      "UPDATE agent_output SET envelope_json = ?",
+    ],
+    ["agent_output.envelope_json", "{secret", "UPDATE agent_output SET envelope_json = ?"],
+    ["score.categories_json", "{secret", "UPDATE score SET categories_json = ?"],
+  ])(
+    "REQ-NFR-021: AC15 a malformed %s (%s) gives a 500 that names the column only",
+    async (column, text, sql) => {
+      const test = seed();
+      test.Raw.prepare(sql).run(text);
+      const response = await get(test.Db, "/api/v1/opportunities/opp_1");
+      expect(response.status).toBe(500);
+      const body = await response.text();
+      expect(body).toContain(column);
+      expect(body).not.toContain("secret");
+    },
+  );
 });

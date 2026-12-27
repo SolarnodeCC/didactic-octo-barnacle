@@ -2,6 +2,9 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 
+import { parseJsonWith } from "@roi/models";
+import { z } from "zod";
+
 import { parseCostAssumptions } from "./measure/estimate.js";
 import { buildReport, collectMeasurements, formatMarkdown, type Row } from "./measure/report.js";
 
@@ -40,6 +43,10 @@ export function parseMeasureArgs(args: readonly string[]): MeasureArgs | null {
   };
 }
 
+const WranglerStatementsSchema = z.array(
+  z.object({ results: z.array(z.record(z.string(), z.unknown())).optional() }),
+);
+
 /**
  * Wrangler may print warnings before the JSON. The result is a pretty-printed array whose
  * first line is a lone `[`, so start there; fall back to the whole output.
@@ -47,7 +54,7 @@ export function parseMeasureArgs(args: readonly string[]): MeasureArgs | null {
 export function parseWranglerRows(stdout: string): Row[] {
   const match = /^\[\s*$/m.exec(stdout);
   const body = match ? stdout.slice(match.index) : stdout;
-  const parsed = JSON.parse(body) as Array<{ results?: Row[] }>;
+  const parsed = parseJsonWith(WranglerStatementsSchema, body, "the wrangler output");
   return parsed.flatMap((statement) => statement.results ?? []);
 }
 

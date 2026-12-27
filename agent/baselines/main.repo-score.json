@@ -1,13 +1,13 @@
 {
-  "report_fingerprint": "sha256:a092e5e5c7235d79886c965f4a1b786bc3fcd463e75c68e8858edb15831c2018",
-  "input_fingerprint": "sha256:96145fd6c023e3e3ad35bc59602d5f5fb9599655649747ef3b6b59fb3f9a1b54",
+  "report_fingerprint": "sha256:2ab3eb465dcf98876c55705424ddcc684de4bfecbac24b686f13851fc5194310",
+  "input_fingerprint": "sha256:d5a0236f896d54b8fa8cbc6a9510172a8a19b146c676dd93102a283add9f8b31",
   "policy_fingerprint": "sha256:6af56b3413cb751c5e1eb5a4aa0f081b619d5d9ff91de180061805b97ec3fdb7",
   "manifest_fingerprints": {
-    "owner_map": "sha256:a1b6c9ef810cb97ee9d443363278961d05d95c1e27c3d77cd9912cb0c8baeb9f",
-    "test_map": "sha256:630860047a136b232eb57ce3d267b541ae3138889e9bb86685b4b319ca14825f"
+    "owner_map": "sha256:4280840371d3696ba0b7ef0062a13f0af064e7dc31451f774239e0d83f6e2697",
+    "test_map": "sha256:e795d9bb4aa8aa1a8f3f77900232d97126b2047cc1edcd412a917c2983fdd4e9"
   },
   "dirty_worktree": false,
-  "generated_at": "1796567730",
+  "generated_at": "1798300010",
   "schema_url": "schemas/repo-score.schema.json",
   "standard": "jankurai",
   "standard_version": "0.9.0",
@@ -53,11 +53,7 @@
     "HLT-031-TYPESCRIPT-BAD-BEHAVIOR on agents/extraction/src/benchmark/run.ts",
     "HLT-031-TYPESCRIPT-BAD-BEHAVIOR on agents/extraction/src/eval.ts",
     "HLT-031-TYPESCRIPT-BAD-BEHAVIOR on agents/extraction/src/eval.ts",
-    "HLT-031-TYPESCRIPT-BAD-BEHAVIOR on apps/api/src/opportunity.ts",
-    "HLT-031-TYPESCRIPT-BAD-BEHAVIOR on apps/api/src/opportunity.ts",
     "HLT-031-TYPESCRIPT-BAD-BEHAVIOR on apps/pipeline/src/candidate/pipeline.ts",
-    "HLT-001-DEAD-MARKER on apps/pipeline/src/candidate/pipeline.ts",
-    "HLT-001-DEAD-MARKER on apps/pipeline/src/candidate/pipeline.ts",
     "HLT-001-DEAD-MARKER on apps/pipeline/src/candidate/steps.ts",
     "HLT-001-DEAD-MARKER on apps/pipeline/src/candidate/steps.ts",
     "HLT-001-DEAD-MARKER on apps/pipeline/src/candidate/steps.ts",
@@ -69,21 +65,14 @@
     "HLT-031-TYPESCRIPT-BAD-BEHAVIOR on apps/pipeline/src/store/model-usage.ts",
     "HLT-031-TYPESCRIPT-BAD-BEHAVIOR on apps/review/src/app.ts",
     "HLT-031-TYPESCRIPT-BAD-BEHAVIOR on apps/review/src/store.ts",
-    "HLT-031-TYPESCRIPT-BAD-BEHAVIOR on apps/review/src/store.ts",
-    "HLT-031-TYPESCRIPT-BAD-BEHAVIOR on apps/review/src/store.ts",
-    "HLT-031-TYPESCRIPT-BAD-BEHAVIOR on apps/review/src/store.ts",
     "HLT-001-DEAD-MARKER on apps/review/web/src/ListPage.tsx",
     "HLT-031-TYPESCRIPT-BAD-BEHAVIOR on apps/review/web/src/api.ts",
-    "HLT-031-TYPESCRIPT-BAD-BEHAVIOR on apps/review/web/src/api.ts",
-    "HLT-013-RENDERED-UX-GAP on apps/web",
     "HLT-013-RENDERED-UX-GAP on apps/web",
     "HLT-007-HANDWRITTEN-CONTRACT on contracts/",
     "HLT-017-OPAQUE-OBSERVABILITY on crates/domain",
     "HLT-025-RELEASE-READINESS-GAP on docs/release.md",
     "HLT-000-SCORE-DIMENSION:stack on eslint.config.js",
     "HLT-001-DEAD-MARKER on eslint.config.js",
-    "HLT-031-TYPESCRIPT-BAD-BEHAVIOR on infrastructure/cloudflare/src/measure-cli.ts",
-    "HLT-031-TYPESCRIPT-BAD-BEHAVIOR on infrastructure/cloudflare/src/release/gather.ts",
     "HLT-031-TYPESCRIPT-BAD-BEHAVIOR on infrastructure/cloudflare/src/release/plan.ts",
     "HLT-031-TYPESCRIPT-BAD-BEHAVIOR on packages/models/src/agent-contract.ts",
     "HLT-031-TYPESCRIPT-BAD-BEHAVIOR on packages/models/src/fake-workers-ai.ts",
@@ -96,52 +85,55 @@
     "HLT-005-PYTHON-PRODUCT-TRUTH on python/"
   ],
   "repo": ".",
-  "run_id": "1796567730",
-  "started_at": "1796567730",
-  "elapsed_ms": 3639,
+  "run_id": "1798300010",
+  "started_at": "1798300010",
+  "elapsed_ms": 9170,
   "scope": {
     "mode": "full",
     "paths": []
   },
-  "score": 56,
-  "raw_score": 56,
+  "score": 59,
+  "raw_score": 59,
   "decision": {
     "status": "fail",
     "minimum_score": 85,
     "passed": false,
-    "hard_findings": 74,
-    "soft_findings": 13,
+    "hard_findings": 63,
+    "soft_findings": 12,
     "ratchet": {
       "baseline_score": 56,
       "allowed_drop": 0,
       "passed": false,
-      "score_delta": 0,
-      "baseline_report_fingerprint": "sha256:34fbfd7b3f0213d62c91b4692f5b6b8a0dffb83fcf7f660b682a6964d84f3c99",
-      "baseline_input_fingerprint": "sha256:c0d708299748966ff788e68a6ff41276068a3a6119d2ad816f4a733c5241d719",
+      "score_delta": 3,
+      "baseline_report_fingerprint": "sha256:a092e5e5c7235d79886c965f4a1b786bc3fcd463e75c68e8858edb15831c2018",
+      "baseline_input_fingerprint": "sha256:96145fd6c023e3e3ad35bc59602d5f5fb9599655649747ef3b6b59fb3f9a1b54",
       "baseline_policy_fingerprint": "sha256:6af56b3413cb751c5e1eb5a4aa0f081b619d5d9ff91de180061805b97ec3fdb7",
       "new_caps": [],
       "new_hard_findings": [
-        "sha256:05b37bc51ff9a4fe208b53ee65ea76b6878ea78da2b93e8ecfe04c8da9600577",
-        "sha256:0e52b723e3182712200215ae3434b70371befce4fd6c2290c696b5787f62245d",
-        "sha256:0f602adcb6fbdd3356dc746ec7fd32cfade1cdb1744df588a5ad0d5342a71efc",
-        "sha256:10cbab774c7b34877ef114a810f6cf91949ea49c3ed7fc3ce0ec325ae3ae3ef7",
-        "sha256:14d2b7074ec81a7bb49bcc872595b3c589625a30fa7b0d6797d05e6131a88a7d",
-        "sha256:260fcb08d33874fe7cb55899e5e5755ef9cab601ff25c64a60e3ddcc53d89115",
-        "sha256:3defbba76b61494cf44bae5c80094f1c6955e98fcd49675f892627f3240671ec",
-        "sha256:408d1920f287724bb758113d9b453c79ac0b5a5760477ebb35fec4257f3cdeae",
-        "sha256:517ec3fb0261e5067cb0d16ef005e9342fb409e5dfe46d029406ec82619959a1",
-        "sha256:542ba851d9a77b0e304d7a54d35e5cc68774ae00ecb0a9a06b8ff9c4660d7d9c",
-        "sha256:5ed81366a61339cb80ad8896e2db87f9d2db3e805b254820e6cdfbec7820c774",
-        "sha256:6c06abf6f3e6b37ac73498ad3d06bff85aebc6961a92a1f1a34542ce4410ec8a",
-        "sha256:6d7350e35341fd7c3c166442fcaae9895abcb8839c4b134dbce56881ab6fa78e",
-        "sha256:802407ac7c5974cf5d067f5947dfc22f40fb3415d6a384a311d51b970585fea6",
-        "sha256:9960f2c131b90342e36d94f43d3ad9ef0fa894e33f76898864420b0b338459e8"
+        "sha256:00b7f3a98d507f675df1aa11d8fdbc4853d8df1a9a15bef6a8eaaaed93946e3a",
+        "sha256:196868a0f0c3e6b407517fd6adcf9b41a586c6fa5b54f39a52fb5e0e6646a00a",
+        "sha256:2f3a454bd1bca22255fc03c2fa3da6be23c5591793c889d247e0efaafe580c8d",
+        "sha256:3656808a8a850c65c09fc4a65dad0369e87e9e0be0db12fa0ceb5d13a9bb76fe",
+        "sha256:4634f988d5568986bedc4a87fba08b7add9288e2821ef3f3f83f68514a47dd66",
+        "sha256:5ce8fe3c12f394590c9a8635832f623c577c3c01f154019d81f50bf9d6ff6956",
+        "sha256:6b25b13e9b9ffc88db37c37733858b61a3aa14d2f95197c1f77ab85c09f3487c",
+        "sha256:7cc092dbcdd3b73d65c97b1014c9e3e2ece60d8b79ac2aaefcd1dcf6e086d5a4",
+        "sha256:812fb0f90f07ff85df8161ab3fc8397bd4c02dfbc57ff1642b7727411d201f3b",
+        "sha256:84d90fb9c527f4fcf8bf9b4c90ca84cf166c363e9d713a803fbffdc65b56e582",
+        "sha256:8d8f83f788ef6064493069dea470c1624e583945cac55fdb452e93e048edbe6d",
+        "sha256:997764aca6af356765d6ada9e9ce5cc314baed25a087ae9ca880217ae853bc6f",
+        "sha256:b62e3371d7cd104c6e5f2f95129dab39905a9d32e549e4fd761e5f18cd9f6cf6",
+        "sha256:b8d24aadc0962b92cd0b95d37520cac95fb9488f9ecd9ec05953d06c0187c6d5",
+        "sha256:c138b785379f1e1ec96032008c985e4efb6d4ca6c0931de92eff154138550918",
+        "sha256:ca1de7e813a5dd0174fdf26cc046edbea132f6432123ee687049398fa91f802d",
+        "sha256:d44dda37257465d1d922e05c4144cfc3ccb3ad6b47d62f5f8ab381df856f77ff",
+        "sha256:ff9510a84801c82adabc062b1bc6c000c752e4d9c4358ca6d1947db790a7a6dc"
       ],
       "policy_changed": false
     }
   },
   "git": {
-    "head": "03e5ac7b277b2de06b5aa17e9f9b8b9198315e13",
+    "head": "8606af55e5fb56b8eaeb6dcd1e552185ab652bca",
     "base": null,
     "changed_files": 0,
     "mode": "full",
@@ -172,7 +164,6 @@
     "vibe-placeholders-in-product-code",
     "future-hostile-dead-language-in-product-code",
     "severe-duplication-in-product-code",
-    "missing-web-e2e-lane",
     "missing-rendered-ux-qa-lane",
     "input-boundary-gap",
     "release-readiness-gap",
@@ -406,8 +397,8 @@
     {
       "name": "Proof lanes and test routing",
       "weight": 12,
-      "score": 76,
-      "weighted_points": 9.12,
+      "score": 94,
+      "weighted_points": 11.28,
       "evidence": [
         "one-command setup/validation lane found",
         "deterministic fast lane found",
@@ -415,10 +406,10 @@
         "GitHub workflow files present",
         "test/proof routing map present",
         "jankurai audit lane found in CI",
+        "web e2e lane present or no web surface",
         "Rust property/integration tests present or no Rust surface"
       ],
       "notes": [
-        "web surface lacks Playwright/Cypress e2e lane",
         "web surface lacks layered rendered UX QA"
       ]
     },
@@ -432,11 +423,11 @@
         "secret or dependency scan tooling found",
         "security lane present",
         "agent-readiness audit gate found in CI",
-        "typescript bad-behavior hard findings: 34",
+        "typescript bad-behavior hard findings: 26",
         "ci bad-behavior hard findings: 7",
         "git bad-behavior advisory signals: 1",
         "gittools bad-behavior advisory signals: 1",
-        "web security bad-behavior advisory signals: 2"
+        "web security bad-behavior advisory signals: 4"
       ],
       "notes": []
     },
@@ -446,13 +437,13 @@
       "score": 0,
       "weighted_points": 0.0,
       "evidence": [
-        "largest authored code file: agents/extraction/src/benchmark/run.ts (815 LOC)",
+        "largest authored code file: agents/extraction/src/benchmark/cli.ts (919 LOC)",
         "code file exceeds 500 LOC",
         "most code files stay under 300 LOC",
         "copy-code inexcusable classes found: 1 (exact file or same-name function copy)",
         "TODO/stub marker found",
         "future-hostile/dead-language marker found",
-        "typescript bad-behavior hard findings: 34",
+        "typescript bad-behavior hard findings: 26",
         "ci bad-behavior hard findings: 7",
         "git bad-behavior advisory signals: 1",
         "gittools bad-behavior advisory signals: 1"
@@ -558,13 +549,15 @@
     "web_surface": true,
     "has_rendered_ux_lane": false,
     "missing_categories": [
-      "Playwright screenshot capture",
-      "visual review or geometry runtime",
-      "design token discipline"
+      "Playwright screenshot capture"
     ],
     "evidence": {
       "accessibility": [
-        "agent/baselines/main.repo-score.json"
+        "agent/baselines/main.repo-score.json",
+        "apps/dashboard/e2e/dashboard.spec.ts",
+        "apps/dashboard/e2e/fixtures.ts",
+        "apps/dashboard/package.json",
+        "apps/dashboard/src/opportunities.int.test.tsx"
       ],
       "api_mocks": [
         "apps/pipeline/src/documents/pdf-proven-hosts.json",
@@ -577,7 +570,9 @@
         "agents/analysis/evals/fixtures/neighbors/2607.06170.json",
         "agents/analysis/evals/fixtures/neighbors/2608.18465.json"
       ],
-      "design_tokens": [],
+      "design_tokens": [
+        "apps/dashboard/src/app/globals.css"
+      ],
       "geometry_runtime": [],
       "layout_stability": [
         "pnpm-lock.yaml"
@@ -586,10 +581,11 @@
       "storybook": [
         "agent/baselines/main.repo-score.json",
         "agents/analysis/evals/fixtures/neighbors/2605.06703.json",
-        "agents/extraction/evals/fixtures/arxiv/2605.06703.json",
-        "pnpm-lock.yaml"
+        "agents/extraction/evals/fixtures/arxiv/2605.06703.json"
       ],
-      "visual_review": []
+      "visual_review": [
+        "agent/baselines/main.repo-score.json"
+      ]
     }
   },
   "tool_adoption": {
@@ -1116,11 +1112,14 @@
       "control_plane_present": true,
       "execution_observation": "UNVERIFIED",
       "route_assessment_incomplete": [
+        ".github/workflows/benchmark.yml: unsupported workflow trigger options",
         ".github/workflows/ci.yml: unsupported workflow trigger options",
         ".github/workflows/config.yml: unsupported workflow trigger options",
+        ".github/workflows/evals.yml: unsupported workflow trigger options",
         ".github/workflows/jankurai.yml: unsupported workflow trigger options",
         ".github/workflows/openalex-scope-lookup.yml: unsupported workflow trigger options",
         ".github/workflows/openalex-scope-sync.yml: unsupported workflow trigger options",
+        ".github/workflows/product-deploy.yml: conditional or disabled route is incomplete",
         ".github/workflows/production-deploy.yml: unsupported workflow trigger options",
         ".github/workflows/production-release.yml: unsupported workflow trigger options",
         ".github/workflows/review-deploy.yml: conditional or disabled route is incomplete",
@@ -1157,7 +1156,7 @@
   "copy_code": {
     "schema_version": "1.1.0",
     "generated_by": "jankurai copy-code",
-    "generated_at": "2026-12-06T14:35:26.448218461+00:00",
+    "generated_at": "2026-12-26T15:46:41.120312632+00:00",
     "repo": ".",
     "auditor_version": "1.7.1",
     "status": "review",
@@ -1195,20 +1194,20 @@
       ]
     },
     "summary": {
-      "files_scanned": 1358,
-      "files_considered": 250,
-      "active_files": 250,
+      "files_scanned": 1698,
+      "files_considered": 417,
+      "active_files": 417,
       "exact_file_classes": 1,
       "hard_classes": 1,
-      "warning_classes": 7,
+      "warning_classes": 11,
       "hard_instances": 3,
-      "warning_instances": 14,
-      "duplicate_lines": 83,
-      "duplicate_tokens": 254,
-      "duplicate_bytes": 2234,
-      "total_redundant_lines": 98,
-      "total_redundant_tokens": 293,
-      "total_redundant_bytes": 2634
+      "warning_instances": 23,
+      "duplicate_lines": 121,
+      "duplicate_tokens": 393,
+      "duplicate_bytes": 3403,
+      "total_redundant_lines": 142,
+      "total_redundant_tokens": 447,
+      "total_redundant_bytes": 3917
     },
     "classes": [
       {
@@ -1323,6 +1322,193 @@
         ]
       },
       {
+        "id": "copy-code-unit-typescript-6c7a596c358683c0",
+        "kind": "exact_unit_same_name",
+        "severity": "warning",
+        "confidence": "high",
+        "language": "typescript",
+        "unit_name": "count",
+        "duplicate_lines": 6,
+        "duplicate_tokens": 15,
+        "duplicate_bytes": 114,
+        "instance_count": 3,
+        "total_redundant_lines": 12,
+        "total_redundant_tokens": 30,
+        "total_redundant_bytes": 228,
+        "effective_severity": "warning",
+        "hard_fail": false,
+        "fingerprint": "b8c72fa5dd5e58e1",
+        "reason": "same-name semantic unit copied across multiple files",
+        "recommended_action": "keep the named unit in one owner and call it from the other sites",
+        "instances": [
+          {
+            "path": "apps/api/src/auth/erase.ts",
+            "language": "typescript",
+            "start_line": 70,
+            "end_line": 76,
+            "unit_name": "count"
+          },
+          {
+            "path": "apps/pipeline/src/privacy/erase-author.ts",
+            "language": "typescript",
+            "start_line": 29,
+            "end_line": 35,
+            "unit_name": "count"
+          },
+          {
+            "path": "apps/pipeline/src/report/build-run-report.ts",
+            "language": "typescript",
+            "start_line": 18,
+            "end_line": 24,
+            "unit_name": "count"
+          }
+        ]
+      },
+      {
+        "id": "copy-code-unit-typescript-53cb2d702eb2882c",
+        "kind": "exact_unit_same_name",
+        "severity": "warning",
+        "confidence": "high",
+        "language": "typescript",
+        "unit_name": "base64UrlDecode",
+        "duplicate_lines": 11,
+        "duplicate_tokens": 54,
+        "duplicate_bytes": 373,
+        "instance_count": 2,
+        "total_redundant_lines": 11,
+        "total_redundant_tokens": 54,
+        "total_redundant_bytes": 373,
+        "effective_severity": "warning",
+        "hard_fail": false,
+        "fingerprint": "c29e977fa603da1d",
+        "reason": "same-name semantic unit copied across multiple files",
+        "recommended_action": "keep the named unit in one owner and call it from the other sites",
+        "instances": [
+          {
+            "path": "apps/review/src/access.ts",
+            "language": "typescript",
+            "start_line": 54,
+            "end_line": 65,
+            "unit_name": "base64UrlDecode"
+          },
+          {
+            "path": "packages/access/src/access.ts",
+            "language": "typescript",
+            "start_line": 59,
+            "end_line": 70,
+            "unit_name": "base64UrlDecode"
+          }
+        ]
+      },
+      {
+        "id": "copy-code-unit-typescript-564e9fdfe59165d6",
+        "kind": "exact_unit_same_name",
+        "severity": "warning",
+        "confidence": "high",
+        "language": "typescript",
+        "unit_name": "removalStatements",
+        "duplicate_lines": 10,
+        "duplicate_tokens": 39,
+        "duplicate_bytes": 365,
+        "instance_count": 2,
+        "total_redundant_lines": 10,
+        "total_redundant_tokens": 39,
+        "total_redundant_bytes": 365,
+        "effective_severity": "warning",
+        "hard_fail": false,
+        "fingerprint": "d6815f2560adcf02",
+        "reason": "same-name semantic unit copied across multiple files",
+        "recommended_action": "keep the named unit in one owner and call it from the other sites",
+        "instances": [
+          {
+            "path": "apps/api/src/auth/erase.ts",
+            "language": "typescript",
+            "start_line": 58,
+            "end_line": 68,
+            "unit_name": "removalStatements"
+          },
+          {
+            "path": "apps/pipeline/src/privacy/erase-author.ts",
+            "language": "typescript",
+            "start_line": 41,
+            "end_line": 51,
+            "unit_name": "removalStatements"
+          }
+        ]
+      },
+      {
+        "id": "copy-code-unit-typescript-b52cfdac011dfe2b",
+        "kind": "exact_unit_same_name",
+        "severity": "warning",
+        "confidence": "high",
+        "language": "typescript",
+        "unit_name": "decodeJson",
+        "duplicate_lines": 9,
+        "duplicate_tokens": 29,
+        "duplicate_bytes": 267,
+        "instance_count": 2,
+        "total_redundant_lines": 9,
+        "total_redundant_tokens": 29,
+        "total_redundant_bytes": 267,
+        "effective_severity": "warning",
+        "hard_fail": false,
+        "fingerprint": "f568e5ab192ba606",
+        "reason": "same-name semantic unit copied across multiple files",
+        "recommended_action": "keep the named unit in one owner and call it from the other sites",
+        "instances": [
+          {
+            "path": "apps/review/src/access.ts",
+            "language": "typescript",
+            "start_line": 67,
+            "end_line": 76,
+            "unit_name": "decodeJson"
+          },
+          {
+            "path": "packages/access/src/access.ts",
+            "language": "typescript",
+            "start_line": 72,
+            "end_line": 81,
+            "unit_name": "decodeJson"
+          }
+        ]
+      },
+      {
+        "id": "copy-code-unit-typescript-012716ef310bd1f8",
+        "kind": "exact_unit_same_name",
+        "severity": "warning",
+        "confidence": "high",
+        "language": "typescript",
+        "unit_name": "DurableObject",
+        "duplicate_lines": 8,
+        "duplicate_tokens": 17,
+        "duplicate_bytes": 164,
+        "instance_count": 2,
+        "total_redundant_lines": 8,
+        "total_redundant_tokens": 17,
+        "total_redundant_bytes": 164,
+        "effective_severity": "warning",
+        "hard_fail": false,
+        "fingerprint": "bd7f24ecfca54900",
+        "reason": "same-name semantic unit copied across multiple files",
+        "recommended_action": "keep the named unit in one owner and call it from the other sites",
+        "instances": [
+          {
+            "path": "apps/api/src/test/cloudflare-workers.ts",
+            "language": "typescript",
+            "start_line": 18,
+            "end_line": 26,
+            "unit_name": "DurableObject"
+          },
+          {
+            "path": "apps/pipeline/src/test/cloudflare-workers.ts",
+            "language": "typescript",
+            "start_line": 27,
+            "end_line": 35,
+            "unit_name": "DurableObject"
+          }
+        ]
+      },
+      {
         "id": "copy-code-unit-typescript-4437cd464993366f",
         "kind": "exact_unit_same_name",
         "severity": "warning",
@@ -1345,8 +1531,8 @@
           {
             "path": "packages/models/src/injection.ts",
             "language": "typescript",
-            "start_line": 35,
-            "end_line": 41,
+            "start_line": 36,
+            "end_line": 42,
             "unit_name": "skipWhitespace"
           },
           {
@@ -1355,42 +1541,6 @@
             "start_line": 12,
             "end_line": 18,
             "unit_name": "skipWhitespace"
-          }
-        ]
-      },
-      {
-        "id": "copy-code-unit-typescript-6c7a596c358683c0",
-        "kind": "exact_unit_same_name",
-        "severity": "warning",
-        "confidence": "high",
-        "language": "typescript",
-        "unit_name": "count",
-        "duplicate_lines": 6,
-        "duplicate_tokens": 15,
-        "duplicate_bytes": 114,
-        "instance_count": 2,
-        "total_redundant_lines": 6,
-        "total_redundant_tokens": 15,
-        "total_redundant_bytes": 114,
-        "effective_severity": "warning",
-        "hard_fail": false,
-        "fingerprint": "6833c86e1a802f1e",
-        "reason": "same-name semantic unit copied across multiple files",
-        "recommended_action": "keep the named unit in one owner and call it from the other sites",
-        "instances": [
-          {
-            "path": "apps/pipeline/src/privacy/erase-author.ts",
-            "language": "typescript",
-            "start_line": 29,
-            "end_line": 35,
-            "unit_name": "count"
-          },
-          {
-            "path": "apps/pipeline/src/report/build-run-report.ts",
-            "language": "typescript",
-            "start_line": 18,
-            "end_line": 24,
-            "unit_name": "count"
           }
         ]
       },
@@ -1416,8 +1566,8 @@
           {
             "path": "agents/extraction/src/benchmark/cli.ts",
             "language": "typescript",
-            "start_line": 167,
-            "end_line": 172,
+            "start_line": 215,
+            "end_line": 220,
             "unit_name": "schemaIssues"
           },
           {
@@ -1452,8 +1602,8 @@
           {
             "path": "apps/pipeline/src/budget/daily-budget.ts",
             "language": "typescript",
-            "start_line": 51,
-            "end_line": 53,
+            "start_line": 58,
+            "end_line": 60,
             "unit_name": "round"
           },
           {
@@ -1495,8 +1645,8 @@
           {
             "path": "agents/extraction/src/analysis/market.ts",
             "language": "typescript",
-            "start_line": 26,
-            "end_line": 27,
+            "start_line": 28,
+            "end_line": 29,
             "unit_name": "inRange"
           }
         ]
@@ -1725,7 +1875,7 @@
       "problem": "`Code shape and semantic surface` scored 0 below the standard floor of 85",
       "agent_fix": "split large or ambiguous authored code into smaller semantic modules with focused tests",
       "evidence": [
-        "largest authored code file: agents/extraction/src/benchmark/run.ts (815 LOC)",
+        "largest authored code file: agents/extraction/src/benchmark/cli.ts (919 LOC)",
         "code file exceeds 500 LOC",
         "most code files stay under 300 LOC",
         "copy-code inexcusable classes found: 1 (exact file or same-name function copy)"
@@ -1735,7 +1885,7 @@
       "confidence": 0.76,
       "evidence_kind": "repository-scan",
       "rerun_command": "just fast",
-      "fingerprint": "sha256:2095712626bc3b9a8716ac22134a0ed1e663814ced90fa06f9c5dc743de5760e",
+      "fingerprint": "sha256:bbadf8fbd1e407f6134588829325420bc02f5cb1da4f787ac80b6c1ec50dce81",
       "rule_id": "HLT-001-DEAD-MARKER",
       "tlr": "Entropy",
       "lane": "fast",
@@ -2111,7 +2261,7 @@
       "evidence": [
         "detector=ci.local-parity.workflow-not-thin",
         "path=.github/workflows/staging-deploy.yml",
-        "line=28",
+        "line=30",
         "proof_window=None",
         "snippet=jobs:"
       ],
@@ -2120,13 +2270,13 @@
       "confidence": 0.95,
       "evidence_kind": "repository-scan",
       "rerun_command": "just fast",
-      "fingerprint": "sha256:676dcbb76ceb855d378d51b53d3d365518192385424001e362c22f1ee17426b0",
+      "fingerprint": "sha256:c138b785379f1e1ec96032008c985e4efb6d4ca6c0931de92eff154138550918",
       "rule_id": "HLT-042-CI-LOCAL-PARITY",
       "tlr": "Verification",
       "lane": "fast",
       "docs_url": "docs/ci-local.md",
       "owner": "ops",
-      "line": 28,
+      "line": 30,
       "matched_term": "ci.local-parity.workflow-not-thin",
       "reason": "without a single source of truth, local runs drift from CI and breakage is only visible after push"
     },
@@ -2139,7 +2289,7 @@
       "evidence": [
         "detector=ci.secret.echo-or-debug",
         "path=.github/workflows/staging-deploy.yml",
-        "line=81",
+        "line=83",
         "proof_window=None",
         "snippet=echo \"::error::ERASURE_HASH_KEY is missing or shorter than 32 characters in the secrets of the environment staging\""
       ],
@@ -2148,13 +2298,13 @@
       "confidence": 0.95,
       "evidence_kind": "workflow-command",
       "rerun_command": "just security",
-      "fingerprint": "sha256:c287e7b559f3b5ae36ce820ecdfff859506f5f59f7f70ceff793d6a1f821eeed",
+      "fingerprint": "sha256:84d90fb9c527f4fcf8bf9b4c90ca84cf166c363e9d713a803fbffdc65b56e582",
       "rule_id": "HLT-034-CI-BAD-BEHAVIOR",
       "tlr": "Security, secrets, agency",
       "lane": "security",
       "docs_url": "docs/testing.md",
       "owner": "ops",
-      "line": 81,
+      "line": 83,
       "matched_term": "ci.secret.echo-or-debug",
       "reason": "secret-bearing workflow step writes sensitive values to logs"
     },
@@ -2167,22 +2317,22 @@
       "evidence": [
         "detector=ci.artifact.cache.secret-path",
         "path=.github/workflows/staging-deploy.yml",
-        "line=107",
+        "line=112",
         "proof_window=None",
-        "snippet=node -e 'const out = {}; for (const key of [\"ERASURE_HASH_KEY\", \"OPENALEX_API_KEY\", \"ALERT_GITHUB_TOKEN\", \"RESEND_API_KEY\"]) { if (process.env[key]) out[key] = "
+        "snippet=node -e 'const out = {}; for (const key of [\"ERASURE_HASH_KEY\", \"OPENALEX_API_KEY\", \"ALERT_GITHUB_TOKEN\", \"RESEND_API_KEY\", \"SEARCH_PROVIDER_API_KEY\", \"ACCESS_C"
       ],
       "check_id": "HLT-034-CI-BAD-BEHAVIOR:security",
       "hardness": "hard",
       "confidence": 0.95,
       "evidence_kind": "workflow-command",
       "rerun_command": "just security",
-      "fingerprint": "sha256:d468f4e3e26a6b1d4635ff4c0d6374c862a611786f6e80bf88b3aca14851398a",
+      "fingerprint": "sha256:997764aca6af356765d6ada9e9ce5cc314baed25a087ae9ca880217ae853bc6f",
       "rule_id": "HLT-034-CI-BAD-BEHAVIOR",
       "tlr": "Security, secrets, agency",
       "lane": "security",
       "docs_url": "docs/testing.md",
       "owner": "ops",
-      "line": 107,
+      "line": 112,
       "matched_term": "ci.artifact.cache.secret-path",
       "reason": "workflow stores a secret-bearing path in cache or artifact upload"
     },
@@ -2195,7 +2345,7 @@
       "evidence": [
         "detector=ci.secret.echo-or-debug",
         "path=.github/workflows/staging-deploy.yml",
-        "line=108",
+        "line=116",
         "proof_window=None",
         "snippet=args=(--env staging --secrets-file \"$secrets_file\" --message \"Deploy ${GITHUB_SHA::7} from GitHub Actions\")"
       ],
@@ -2204,13 +2354,13 @@
       "confidence": 0.95,
       "evidence_kind": "workflow-command",
       "rerun_command": "just security",
-      "fingerprint": "sha256:7eb8f2515c71a8ccc1e3946b84944a4c62145902a8c015c48cda9ea830d93188",
+      "fingerprint": "sha256:ca1de7e813a5dd0174fdf26cc046edbea132f6432123ee687049398fa91f802d",
       "rule_id": "HLT-034-CI-BAD-BEHAVIOR",
       "tlr": "Security, secrets, agency",
       "lane": "security",
       "docs_url": "docs/testing.md",
       "owner": "ops",
-      "line": 108,
+      "line": 116,
       "matched_term": "ci.secret.echo-or-debug",
       "reason": "secret-bearing workflow step writes sensitive values to logs"
     },
@@ -2372,30 +2522,6 @@
     {
       "severity": "medium",
       "category": "proof",
-      "path": "agent/test-map.json",
-      "problem": "`Proof lanes and test routing` scored 76 below the standard floor of 85",
-      "agent_fix": "route each owned path to a deterministic proof command and make the lane executable in CI",
-      "evidence": [
-        "one-command setup/validation lane found",
-        "deterministic fast lane found",
-        "test runner present in automation surface",
-        "GitHub workflow files present"
-      ],
-      "check_id": "HLT-004-UNMAPPED-PROOF:proof",
-      "hardness": "soft",
-      "confidence": 0.76,
-      "evidence_kind": "policy-manifest",
-      "rerun_command": "just fast",
-      "fingerprint": "sha256:1fcbb0b913f9876d0332ff045b83537ead9cf5c2acae6e6eab293ff67fc5344b",
-      "rule_id": "HLT-004-UNMAPPED-PROOF",
-      "tlr": "Verification",
-      "lane": "fast",
-      "docs_url": "agent/JANKURAI_STANDARD.md#proof-lanes",
-      "owner": "ops"
-    },
-    {
-      "severity": "medium",
-      "category": "proof",
       "path": "agents/analysis/evals/fixtures/neighbors/2610.26913.json",
       "problem": "human review or proof claim lacks reproducible evidence",
       "agent_fix": "attach raw CI logs, review receipts, and replayable commands instead of accepting claims or summaries",
@@ -2507,7 +2633,7 @@
       "evidence": [
         "detector=typescript.runtime.dangerous-eval-dom",
         "path=agents/extraction/src/analysis/market.ts",
-        "line=97",
+        "line=99",
         "snippet=export async function runMarketAnalysisEval("
       ],
       "check_id": "HLT-031-TYPESCRIPT-BAD-BEHAVIOR:boundary",
@@ -2515,13 +2641,13 @@
       "confidence": 0.95,
       "evidence_kind": "repository-scan",
       "rerun_command": "just fast",
-      "fingerprint": "sha256:c1877e74322d57acdc7328a466268b54e9065f42b9b8ff70977d5306f6a8160c",
+      "fingerprint": "sha256:6b25b13e9b9ffc88db37c37733858b61a3aa14d2f95197c1f77ab85c09f3487c",
       "rule_id": "HLT-031-TYPESCRIPT-BAD-BEHAVIOR",
       "tlr": "Contracts/data",
       "lane": "fast",
       "docs_url": "docs/testing.md",
       "owner": "agents",
-      "line": 97,
+      "line": 99,
       "matched_term": "typescript.runtime.dangerous-eval-dom",
       "reason": "sink is not proven safe locally"
     },
@@ -2534,7 +2660,7 @@
       "evidence": [
         "detector=typescript.runtime.dangerous-eval-dom",
         "path=agents/extraction/src/analysis/market.ts",
-        "line=145",
+        "line=147",
         "snippet=export async function runCompetitionEval("
       ],
       "check_id": "HLT-031-TYPESCRIPT-BAD-BEHAVIOR:boundary",
@@ -2542,13 +2668,13 @@
       "confidence": 0.95,
       "evidence_kind": "repository-scan",
       "rerun_command": "just fast",
-      "fingerprint": "sha256:60871d675c9dc86fa1b3b2359bab148accfee8885af1b63a76b7c169e8350ca2",
+      "fingerprint": "sha256:00b7f3a98d507f675df1aa11d8fdbc4853d8df1a9a15bef6a8eaaaed93946e3a",
       "rule_id": "HLT-031-TYPESCRIPT-BAD-BEHAVIOR",
       "tlr": "Contracts/data",
       "lane": "fast",
       "docs_url": "docs/testing.md",
       "owner": "agents",
-      "line": 145,
+      "line": 147,
       "matched_term": "typescript.runtime.dangerous-eval-dom",
       "reason": "sink is not proven safe locally"
     },
@@ -2607,7 +2733,7 @@
       "evidence": [
         "detector=typescript.runtime.dangerous-eval-dom",
         "path=agents/extraction/src/benchmark/run.ts",
-        "line=517",
+        "line=550",
         "snippet=const triage = await runTriageEval("
       ],
       "check_id": "HLT-031-TYPESCRIPT-BAD-BEHAVIOR:boundary",
@@ -2615,13 +2741,13 @@
       "confidence": 0.95,
       "evidence_kind": "repository-scan",
       "rerun_command": "just fast",
-      "fingerprint": "sha256:0f602adcb6fbdd3356dc746ec7fd32cfade1cdb1744df588a5ad0d5342a71efc",
+      "fingerprint": "sha256:2f3a454bd1bca22255fc03c2fa3da6be23c5591793c889d247e0efaafe580c8d",
       "rule_id": "HLT-031-TYPESCRIPT-BAD-BEHAVIOR",
       "tlr": "Contracts/data",
       "lane": "fast",
       "docs_url": "docs/testing.md",
       "owner": "agents",
-      "line": 517,
+      "line": 550,
       "matched_term": "typescript.runtime.dangerous-eval-dom",
       "reason": "sink is not proven safe locally"
     },
@@ -2634,7 +2760,7 @@
       "evidence": [
         "detector=typescript.runtime.dangerous-eval-dom",
         "path=agents/extraction/src/benchmark/run.ts",
-        "line=549",
+        "line=582",
         "snippet=const pd = await runProblemDiscoveryEval("
       ],
       "check_id": "HLT-031-TYPESCRIPT-BAD-BEHAVIOR:boundary",
@@ -2642,13 +2768,13 @@
       "confidence": 0.95,
       "evidence_kind": "repository-scan",
       "rerun_command": "just fast",
-      "fingerprint": "sha256:3defbba76b61494cf44bae5c80094f1c6955e98fcd49675f892627f3240671ec",
+      "fingerprint": "sha256:3656808a8a850c65c09fc4a65dad0369e87e9e0be0db12fa0ceb5d13a9bb76fe",
       "rule_id": "HLT-031-TYPESCRIPT-BAD-BEHAVIOR",
       "tlr": "Contracts/data",
       "lane": "fast",
       "docs_url": "docs/testing.md",
       "owner": "agents",
-      "line": 549,
+      "line": 582,
       "matched_term": "typescript.runtime.dangerous-eval-dom",
       "reason": "sink is not proven safe locally"
     },
@@ -2661,7 +2787,7 @@
       "evidence": [
         "detector=typescript.runtime.dangerous-eval-dom",
         "path=agents/extraction/src/benchmark/run.ts",
-        "line=593",
+        "line=648",
         "snippet=const extracted = await runExtractionEval("
       ],
       "check_id": "HLT-031-TYPESCRIPT-BAD-BEHAVIOR:boundary",
@@ -2669,13 +2795,13 @@
       "confidence": 0.95,
       "evidence_kind": "repository-scan",
       "rerun_command": "just fast",
-      "fingerprint": "sha256:517ec3fb0261e5067cb0d16ef005e9342fb409e5dfe46d029406ec82619959a1",
+      "fingerprint": "sha256:812fb0f90f07ff85df8161ab3fc8397bd4c02dfbc57ff1642b7727411d201f3b",
       "rule_id": "HLT-031-TYPESCRIPT-BAD-BEHAVIOR",
       "tlr": "Contracts/data",
       "lane": "fast",
       "docs_url": "docs/testing.md",
       "owner": "agents",
-      "line": 593,
+      "line": 648,
       "matched_term": "typescript.runtime.dangerous-eval-dom",
       "reason": "sink is not proven safe locally"
     },
@@ -2688,7 +2814,7 @@
       "evidence": [
         "detector=typescript.runtime.dangerous-eval-dom",
         "path=agents/extraction/src/benchmark/run.ts",
-        "line=612",
+        "line=667",
         "snippet=report = await runResearchAnalystEval("
       ],
       "check_id": "HLT-031-TYPESCRIPT-BAD-BEHAVIOR:boundary",
@@ -2696,13 +2822,13 @@
       "confidence": 0.95,
       "evidence_kind": "repository-scan",
       "rerun_command": "just fast",
-      "fingerprint": "sha256:14d2b7074ec81a7bb49bcc872595b3c589625a30fa7b0d6797d05e6131a88a7d",
+      "fingerprint": "sha256:d44dda37257465d1d922e05c4144cfc3ccb3ad6b47d62f5f8ab381df856f77ff",
       "rule_id": "HLT-031-TYPESCRIPT-BAD-BEHAVIOR",
       "tlr": "Contracts/data",
       "lane": "fast",
       "docs_url": "docs/testing.md",
       "owner": "agents",
-      "line": 612,
+      "line": 667,
       "matched_term": "typescript.runtime.dangerous-eval-dom",
       "reason": "sink is not proven safe locally"
     },
@@ -2715,7 +2841,7 @@
       "evidence": [
         "detector=typescript.runtime.dangerous-eval-dom",
         "path=agents/extraction/src/benchmark/run.ts",
-        "line=619",
+        "line=674",
         "snippet=report = await runRelevanceEval(set.Entries, relevanceModelFn(options), set.Threshold);"
       ],
       "check_id": "HLT-031-TYPESCRIPT-BAD-BEHAVIOR:boundary",
@@ -2723,13 +2849,13 @@
       "confidence": 0.95,
       "evidence_kind": "repository-scan",
       "rerun_command": "just fast",
-      "fingerprint": "sha256:6c06abf6f3e6b37ac73498ad3d06bff85aebc6961a92a1f1a34542ce4410ec8a",
+      "fingerprint": "sha256:196868a0f0c3e6b407517fd6adcf9b41a586c6fa5b54f39a52fb5e0e6646a00a",
       "rule_id": "HLT-031-TYPESCRIPT-BAD-BEHAVIOR",
       "tlr": "Contracts/data",
       "lane": "fast",
       "docs_url": "docs/testing.md",
       "owner": "agents",
-      "line": 619,
+      "line": 674,
       "matched_term": "typescript.runtime.dangerous-eval-dom",
       "reason": "sink is not proven safe locally"
     },
@@ -2815,67 +2941,13 @@
     {
       "severity": "high",
       "category": "boundary",
-      "path": "apps/api/src/opportunity.ts",
-      "problem": "unchecked boundary cast or parse result crosses a trust boundary",
-      "agent_fix": "validate the value first, then narrow it with a proof-aware decoder",
-      "evidence": [
-        "detector=typescript.types.any-boundary",
-        "path=apps/api/src/opportunity.ts",
-        "line=104",
-        "snippet=const envelope = JSON.parse(output.envelope_json) as {"
-      ],
-      "check_id": "HLT-031-TYPESCRIPT-BAD-BEHAVIOR:boundary",
-      "hardness": "hard",
-      "confidence": 0.95,
-      "evidence_kind": "repository-scan",
-      "rerun_command": "just fast",
-      "fingerprint": "sha256:705bbac79e82969305b6174ce882cb015b7f5d85f0a929a388ae69b2f3ecfd44",
-      "rule_id": "HLT-031-TYPESCRIPT-BAD-BEHAVIOR",
-      "tlr": "Contracts/data",
-      "lane": "fast",
-      "docs_url": "docs/testing.md",
-      "owner": "api",
-      "line": 104,
-      "matched_term": "typescript.types.any-boundary",
-      "reason": "value shape is not proven before the cast"
-    },
-    {
-      "severity": "high",
-      "category": "boundary",
-      "path": "apps/api/src/opportunity.ts",
-      "problem": "unchecked boundary cast or parse result crosses a trust boundary",
-      "agent_fix": "validate the value first, then narrow it with a proof-aware decoder",
-      "evidence": [
-        "detector=typescript.types.any-boundary",
-        "path=apps/api/src/opportunity.ts",
-        "line=175",
-        "snippet=Categories: JSON.parse(score.categories_json) as unknown,"
-      ],
-      "check_id": "HLT-031-TYPESCRIPT-BAD-BEHAVIOR:boundary",
-      "hardness": "hard",
-      "confidence": 0.95,
-      "evidence_kind": "repository-scan",
-      "rerun_command": "just fast",
-      "fingerprint": "sha256:967182c62908f08ff127d8d9ec4b42f4a4eede317106e3599c12a53c847aa3e0",
-      "rule_id": "HLT-031-TYPESCRIPT-BAD-BEHAVIOR",
-      "tlr": "Contracts/data",
-      "lane": "fast",
-      "docs_url": "docs/testing.md",
-      "owner": "api",
-      "line": 175,
-      "matched_term": "typescript.types.any-boundary",
-      "reason": "value shape is not proven before the cast"
-    },
-    {
-      "severity": "high",
-      "category": "boundary",
       "path": "apps/pipeline/src/candidate/pipeline.ts",
       "problem": "unchecked boundary cast or parse result crosses a trust boundary",
       "agent_fix": "validate the value first, then narrow it with a proof-aware decoder",
       "evidence": [
         "detector=typescript.types.any-boundary",
         "path=apps/pipeline/src/candidate/pipeline.ts",
-        "line=70",
+        "line=85",
         "snippet=`SELECT pr.id, pr.candidate_id, c.publication_id, e.input_mode, o.id AS opportunity_id,"
       ],
       "check_id": "HLT-031-TYPESCRIPT-BAD-BEHAVIOR:boundary",
@@ -2883,61 +2955,15 @@
       "confidence": 0.95,
       "evidence_kind": "repository-scan",
       "rerun_command": "just fast",
-      "fingerprint": "sha256:408d1920f287724bb758113d9b453c79ac0b5a5760477ebb35fec4257f3cdeae",
+      "fingerprint": "sha256:4634f988d5568986bedc4a87fba08b7add9288e2821ef3f3f83f68514a47dd66",
       "rule_id": "HLT-031-TYPESCRIPT-BAD-BEHAVIOR",
       "tlr": "Contracts/data",
       "lane": "fast",
       "docs_url": "docs/testing.md",
       "owner": "pipeline",
-      "line": 70,
+      "line": 85,
       "matched_term": "typescript.types.any-boundary",
       "reason": "value shape is not proven before the cast"
-    },
-    {
-      "severity": "high",
-      "category": "vibe",
-      "path": "apps/pipeline/src/candidate/pipeline.ts",
-      "problem": "future-hostile/dead-language term `placeholder` appears in product/runtime code",
-      "agent_fix": "remove or rename the marker, implement the intended behavior, model a typed unsupported state, or move docs/generated/vendor/product-copy text into an allowlisted context",
-      "evidence": [
-        "apps/pipeline/src/candidate/pipeline.ts:296",
-        "future-hostile/dead-language term `placeholder` appears"
-      ],
-      "check_id": "HLT-001-DEAD-MARKER:vibe",
-      "hardness": "hard",
-      "confidence": 0.88,
-      "evidence_kind": "repository-scan",
-      "rerun_command": "just fast",
-      "fingerprint": "sha256:6d7350e35341fd7c3c166442fcaae9895abcb8839c4b134dbce56881ab6fa78e",
-      "rule_id": "HLT-001-DEAD-MARKER",
-      "tlr": "Entropy",
-      "lane": "fast",
-      "docs_url": "docs/audit-rubric.md#future-hostile-language-rule",
-      "owner": "pipeline",
-      "line": 296
-    },
-    {
-      "severity": "high",
-      "category": "vibe",
-      "path": "apps/pipeline/src/candidate/pipeline.ts",
-      "problem": "future-hostile/dead-language term `placeholder` appears in product/runtime code",
-      "agent_fix": "remove or rename the marker, implement the intended behavior, model a typed unsupported state, or move docs/generated/vendor/product-copy text into an allowlisted context",
-      "evidence": [
-        "apps/pipeline/src/candidate/pipeline.ts:300",
-        "future-hostile/dead-language term `placeholder` appears"
-      ],
-      "check_id": "HLT-001-DEAD-MARKER:vibe",
-      "hardness": "hard",
-      "confidence": 0.88,
-      "evidence_kind": "repository-scan",
-      "rerun_command": "just fast",
-      "fingerprint": "sha256:260fcb08d33874fe7cb55899e5e5755ef9cab601ff25c64a60e3ddcc53d89115",
-      "rule_id": "HLT-001-DEAD-MARKER",
-      "tlr": "Entropy",
-      "lane": "fast",
-      "docs_url": "docs/audit-rubric.md#future-hostile-language-rule",
-      "owner": "pipeline",
-      "line": 300
     },
     {
       "severity": "high",
@@ -3038,7 +3064,7 @@
       "problem": "future-hostile/dead-language term `fallback` appears in product/runtime code",
       "agent_fix": "remove or rename the marker, implement the intended behavior, model a typed unsupported state, or move docs/generated/vendor/product-copy text into an allowlisted context",
       "evidence": [
-        "apps/pipeline/src/processing-config.ts:280",
+        "apps/pipeline/src/processing-config.ts:310",
         "future-hostile/dead-language term `fallback` appears"
       ],
       "check_id": "HLT-001-DEAD-MARKER:vibe",
@@ -3046,13 +3072,13 @@
       "confidence": 0.88,
       "evidence_kind": "repository-scan",
       "rerun_command": "just fast",
-      "fingerprint": "sha256:10cbab774c7b34877ef114a810f6cf91949ea49c3ed7fc3ce0ec325ae3ae3ef7",
+      "fingerprint": "sha256:7cc092dbcdd3b73d65c97b1014c9e3e2ece60d8b79ac2aaefcd1dcf6e086d5a4",
       "rule_id": "HLT-001-DEAD-MARKER",
       "tlr": "Entropy",
       "lane": "fast",
       "docs_url": "docs/audit-rubric.md#future-hostile-language-rule",
       "owner": "pipeline",
-      "line": 280
+      "line": 310
     },
     {
       "severity": "high",
@@ -3061,7 +3087,7 @@
       "problem": "future-hostile/dead-language term `fallback` appears in product/runtime code",
       "agent_fix": "remove or rename the marker, implement the intended behavior, model a typed unsupported state, or move docs/generated/vendor/product-copy text into an allowlisted context",
       "evidence": [
-        "apps/pipeline/src/processing-config.ts:282",
+        "apps/pipeline/src/processing-config.ts:312",
         "future-hostile/dead-language term `fallback` appears"
       ],
       "check_id": "HLT-001-DEAD-MARKER:vibe",
@@ -3069,13 +3095,13 @@
       "confidence": 0.88,
       "evidence_kind": "repository-scan",
       "rerun_command": "just fast",
-      "fingerprint": "sha256:802407ac7c5974cf5d067f5947dfc22f40fb3415d6a384a311d51b970585fea6",
+      "fingerprint": "sha256:8d8f83f788ef6064493069dea470c1624e583945cac55fdb452e93e048edbe6d",
       "rule_id": "HLT-001-DEAD-MARKER",
       "tlr": "Entropy",
       "lane": "fast",
       "docs_url": "docs/audit-rubric.md#future-hostile-language-rule",
       "owner": "pipeline",
-      "line": 282
+      "line": 312
     },
     {
       "severity": "high",
@@ -3163,7 +3189,7 @@
       "evidence": [
         "detector=typescript.types.any-boundary",
         "path=apps/review/src/app.ts",
-        "line=69",
+        "line=91",
         "snippet=return JSON.parse(text) as unknown;"
       ],
       "check_id": "HLT-031-TYPESCRIPT-BAD-BEHAVIOR:boundary",
@@ -3171,13 +3197,13 @@
       "confidence": 0.95,
       "evidence_kind": "repository-scan",
       "rerun_command": "just fast",
-      "fingerprint": "sha256:e6314ea8c0a5020169b93120d608e7e8588265882c42b9d0b2f25a3784fa48a5",
+      "fingerprint": "sha256:ff9510a84801c82adabc062b1bc6c000c752e4d9c4358ca6d1947db790a7a6dc",
       "rule_id": "HLT-031-TYPESCRIPT-BAD-BEHAVIOR",
       "tlr": "Contracts/data",
       "lane": "fast",
       "docs_url": "docs/testing.md",
       "owner": "review",
-      "line": 69,
+      "line": 91,
       "matched_term": "typescript.types.any-boundary",
       "reason": "value shape is not proven before the cast"
     },
@@ -3190,61 +3216,7 @@
       "evidence": [
         "detector=typescript.types.any-boundary",
         "path=apps/review/src/store.ts",
-        "line=223",
-        "snippet=return row.corrected_json ? (JSON.parse(row.corrected_json) as Correction) : {};"
-      ],
-      "check_id": "HLT-031-TYPESCRIPT-BAD-BEHAVIOR:boundary",
-      "hardness": "hard",
-      "confidence": 0.95,
-      "evidence_kind": "repository-scan",
-      "rerun_command": "just fast",
-      "fingerprint": "sha256:0b32632c27150a35775c963ab80f24de8c727c523e2107334b331d2ec3abfa24",
-      "rule_id": "HLT-031-TYPESCRIPT-BAD-BEHAVIOR",
-      "tlr": "Contracts/data",
-      "lane": "fast",
-      "docs_url": "docs/testing.md",
-      "owner": "review",
-      "line": 223,
-      "matched_term": "typescript.types.any-boundary",
-      "reason": "value shape is not proven before the cast"
-    },
-    {
-      "severity": "high",
-      "category": "boundary",
-      "path": "apps/review/src/store.ts",
-      "problem": "unchecked boundary cast or parse result crosses a trust boundary",
-      "agent_fix": "validate the value first, then narrow it with a proof-aware decoder",
-      "evidence": [
-        "detector=typescript.types.any-boundary",
-        "path=apps/review/src/store.ts",
-        "line=235",
-        "snippet=Tags: JSON.parse(row.tags_json) as ReviewTag[],"
-      ],
-      "check_id": "HLT-031-TYPESCRIPT-BAD-BEHAVIOR:boundary",
-      "hardness": "hard",
-      "confidence": 0.95,
-      "evidence_kind": "repository-scan",
-      "rerun_command": "just fast",
-      "fingerprint": "sha256:c78afa3868e368e5a4e626cd5f51e6145ebc70480d2d668f438f98739f7d5741",
-      "rule_id": "HLT-031-TYPESCRIPT-BAD-BEHAVIOR",
-      "tlr": "Contracts/data",
-      "lane": "fast",
-      "docs_url": "docs/testing.md",
-      "owner": "review",
-      "line": 235,
-      "matched_term": "typescript.types.any-boundary",
-      "reason": "value shape is not proven before the cast"
-    },
-    {
-      "severity": "high",
-      "category": "boundary",
-      "path": "apps/review/src/store.ts",
-      "problem": "unchecked boundary cast or parse result crosses a trust boundary",
-      "agent_fix": "validate the value first, then narrow it with a proof-aware decoder",
-      "evidence": [
-        "detector=typescript.types.any-boundary",
-        "path=apps/review/src/store.ts",
-        "line=440",
+        "line=500",
         "snippet=`SELECT t.publication_id, t.model, t.prompt_version, NULL AS input_mode, p.abstract"
       ],
       "check_id": "HLT-031-TYPESCRIPT-BAD-BEHAVIOR:boundary",
@@ -3252,40 +3224,13 @@
       "confidence": 0.95,
       "evidence_kind": "repository-scan",
       "rerun_command": "just fast",
-      "fingerprint": "sha256:9a2c0ba1c021af151db84101c49a76891c10cb3f6ab28097e9d6a5cbe1f78015",
+      "fingerprint": "sha256:5ce8fe3c12f394590c9a8635832f623c577c3c01f154019d81f50bf9d6ff6956",
       "rule_id": "HLT-031-TYPESCRIPT-BAD-BEHAVIOR",
       "tlr": "Contracts/data",
       "lane": "fast",
       "docs_url": "docs/testing.md",
       "owner": "review",
-      "line": 440,
-      "matched_term": "typescript.types.any-boundary",
-      "reason": "value shape is not proven before the cast"
-    },
-    {
-      "severity": "high",
-      "category": "boundary",
-      "path": "apps/review/src/store.ts",
-      "problem": "unchecked boundary cast or parse result crosses a trust boundary",
-      "agent_fix": "validate the value first, then narrow it with a proof-aware decoder",
-      "evidence": [
-        "detector=typescript.types.any-boundary",
-        "path=apps/review/src/store.ts",
-        "line=606",
-        "snippet=Tags: JSON.parse(row.tags_json) as ReviewTag[],"
-      ],
-      "check_id": "HLT-031-TYPESCRIPT-BAD-BEHAVIOR:boundary",
-      "hardness": "hard",
-      "confidence": 0.95,
-      "evidence_kind": "repository-scan",
-      "rerun_command": "just fast",
-      "fingerprint": "sha256:d376ab06afecab212226b5bf1e216c7503fab5386df603afa579e07f4fbd5f07",
-      "rule_id": "HLT-031-TYPESCRIPT-BAD-BEHAVIOR",
-      "tlr": "Contracts/data",
-      "lane": "fast",
-      "docs_url": "docs/testing.md",
-      "owner": "review",
-      "line": 606,
+      "line": 500,
       "matched_term": "typescript.types.any-boundary",
       "reason": "value shape is not proven before the cast"
     },
@@ -3321,34 +3266,7 @@
       "evidence": [
         "detector=typescript.types.any-boundary",
         "path=apps/review/web/src/api.ts",
-        "line=27",
-        "snippet=const body = (await response.json()) as { Error?: { Message?: string } };"
-      ],
-      "check_id": "HLT-031-TYPESCRIPT-BAD-BEHAVIOR:boundary",
-      "hardness": "hard",
-      "confidence": 0.95,
-      "evidence_kind": "repository-scan",
-      "rerun_command": "just fast",
-      "fingerprint": "sha256:175471df3f883a22eb0c22cf877a67e1fc74755d66b5badb30eaeabbffea2590",
-      "rule_id": "HLT-031-TYPESCRIPT-BAD-BEHAVIOR",
-      "tlr": "Contracts/data",
-      "lane": "fast",
-      "docs_url": "docs/testing.md",
-      "owner": "review",
-      "line": 27,
-      "matched_term": "typescript.types.any-boundary",
-      "reason": "value shape is not proven before the cast"
-    },
-    {
-      "severity": "high",
-      "category": "boundary",
-      "path": "apps/review/web/src/api.ts",
-      "problem": "unchecked boundary cast or parse result crosses a trust boundary",
-      "agent_fix": "validate the value first, then narrow it with a proof-aware decoder",
-      "evidence": [
-        "detector=typescript.types.any-boundary",
-        "path=apps/review/web/src/api.ts",
-        "line=34",
+        "line=50",
         "snippet=return (await response.json()) as T;"
       ],
       "check_id": "HLT-031-TYPESCRIPT-BAD-BEHAVIOR:boundary",
@@ -3356,36 +3274,15 @@
       "confidence": 0.95,
       "evidence_kind": "repository-scan",
       "rerun_command": "just fast",
-      "fingerprint": "sha256:e642424edd6ec538835e1961c19a8cdf9aa5dcdd4d4b01981f57426bedad860c",
+      "fingerprint": "sha256:b62e3371d7cd104c6e5f2f95129dab39905a9d32e549e4fd761e5f18cd9f6cf6",
       "rule_id": "HLT-031-TYPESCRIPT-BAD-BEHAVIOR",
       "tlr": "Contracts/data",
       "lane": "fast",
       "docs_url": "docs/testing.md",
       "owner": "review",
-      "line": 34,
+      "line": 50,
       "matched_term": "typescript.types.any-boundary",
       "reason": "value shape is not proven before the cast"
-    },
-    {
-      "severity": "high",
-      "category": "test",
-      "path": "apps/web",
-      "problem": "web surface lacks a Playwright/Cypress e2e lane",
-      "agent_fix": "add Playwright e2e tests for critical user flows and wire them into the fast or CI proof map",
-      "evidence": [
-        "web surface detected"
-      ],
-      "check_id": "HLT-013-RENDERED-UX-GAP:test",
-      "hardness": "hard",
-      "confidence": 0.88,
-      "evidence_kind": "ux-proof",
-      "rerun_command": "just ux-qa",
-      "fingerprint": "sha256:baba171f944c5384a440bd31dbe0783c2a295323e516450d3b28505654cb406d",
-      "rule_id": "HLT-013-RENDERED-UX-GAP",
-      "tlr": "Verification and rendered UX",
-      "lane": "web",
-      "docs_url": "docs/testing.md",
-      "owner": "tools"
     },
     {
       "severity": "high",
@@ -3570,7 +3467,7 @@
       "problem": "future-hostile/dead-language term `unused` appears in product/runtime code",
       "agent_fix": "remove or rename the marker, implement the intended behavior, model a typed unsupported state, or move docs/generated/vendor/product-copy text into an allowlisted context",
       "evidence": [
-        "eslint.config.js:29",
+        "eslint.config.js:32",
         "future-hostile/dead-language term `unused` appears"
       ],
       "check_id": "HLT-001-DEAD-MARKER:vibe",
@@ -3578,67 +3475,13 @@
       "confidence": 0.88,
       "evidence_kind": "repository-scan",
       "rerun_command": "just fast",
-      "fingerprint": "sha256:fe85db510eecda5b775826d44049f64c78d49f79557a7f3b3396c5eaa3d043d8",
+      "fingerprint": "sha256:b8d24aadc0962b92cd0b95d37520cac95fb9488f9ecd9ec05953d06c0187c6d5",
       "rule_id": "HLT-001-DEAD-MARKER",
       "tlr": "Entropy",
       "lane": "fast",
       "docs_url": "docs/audit-rubric.md#future-hostile-language-rule",
       "owner": "ops",
-      "line": 29
-    },
-    {
-      "severity": "high",
-      "category": "boundary",
-      "path": "infrastructure/cloudflare/src/measure-cli.ts",
-      "problem": "unchecked boundary cast or parse result crosses a trust boundary",
-      "agent_fix": "validate the value first, then narrow it with a proof-aware decoder",
-      "evidence": [
-        "detector=typescript.types.any-boundary",
-        "path=infrastructure/cloudflare/src/measure-cli.ts",
-        "line=50",
-        "snippet=const parsed = JSON.parse(body) as Array<{ results?: Row[] }>;"
-      ],
-      "check_id": "HLT-031-TYPESCRIPT-BAD-BEHAVIOR:boundary",
-      "hardness": "hard",
-      "confidence": 0.95,
-      "evidence_kind": "repository-scan",
-      "rerun_command": "just fast",
-      "fingerprint": "sha256:fc56898daf450a3de7dbcc24f5b79883859b5faf2f136338e84c9309df20ef04",
-      "rule_id": "HLT-031-TYPESCRIPT-BAD-BEHAVIOR",
-      "tlr": "Contracts/data",
-      "lane": "fast",
-      "docs_url": "docs/testing.md",
-      "owner": "infrastructure",
-      "line": 50,
-      "matched_term": "typescript.types.any-boundary",
-      "reason": "value shape is not proven before the cast"
-    },
-    {
-      "severity": "high",
-      "category": "boundary",
-      "path": "infrastructure/cloudflare/src/release/gather.ts",
-      "problem": "unchecked boundary cast or parse result crosses a trust boundary",
-      "agent_fix": "validate the value first, then narrow it with a proof-aware decoder",
-      "evidence": [
-        "detector=typescript.types.any-boundary",
-        "path=infrastructure/cloudflare/src/release/gather.ts",
-        "line=17",
-        "snippet=return JSON.parse(run(\"gh\", [\"api\", `repos/${repo}/${path}`])) as T;"
-      ],
-      "check_id": "HLT-031-TYPESCRIPT-BAD-BEHAVIOR:boundary",
-      "hardness": "hard",
-      "confidence": 0.95,
-      "evidence_kind": "repository-scan",
-      "rerun_command": "just fast",
-      "fingerprint": "sha256:1c00d9caf694a54ae7955bcc9de1c5ad38ec6bffda5a5b71856b9441072a303a",
-      "rule_id": "HLT-031-TYPESCRIPT-BAD-BEHAVIOR",
-      "tlr": "Contracts/data",
-      "lane": "fast",
-      "docs_url": "docs/testing.md",
-      "owner": "infrastructure",
-      "line": 17,
-      "matched_term": "typescript.types.any-boundary",
-      "reason": "value shape is not proven before the cast"
+      "line": 32
     },
     {
       "severity": "high",
@@ -4017,16 +3860,6 @@
       "why": "dynamic code or raw HTML sink appears in product TypeScript"
     },
     {
-      "path": "apps/api/src/opportunity.ts",
-      "priority": "high",
-      "rule_id": "HLT-031-TYPESCRIPT-BAD-BEHAVIOR",
-      "tlr": "Contracts/data",
-      "lane": "fast",
-      "owner": "api",
-      "task": "validate the value first, then narrow it with a proof-aware decoder",
-      "why": "unchecked boundary cast or parse result crosses a trust boundary"
-    },
-    {
       "path": "apps/pipeline/src/candidate/pipeline.ts",
       "priority": "high",
       "rule_id": "HLT-031-TYPESCRIPT-BAD-BEHAVIOR",
@@ -4085,26 +3918,6 @@
       "owner": "tools",
       "task": "generate boundary clients and gate drift with public-API or semver checks",
       "why": "generated contracts or public API drift are not being checked"
-    },
-    {
-      "path": "infrastructure/cloudflare/src/measure-cli.ts",
-      "priority": "high",
-      "rule_id": "HLT-031-TYPESCRIPT-BAD-BEHAVIOR",
-      "tlr": "Contracts/data",
-      "lane": "fast",
-      "owner": "infrastructure",
-      "task": "validate the value first, then narrow it with a proof-aware decoder",
-      "why": "unchecked boundary cast or parse result crosses a trust boundary"
-    },
-    {
-      "path": "infrastructure/cloudflare/src/release/gather.ts",
-      "priority": "high",
-      "rule_id": "HLT-031-TYPESCRIPT-BAD-BEHAVIOR",
-      "tlr": "Contracts/data",
-      "lane": "fast",
-      "owner": "infrastructure",
-      "task": "validate the value first, then narrow it with a proof-aware decoder",
-      "why": "unchecked boundary cast or parse result crosses a trust boundary"
     },
     {
       "path": "infrastructure/cloudflare/src/release/plan.ts",
@@ -4337,16 +4150,6 @@
       "why": "`Build speed signals` scored 70 below the standard floor of 85"
     },
     {
-      "path": "agent/test-map.json",
-      "priority": "medium",
-      "rule_id": "HLT-004-UNMAPPED-PROOF",
-      "tlr": "Verification",
-      "lane": "fast",
-      "owner": "ops",
-      "task": "route each owned path to a deterministic proof command and make the lane executable in CI",
-      "why": "`Proof lanes and test routing` scored 76 below the standard floor of 85"
-    },
-    {
       "path": "docs/testing.md",
       "priority": "medium",
       "rule_id": "HLT-026-COST-BUDGET-GAP",
@@ -4495,16 +4298,6 @@
       "why": "future-hostile/dead-language term `fallback` appears in product/runtime code"
     },
     {
-      "path": "apps/pipeline/src/candidate/pipeline.ts",
-      "priority": "high",
-      "rule_id": "HLT-001-DEAD-MARKER",
-      "tlr": "Entropy",
-      "lane": "fast",
-      "owner": "pipeline",
-      "task": "remove or rename the marker, implement the intended behavior, model a typed unsupported state, or move docs/generated/vendor/product-copy text into an allowlisted context",
-      "why": "future-hostile/dead-language term `placeholder` appears in product/runtime code"
-    },
-    {
       "path": "apps/pipeline/src/candidate/steps.ts",
       "priority": "high",
       "rule_id": "HLT-001-DEAD-MARKER",
@@ -4563,16 +4356,6 @@
       "owner": "review",
       "task": "remove or rename the marker, implement the intended behavior, model a typed unsupported state, or move docs/generated/vendor/product-copy text into an allowlisted context",
       "why": "future-hostile/dead-language term `placeholder` appears in product/runtime code"
-    },
-    {
-      "path": "apps/web",
-      "priority": "high",
-      "rule_id": "HLT-013-RENDERED-UX-GAP",
-      "tlr": "Verification and rendered UX",
-      "lane": "web",
-      "owner": "tools",
-      "task": "add Playwright e2e tests for critical user flows and wire them into the fast or CI proof map",
-      "why": "web surface lacks a Playwright/Cypress e2e lane"
     },
     {
       "path": "apps/web",

@@ -1,7 +1,10 @@
 import {
   CANDIDATE_QUOTE_FIELDS,
+  ReviewTagsSchema,
+  StoredCorrectionSchema,
   agreementRate,
   findQuoteSpan,
+  parseJsonWith,
   quoteOccurs,
   type AbstractHighlight,
   type CandidateCorrection,
@@ -21,8 +24,8 @@ import {
   type ReviewTag,
   type ReviewTargetKind,
   type ReviewVerdict,
+  type StoredCorrection,
   type TriageReason,
-  type TriageSignals,
 } from "@roi/models";
 
 import { type SqlDatabase, type SqlValue } from "./sql.js";
@@ -267,10 +270,14 @@ type ReviewRow = {
   created_at: string;
 };
 
-type Correction = { Signals?: TriageSignals; Candidate?: CandidateCorrection };
+function parseCorrection(row: ReviewRow): StoredCorrection {
+  return row.corrected_json
+    ? parseJsonWith(StoredCorrectionSchema, row.corrected_json, "output_review.corrected_json")
+    : {};
+}
 
-function parseCorrection(row: ReviewRow): Correction {
-  return row.corrected_json ? (JSON.parse(row.corrected_json) as Correction) : {};
+function parseTags(row: ReviewRow): ReviewTag[] {
+  return parseJsonWith(ReviewTagsSchema, row.tags_json, "output_review.tags_json");
 }
 
 function current(row: ReviewRow | undefined): CurrentVerdict | null {
@@ -282,7 +289,7 @@ function current(row: ReviewRow | undefined): CurrentVerdict | null {
     Verdict: row.verdict,
     Note: row.note,
     Corrected: row.corrected,
-    Tags: JSON.parse(row.tags_json) as ReviewTag[],
+    Tags: parseTags(row),
     CorrectedSignals: correction.Signals ?? null,
     CorrectedCandidate: correction.Candidate ?? null,
     CreatedAt: row.created_at,
@@ -543,7 +550,7 @@ export async function recordVerdict(
   if (problem) {
     return { Kind: "invalid", Message: problem };
   }
-  const correction: Correction = {
+  const correction: StoredCorrection = {
     ...(verdict.CorrectedSignals ? { Signals: verdict.CorrectedSignals } : {}),
     ...(verdict.CorrectedCandidate ? { Candidate: verdict.CorrectedCandidate } : {}),
   };
@@ -730,20 +737,23 @@ export async function exportVerdicts(db: SqlDatabase): Promise<ReviewExportLine[
   const { results } = await db
     .prepare("SELECT * FROM output_review ORDER BY rowid ASC")
     .all<ReviewRow>();
-  return results.map((row) => ({
-    Id: row.id,
-    TargetKind: row.target_kind,
-    TargetId: row.target_id,
-    PublicationId: row.publication_id,
-    Verdict: row.verdict,
-    Note: row.note,
-    Corrected: row.corrected,
-    Tags: JSON.parse(row.tags_json) as ReviewTag[],
-    CorrectedSignals: parseCorrection(row).Signals ?? null,
-    CorrectedCandidate: parseCorrection(row).Candidate ?? null,
-    Model: row.model,
-    PromptVersion: row.prompt_version,
-    CreatedAt: row.created_at,
-    WithdrawnAt: row.withdrawn_at,
-  }));
+  return results.map((row) => {
+    const correction = parseCorrection(row);
+    return {
+      Id: row.id,
+      TargetKind: row.target_kind,
+      TargetId: row.target_id,
+      PublicationId: row.publication_id,
+      Verdict: row.verdict,
+      Note: row.note,
+      Corrected: row.corrected,
+      Tags: parseTags(row),
+      CorrectedSignals: correction.Signals ?? null,
+      CorrectedCandidate: correction.Candidate ?? null,
+      Model: row.model,
+      PromptVersion: row.prompt_version,
+      CreatedAt: row.created_at,
+      WithdrawnAt: row.withdrawn_at,
+    };
+  });
 }

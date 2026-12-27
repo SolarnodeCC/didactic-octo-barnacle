@@ -1,5 +1,16 @@
 import { execFileSync } from "node:child_process";
 
+import { parseJsonWith } from "@roi/models";
+import { type z } from "zod";
+
+import {
+  AlertsSchema,
+  CheckRunsSchema,
+  CommitPullsSchema,
+  JobsSchema,
+  OpenPullsSchema,
+  WorkflowRunsSchema,
+} from "./github-answers.js";
 import { isContractMigration, type Change, type PlanInput, type StagingDeploy } from "./plan.js";
 
 /**
@@ -13,8 +24,12 @@ function run(command: string, args: string[]): string {
   return execFileSync(command, args, { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 }).trim();
 }
 
-function api<T>(repo: string, path: string): T {
-  return JSON.parse(run("gh", ["api", `repos/${repo}/${path}`])) as T;
+function api<Schema extends z.ZodType>(
+  schema: Schema,
+  repo: string,
+  path: string,
+): z.output<Schema> {
+  return parseJsonWith(schema, run("gh", ["api", `repos/${repo}/${path}`]), `GitHub ${path}`);
 }
 
 function lastReleaseTag(): string | null {
@@ -58,9 +73,11 @@ function contractMigration(sha: string): boolean {
 
 function checksGreen(repo: string, sha: string): boolean {
   return CHECKS.every((name) => {
-    const body = api<{
-      check_runs: Array<{ conclusion: string | null; completed_at: string | null }>;
-    }>(repo, `commits/${sha}/check-runs?check_name=${name}&filter=latest`);
+    const body = api(
+      CheckRunsSchema,
+      repo,
+      `commits/${sha}/check-runs?check_name=${name}&filter=latest`,
+    );
     const latest = [...body.check_runs]
       .sort((a, b) => (a.completed_at ?? "").localeCompare(b.completed_at ?? ""))
       .pop();
@@ -69,15 +86,7 @@ function checksGreen(repo: string, sha: string): boolean {
 }
 
 function changeFor(repo: string, sha: string): Change {
-  const pulls = api<
-    Array<{
-      number: number;
-      title: string;
-      body: string | null;
-      merged_at: string | null;
-      labels: Array<{ name: string }>;
-    }>
-  >(repo, `commits/${sha}/pulls`);
+  const pulls = api(CommitPullsSchema, repo, `commits/${sha}/pulls`);
   const pull = pulls.find((candidate) => candidate.merged_at !== null);
   return {
     Sha: sha,
@@ -90,22 +99,17 @@ function changeFor(repo: string, sha: string): Change {
   };
 }
 
-type Run = { id: number; head_sha: string };
-type Job = { name: string; conclusion: string | null; completed_at: string | null };
-
 /** A staging deploy is a successful job `deploy` in `Staging pipeline` or in `Staging deploy`. */
 function stagingDeploys(repo: string): StagingDeploy[] {
   const deploys: StagingDeploy[] = [];
   for (const workflow of ["staging-pipeline.yml", "staging-deploy.yml"]) {
-    const runs = api<{ workflow_runs: Run[] }>(
+    const runs = api(
+      WorkflowRunsSchema,
       repo,
       `actions/workflows/${workflow}/runs?branch=main&status=success&per_page=30`,
     ).workflow_runs;
     for (const workflowRun of runs) {
-      const jobs = api<{ jobs: Job[] }>(
-        repo,
-        `actions/runs/${workflowRun.id}/jobs?per_page=100`,
-      ).jobs;
+      const jobs = api(JobsSchema, repo, `actions/runs/${workflowRun.id}/jobs?per_page=100`).jobs;
       const deploy = jobs.find(
         (job) => /^deploy( \/ deploy)?$/.test(job.name) && job.conclusion === "success",
       );
@@ -118,11 +122,10 @@ function stagingDeploys(repo: string): StagingDeploy[] {
 
 export function gatherPlanInput(repo: string, soakHours: number): PlanInput {
   const shas = unreleasedShas(lastReleaseTag());
-  const open = api<Array<{ number: number }>>(repo, "pulls?state=open&per_page=100");
-  const alerts = api<Array<{ number: number; pull_request?: unknown }>>(
-    repo,
-    "issues?labels=alert&state=open&per_page=100",
-  ).filter((issue) => issue.pull_request === undefined);
+  const open = api(OpenPullsSchema, repo, "pulls?state=open&per_page=100");
+  const alerts = api(AlertsSchema, repo, "issues?labels=alert&state=open&per_page=100").filter(
+    (issue) => issue.pull_request === undefined,
+  );
   return {
     Changes: shas.map((sha) => changeFor(repo, sha)),
     StagingDeploys: stagingDeploys(repo),
