@@ -148,6 +148,12 @@ export type ResourceClient = {
 export const METADATA_INDEX_WAIT_MS = 300_000;
 export const METADATA_INDEX_POLL_MS = 10_000;
 
+/**
+ * How long a drift check that can fail a workflow looks again when only metadata indexes are
+ * missing: after one list has shown a new index, a later list can still leave it out (ADR 0199).
+ */
+export const METADATA_INDEX_RECHECK_MS = 60_000;
+
 export type WaitOptions = {
   TimeoutMs?: number;
   IntervalMs?: number;
@@ -158,20 +164,39 @@ function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+function onlyMetadataIndexesMissing(drift: DriftReport): boolean {
+  return (
+    drift.Missing.length > 0 &&
+    drift.Missing.every((resource) => resource.Kind === "vectorize-metadata-index")
+  );
+}
+
 /**
  * Plan or apply bootstrap. Apply creates only missing resources; a second run
  * creates nothing and reports no missing drift. After creating a Vectorize metadata
  * index, apply lists again until the index is reported, for at most `Wait.TimeoutMs`;
- * one still not listed then stays in `Drift.Missing`.
+ * one still not listed then stays in `Drift.Missing`. A plan with `Recheck` lists again, for at
+ * most `METADATA_INDEX_RECHECK_MS`, while metadata indexes are all that is missing.
  */
 export async function bootstrapEnvironment(options: {
   Environment: EnvironmentName;
   Mode: "plan" | "apply";
   Client?: ResourceClient;
+  Recheck?: boolean;
   Wait?: WaitOptions;
 }): Promise<BootstrapResult> {
   const existing = options.Client ? await options.Client.list() : [];
-  const drift = reportDrift(options.Environment, existing);
+  let drift = reportDrift(options.Environment, existing);
+  const intervalMs = options.Wait?.IntervalMs ?? METADATA_INDEX_POLL_MS;
+  const sleepFn = options.Wait?.Sleep ?? sleep;
+
+  if (options.Mode === "plan" && options.Client && options.Recheck) {
+    const rechecks = Math.ceil(METADATA_INDEX_RECHECK_MS / intervalMs);
+    for (let attempt = 0; attempt < rechecks && onlyMetadataIndexesMissing(drift); attempt += 1) {
+      await sleepFn(intervalMs);
+      drift = reportDrift(options.Environment, await options.Client.list());
+    }
+  }
 
   if (options.Mode === "plan" || !options.Client) {
     return {
@@ -196,8 +221,6 @@ export async function bootstrapEnvironment(options: {
     created.filter((resource) => resource.Kind === "vectorize-metadata-index").map(keyOf),
   );
   const timeoutMs = options.Wait?.TimeoutMs ?? METADATA_INDEX_WAIT_MS;
-  const intervalMs = options.Wait?.IntervalMs ?? METADATA_INDEX_POLL_MS;
-  const sleepFn = options.Wait?.Sleep ?? sleep;
   // One list when no metadata index was created; otherwise poll a bounded number of times.
   const waits = pending.size === 0 ? 0 : Math.max(1, Math.ceil(timeoutMs / intervalMs));
   const stillPending = (drift: DriftReport) =>

@@ -76,6 +76,48 @@ describe("REQ-NFR-017: availability probe and alert", () => {
     ]);
   });
 
+  it.each([
+    ["no service token", undefined, "no Access service token"],
+    ["a refused service token", "probe-value", "Access refuses the service token"],
+  ])(
+    "REQ-NFR-017 AC3: an Access login page with %s is no outage, but raises availability-unmeasured",
+    async (_case, token, text) => {
+      const h = createHarness();
+      const alerts = withProbe(h, {});
+      if (token !== undefined) {
+        h.Deps.AccessClientId = token;
+        h.Deps.AccessClientSecret = token;
+      }
+      h.Deps.Fetch = () =>
+        Promise.resolve(
+          new Response(null, {
+            status: 302,
+            headers: { location: "https://team.cloudflareaccess.com/cdn-cgi/access/login/x" },
+          }),
+        );
+      await probeAvailability(h.Deps);
+      const count = h.Database.Raw.prepare("SELECT COUNT(*) AS n FROM availability_probe").get();
+      expect(count).toEqual({ n: 0 });
+      expect(alerts.map((alert) => alert.Type)).toEqual(["availability-unmeasured"]);
+      expect(alerts[0]?.Summary).toContain(text);
+    },
+  );
+
+  it("REQ-NFR-017 AC3: a redirect of the origin itself still counts as a failure", async () => {
+    const h = createHarness();
+    withProbe(h, {});
+    h.Deps.Fetch = () =>
+      Promise.resolve(
+        new Response(null, { status: 302, headers: { location: "https://example.com/" } }),
+      );
+    await probeAvailability(h.Deps);
+    const rows = h.Database.Raw.prepare("SELECT ok, status FROM availability_probe").all();
+    expect(rows).toEqual([
+      { ok: 0, status: 302 },
+      { ok: 0, status: 302 },
+    ]);
+  });
+
   it("REQ-NFR-017: skips the probe when SITE_ORIGIN is unset", async () => {
     const h = createHarness();
     await probeAvailability(h.Deps);

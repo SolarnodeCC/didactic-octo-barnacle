@@ -40,11 +40,25 @@ function probeHeaders(deps: PipelineDeps): Record<string, string> | undefined {
   };
 }
 
+/**
+ * True when Cloudflare Access answered with its login page instead of the origin. The probe then
+ * says nothing about the origin, so it is neither up nor down (ADR 0199).
+ */
+function isAccessLogin(response: Response): boolean {
+  const location = response.headers.get("location");
+  if (response.status !== 302 || location === null) return false;
+  try {
+    return new URL(location).hostname.endsWith(".cloudflareaccess.com");
+  } catch {
+    return false;
+  }
+}
+
 async function probeOne(
   deps: PipelineDeps,
   fetchFn: NonNullable<PipelineDeps["Fetch"]>,
   url: string,
-): Promise<{ Ok: boolean; Status: number | null }> {
+): Promise<{ Ok: boolean; Status: number | null; Blocked: boolean }> {
   try {
     const headers = probeHeaders(deps);
     const response = await fetchFn(url, {
@@ -53,15 +67,17 @@ async function probeOne(
       ...(headers === undefined ? {} : { headers }),
       signal: AbortSignal.timeout(AVAILABILITY_TIMEOUT_MS),
     });
-    return { Ok: true, Status: response.status };
+    return { Ok: true, Status: response.status, Blocked: isAccessLogin(response) };
   } catch {
-    return { Ok: false, Status: null };
+    return { Ok: false, Status: null, Blocked: false };
   }
 }
 
 /**
  * Records whether the dashboard and the API answered, and raises `availability-breach` when
  * the month-to-date share is below 99.5 % after enough samples (REQ-NFR-017 AC3, ADR 0186).
+ * A probe that Access stops is not a sample: it raises `availability-unmeasured`, because a real
+ * outage would go unseen (ADR 0199).
  */
 export async function probeAvailability(deps: PipelineDeps): Promise<void> {
   const origin = originOf(deps.SiteOrigin);
@@ -69,8 +85,11 @@ export async function probeAvailability(deps: PipelineDeps): Promise<void> {
   if (origin === null || fetchFn === undefined) return;
 
   const now = deps.Now();
+  let measured = 0;
   for (const target of TARGETS) {
     const result = await probeOne(deps, fetchFn, `${origin}${target.Path}`);
+    if (result.Blocked) continue;
+    measured += 1;
     const ok = result.Ok && result.Status !== null && target.Ok(result.Status);
     await deps.Db.prepare(
       "INSERT INTO availability_probe (id, probed_at, target, ok, status) VALUES (?, ?, ?, ?, ?)",
@@ -83,6 +102,19 @@ export async function probeAvailability(deps: PipelineDeps): Promise<void> {
     Date.parse(now) - AVAILABILITY_RETENTION_DAYS * 24 * 60 * 60 * 1000,
   ).toISOString();
   await deps.Db.prepare("DELETE FROM availability_probe WHERE probed_at < ?").bind(cutoff).run();
+
+  if (measured < TARGETS.length) {
+    await notify(deps, {
+      Type: "availability-unmeasured",
+      Source: "availability",
+      Summary:
+        probeHeaders(deps) === undefined
+          ? "Availability is not measured: the probe has no Access service token. Set STAGING_ACCESS_CLIENT_ID and STAGING_ACCESS_CLIENT_SECRET and run Staging deploy."
+          : "Availability is not measured: Access refuses the service token of the probe. Check the Service Auth policy of the application and the two token secrets.",
+    });
+  }
+  // Without a new sample there is nothing new to judge.
+  if (measured === 0) return;
 
   const month = `${now.slice(0, 7)}-01T00:00:00.000Z`;
   const row = await deps.Db.prepare(
