@@ -15,7 +15,12 @@ export type ResourceKind =
  * them right after the index, before the first write. A resource name is
  * `<property>@<index name>`.
  */
-export const PUBLICATION_METADATA_INDEXES = { source: "string", published_day: "number" } as const;
+export const PUBLICATION_METADATA_INDEXES = {
+  source: "string",
+  published_day: "number",
+  /** Set on publications with an opportunity, for search by meaning (ADR 0198). */
+  has_opportunity: "number",
+} as const;
 
 /** `source@roi-publications-staging` becomes its index name and property. */
 export function parseMetadataIndexName(name: string): { Index: string; Property: string } {

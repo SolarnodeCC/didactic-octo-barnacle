@@ -3,11 +3,13 @@
  * satisfies it structurally; tests use `FakeVectorize`.
  */
 
-/** Metadata stored with every publication vector; both fields have a metadata index (ADR 0056). */
+/** Metadata stored with a publication vector; every field has a metadata index (ADR 0056). */
 export type PublicationVectorMetadata = {
   source: string;
   /** Publication date as `YYYYMMDD`, so date ranges filter as numbers. */
   published_day: number;
+  /** 1 when the publication has an opportunity; absent otherwise (ADR 0198). */
+  has_opportunity?: 1;
 };
 
 export type VectorRecord = {
@@ -31,7 +33,7 @@ export interface VectorIndex {
     options: { topK: number; filter?: VectorFilter; returnMetadata?: "none" },
   ): Promise<{ matches: VectorMatch[]; count?: number }>;
   deleteByIds(ids: string[]): Promise<unknown>;
-  /** The stored vectors of these IDs; an unknown ID is left out. */
+  /** The stored vectors of these IDs, at most 20 a call; an unknown ID is left out. */
   getByIds(ids: string[]): Promise<Array<{ id: string; values: ArrayLike<number> }>>;
 }
 
@@ -113,6 +115,9 @@ export class FakeVectorize implements VectorIndex {
   }
 
   getByIds(ids: string[]): Promise<Array<{ id: string; values: number[] }>> {
+    if (ids.length > 20) {
+      return Promise.reject(new Error("at most 20 IDs per getByIds"));
+    }
     return Promise.resolve(
       ids.flatMap((id) => {
         const record = this.Vectors.get(id);

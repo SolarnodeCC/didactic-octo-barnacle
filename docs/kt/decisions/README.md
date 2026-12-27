@@ -84,7 +84,7 @@ One numbered file per decision: `NNNN-short-title.md`. A decision is never edite
 | [0071](0071-automatic-quality-monitoring-from-run-signals.md) | Automatic quality monitoring from run signals | Accepted |
 | [0072](0072-one-owner-reviews-the-golden-sets-with-agents.md) | One owner reviews the golden sets, with agents to draft and cross-check | Accepted |
 | [0073](0073-unreachable-pdf-is-a-data-outcome.md) | A PDF host that stays unreachable is a data outcome, not an alert | Accepted |
-| [0074](0074-ci-secret-scoping-and-response-caps.md) | Environment jobs on main only, secrets per step, capped responses, and release cooldowns | Accepted |
+| [0074](0074-ci-secret-scoping-and-response-caps.md) | CI secret scoping, capped responses, and release cooldowns | Accepted |
 | [0076](0076-stream-benchmark-calls-and-larger-output-budget.md) | Stream benchmark calls, and a larger output budget for reasoning models | Accepted |
 | [0077](0077-full-workers-observability.md) | Keep every log line and trace of the deployed Worker | Accepted |
 | [0078](0078-cached-input-tokens-in-the-cost-estimate.md) | Bill cached input tokens at the cached-input price in the cost estimate | Accepted |
@@ -96,7 +96,7 @@ One numbered file per decision: `NNNN-short-title.md`. A decision is never edite
 | [0085](0085-one-primary-extraction-candidate.md) | Extraction returns one primary candidate | Accepted |
 | [0086](0086-benchmark-round-two-candidates.md) | Benchmark round two candidates, a reasoning variant, and price table 2026-11-11 | Accepted |
 | [0087](0087-triage-passes-on-the-decision-with-a-signal-floor.md) | The triage eval passes on the accept decision, with a floor on every signal | Accepted |
-| [0088](0088-benchmark-round-two-selects-the-triage-model.md) | Benchmark round two selects Gemma with thinking off for triage; extraction stays open | Accepted |
+| [0088](0088-benchmark-round-two-selects-the-triage-model.md) | Benchmark round two selects Gemma for triage; extraction stays open | Accepted |
 | [0089](0089-extraction-reads-text-without-latex-markup.md) | Extraction reads the title and abstract without LaTeX markup | Accepted |
 | [0090](0090-extraction-prompt-four-and-benchmark-round-three.md) | Extraction prompt four and benchmark round three | Accepted |
 | [0091](0091-benchmark-round-three-selects-the-extraction-model.md) | Benchmark round three selects DeepSeek for extraction | Accepted |
@@ -104,7 +104,7 @@ One numbered file per decision: `NNNN-short-title.md`. A decision is never edite
 | [0093](0093-analysis-agents-benchmark.md) | Benchmark of the analysis agents with a calibrated fact judge | Accepted |
 | [0094](0094-judge-calls-paid-through-unified-billing.md) | Judge calls are paid through AI Gateway Unified Billing | Accepted |
 | [0095](0095-fact-judge-not-calibrated.md) | The fact judge is not calibrated; its verdicts are reported only | Accepted |
-| [0096](0096-analysis-round-one-results.md) | Analysis round one: Gemma for Problem Discovery, provisionally; Research Analyst and Relevance open | Accepted |
+| [0096](0096-analysis-round-one-results.md) | Analysis round one: Gemma for Problem Discovery, provisionally | Accepted |
 | [0097](0097-relevance-industry-fit-against-focus-areas.md) | Relevance scores IndustryFit against each industry's focus areas | Accepted |
 | [0098](0098-relevance-rerun-label-review.md) | Relevance stays open after the relevance@2 rerun; its labels are reviewed | Accepted |
 | [0099](0099-research-analyst-and-relevance-label-review.md) | Research Analyst and Relevance label review | Accepted |
@@ -121,12 +121,12 @@ One numbered file per decision: `NNNN-short-title.md`. A decision is never edite
 | [0110](0110-fact-judge-round-three-not-calibrated.md) | Fact judge round three: not calibrated on fresh outputs | Accepted |
 | [0111](0111-problem-discovery-settled-on-the-code-checks.md) | Problem Discovery is settled on the code checks | Accepted |
 | [0112](0112-retraction-check-asks-for-retracted-works.md) | The retraction check asks OpenAlex for retracted works and arXiv by stored ID | Accepted |
-| [0113](0113-phase-2-budget-from-benchmark-and-measured-cost.md) | The phase 2 budget is priced from the benchmark cost, then from the measured cost | Accepted |
+| [0113](0113-phase-2-budget-from-benchmark-and-measured-cost.md) | Phase 2 budget from the benchmark cost, then the measured cost | Accepted |
 | [0114](0114-cost-per-publication-and-per-opportunity.md) | Cost per publication and per opportunity in the processing run report | Accepted |
 | [0115](0115-quality-section-as-built.md) | The daily quality section: metrics, stored values, and the drift rule as built | Accepted |
 | [0116](0116-owner-review-frontend.md) | An owner review tool on Workers behind Cloudflare Access | Accepted |
 | [0117](0117-thin-slice-runs-in-process.md) | The thin slice runs in-process with stub steps and a placeholder score model | Accepted |
-| [0118](0118-load-test-on-a-virtual-clock.md) | The throughput load test runs the real consumers on a virtual clock, and extraction is paced | Accepted |
+| [0118](0118-load-test-on-a-virtual-clock.md) | Load test on a virtual clock; extraction is paced | Accepted |
 | [0119](0119-pdf-allowlist-in-deployed-environments.md) | Staging and production fetch PDFs only from allowlisted hosts | Accepted |
 | [0120](0120-authenticated-gateway-checked-by-bootstrap.md) | Bootstrap creates and checks every AI Gateway with authentication on | Accepted |
 | [0121](0121-redact-query-strings-in-traces.md) | Staging and production redact query strings in traces | Accepted |
@@ -148,7 +148,7 @@ One numbered file per decision: `NNNN-short-title.md`. A decision is never edite
 | [0137](0137-research-analyst-novelty-calibration.md) | Research Analyst Novelty calibration (`research-analyst@3`) | Accepted |
 | [0138](0138-startup-generator-evals-on-code-checks.md) | Startup Generator evals on code checks, with a report-only judge | Accepted |
 | [0139](0139-id-list-queries-and-queueing-retry.md) | ID-list queries search by the ID index, and the queueing of extractions is retried | Accepted |
-| [0140](0140-retraction-check-pages-by-key.md) | The retraction check pages arXiv records by key, and arXiv requests may take 60 seconds | Accepted |
+| [0140](0140-retraction-check-pages-by-key.md) | The retraction check pages arXiv records by key | Accepted |
 | [0141](0141-extraction-queueing-reads-admitted-by-index.md) | Queueing the admitted extractions reads the admitted decisions by index | Accepted |
 | [0142](0142-daily-extraction-limit-400.md) | Daily extraction limit of 400 from the measured cost | Accepted |
 | [0143](0143-eval-job-on-pull-requests.md) | The eval job on pull requests | Accepted |
@@ -159,11 +159,11 @@ One numbered file per decision: `NNNN-short-title.md`. A decision is never edite
 | [0148](0148-recall-relevance-labelled-by-meaning.md) | The recall corpus labels relevance by meaning | Accepted |
 | [0149](0149-staging-alerts-send-from-a-verified-domain.md) | Staging alerts send from a verified domain of the same Resend account | Accepted |
 | [0150](0150-evidence-check-and-adversarial-sets-for-every-agent.md) | An evidence check and adversarial sets for every agent | Proposed |
-| [0151](0151-scoring-engine-starts-before-the-phase-3-exit.md) | The scoring engine starts before the phase 3 exit, with score model version 1 | Proposed |
+| [0151](0151-scoring-engine-starts-before-the-phase-3-exit.md) | The scoring engine starts before the phase 3 exit | Proposed |
 | [0152](0152-score-calibration-method.md) | Score calibration compares a blind owner ranking with one score model version | Proposed |
 | [0153](0153-accounts-core-before-the-hostnames.md) | The accounts core is built in apps/api before the product hostnames are chosen | Proposed |
 | [0154](0154-account-self-service-and-delivery-reports.md) | Account settings, deletion, and Resend delivery reports in the accounts core | Proposed |
-| [0155](0155-data-api-list-detail-and-score-review.md) | The first step of the data API: list, detail, and score review behind a session | Proposed |
+| [0155](0155-data-api-list-detail-and-score-review.md) | First step of the data API: list, detail, and score review | Proposed |
 | [0156](0156-decision-status-export-and-detail-explanation.md) | Decision status, the calibration export, and the score explanation in the data API | Proposed |
 | [0157](0157-search-and-brief-in-the-data-api.md) | Search by meaning and the opportunity brief in the data API | Proposed |
 | [0158](0158-data-api-contract-and-error-reference.md) | The data API contract and the error reference | Proposed |
@@ -181,13 +181,13 @@ One numbered file per decision: `NNNN-short-title.md`. A decision is never edite
 | [0170](0170-rescore-job-and-active-score-model.md) | Rescore job and the switch of the active score model | Proposed |
 | [0171](0171-daily-retention-job.md) | A daily retention run deletes records past their period | Accepted |
 | [0172](0172-latency-check-on-10000-opportunities.md) | Latency check on 10,000 seeded opportunities | Accepted |
-| [0173](0173-legal-pages-as-drafts-with-a-support-variable.md) | The legal pages ship as marked drafts, and the support address is a Worker variable | Proposed |
+| [0173](0173-legal-pages-as-drafts-with-a-support-variable.md) | Legal pages ship as marked drafts; the support address is a variable | Proposed |
 | [0174](0174-d1-restore-drill-on-a-scratch-database.md) | The D1 restore drill runs Time Travel on a scratch database | Accepted |
-| [0175](0175-openapi-document-generated-from-the-route-lists.md) | The OpenAPI document is generated from the shared schemas and the route lists | Proposed |
+| [0175](0175-openapi-document-generated-from-the-route-lists.md) | OpenAPI document generated from the schemas and route lists | Proposed |
 | [0176](0176-self-hosted-variable-fonts.md) | The dashboard serves the fonts of ADR 0024 as self-hosted variable fonts | Proposed |
-| [0177](0177-end-to-end-tests-against-the-worker-build.md) | The dashboard's end-to-end tests run against the Worker build, as the e2e check | Proposed |
-| [0178](0178-legal-texts-need-no-approval-for-a-non-commercial-platform.md) | The legal texts need no owner approval or legal review, because the platform is non-commercial | Accepted |
-| [0179](0179-market-and-competition-benchmark-step.md) | Market Analysis and Competition get a benchmark step on their recorded searches | Proposed |
+| [0177](0177-end-to-end-tests-against-the-worker-build.md) | End-to-end tests run against the Worker build | Proposed |
+| [0178](0178-legal-texts-need-no-approval-for-a-non-commercial-platform.md) | Legal texts need no approval: the platform is non-commercial | Accepted |
+| [0179](0179-market-and-competition-benchmark-step.md) | Benchmark step for Market Analysis and Competition | Proposed |
 | [0180](0180-processing-report-reads-one-run-by-index.md) | The daily processing report reads one run by index | Proposed |
 | [0181](0181-phase-1-measure-reads-covering-indexes.md) | The phase 1 measure reads covering indexes | Proposed |
 | [0182](0182-staging-product-site.md) | Staging serves the dashboard and the API at staging.wispel.cc | Proposed |
@@ -206,6 +206,7 @@ One numbered file per decision: `NNNN-short-title.md`. A decision is never edite
 | [0195](0195-owner-review-of-the-triage-and-extraction-labels.md) | Owner review of the triage and extraction labels | Accepted |
 | [0196](0196-daily-candidate-runs-in-staging.md) | Daily candidate runs in staging | Proposed |
 | [0197](0197-ingestion-windows-that-finish.md) | Ingestion windows that finish | Proposed |
+| [0198](0198-search-ranks-only-publications-with-an-opportunity.md) | Search ranks only publications with an opportunity | Proposed |
 
 ## When an ADR is needed
 

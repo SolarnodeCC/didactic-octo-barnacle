@@ -139,7 +139,7 @@ Schedules: admission at `0 11 * * *` UTC, after both ingestion crons, with the r
 | Binding | Resource | Environments |
 |---|---|---|
 | `AI` | Workers AI, called with the gateway `roi-<env>` | all |
-| `PUBLICATION_VECTORS` | Vectorize `roi-publications-<env>`, 768 dimensions, cosine (ADR 0027), metadata indexes `source` and `published_day` | all |
+| `PUBLICATION_VECTORS` | Vectorize `roi-publications-<env>`, 768 dimensions, cosine (ADR 0027), metadata indexes `source`, `published_day`, and `has_opportunity` (ADR 0198) | all |
 | `TEXT_QUEUE` | `roi-texts-<env>` and `roi-texts-dlq-<env>` | all |
 | `EMBEDDING_QUEUE` | `roi-embeddings-<env>` and `roi-embeddings-dlq-<env>` | all |
 | `MODEL_QUEUE` | `roi-models-<env>` and `roi-models-dlq-<env>` | all |

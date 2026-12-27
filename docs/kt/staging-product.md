@@ -28,3 +28,11 @@ Opportunities come from the daily candidate runs ([ADR 0196](decisions/0196-dail
 `Product deploy` first succeeded on 2026-12-21 from `4798324`. An anonymous `GET /api/v1/opportunities` then answered 401. The first admin invitation was requested the same day. The Worker then called Resend with `fetch` detached from the global scope, so the send failed with an illegal invocation and the invitation stayed `pending` with delivery `failed`. Staging no longer sends that mail (ADR 0194): the first Access sign-in of the bootstrap address uses the pending invitation, or creates a new one after it expires.
 
 The first authentication pull request still needs the security review in [security](architecture/security.md#before-the-first-authentication-pull-request-merges) before it merges (ADR 0123).
+
+## Rollout of search by meaning on opportunity vectors
+
+The rollout of ADR 0198 needs this order, once:
+
+1. The owner runs `Staging bootstrap` with `apply`, from `main` after the merge. It creates the metadata index `has_opportunity`. The automated staging pipeline stops on drift until it exists.
+2. `Staging deploy` applies migration 0040 and deploys the pipeline Worker. Its recovery cron marks the vectors at the next half hour.
+3. `Product deploy` deploys the search that uses the mark.

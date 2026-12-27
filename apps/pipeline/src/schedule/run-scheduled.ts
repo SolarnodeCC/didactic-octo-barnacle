@@ -14,6 +14,7 @@ import { sweepRetractions } from "../retraction/sweep.js";
 import { queueCandidateRuns } from "../candidate/queue-runs.js";
 import { queueAdmittedExtractions } from "../extraction/queue-extractions.js";
 import { continueEmbeddingBackfills } from "../embedding/backfill.js";
+import { markOpportunityVectors } from "../embedding/mark-opportunities.js";
 import { notify } from "../alerts/notify.js";
 import { reportProcessingRuns } from "../report/processing-report.js";
 import { pacedDelaySeconds, textExtractEnvelope, type PipelineDeps } from "../queue/deps.js";
@@ -52,6 +53,16 @@ export async function runScheduled(
       deps.Log?.("cron.step_failed", {
         cron: RECOVERY_CRON,
         step: "rescore",
+        error: error instanceof Error ? error.message : "unknown error",
+      });
+    }
+    // Vectors of publications with an opportunity, for search by meaning (ADR 0198).
+    try {
+      await markOpportunityVectors(deps);
+    } catch (error) {
+      deps.Log?.("cron.step_failed", {
+        cron: RECOVERY_CRON,
+        step: "mark-opportunities",
         error: error instanceof Error ? error.message : "unknown error",
       });
     }

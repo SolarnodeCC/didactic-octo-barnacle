@@ -36,7 +36,7 @@ async function setup() {
     Object.entries(TOPICS).map(([id, text]) => ({
       id: `pub_${id}`,
       values: fakeEmbedding(text),
-      metadata: { source: "openalex", published_day: 20260915 },
+      metadata: { source: "openalex", published_day: 20260915, has_opportunity: 1 },
     })),
   );
   return { b, admin, viewer };
@@ -56,6 +56,20 @@ describe("REQ-API-006: search by meaning", () => {
     const similarities = found.Items.map((entry) => entry.Similarity);
     expect([...similarities].sort((x, y) => y - x)).toEqual(similarities);
     expect(found.Items[0]).toMatchObject({ Score: 80, Band: "High", DecisionStatus: "undecided" });
+  });
+
+  it("REQ-API-006: an opportunity is found although 150 other publications are closer", async () => {
+    const { b, viewer } = await setup();
+    await b.vectors.upsert(
+      Array.from({ length: 150 }, (_, i) => ({
+        id: `pub_other_${i}`,
+        values: fakeEmbedding("battery storage grid"),
+        metadata: { source: "openalex", published_day: 20260915 },
+      })),
+    );
+    const found = results((await viewer.send("GET", search("battery storage grid"))).Body);
+    expect(found.Items[0]?.Id).toBe("o_a");
+    expect(found.Items).toHaveLength(4);
   });
 
   it("REQ-API-006: the list filters and the cursor apply to the results", async () => {

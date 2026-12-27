@@ -11,7 +11,7 @@ import { listItems } from "./list.js";
 
 /**
  * Search by meaning (REQ-API-006, ADR 0157): the query is embedded with the model of the current
- * index, the index returns the most similar publications, and their listed opportunities come
+ * index, the index returns the most similar publications that have an opportunity (ADR 0198), and their listed opportunities come
  * back best match first, with the filters of the list. The query is never stored, and each user
  * has an hourly limit on searches.
  */

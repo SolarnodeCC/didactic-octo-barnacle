@@ -185,10 +185,11 @@ describe("REQ-NFR-020: Cloudflare bootstrap client", () => {
       config: { dimensions: VECTORIZE_DIMENSIONS, metric: VECTORIZE_METRIC },
     });
     expect([VECTORIZE_DIMENSIONS, VECTORIZE_METRIC]).toEqual([768, "cosine"]);
-    // REQ-PROC-002 AC1: both metadata indexes exist before the first vector is written.
+    // REQ-PROC-002 AC1: the metadata indexes exist before the first vector is written.
     expect(account.store.metadataIndexes).toEqual([
       { index: "roi-publications-staging", propertyName: "source", indexType: "string" },
       { index: "roi-publications-staging", propertyName: "published_day", indexType: "number" },
+      { index: "roi-publications-staging", propertyName: "has_opportunity", indexType: "number" },
     ]);
   });
 

@@ -61,7 +61,7 @@ async function setup() {
     ["o_a", "o_b"].map((id) => ({
       id: `pub_${id}`,
       values: fakeEmbedding(`battery ${id}`),
-      metadata: { source: "openalex", published_day: 20260915 },
+      metadata: { source: "openalex", published_day: 20260915, has_opportunity: 1 },
     })),
   );
   return { b, admin };

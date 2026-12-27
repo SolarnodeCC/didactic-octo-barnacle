@@ -93,7 +93,7 @@ The API finds opportunities by the meaning of a text query.
 - Source: Readiness assessment (REQ-PROC-003 had no user-facing consumer)
 - Depends on: REQ-PROC-003, REQ-API-001
 - Acceptance criteria:
-  1. `GET /api/v1/opportunities/search?q=` takes a query of 3 to 300 characters and returns the opportunities whose publication ranks highest by similarity, with the similarity score, up to the page size of REQ-API-001.
+  1. `GET /api/v1/opportunities/search?q=` takes a query of 3 to 300 characters and returns the opportunities whose publication ranks highest by similarity among the publications that have an opportunity (ADR 0198), with the similarity score, up to the page size of REQ-API-001.
   2. The filters and the cursor of REQ-API-001 apply to the results. Hidden and incomplete opportunities are excluded.
   3. The query is embedded through AI Gateway (REQ-NFR-003) with the model of the current index, is never stored with the user's identity, and is rate limited per user (REQ-ACC-005).
   4. An empty, too short, or too long query gets a validation error in the error shape of REQ-API-003.
