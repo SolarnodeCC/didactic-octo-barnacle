@@ -102,18 +102,20 @@ export async function handleRetractionCheckPage(
     if (!checked.HasMore) {
       counts[source === "openalex" ? "OpenAlexDone" : "ArxivDone"] = 1;
     }
-    await deps.Db.batch([
-      ...checked.Statements,
-      ...addRunCountStatements(deps.Db, runId, counts),
-      completeStatement(deps.Db, envelope.MessageId, deps.Now()),
-    ]);
+    // The next page goes out before this one completes: a retry after a failed send must not find
+    // this message done and leave the run without its next page. Sending it twice is harmless,
+    // because its message ID is the same (REQ-DATA-011 AC3).
     if (checked.HasMore) {
       await deps.Queue.send(retractionCheckEnvelope(runId, source, page + 1, checked.After), {
         delaySeconds: source === "arxiv" ? deps.Config.ArxivPageDelaySeconds : 0,
       });
-    } else {
-      await finishIfDone(deps, runId);
     }
+    await deps.Db.batch([
+      ...checked.Statements,
+      ...addRunCountStatements(deps.Db, runId, counts),
+      ...(checked.HasMore ? [] : [finishIfDoneStatement(deps, runId)]),
+      completeStatement(deps.Db, envelope.MessageId, deps.Now()),
+    ]);
     deps.Log?.("retraction.check_page", { runId, source, page, ...counts });
     return "checked";
   } catch (error) {
@@ -234,13 +236,11 @@ async function flagStored(
 }
 
 /** Marks the run succeeded once both sources have reached their last page. */
-async function finishIfDone(deps: PipelineDeps, runId: string): Promise<void> {
-  await deps.Db.prepare(
+function finishIfDoneStatement(deps: PipelineDeps, runId: string): SqlStatement {
+  return deps.Db.prepare(
     `UPDATE processing_run SET status = 'succeeded', ended_at = ?
      WHERE id = ? AND status = 'running'
        AND json_extract(counts_json, '$.OpenAlexDone') = 1
        AND json_extract(counts_json, '$.ArxivDone') = 1`,
-  )
-    .bind(deps.Now(), runId)
-    .run();
+  ).bind(deps.Now(), runId);
 }

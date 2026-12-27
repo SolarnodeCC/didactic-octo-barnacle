@@ -187,7 +187,21 @@ export function createPdfFetcher(options: {
           if (!location) {
             throw new PdfFetchError("redirect without a location", "http-status", true);
           }
-          current = new URL(location, check.Url).toString();
+          const target = URL.canParse(location, check.Url.toString())
+            ? new URL(location, check.Url)
+            : null;
+          if (!target) {
+            // A location that is no URL stays wrong on a retry (REQ-DATA-004 AC5).
+            throw new PdfFetchError(
+              "redirect to an invalid URL",
+              "blocked-url",
+              true,
+              null,
+              null,
+              check.Url.hostname,
+            );
+          }
+          current = target.toString();
           continue;
         }
         if (!response.ok) {

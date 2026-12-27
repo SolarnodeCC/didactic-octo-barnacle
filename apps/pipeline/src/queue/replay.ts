@@ -62,7 +62,9 @@ export async function replayDeadLetter(
               ? deps.Extraction?.Queue
               : envelope.Type === "publication.embed"
                 ? deps.Embedding?.Queue
-                : deps.Queue;
+                : envelope.Type === "candidate.run"
+                  ? deps.Candidate?.Runs?.Queue
+                  : deps.Queue;
     if (!queue) {
       throw new Error(`no queue for ${envelope.Type} in this Worker`);
     }

@@ -1,7 +1,7 @@
 import { SCOPE_OPENALEX_SUBFIELD_IDS } from "../normalize/scope.js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { fetchPageEnvelope } from "./deps.js";
+import { candidateRunEnvelope, fetchPageEnvelope } from "./deps.js";
 import { handleFetchPage } from "./fetch-page.js";
 import { replayDeadLetter } from "./replay.js";
 import { runScheduled } from "../schedule/run-scheduled.js";
@@ -15,6 +15,7 @@ import {
   openAlexPage,
   type Harness,
 } from "../test/harness.js";
+import { FakeQueue } from "../test/fake-queue.js";
 
 const OPENALEX_CRON = "0 6 * * *";
 const ARXIV_CRON = "30 7 * * *";
@@ -311,6 +312,21 @@ describe("REQ-DATA-011: dead-lettered messages are counted and can be replayed",
     await h.Drain();
     expect(h.Count("publication")).toBe(2);
     expect(h.Count("queue_message_log")).toBe(1);
+  });
+
+  it("REQ-DATA-011 AC4: a dead-lettered candidate run goes back to the queue of the runs", async () => {
+    const own = createHarness({}, { Candidate: {} });
+    if (!own.Deps.Candidate) throw new Error("the candidate pipeline is not configured");
+    const runs = new FakeQueue();
+    own.Deps.Candidate.Runs = { Queue: runs, DailyLimit: 1, PerMinute: 1, SearchReady: true };
+    const envelope = candidateRunEnvelope("cand_1");
+    own.Database.Raw.prepare(
+      `INSERT INTO queue_message_log (id, message_id, type, schema_version, status, dead_letter,
+         updated_at, created_at, payload_json)
+       VALUES ('qml_1', ?, 'candidate.run', '1', 'dead-lettered', 1, '2026-10-30', '2026-10-30', ?)`,
+    ).run(envelope.MessageId, JSON.stringify(envelope));
+    expect(await replayDeadLetter(own.Deps, envelope.MessageId)).toBe("replayed");
+    expect([runs.size, own.Queue.size]).toEqual([1, 0]);
   });
 
   it("REQ-DATA-011: replaying an unknown message does nothing", async () => {

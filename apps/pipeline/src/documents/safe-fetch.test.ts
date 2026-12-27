@@ -90,6 +90,13 @@ describe("REQ-DATA-010: PDF fetcher", () => {
     }
   });
 
+  it("REQ-DATA-004, REQ-DATA-010: a redirect to an invalid URL is a permanent refusal", async () => {
+    const { fetchPdf, calls } = fetcherFor(redirect("https://[bad"), pdfResponse());
+    const error = await failure(fetchPdf("https://repo.example.org/a.pdf"));
+    expect(error).toMatchObject({ Code: "blocked-url", Permanent: true });
+    expect(calls).toHaveLength(1);
+  });
+
   it("REQ-DATA-010: stops after too many redirects", async () => {
     const { fetchPdf } = fetcherFor(
       redirect("https://a.example.org/1"),

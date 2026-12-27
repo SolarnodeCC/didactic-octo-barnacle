@@ -4,7 +4,10 @@ from __future__ import annotations
 
 import pathlib
 import re
+import subprocess
 import unittest
+
+import yaml
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 WORKFLOWS = REPO / ".github" / "workflows"
@@ -48,6 +51,26 @@ class ProductDeployTest(unittest.TestCase):
                 for match in re.finditer(r"vars\.(\w*EMAIL\w*)", line):
                     self.assertIn(f"secrets.{match[1]} || {match[0]}", line, name)
         self.assertEqual(listings, 5)
+
+
+class ProductionDeployInputTest(unittest.TestCase):
+    def test_req_nfr_020_production_deploy_refuses_an_input_that_is_no_full_sha(self) -> None:
+        text = (WORKFLOWS / "production-deploy.yml").read_text(encoding="utf-8")
+        steps = yaml.safe_load(text)["jobs"]["deploy"]["steps"]
+        # The first step, so a wrong input fails before the checkout.
+        script = steps[0]["run"]
+        for value, code in {
+            "a" * 40: 0,
+            "sha": 1,
+            "main": 1,
+            "a" * 7: 1,
+            "a" * 40 + "\nmain": 1,
+            "": 1,
+        }.items():
+            done = subprocess.run(
+                ["bash", "-e", "-c", script], env={"SHA": value}, capture_output=True, check=False
+            )
+            self.assertEqual(done.returncode, code, value)
 
 
 if __name__ == "__main__":
