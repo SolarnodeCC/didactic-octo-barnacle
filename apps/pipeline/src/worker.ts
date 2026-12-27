@@ -324,6 +324,7 @@ function buildDeps(env: Env): PipelineDeps {
             WorkTypes: config.OpenAlexScope.WorkTypes,
             RequireAbstract: config.OpenAlexScope.RequireAbstract,
             ...(request.Cursor ? { Cursor: request.Cursor } : {}),
+            ...(request.OldestFirst ? { OldestFirst: true } : {}),
             ...(request.Retracted ? { Retracted: true } : {}),
             ...(request.Page !== undefined ? { Page: request.Page } : {}),
             ...(env.OPENALEX_API_KEY ? { ApiKey: env.OPENALEX_API_KEY } : {}),

@@ -23,12 +23,14 @@ export type IngestDeps = {
 
 export type IngestResult = {
   Counts: IngestionRunCounts;
-  /** Items that failed; the run report (REQ-NFR-008) and the next run pick them up. */
+  /** Items that failed, for the run report (REQ-NFR-008). */
   Failures: IngestionRunFailure[];
   /** Publications whose source record has a PDF URL and a license that allows storage. */
   PdfCandidates: string[];
   /** Publications this page stored for the first time; each gets a triage message (REQ-PROC-005). */
   CreatedIds: string[];
+  /** Publications this page found already stored, updated or not. */
+  KnownIds: string[];
 };
 
 function emptyResult(): IngestResult {
@@ -37,6 +39,7 @@ function emptyResult(): IngestResult {
     Failures: [],
     PdfCandidates: [],
     CreatedIds: [],
+    KnownIds: [],
   };
 }
 
@@ -86,12 +89,7 @@ async function ingestItems(
     }
   });
   const pageDeps = await withPageErasures(deps, items);
-  for (const item of items) {
-    result.Counts.Fetched += 1;
-    if ("Error" in item) {
-      recordFailure(result, item.SourceId, item.Error);
-      continue;
-    }
+  const store = async (item: Extract<MappedItem, { Mapped: MappedRecord }>): Promise<unknown> => {
     try {
       const mapped = item.Mapped;
       const outcome = await upsertMappedRecord(pageDeps.Db, mapped, pageDeps);
@@ -101,16 +99,38 @@ async function ingestItems(
       if (outcome.Outcome === "created") {
         result.Counts.Created += 1;
         result.CreatedIds.push(outcome.PublicationId);
-      } else if (outcome.Outcome === "updated") {
-        result.Counts.Updated += 1;
       } else {
-        result.Counts.Skipped += 1;
+        result.KnownIds.push(outcome.PublicationId);
+        if (outcome.Outcome === "updated") {
+          result.Counts.Updated += 1;
+        } else {
+          result.Counts.Skipped += 1;
+        }
       }
+      return null;
     } catch (error) {
       // Without the erasure key an erased author could be stored again: stop the page.
       if (error instanceof ErasureConfigError) {
         throw error;
       }
+      return error ?? new Error("unknown error");
+    }
+  };
+
+  const retry: Array<Extract<MappedItem, { Mapped: MappedRecord }>> = [];
+  for (const item of items) {
+    result.Counts.Fetched += 1;
+    if ("Error" in item) {
+      recordFailure(result, item.SourceId, item.Error);
+    } else if ((await store(item)) !== null) {
+      retry.push(item);
+    }
+  }
+  // An item that could not be stored gets a second try at the end of the page, because no later
+  // run fetches it again for its failure (REQ-DATA-009 AC1, ADR 0197).
+  for (const item of retry) {
+    const error = await store(item);
+    if (error !== null) {
       recordFailure(result, item.SourceId, error);
     }
   }

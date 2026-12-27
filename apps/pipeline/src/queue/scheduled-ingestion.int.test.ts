@@ -214,7 +214,7 @@ describe("REQ-DATA-011: repeated delivery changes nothing", () => {
   });
 });
 
-describe("REQ-DATA-001: failed items are recorded and the next run covers them", () => {
+describe("REQ-DATA-001: failed items are recorded and do not stop the run", () => {
   it("REQ-DATA-001: one broken work leaves the run partial and the rest is stored", async () => {
     h.SetOpenAlexPages([openAlexPage([makeWork(1), makeBrokenWork(), makeWork(2)], null)]);
     await runScheduled(h.Deps, OPENALEX_CRON);
@@ -222,13 +222,14 @@ describe("REQ-DATA-001: failed items are recorded and the next run covers them",
 
     const run = h.Run();
     expect(run["status"]).toBe("partial");
-    expect(run["cursor"]).toBeNull();
+    // The window was fetched to its end, so it moves on; the item is in the report (ADR 0197).
+    expect(run["cursor"]).toBe("2026-10-30");
     expect(JSON.parse(run["counts_json"] as string)).toMatchObject({ Created: 2, Failed: 1 });
     expect(JSON.parse(run["failures_json"] as string)).toHaveLength(1);
     expect(h.Count("publication")).toBe(2);
   });
 
-  it("REQ-DATA-009: a partial run does not move the window, so the next run covers it again", async () => {
+  it("REQ-DATA-009: a run that finished its window moves it on, also with a failed item", async () => {
     h.SetOpenAlexPages([openAlexPage([makeWork(1)], null)]);
     await runScheduled(h.Deps, OPENALEX_CRON);
     await h.Drain();
@@ -244,13 +245,13 @@ describe("REQ-DATA-001: failed items are recorded and the next run covers them",
     h.SetOpenAlexPages([openAlexPage([makeWork(2)], null)]);
     await runScheduled(h.Deps, OPENALEX_CRON);
     await h.Drain();
-    // Still based on the last *successful* run (ended 2026-10-30), minus the overlap.
-    expect(h.Run()["window_from"]).toBe("2026-10-28");
+    // Based on the last window that was fetched to its end (2026-10-31), minus the overlap.
+    expect(h.Run()["window_from"]).toBe("2026-10-29");
     expect(h.Run()["status"]).toBe("succeeded");
   });
 
   it("REQ-DATA-009: a run stops at the page cap and is marked partial", async () => {
-    const capped = createHarness({ MaxPagesPerRun: 2 });
+    const capped = createHarness({ MaxPagesPerRun: 2, OpenAlexTailPagesPerRun: 0 });
     capped.SetOpenAlexPages([
       openAlexPage([makeWork(1)], "c2"),
       openAlexPage([makeWork(2)], "c3"),
@@ -337,93 +338,36 @@ describe("REQ-DATA-002: arXiv runs page by date and respect the delay", () => {
     await runScheduled(paged.Deps, ARXIV_CRON);
     await paged.Drain();
 
-    expect(paged.ArxivRequests).toEqual([
-      { Start: 0, MaxResults: 2, SubmittedFrom: "2026-08-01", SubmittedTo: "2026-10-30" },
-      { Start: 2, MaxResults: 2, SubmittedFrom: "2026-08-01", SubmittedTo: "2026-10-30" },
+    // One week of submission days at a time, back to the 90-day limit of 2026-08-01 (ADR 0197).
+    expect(paged.ArxivRequests.slice(0, 3)).toEqual([
+      { Start: 0, MaxResults: 2, SubmittedFrom: "2026-10-24", SubmittedTo: "2026-10-30" },
+      { Start: 2, MaxResults: 2, SubmittedFrom: "2026-10-24", SubmittedTo: "2026-10-30" },
+      { Start: 0, MaxResults: 2, SubmittedFrom: "2026-10-17", SubmittedTo: "2026-10-23" },
     ]);
-    expect(paged.Queue.sent.map((s) => s.delaySeconds)).toEqual([0, 3]);
+    expect(paged.ArxivRequests).toHaveLength(14);
+    expect(paged.ArxivRequests.at(-1)?.SubmittedFrom).toBe("2026-08-01");
+    expect(new Set(paged.Queue.sent.slice(1).map((s) => s.delaySeconds))).toEqual(new Set([3]));
     expect(paged.Count("publication")).toBe(3);
     expect(paged.Run()["status"]).toBe("succeeded");
   });
 
-  it("REQ-DATA-002: an entry updated before the window ends the run and is not stored", async () => {
+  it("REQ-DATA-002: an entry updated before the window ends its range and is not stored", async () => {
     const paged = createHarness({ PageSize: 2 });
     paged.SetArxivPages([
       arxivPage([makeEntry(1, "2026-10-29T10:00:00Z"), makeEntry(2, "2026-07-15T10:00:00Z")]),
-      arxivPage([makeEntry(3, "2026-07-01T10:00:00Z")]),
     ]);
     await runScheduled(paged.Deps, ARXIV_CRON);
     await paged.Drain();
 
-    expect(paged.ArxivRequests).toHaveLength(1);
+    // No second page of the first range: every later request starts a range.
+    expect(paged.ArxivRequests).toHaveLength(13);
+    expect(paged.ArxivRequests.every((request) => request.Start === 0)).toBe(true);
     expect(paged.Count("publication")).toBe(1);
     expect(paged.Run()["status"]).toBe("succeeded");
   });
 });
 
 describe("REQ-DATA-009: a run that stops at the page cap is continued by the next run", () => {
-  const capped = () => createHarness({ MaxPagesPerRun: 2 });
-
-  it("REQ-DATA-009: the next run continues at the saved cursor and the window closes once", async () => {
-    const c = capped();
-    c.SetOpenAlexPages([
-      openAlexPage([makeWork(1)], "c2"),
-      openAlexPage([makeWork(2)], "c3"),
-      openAlexPage([makeWork(3)], null),
-    ]);
-    await runScheduled(c.Deps, OPENALEX_CRON);
-    await c.Drain();
-    const first = c.Run();
-    expect(first["status"]).toBe("partial");
-    expect(first["page_cursor"]).toBe("c3");
-    expect(first["cursor"]).toBeNull();
-
-    c.Clock.Now = "2026-11-02T06:00:00.000Z";
-    await runScheduled(c.Deps, OPENALEX_CRON);
-    await c.Drain();
-
-    expect(c.OpenAlexRequests.map((request) => [request.FromDate, request.Cursor])).toEqual([
-      ["2026-10-16", undefined],
-      ["2026-10-16", "c2"],
-      ["2026-10-16", "c3"],
-    ]);
-    const second = c.Run();
-    expect(second["status"]).toBe("succeeded");
-    // The window ends on the day the chain began, so the next window overlaps all of it.
-    expect(second["cursor"]).toBe("2026-10-30");
-    expect(c.Count("publication")).toBe(3);
-
-    c.Clock.Now = "2026-11-03T06:00:00.000Z";
-    c.SetOpenAlexPages([openAlexPage([makeWork(3)], null)]);
-    await runScheduled(c.Deps, OPENALEX_CRON);
-    await c.Drain();
-    expect(c.Run()["window_from"]).toBe("2026-10-28");
-    expect(c.Count("publication")).toBe(3);
-  });
-
-  it("REQ-DATA-009: a chain whose window begins before the 90-day limit is not continued; a fresh window replaces it", async () => {
-    // A chain started under the old 90-day backfill, like the one on staging (ADR 0041).
-    const c = createHarness({ MaxPagesPerRun: 2, BackfillDays: 90 });
-    c.SetOpenAlexPages([openAlexPage([makeWork(1)], "c2"), openAlexPage([makeWork(2)], "c3")]);
-    await runScheduled(c.Deps, OPENALEX_CRON);
-    await c.Drain();
-    expect(c.Run()["window_from"]).toBe("2026-08-01");
-    expect(c.Run()["page_cursor"]).toBe("c3");
-
-    // 2026-08-07 is 90 days before 2026-11-05: the chain's window began before it.
-    c.Clock.Now = "2026-11-05T06:00:00.000Z";
-    c.SetOpenAlexPages([openAlexPage([makeWork(3)], null)]);
-    await runScheduled(c.Deps, OPENALEX_CRON);
-    await c.Drain();
-
-    expect(c.OpenAlexRequests[2]).toEqual({
-      FromDate: "2026-08-07",
-      ToDate: "2026-11-05",
-      SubfieldIds: SCOPE_OPENALEX_SUBFIELD_IDS,
-    });
-    expect(c.Run()["status"]).toBe("succeeded");
-  });
-
   it("REQ-DATA-009: no run stores a work dated after its own day", async () => {
     const future = { ...makeWork(2), publication_date: "2026-11-02" };
     h.SetOpenAlexPages([openAlexPage([makeWork(1), future], null)]);
@@ -458,25 +402,6 @@ describe("REQ-DATA-009: a run that stops at the page cap is continued by the nex
     expect(JSON.parse(h.Run()["counts_json"] as string)).toMatchObject({ Created: 1, Skipped: 1 });
   });
 
-  it("REQ-DATA-009: a capped run with a failed item is not continued, so the item is covered again", async () => {
-    const c = capped();
-    c.SetOpenAlexPages([
-      openAlexPage([makeWork(1), makeBrokenWork()], "c2"),
-      openAlexPage([makeWork(2)], "c3"),
-    ]);
-    await runScheduled(c.Deps, OPENALEX_CRON);
-    await c.Drain();
-    expect(c.Run()["status"]).toBe("partial");
-
-    c.Clock.Now = "2026-10-31T06:00:00.000Z";
-    c.SetOpenAlexPages([openAlexPage([makeWork(1)], null)]);
-    await runScheduled(c.Deps, OPENALEX_CRON);
-    await c.Drain();
-
-    expect(c.OpenAlexRequests[2]?.Cursor).toBeUndefined();
-    expect(c.Run()["window_from"]).toBe("2026-10-17");
-  });
-
   it("REQ-DATA-002: an arXiv run continues at the saved offset without storing an entry twice", async () => {
     const a = createHarness({ PageSize: 2, MaxPagesPerRun: 1 });
     a.SetArxivPages([
@@ -486,7 +411,7 @@ describe("REQ-DATA-009: a run that stops at the page cap is continued by the nex
     await runScheduled(a.Deps, ARXIV_CRON);
     await a.Drain();
     expect(a.Run()["status"]).toBe("partial");
-    expect(a.Run()["page_cursor"]).toBe("2");
+    expect(a.Run()["page_cursor"]).toBe("2026-10-30:2");
 
     a.Clock.Now = "2026-10-31T07:30:00.000Z";
     await runScheduled(a.Deps, ARXIV_CRON);
@@ -504,14 +429,15 @@ describe("REQ-DATA-009: a run that stops at the page cap is continued by the nex
     ]);
     await runScheduled(a.Deps, ARXIV_CRON);
     await a.Drain();
-    expect(a.Run()["page_cursor"]).toBe("2");
+    expect(a.Run()["page_cursor"]).toBe("2026-10-30:2");
 
     // 2026-08-07 is 90 days before 2026-11-05; the first window began 2026-08-01.
+    a.Deps.Config.MaxPagesPerRun = 50;
     a.Clock.Now = "2026-11-05T07:30:00.000Z";
     await runScheduled(a.Deps, ARXIV_CRON);
     await a.Drain();
 
-    expect(a.ArxivRequests.map((request) => request.Start)).toEqual([0, 0]);
+    expect(a.ArxivRequests.every((request) => request.Start === 0)).toBe(true);
     // The fresh window starts at the 90-day limit: the entry from 2026-08-05 is not stored.
     expect(a.Count("publication")).toBe(3);
     expect(a.Run()["window_from"]).toBe("2026-08-07");

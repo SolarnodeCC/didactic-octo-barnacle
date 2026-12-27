@@ -121,6 +121,81 @@ describe("REQ-DATA-007: cross-source deduplication", () => {
     ]);
   });
 
+  it("REQ-DATA-007: a refresh that brings another publication's arXiv ID is stored and flagged", async () => {
+    const preprint = await upsertMappedRecord(
+      database.Db,
+      arxiv({
+        id: "http://arxiv.org/abs/2410.55555v4",
+        title: "Another title",
+        doi: undefined as unknown as string,
+      }),
+      deps,
+    );
+    const work = {
+      id: "https://openalex.org/W77",
+      title: "A journal article",
+      doi: "https://doi.org/10.1000/journal.77",
+      ids: { openalex: "https://openalex.org/W77" },
+    };
+    const article = await upsertMappedRecord(
+      database.Db,
+      openAlex("work-complete.json", work),
+      deps,
+    );
+    expect(article.PublicationId).not.toBe(preprint.PublicationId);
+
+    // OpenAlex later links the preprint to the article: both rows exist already.
+    const linked: MappedRecord = openAlex("work-complete.json", { ...work, cited_by_count: 900 });
+    linked.Publication = { ...linked.Publication, ArxivId: "2410.55555", ArxivVersion: 9 };
+    const again = await upsertMappedRecord(database.Db, linked, deps);
+    await upsertMappedRecord(database.Db, linked, deps);
+
+    expect(again).toMatchObject({
+      Outcome: "updated",
+      PublicationId: article.PublicationId,
+      ReviewFlagged: true,
+    });
+    const rows = database.Raw.prepare(
+      "SELECT arxiv_id, arxiv_version, citation_count FROM publication WHERE id = ?",
+    );
+    expect(rows.get(article.PublicationId)).toMatchObject({
+      arxiv_id: null,
+      arxiv_version: null,
+      citation_count: 900,
+    });
+    expect(rows.get(preprint.PublicationId)).toMatchObject({ arxiv_id: "2410.55555" });
+    expect(
+      database.Raw.prepare("SELECT existing_publication_id, status FROM title_author_review").all(),
+    ).toEqual([{ existing_publication_id: preprint.PublicationId, status: "pending" }]);
+  });
+
+  it("REQ-DATA-007: a merge on DOI leaves an arXiv ID with the publication that holds it", async () => {
+    const preprint = await upsertMappedRecord(
+      database.Db,
+      arxiv({
+        id: "http://arxiv.org/abs/2410.55555v1",
+        title: "Another title",
+        doi: undefined as unknown as string,
+      }),
+      deps,
+    );
+    const article = openAlex("work-complete.json");
+    article.Publication = { ...article.Publication, ArxivId: null, ArxivVersion: null };
+    const stored = await upsertMappedRecord(database.Db, article, deps);
+
+    const both = openAlex("work-complete.json", { id: "https://openalex.org/W78", ids: {} });
+    both.Publication = { ...both.Publication, ArxivId: "2410.55555" };
+    const merged = await upsertMappedRecord(database.Db, both, deps);
+
+    expect(merged.PublicationId).toBe(stored.PublicationId);
+    expect(merged.ReviewFlagged).toBe(true);
+    expect(count(database, "publication")).toBe(2);
+    const holder = database.Raw.prepare("SELECT id FROM publication WHERE arxiv_id = ?").get(
+      "2410.55555",
+    );
+    expect(holder).toEqual({ id: preprint.PublicationId });
+  });
+
   it("REQ-DATA-007: does not flag a review for the same title with another first author", async () => {
     await upsertMappedRecord(database.Db, openAlex("work-complete.json"), deps);
     const incoming = await upsertMappedRecord(

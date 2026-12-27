@@ -235,7 +235,12 @@ export async function runLoad(options: LoadOptions = {}): Promise<LoadReport> {
       },
       FetchArxivPage: async (request) => {
         await clock.sleep(SOURCE_PAGE_SECONDS.Arxiv * 1000);
-        const slice = entries.slice(request.Start, request.Start + request.MaxResults);
+        const { SubmittedFrom: from = "", SubmittedTo: to = "9999" } = request;
+        const inRange = entries.filter((entry) => {
+          const submitted = entry.published.slice(0, 10);
+          return submitted >= from && submitted <= to;
+        });
+        const slice = inRange.slice(request.Start, request.Start + request.MaxResults);
         return { Entries: slice, OutOfScope: 0, Returned: slice.length };
       },
       FetchArxivByIds: () => Promise.resolve([]),

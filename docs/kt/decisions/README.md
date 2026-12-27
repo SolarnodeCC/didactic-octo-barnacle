@@ -7,7 +7,7 @@ last_reviewed: 2026-12-04
 
 # Architecture decision records
 
-One decision per file, numbered in order: `NNNN-short-title.md`. A decision is never edited after it is accepted; a new ADR supersedes it. Accepted ADRs are exempt from the 90-day warning of `scripts/check-kt.py`.
+One numbered file per decision: `NNNN-short-title.md`. A decision is never edited after it is accepted; a new ADR supersedes it. Accepted ADRs are exempt from the 90-day warning of `scripts/check-kt.py`.
 
 | ADR | Title | Status |
 |---|---|---|
@@ -205,6 +205,7 @@ One decision per file, numbered in order: `NNNN-short-title.md`. A decision is n
 | [0194](0194-staging-signs-in-with-cloudflare-access.md) | Staging signs in with Cloudflare Access only | Proposed |
 | [0195](0195-owner-review-of-the-triage-and-extraction-labels.md) | Owner review of the triage and extraction labels | Accepted |
 | [0196](0196-daily-candidate-runs-in-staging.md) | Daily candidate runs in staging | Proposed |
+| [0197](0197-ingestion-windows-that-finish.md) | Ingestion windows that finish | Proposed |
 
 ## When an ADR is needed
 
@@ -215,16 +216,16 @@ Write an ADR when a change:
 - changes the scoring model, an eval threshold policy, or a CI gate;
 - is hard to reverse, or the team discussed alternatives before choosing.
 
-A choice that is easy to change later and touches one package, such as a helper library, needs no ADR.
+A choice in one package that is easy to change later needs no ADR.
 
 ## Lifecycle
 
 1. **Proposed**: the ADR is merged with frontmatter `status: draft`. Documents may cite it only as a proposal.
-2. **Accepted**: a code owner of `docs/kt` accepts it in a pull request that sets `Decision status: Accepted`, sets frontmatter `status: approved`, and updates the documents it affects.
-3. **Superseded**: a new ADR replaces it. The old ADR only gets `Superseded by NNNN` in its decision status.
+2. **Accepted**: a code owner of `docs/kt` accepts it in a pull request that sets `Decision status: Accepted` and `status: approved` and updates the affected documents.
+3. **Superseded**: a new ADR replaces it. The old ADR only gets the status `Superseded by NNNN`.
 
-Open questions are listed in [open questions](../open-questions.md).
+See also the [open questions](../open-questions.md).
 
 ## Template
 
-Start a new ADR from the [template](template.md).
+Start from the [template](template.md).

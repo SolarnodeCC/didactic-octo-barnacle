@@ -56,6 +56,7 @@ export type PipelineDeps = {
       FromDate: string;
       ToDate?: string;
       Cursor?: string;
+      OldestFirst?: boolean;
       SubfieldIds?: readonly string[];
       /** Asks for retracted works only (ADR 0112). */
       Retracted?: boolean;

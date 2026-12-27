@@ -6,9 +6,9 @@ import {
   finishRunStatement,
   findRunningRun,
   lastFinishedRun,
-  lastSuccessfulWindowEnd,
-  type RunRow,
+  lastWindowEnd,
 } from "../store/run-repo.js";
+import { continuedPosition } from "./position.js";
 import { earliestWindowStart, windowStart } from "./window.js";
 
 export type StartRunResult =
@@ -29,36 +29,10 @@ export class StartRunError extends Error {
 }
 
 /**
- * The earlier run this one continues, if any (REQ-DATA-009). A run that stopped at the
- * page cap saved the cursor of the page it did not fetch; continuing there reaches the
- * rest of its window instead of fetching the same first pages again. Not continued: a run
- * with failed items: the fresh window covers them again. The continued run still stores
- * nothing older than `MaxAgeDays` before its own day (see `fetch-page.ts`).
- *
- * Also not continued: a run whose window already begins before `earliest` (today minus
- * `MaxAgeDays`). Its oldest days can no longer be stored, and it may carry a cursor from an
- * older request format; a fresh window replaces it (ADR 0041).
- */
-function continuableRun(previous: RunRow | null, earliest: string) {
-  if (
-    previous?.Status !== "partial" ||
-    !previous.PageCursor ||
-    !previous.WindowFrom ||
-    !previous.WindowEnd ||
-    previous.WindowFrom < earliest ||
-    previous.Counts.Failed > 0 ||
-    previous.Counts.DeadLettered > 0
-  ) {
-    return null;
-  }
-  return previous;
-}
-
-/**
- * Cron entry for one source (REQ-DATA-009): compute the window from the last
- * successful run, store the run, and queue its first page. A run that is still
- * `running` blocks a new one until it is older than `RunTimeoutHours`; then it is
- * closed as failed so the schedule cannot stall for good.
+ * Cron entry for one source (REQ-DATA-009): continue the window of the previous run, or
+ * compute a new one from the last completed window; then store the run and queue its first
+ * page. A run that is still `running` blocks a new one until it is older than
+ * `RunTimeoutHours`; then it is closed as failed so the schedule cannot stall for good.
  */
 export async function startRun(deps: PipelineDeps, source: RunSource): Promise<StartRunResult> {
   const now = deps.Now();
@@ -79,7 +53,7 @@ export async function startRun(deps: PipelineDeps, source: RunSource): Promise<S
         Id: running.Id,
         Status: "failed",
         EndedAt: now,
-        WindowEnd: running.StartedAt.slice(0, 10),
+        WindowEnd: null,
       }),
     ]);
     deps.Log?.("run.timed_out", { runId: running.Id, source });
@@ -94,14 +68,15 @@ export async function startRun(deps: PipelineDeps, source: RunSource): Promise<S
   }
 
   const today = now.slice(0, 10);
-  const continued = continuableRun(
-    await lastFinishedRun(deps.Db, source),
-    earliestWindowStart(today, deps.Config.MaxAgeDays),
-  );
+  const previous = await lastFinishedRun(deps.Db, source);
+  const position = previous
+    ? continuedPosition(previous, earliestWindowStart(today, deps.Config.MaxAgeDays))
+    : null;
+  const continued = position === null ? null : previous;
   const from =
     continued?.WindowFrom ??
     windowStart({
-      LastWindowEnd: await lastSuccessfulWindowEnd(deps.Db, source),
+      LastWindowEnd: await lastWindowEnd(deps.Db, source),
       Today: today,
       OverlapDays: deps.Config.OverlapDays,
       BackfillDays: deps.Config.BackfillDays,
@@ -114,7 +89,7 @@ export async function startRun(deps: PipelineDeps, source: RunSource): Promise<S
     StartedAt: now,
     WindowFrom: from,
     WindowEnd: continued?.WindowEnd ?? today,
-    ...(continued?.PageCursor ? { PageCursor: continued.PageCursor } : {}),
+    ...(position === null ? {} : { PageCursor: position }),
   });
 
   try {
@@ -125,7 +100,7 @@ export async function startRun(deps: PipelineDeps, source: RunSource): Promise<S
         Id: runId,
         Status: "failed",
         EndedAt: deps.Now(),
-        WindowEnd: now.slice(0, 10),
+        WindowEnd: null,
       }),
     ]);
     throw new StartRunError(

@@ -95,6 +95,8 @@ describe("REQ-DATA-001: OpenAlex client", () => {
   it("REQ-DATA-009: sorts by publication date so a saved cursor stays stable between runs", () => {
     const url = new URL(buildOpenAlexUrl({ FromDate: "2026-09-29" }));
     expect(url.searchParams.get("sort")).toBe("publication_date:desc");
+    const oldest = new URL(buildOpenAlexUrl({ FromDate: "2026-10-01", OldestFirst: true }));
+    expect(oldest.searchParams.get("sort")).toBe("publication_date:asc");
   });
 
   it("REQ-DATA-001: sends the API key as a bearer token, not in the URL", async () => {

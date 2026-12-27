@@ -15,8 +15,18 @@ export type IngestConfig = {
    * more than this many days before the day of the run (REQ-DATA-009 AC3 and AC6, ADR 0041).
    */
   MaxAgeDays: number;
-  /** Pages one run may fetch, so an unfiltered window cannot flood the database. */
+  /**
+   * Pages one run may fetch, so an unfiltered window cannot flood the database. For OpenAlex
+   * these are the newest works, read again by every run (ADR 0197).
+   */
   MaxPagesPerRun: number;
+  /** Pages an OpenAlex run may add for the rest of its window, oldest first (ADR 0197). */
+  OpenAlexTailPagesPerRun: number;
+  /**
+   * Submission days per arXiv query, so no query needs an offset near arXiv's limit of 10,000:
+   * a week holds about 3,000 preprints of the scope (ADR 0197).
+   */
+  ArxivRangeDays: number;
   PageSize: number;
   /** A run that is still `running` after this long is marked failed by the next start. */
   RunTimeoutHours: number;
@@ -62,6 +72,8 @@ export const DEFAULT_INGEST_CONFIG: IngestConfig = {
   BackfillDays: 14,
   MaxAgeDays: 90,
   MaxPagesPerRun: 50,
+  OpenAlexTailPagesPerRun: 50,
+  ArxivRangeDays: 7,
   PageSize: 100,
   RunTimeoutHours: 6,
   ArxivPageDelaySeconds: 3,

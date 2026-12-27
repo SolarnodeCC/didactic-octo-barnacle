@@ -1,6 +1,7 @@
 import { ADMISSION_CRON, CRON_SOURCES, RECOVERY_CRON, RETRACTION_CRON } from "../config.js";
 import { probeStep } from "../recovery/breaker.js";
 import { replayDueDeadLetters } from "../recovery/dead-letters.js";
+import { sendMissedEmbeddings, sendMissedTriage } from "../recovery/missed-messages.js";
 import { redriveEmbedding, redriveExtraction, redriveTriage } from "../recovery/redrive.js";
 import { redriveCandidates } from "../recovery/candidate-redrive.js";
 import { admitDay } from "../triage/admission.js";
@@ -129,6 +130,9 @@ export async function runAdmissionCron(deps: PipelineDeps, day: string): Promise
 
   await step("report", () => reportProcessingRuns(deps, day));
   await step("retraction-sweep", () => sweepRetractions(deps, day));
+  // Before the admission, so a publication that missed its triage can still enter the pool.
+  await step("missed-triage", () => sendMissedTriage(deps, day));
+  await step("missed-embedding", () => sendMissedEmbeddings(deps, day));
   await step("redrive-triage", () => redriveTriage(deps, day));
   // Re-driven extractions count toward the day's limit, so they go before the admission
   // (REQ-PROC-010 AC3).
