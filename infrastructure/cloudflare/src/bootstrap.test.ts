@@ -135,6 +135,40 @@ describe("REQ-NFR-020: apply waits for asynchronous Vectorize metadata indexes",
     );
   });
 
+  it("REQ-NFR-020: a drift check looks again when a list leaves out an existing metadata index", async () => {
+    const all = desiredResources("staging");
+    const partial = all.filter((resource) => !resource.Name.startsWith("has_opportunity@"));
+    const list = vi.fn(async () => all).mockResolvedValueOnce(partial);
+    const sleep = vi.fn(async () => {});
+    const client = { list, create: vi.fn(async () => {}) };
+    const options = { Environment: "staging", Mode: "plan", Client: client } as const;
+    const result = await bootstrapEnvironment({
+      ...options,
+      Recheck: true,
+      Wait: { Sleep: sleep },
+    });
+    expect(result.Drift.Missing).toEqual([]);
+    expect(sleep).toHaveBeenCalledTimes(1);
+    expect(client.create).not.toHaveBeenCalled();
+  });
+
+  it("REQ-NFR-020: a drift check still reports what stays missing, and does not wait for other resources", async () => {
+    const check = async (missing: (resource: DesiredResource) => boolean) => {
+      const sleep = vi.fn(async () => {});
+      const existing = desiredResources("staging").filter((resource) => !missing(resource));
+      const result = await bootstrapEnvironment({
+        Environment: "staging",
+        Mode: "plan",
+        Recheck: true,
+        Client: { list: async () => existing, create: async () => {} },
+        Wait: { Sleep: sleep },
+      });
+      return [result.Drift.Missing.length, sleep.mock.calls.length];
+    };
+    expect(await check((r) => r.Name.startsWith("source@"))).toEqual([1, 6]);
+    expect(await check((r) => r.Kind === "d1")).toEqual([1, 0]);
+  });
+
   it("REQ-NFR-020: apply does not wait when no metadata index was created", async () => {
     const sleep = vi.fn(async () => {});
     const seed = desiredResources("staging").filter((resource) => resource.Kind !== "queue");

@@ -83,6 +83,7 @@ export async function runBootstrapCli(
     Environment: parsed.Environment,
     Mode: parsed.Apply ? "apply" : "plan",
     ...(client ? { Client: client } : {}),
+    ...(parsed.FailOnDrift ? { Recheck: true } : {}),
   });
   deps.Log(JSON.stringify(result, null, 2));
 

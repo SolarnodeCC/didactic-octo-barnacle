@@ -43,6 +43,7 @@ export const AlertTypeSchema = z.enum([
   "dead-letter",
   "budget-stop",
   "availability-breach",
+  "availability-unmeasured",
   "step-paused",
   "quality-drift",
 ]);
