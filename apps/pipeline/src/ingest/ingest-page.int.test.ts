@@ -9,6 +9,8 @@ import { parseArxivFeed } from "../collectors/arxiv/parse-feed.js";
 import { parseOpenAlexPage } from "../collectors/openalex/client.js";
 import { type OpenAlexWork } from "../collectors/openalex/types.js";
 import { SCOPE_OPENALEX_TOPIC_NAMES } from "../normalize/scope.js";
+import { type SqlDatabase } from "../store/sql.js";
+import { createHarness, makeWork } from "../test/harness.js";
 import { counter, createTestDatabase } from "../test/sqlite-d1.js";
 
 const fixtures = join(dirname(fileURLToPath(import.meta.url)), "../fixtures");
@@ -215,5 +217,30 @@ describe("REQ-DATA-002: arXiv page ingestion", () => {
     expect(again.Counts).toMatchObject({ Created: 0, Updated: 0, Skipped: 3 });
     expect(rows("publication")).toBe(2);
     expect(rows("source_record")).toBe(2);
+  });
+});
+
+describe("REQ-DATA-009: a store failure is tried twice before the item counts as failed", () => {
+  it("REQ-DATA-009: a work whose first store fails is stored at the end of the page", async () => {
+    const h = createHarness();
+    let failures = 0;
+    const db: SqlDatabase = {
+      prepare: (sql) => h.Deps.Db.prepare(sql),
+      batch: (statements) => {
+        if (failures === 0) {
+          failures += 1;
+          return Promise.reject(new Error("D1 DB is overloaded"));
+        }
+        return h.Deps.Db.batch(statements);
+      },
+    };
+    const result = await ingestOpenAlexWorks(
+      { Db: db, Now: h.Deps.Now, NewId: h.Deps.NewId },
+      [makeWork(1), makeWork(2)],
+      SCOPE_OPENALEX_TOPIC_NAMES,
+    );
+    expect(failures).toBe(1);
+    expect(result.Counts).toMatchObject({ Fetched: 2, Created: 2, Failed: 0 });
+    expect(result.Failures).toEqual([]);
   });
 });

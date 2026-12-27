@@ -111,8 +111,8 @@ export async function findRunningRun(
 }
 
 /**
- * The newest run of a source that has ended, whatever its status. A `partial` run with a
- * page cursor is continued by the next start (REQ-DATA-009).
+ * The newest run of a source that has ended, whatever its status. A run that did not finish
+ * its window is continued by the next start (REQ-DATA-009).
  */
 export async function lastFinishedRun(
   db: SqlDatabase,
@@ -127,14 +127,14 @@ export async function lastFinishedRun(
   return row ? toRun(row) : null;
 }
 
-/** End of the window of the last successful run (REQ-DATA-009 AC1). */
-export async function lastSuccessfulWindowEnd(
+/** End of the last window that was fetched to its end (REQ-DATA-009 AC1). */
+export async function lastWindowEnd(
   db: SqlDatabase,
   source: RunRow["Source"],
 ): Promise<string | null> {
   const row = await db
     .prepare(
-      "SELECT cursor FROM ingestion_run WHERE source = ? AND status = 'succeeded' AND cursor IS NOT NULL ORDER BY started_at DESC LIMIT 1",
+      "SELECT cursor FROM ingestion_run WHERE source = ? AND cursor IS NOT NULL ORDER BY started_at DESC LIMIT 1",
     )
     .bind(source)
     .first<{ cursor: string }>();
@@ -189,8 +189,8 @@ export function recordPageStatement(
 }
 
 /**
- * Statement that closes a run. Only a `succeeded` run stores a window end, so a
- * partial or failed run is covered again by the next one (REQ-DATA-009 AC1).
+ * Statement that closes a run. Only a run that fetched its window to the end stores the window
+ * end; otherwise the next run continues the window (REQ-DATA-009 AC1, AC4).
  */
 export function finishRunStatement(
   db: SqlDatabase,
@@ -198,10 +198,11 @@ export function finishRunStatement(
     Id: string;
     Status: Exclude<IngestionRunStatus, "running">;
     EndedAt: string;
-    WindowEnd: string;
+    /** The end of the window when it was fetched to its end, else null. */
+    WindowEnd: string | null;
   },
 ): SqlStatement {
   return db
     .prepare("UPDATE ingestion_run SET status = ?, ended_at = ?, cursor = ? WHERE id = ?")
-    .bind(run.Status, run.EndedAt, run.Status === "succeeded" ? run.WindowEnd : null, run.Id);
+    .bind(run.Status, run.EndedAt, run.WindowEnd, run.Id);
 }

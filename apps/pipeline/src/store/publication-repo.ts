@@ -31,7 +31,7 @@ export type UpsertDeps = {
 export type UpsertResult = {
   Outcome: "created" | "updated" | "unchanged";
   PublicationId: string;
-  /** Set when a title-and-first-author match was flagged instead of merged (REQ-DATA-007 AC3). */
+  /** Set when a possible duplicate was flagged instead of merged (REQ-DATA-007 AC3, AC4). */
   ReviewFlagged: boolean;
 };
 
@@ -109,6 +109,8 @@ type Matches = {
   Own: string | null;
   /** Candidate publications in the REQ-DATA-007 order: DOI, arXiv ID, OpenAlex IDs, title key. */
   Candidates: string[];
+  /** The publication that holds the incoming DOI, and the one that holds the arXiv ID. */
+  Holders: { Doi: string | null; ArxivId: string | null };
 };
 
 /**
@@ -155,6 +157,10 @@ async function findMatches(
   return {
     Own: own,
     Candidates: [...new Set(results.filter((row) => row.rank > 0).map((row) => row.id))],
+    Holders: {
+      Doi: results.find((row) => row.rank === 1)?.id ?? null,
+      ArxivId: results.find((row) => row.rank === 2)?.id ?? null,
+    },
   };
 }
 
@@ -181,11 +187,12 @@ async function sourcesOf(
 
 type SourceRow = { source: string; source_work_id: string };
 
-type Target =
+type Target = { Holders: Matches["Holders"] } & (
   | { Kind: "create"; ReviewAgainst: string | null }
   | { Kind: "refresh"; PublicationId: string }
   /** A merge carries the rows it was decided on, so they are not read twice. */
-  | { Kind: "merge"; PublicationId: string; Row: PublicationRow; Sources: SourceRow[] };
+  | { Kind: "merge"; PublicationId: string; Row: PublicationRow; Sources: SourceRow[] }
+);
 
 /**
  * Decide where an incoming record goes: its own source record (a refresh), an
@@ -199,7 +206,7 @@ async function chooseTarget(
 ): Promise<Target> {
   const matches = await findMatches(db, mapped, titleKey);
   if (matches.Own) {
-    return { Kind: "refresh", PublicationId: matches.Own };
+    return { Kind: "refresh", PublicationId: matches.Own, Holders: matches.Holders };
   }
 
   let reviewAgainst: string | null = null;
@@ -226,13 +233,19 @@ async function chooseTarget(
       ExistingFirstAuthor: await firstAuthorName(db, candidateId),
     });
     if (decision.Action === "merge") {
-      return { Kind: "merge", PublicationId: candidateId, Row: candidate, Sources: sources };
+      return {
+        Kind: "merge",
+        PublicationId: candidateId,
+        Row: candidate,
+        Sources: sources,
+        Holders: matches.Holders,
+      };
     }
     if (decision.Action === "review" && reviewAgainst === null) {
       reviewAgainst = candidateId;
     }
   }
-  return { Kind: "create", ReviewAgainst: reviewAgainst };
+  return { Kind: "create", ReviewAgainst: reviewAgainst, Holders: matches.Holders };
 }
 
 type DesiredAuthorship = AuthorshipRow;
@@ -309,6 +322,15 @@ export async function upsertMappedRecord(
         ? await loadPublication(db, target.PublicationId)
         : null;
   const refresh = target.Kind === "refresh";
+  // A DOI or arXiv ID belongs to one publication. When another one already holds the incoming
+  // ID, that one keeps it, this record is stored without it, and the pair is flagged for review
+  // (REQ-DATA-007 AC4, ADR 0197).
+  const heldElsewhere = (holder: string | null): holder is string =>
+    existing !== null && holder !== null && holder !== existing.id;
+  const { Holders: holders } = target;
+  const incomingDoi = heldElsewhere(holders.Doi) ? null : incoming.Doi;
+  const incomingArxivId = heldElsewhere(holders.ArxivId) ? null : incoming.ArxivId;
+  const incomingArxivVersion = heldElsewhere(holders.ArxivId) ? null : incoming.ArxivVersion;
 
   const title = mergedTitle(existing?.title ?? null, incoming.Title, refresh);
   const abstract = pick(existing?.abstract ?? null, incoming.Abstract, refresh);
@@ -324,9 +346,9 @@ export async function upsertMappedRecord(
     title,
     abstract,
     published_at: publishedAt,
-    doi: pick(existing?.doi ?? null, incoming.Doi, refresh),
-    arxiv_id: pick(existing?.arxiv_id ?? null, incoming.ArxivId, refresh),
-    arxiv_version: Math.max(existing?.arxiv_version ?? 0, incoming.ArxivVersion ?? 0) || null,
+    doi: pick(existing?.doi ?? null, incomingDoi, refresh),
+    arxiv_id: pick(existing?.arxiv_id ?? null, incomingArxivId, refresh),
+    arxiv_version: Math.max(existing?.arxiv_version ?? 0, incomingArxivVersion ?? 0) || null,
     citation_count: Math.max(existing?.citation_count ?? 0, incoming.CitationCount),
     completeness: missing.length === 0 ? "complete" : "incomplete",
     retracted: existing?.retracted || incoming.RetractionFlag ? 1 : 0,
@@ -485,8 +507,12 @@ export async function upsertMappedRecord(
     }
   }
 
-  const reviewAgainst = target.Kind === "create" ? target.ReviewAgainst : null;
-  if (reviewAgainst) {
+  const reviewAgainst = new Set(
+    target.Kind === "create"
+      ? [target.ReviewAgainst].filter((id) => id !== null)
+      : [holders.Doi, holders.ArxivId].filter(heldElsewhere),
+  );
+  for (const otherId of reviewAgainst) {
     statements.push(
       db
         .prepare(
@@ -494,10 +520,10 @@ export async function upsertMappedRecord(
         )
         .bind(
           `rev_${deps.NewId()}`,
-          `${source.Source}:${workId}->${reviewAgainst}`,
+          `${source.Source}:${workId}->${otherId}`,
           source.Source,
           workId,
-          reviewAgainst,
+          otherId,
           now,
           now,
         ),
@@ -510,6 +536,6 @@ export async function upsertMappedRecord(
   return {
     Outcome: !existing ? "created" : unchanged ? "unchanged" : "updated",
     PublicationId: publicationId,
-    ReviewFlagged: reviewAgainst !== null,
+    ReviewFlagged: reviewAgainst.size > 0,
   };
 }

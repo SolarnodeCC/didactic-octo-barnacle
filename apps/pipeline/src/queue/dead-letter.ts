@@ -87,7 +87,7 @@ export async function handleDeadLetter(
         Id: run.Id,
         Status: "failed",
         EndedAt: now,
-        WindowEnd: run.StartedAt.slice(0, 10),
+        WindowEnd: null,
       }),
     );
   }

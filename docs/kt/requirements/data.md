@@ -38,7 +38,7 @@ The research collector fetches preprints from arXiv in the configured categories
   1. Only preprints whose primary or cross-listed category is in the configured category list are fetched.
   2. A repeated run does not create duplicate preprints.
   3. A new version of a preprint updates the existing publication record and keeps the version number.
-  4. Requests respect the arXiv API rate limit.
+  4. Requests respect the arXiv API rate limit and never ask for an offset of 10,000 or more, which arXiv refuses (ADR 0197).
 - Verification: integration test against recorded arXiv fixtures
 
 ### REQ-DATA-003: Semantic Scholar enrichment
@@ -67,6 +67,7 @@ A publication found in more than one source has one publication record.
   1. Records are matched in this order: DOI, arXiv ID, then the IDs that OpenAlex lists for the work.
   2. Each source record is kept and linked to the publication record, so its origin stays traceable.
   3. Records that match only on normalized title and first author are flagged for review, not merged.
+  4. A DOI or arXiv ID stays with the publication that already holds it. A record that brings the ID to another publication is stored without it, and the pair is flagged for review (ADR 0197).
 - Verification: unit tests on matching rules and integration test with overlapping fixtures
 
 ### REQ-DATA-009: Scheduled incremental ingestion
@@ -79,10 +80,10 @@ Ingestion runs on a schedule and fetches only what is new or changed since the l
 - Source: overview (continuous scanning), ADR 0068
 - Depends on: REQ-DATA-001, REQ-DATA-002
 - Acceptance criteria:
-  1. Each source has a configured schedule and a stored cursor or date of its last successful run. Only a run that finished without failed items moves the cursor, so the next run covers the items that failed.
+  1. Each source has a configured schedule and a stored cursor or date of its last successful run. Only a run that fetched its window to the end moves the cursor. An item that cannot be stored is tried a second time on its page; when that fails too, it is counted and listed in the run report, and it does not hold the window open (ADR 0197).
   2. A run fetches records published or updated after that cursor, with a configured overlap window.
   3. A first run backfills a configured window, by default the last 14 days. No window reaches back further, and no run stores a publication dated more, than a configured maximum age before the day of the run, by default 90 days, also not a run that continues an earlier one (ADR 0041).
-  4. A run that stops at the page cap without a failed item is continued by the next run of that source from the saved cursor, so the whole window is covered over several runs without fetching the same first pages again. A run whose window begins before the maximum age of AC3 is not continued; a fresh window replaces it. Only the run that finishes the window moves the cursor of AC1, to the day the window began being fetched.
+  4. A run that stops at the page cap, or fails, is continued by the next run of that source from the position it saved, so the whole window is covered over several runs. Every OpenAlex run first fetches the newest works and then continues the rest of the window, oldest first, so new works never wait for a long window (ADR 0197). A window whose unread part begins before the maximum age of AC3 is not continued; a fresh window replaces it. Only the run that finishes the window moves the cursor of AC1, to the day the window began being fetched.
   5. Every run stores its start, end, record counts, and failures.
   6. The 90-day limit of AC3 applies to every source that fetches external publications, now and in future. A source states the date it measures in its data source document: OpenAlex measures the publication date (a work without one is kept and marked incomplete under REQ-DATA-005); arXiv measures the date of the first version, so a preprint first submitted before the limit is not stored even when it has a new version, while a new version of a preprint within the limit still updates its record (REQ-DATA-002 AC3, ADR 0042). Enrichment of stored publications (REQ-DATA-003) and PDF fetching follow the stored publications and need no window of their own.
   7. No source stores a publication dated after the day of the run. The OpenAlex request ends its window on the day of the run, the collector skips and counts a work dated later, and the arXiv request already ends on the day of the run. A publication without a date is kept and marked incomplete (REQ-DATA-005) (ADR 0068).
@@ -180,6 +181,7 @@ Every Queue consumer and Workflow step tolerates repeated delivery.
   4. A dead-lettered message can be replayed without creating duplicates. In phase 1 this is the replay function; the admin route `POST /admin/queue/replay` arrives with the admin API in phase 4 (REQ-ADM-004).
   5. The pages of a run are stored in order: a page whose predecessor is not stored yet waits for it, and a page that is already counted is not counted again (ADR 0045).
   6. A PDF message that a host refuses with HTTP 429 is retried after 5 minutes, then 10 and 20, or after the `Retry-After` of the host when that is longer, capped at an hour. Other errors keep the delay of AC3 (ADR 0069). The delivery after the last retry gives up (ADR 0073).
+  7. Every publication a run stores for the first time gets its triage and embedding message, also when the page failed after storing it and was retried. A daily sweep sends the messages that recent publications never got (ADR 0197).
 - Verification: integration test that delivers each message twice and replays a dead-lettered message
 
 ### REQ-DATA-012: Automatic dead-letter replay

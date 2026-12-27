@@ -19,10 +19,12 @@ Starter configuration values. Stored as versioned config in `infrastructure/clou
 | `triage.required_signals` | `NamedParty`, `StatedHarm` | Both must be true for a publication to be accepted (REQ-PROC-008) |
 | `extraction.max_candidates_per_publication` | `3` | Hard cap (REQ-PROC-004) |
 | `arxiv.min_request_interval_ms` | `3000` | At most one request per 3 seconds; the next arXiv page is delivered after 3 seconds |
-| `ingestion.overlap_days` | `2` | A run starts this many days before the end of the last successful window (REQ-DATA-009) |
+| `ingestion.overlap_days` | `2` | A run starts this many days before the end of the last completed window (REQ-DATA-009) |
 | `ingestion.backfill_days` | `14` | A first run fetches this many days (REQ-DATA-009, ADR 0041) |
 | `ingestion.max_age_days` | `90` | No window reaches back further, and no run stores a publication dated more than this many days before the day of the run (REQ-DATA-009, ADR 0035, ADR 0041) |
-| `ingestion.max_pages_per_run` | `50` | Pages (100 each) one run may fetch; a run that hits the cap is `partial` and the next run continues where it stopped (ADR 0035) |
+| `ingestion.max_pages_per_run` | `50` | Pages (100 each) one run may fetch; a run that hits the cap is `partial` and the next run continues where it stopped (ADR 0035). For OpenAlex these are the newest works, read again by every run (ADR 0197) |
+| `ingestion.openalex_tail_pages_per_run` | `50` | Pages an OpenAlex run may add for the rest of its window, oldest first (ADR 0197) |
+| `ingestion.arxiv_range_days` | `7` | Submission days per arXiv query; a week holds about 3,000 preprints of the scope, far below the offset limit of 10,000 (ADR 0197) |
 | `ingestion.run_timeout_hours` | `6` | A run still `running` after this long is closed as `failed` when the next one starts |
 
 ## Pipeline concurrency

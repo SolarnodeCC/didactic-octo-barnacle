@@ -13,6 +13,8 @@ export type OpenAlexPageRequest = {
    * them before any real date. Omitted, no upper bound is sent.
    */
   ToDate?: string;
+  /** Sorts by publication date ascending instead of newest first (ADR 0197). */
+  OldestFirst?: boolean;
   /** Cursor from the previous page; omit for the first page. */
   Cursor?: string;
   /**
@@ -156,7 +158,7 @@ export function buildOpenAlexUrl(request: OpenAlexPageRequest): string {
   params.set("filter", filters.join(","));
   // An explicit sort keeps the cursor order stable between runs, so a continued run reaches
   // new works instead of re-reading ones whose internal ranking moved (ADR 0041).
-  params.set("sort", "publication_date:desc");
+  params.set("sort", `publication_date:${request.OldestFirst ? "asc" : "desc"}`);
   params.set("select", OPENALEX_WORK_FIELDS.join(","));
   params.set("per-page", String(request.PerPage ?? 100));
   if (request.Page !== undefined) {

@@ -99,6 +99,7 @@ export type Harness = {
     FromDate: string;
     ToDate?: string;
     Cursor?: string;
+    OldestFirst?: boolean;
     Retracted?: boolean;
     Page?: number;
   }>;
@@ -384,7 +385,10 @@ export function createHarness(
       },
       FetchArxivPage: (request) => {
         arxivRequests.push(request);
-        return take(arxivPages, "arXiv");
+        // Without a scripted page left, the remaining submission ranges are empty (ADR 0197).
+        return arxivPages.length === 0 && request.Start === 0
+          ? Promise.resolve({ Entries: [], OutOfScope: 0, Returned: 0 })
+          : take(arxivPages, "arXiv");
       },
       FetchArxivByIds: (ids) => {
         arxivIdRequests.push([...ids]);
