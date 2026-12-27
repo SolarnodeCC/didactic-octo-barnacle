@@ -25,8 +25,8 @@ const OPPORTUNITY_ROUTE = /^\/api\/v1\/opportunities\/([A-Za-z0-9_-]{1,100})$/u;
  * The read route of the thin slice (ADR 0058, REQ-PROC-007 AC1):
  * `GET /api/v1/opportunities/:id` returns the opportunity with its publication, candidate, agent
  * outputs, evidence, and score, validated against `OpportunityDetailSchema`. Any other path is
- * 404 and any other method 405. It has no authentication, so it is deployed to local and
- * preview only; phase 4 adds authentication and the other routes and keeps this shape.
+ * 404 and any other method 405. It has no authentication: only the `slice` command and tests
+ * call it, in process. The deployed Worker serves the same shape behind a session.
  */
 export async function handleApiRequest(db: SqlDatabase, request: Request): Promise<Response> {
   const match = OPPORTUNITY_ROUTE.exec(new URL(request.url).pathname);
