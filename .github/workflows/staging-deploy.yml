@@ -114,7 +114,7 @@ jobs:
             echo "::warning::SEARCH_PROVIDER_API_KEY is not set in the environment staging, so no candidate runs start and no new opportunities appear (ADR 0196)"
           fi
           if [ -z "$ACCESS_CLIENT_ID" ] || [ -z "$ACCESS_CLIENT_SECRET" ]; then
-            echo "::warning::STAGING_ACCESS_CLIENT_ID or STAGING_ACCESS_CLIENT_SECRET is not set in the environment staging, so availability is not measured (ADR 0199)"
+            echo "::warning::The Access client of the availability probe is not set in the environment staging, so availability is not measured (docs/kt/staging-product.md, ADR 0199)"
           fi
           args=(--env staging --secrets-file "$secrets_file" --message "Deploy ${GITHUB_SHA::7} from GitHub Actions")
           if [ -n "$ALERT_EMAIL_TO" ]; then
