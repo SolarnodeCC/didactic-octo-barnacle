@@ -1,14 +1,14 @@
 ---
 title: "0180: The daily processing report reads one run by index"
 owner: "@SolarnodeCC"
-status: draft
-last_reviewed: 2026-12-21
+status: approved
+last_reviewed: 2026-12-28
 related: [REQ-NFR-005, REQ-NFR-008, REQ-NFR-019, REQ-NFR-023, REQ-NFR-020]
 ---
 
 # 0180: The daily processing report reads one run by index
 
-- Decision status: Proposed
+- Decision status: Accepted by the owner on 2026-12-28
 - Date: 2026-12-21
 - Builds on: [ADR 0127](0127-admission-cron-step-isolation.md), [ADR 0146](0146-run-report-reads-its-window-by-index.md)
 

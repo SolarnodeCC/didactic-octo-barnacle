@@ -1,14 +1,14 @@
 ---
 title: "0196: Staging starts up to 20 candidate runs a day, before the phase 2 exit"
 owner: "@SolarnodeCC"
-status: draft
-last_reviewed: 2026-12-24
+status: approved
+last_reviewed: 2026-12-28
 related: [REQ-PROC-007, REQ-AGENT-007, REQ-AGENT-016, REQ-NFR-005, REQ-NFR-010, REQ-ADM-002]
 ---
 
 # 0196: Staging starts up to 20 candidate runs a day, before the phase 2 exit
 
-- Decision status: Proposed
+- Decision status: Accepted by the owner on 2026-12-28
 - Date: 2026-12-24
 - Builds on: [ADR 0059](0059-phase-2-budget-by-cost-component.md), [ADR 0113](0113-phase-2-budget-from-benchmark-and-measured-cost.md), [ADR 0117](0117-thin-slice-runs-in-process.md), [ADR 0118](0118-load-test-on-a-virtual-clock.md), [ADR 0134](0134-real-candidate-steps.md), [ADR 0136](0136-candidate-redrive.md), [ADR 0166](0166-admin-rerun-of-a-candidate.md)
 

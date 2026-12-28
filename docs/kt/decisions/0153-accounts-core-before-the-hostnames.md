@@ -1,15 +1,16 @@
 ---
 title: "0153: The accounts core is built in apps/api before the product hostnames are chosen"
 owner: "@SolarnodeCC"
-status: draft
-last_reviewed: 2026-12-14
+status: approved
+last_reviewed: 2026-12-28
 related: [REQ-ACC-001, REQ-ACC-002, REQ-ACC-003, REQ-ACC-004, REQ-ACC-005, REQ-ACC-006, REQ-ACC-007, REQ-ACC-009, REQ-NFR-012, REQ-NFR-014, REQ-NFR-018]
 ---
 
 # 0153: The accounts core is built in apps/api before the product hostnames are chosen
 
-- Decision status: Proposed
+- Decision status: Accepted by the owner on 2026-12-28
 - Date: 2026-12-14
+- Changed by: [ADR 0182](0182-staging-product-site.md) (the accounts core also runs on staging) and [ADR 0194](0194-staging-signs-in-with-cloudflare-access.md) (staging signs in with Cloudflare Access)
 - Builds on: [ADR 0011](0011-invitation-only-accounts-with-magic-links.md), [ADR 0017](0017-durable-objects-for-global-limits.md), [ADR 0018](0018-separate-auth-and-admin-api.md), [ADR 0019](0019-organization-key-from-the-start.md)
 
 ## Context

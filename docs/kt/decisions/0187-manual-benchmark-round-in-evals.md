@@ -1,15 +1,16 @@
 ---
 title: "0187: A manual benchmark round in the evals environment"
 owner: "@SolarnodeCC"
-status: draft
-last_reviewed: 2026-12-22
+status: approved
+last_reviewed: 2026-12-28
 related: [REQ-TEST-004, REQ-TEST-005, REQ-NFR-006, REQ-NFR-021]
 ---
 
 # 0187: A manual benchmark round in the evals environment
 
-- Decision status: Proposed
+- Decision status: Accepted by the owner on 2026-12-28
 - Date: 2026-12-22
+- Changed by: [ADR 0188](0188-weekly-eval-run-and-recorded-golden-set-review.md) (the workflow also runs every Monday)
 - Builds on: [ADR 0138](0138-startup-generator-evals-on-code-checks.md), [ADR 0143](0143-eval-job-on-pull-requests.md), [ADR 0150](0150-evidence-check-and-adversarial-sets-for-every-agent.md)
 - Changes: `.github/workflows/benchmark.yml` and `ops/ci/evals.sh`
 

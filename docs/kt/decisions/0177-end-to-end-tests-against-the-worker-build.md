@@ -1,14 +1,14 @@
 ---
 title: "0177: The dashboard's end-to-end tests run against the Worker build, as the e2e check"
 owner: "@SolarnodeCC"
-status: draft
-last_reviewed: 2026-12-22
+status: approved
+last_reviewed: 2026-12-28
 related: [REQ-DASH-001, REQ-DASH-002, REQ-DASH-003, REQ-DASH-006, REQ-DASH-015, REQ-NFR-007, REQ-NFR-013, REQ-NFR-017, REQ-TEST-009]
 ---
 
 # 0177: The dashboard's end-to-end tests run against the Worker build, as the e2e check
 
-- Decision status: Proposed
+- Decision status: Accepted by the owner on 2026-12-28
 - Date: 2026-12-15
 - Builds on: [ADR 0159](0159-dashboard-foundation-on-workers.md), [ADR 0132](0132-ci-lanes-and-jankurai-triage.md)
 - Changes: the color band-low of [ADR 0024](0024-design-system-foundation.md)

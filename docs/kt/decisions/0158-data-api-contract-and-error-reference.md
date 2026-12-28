@@ -1,14 +1,14 @@
 ---
 title: "0158: The data API contract and the error reference"
 owner: "@SolarnodeCC"
-status: draft
-last_reviewed: 2026-12-14
+status: approved
+last_reviewed: 2026-12-28
 related: [REQ-API-003, REQ-API-001, REQ-API-002, REQ-API-004, REQ-API-006, REQ-DASH-004, REQ-DASH-009]
 ---
 
 # 0158: The data API contract and the error reference
 
-- Decision status: Proposed
+- Decision status: Accepted by the owner on 2026-12-28
 - Date: 2026-12-14
 - Builds on: [ADR 0153](0153-accounts-core-before-the-hostnames.md), [ADR 0155](0155-data-api-list-detail-and-score-review.md), [ADR 0157](0157-search-and-brief-in-the-data-api.md)
 

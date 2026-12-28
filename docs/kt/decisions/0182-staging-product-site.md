@@ -1,15 +1,16 @@
 ---
 title: "0182: Staging serves the dashboard and the API at staging.wispel.cc"
 owner: "@SolarnodeCC"
-status: draft
-last_reviewed: 2026-12-21
+status: approved
+last_reviewed: 2026-12-28
 related: [REQ-NFR-007, REQ-NFR-014, REQ-NFR-021, REQ-NFR-022, REQ-ACC-001, REQ-ACC-007]
 ---
 
 # 0182: Staging serves the dashboard and the API at staging.wispel.cc
 
-- Decision status: Proposed
+- Decision status: Accepted by the owner on 2026-12-28
 - Date: 2026-12-21
+- Changed by: [ADR 0194](0194-staging-signs-in-with-cloudflare-access.md) (staging sends no account mail) and [ADR 0196](0196-daily-candidate-runs-in-staging.md) (staging binds the candidate Workflow, so an admin rerun works)
 - Answers: OQ-035 for the staging product hostname
 - Builds on: [ADR 0012](0012-dashboard-on-workers-with-opennext.md), [ADR 0016](0016-web-output-safety-and-request-integrity.md), [ADR 0026](0026-wispel-cc-platform-domain.md), [ADR 0123](0123-erasure-key-and-route-gates.md), [ADR 0149](0149-staging-alerts-send-from-a-verified-domain.md), [ADR 0153](0153-accounts-core-before-the-hostnames.md), [ADR 0159](0159-dashboard-foundation-on-workers.md)
 

@@ -1,14 +1,14 @@
 ---
 title: "0164: Trends count by month of publication and by the stored primary OpenAlex topic"
 owner: "@SolarnodeCC"
-status: draft
-last_reviewed: 2026-12-15
+status: approved
+last_reviewed: 2026-12-28
 related: [REQ-DASH-003, REQ-DASH-006, REQ-DATA-001, REQ-NFR-020]
 ---
 
 # 0164: Trends count by month of publication and by the stored primary OpenAlex topic
 
-- Decision status: Proposed
+- Decision status: Accepted by the owner on 2026-12-28
 - Date: 2026-12-15
 - Builds on: [ADR 0162](0162-priority-matrix.md), [ADR 0163](0163-home-summary.md)
 
@@ -29,4 +29,4 @@ REQ-DASH-003 asks for opportunities per industry over time, publications over ti
 
 - Until the recovery cron has filled older rows, topic counts of older months are low; `WithoutTopic` shows how many publications have no topic yet.
 - A new OpenAlex topic name starts a new series; topics are not merged across renames.
-- REQ-DASH-003 asks for an end-to-end test. The route and page tests cover the acceptance criteria; the browser test comes with the WP5 browser check.
+- REQ-DASH-003 asks for an end-to-end test. The route and page tests cover the acceptance criteria; the browser test runs against the Worker build ([ADR 0177](0177-end-to-end-tests-against-the-worker-build.md)).

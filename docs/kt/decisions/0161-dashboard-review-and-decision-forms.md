@@ -1,14 +1,14 @@
 ---
 title: "0161: The detail page writes score reviews and decisions from the browser"
 owner: "@SolarnodeCC"
-status: draft
-last_reviewed: 2026-12-14
+status: approved
+last_reviewed: 2026-12-28
 related: [REQ-SCORE-007, REQ-DASH-004, REQ-NFR-012, REQ-NFR-014, REQ-API-004]
 ---
 
 # 0161: The detail page writes score reviews and decisions from the browser
 
-- Decision status: Proposed
+- Decision status: Accepted by the owner on 2026-12-28
 - Date: 2026-12-14
 - Builds on: [ADR 0155](0155-data-api-list-detail-and-score-review.md), [ADR 0160](0160-dashboard-opportunity-list-and-detail.md)
 
@@ -25,5 +25,5 @@ The data API accepts two writes on an opportunity: a score review (`POST /api/v1
 
 ## Consequences
 
-- The end-to-end test of REQ-DASH-004 waits for the browser check of the dashboard in a deployed preview.
+- The end-to-end test of REQ-DASH-004 runs in a browser against the Worker build ([ADR 0177](0177-end-to-end-tests-against-the-worker-build.md)).
 - Home, the priority matrix, trends, and the input mode in the detail follow in the next steps of WP6.

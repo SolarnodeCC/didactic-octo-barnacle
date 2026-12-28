@@ -1,15 +1,16 @@
 ---
 title: "0150: An evidence check and adversarial sets for every agent"
 owner: "@SolarnodeCC"
-status: draft
-last_reviewed: 2026-12-14
+status: approved
+last_reviewed: 2026-12-28
 related: [REQ-AGENT-008, REQ-NFR-006, REQ-AGENT-013, REQ-TEST-006]
 ---
 
 # 0150: An evidence check and adversarial sets for every agent
 
-- Decision status: Proposed
+- Decision status: Accepted by the owner on 2026-12-28
 - Date: 2026-12-14
+- Changed by: [ADR 0179](0179-market-and-competition-benchmark-step.md) (Market Analysis and Competition have a benchmark step)
 - Changes: [ADR 0122](0122-hard-checks-against-planted-instructions.md) (the output check and the adversarial set now cover the six analysis agents)
 
 ## Context

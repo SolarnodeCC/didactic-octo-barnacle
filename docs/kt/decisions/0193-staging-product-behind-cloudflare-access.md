@@ -1,14 +1,14 @@
 ---
 title: "0193: Staging product sits behind Cloudflare Access, and keeps invitation sign-in"
 owner: "@SolarnodeCC"
-status: draft
-last_reviewed: 2026-12-22
+status: approved
+last_reviewed: 2026-12-28
 related: [REQ-NFR-007, REQ-NFR-017, REQ-ACC-001, REQ-ACC-007, REQ-REV-005]
 ---
 
 # 0193: Staging product sits behind Cloudflare Access, and keeps invitation sign-in
 
-- Decision status: Proposed
+- Decision status: Accepted by the owner on 2026-12-28
 - Date: 2026-12-22
 - Changed by: [ADR 0194](0194-staging-signs-in-with-cloudflare-access.md), which makes Access the only sign-in and removes the webhook bypass (decisions 3 and 4)
 - Builds on: [ADR 0011](0011-invitation-only-accounts-with-magic-links.md), [ADR 0116](0116-owner-review-frontend.md), [ADR 0182](0182-staging-product-site.md), [ADR 0186](0186-remaining-admin-surfaces-and-availability-probe.md)

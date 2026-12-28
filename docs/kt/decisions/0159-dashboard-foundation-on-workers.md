@@ -1,15 +1,16 @@
 ---
 title: "0159: The dashboard foundation on Workers: versions, a nonce policy, and the Worker edge"
 owner: "@SolarnodeCC"
-status: draft
-last_reviewed: 2026-12-14
+status: approved
+last_reviewed: 2026-12-28
 related: [REQ-NFR-022, REQ-NFR-013, REQ-NFR-014, REQ-DASH-006, REQ-DASH-014, REQ-ACC-003, REQ-ACC-004]
 ---
 
 # 0159: The dashboard foundation on Workers: versions, a nonce policy, and the Worker edge
 
-- Decision status: Proposed
+- Decision status: Accepted by the owner on 2026-12-28
 - Date: 2026-12-14
+- Changed by: [ADR 0182](0182-staging-product-site.md) (the dashboard also runs on staging) and [ADR 0186](0186-remaining-admin-surfaces-and-availability-probe.md) (account creation is at `/welcome`)
 - Builds on: [ADR 0012](0012-dashboard-on-workers-with-opennext.md), [ADR 0016](0016-web-output-safety-and-request-integrity.md), [ADR 0024](0024-design-system-foundation.md), [ADR 0153](0153-accounts-core-before-the-hostnames.md)
 
 ## Context
@@ -22,7 +23,7 @@ WP5 of [phase 4](../phase-4/build-plan.md#wp5-dashboard-foundation) starts the d
 
 ## Decision
 
-1. **Versions.** Next.js 16.5.1, `@opennextjs/cloudflare` 1.21.0 (it supports Next.js 15.5.29 and later 15.x, and 16.4.5 and later), React 19.3.1, and Tailwind CSS 4.3.5, pinned exactly in `apps/dashboard/package.json`. The App Router.
+1. **Versions.** Next.js 16.5.1, `@opennextjs/cloudflare` 1.21.0 (it supports Next.js 15.5.29 and later 15.x, and 16.4.5 and later), React 19.3.1, and Tailwind CSS 4.3.5, pinned exactly in `apps/dashboard/package.json`. These are the versions of the start; that file holds the current ones. The App Router.
 2. **A nonce policy.** Every page response carries a fresh 16-byte nonce: `script-src 'self' 'nonce-…' 'strict-dynamic'`, with the rest of the policy unchanged plus `object-src 'none'`. No script without the nonce runs, so injected markup still cannot run a script; `'unsafe-inline'` never appears in `script-src`. Every page is rendered per request, which the nonce needs.
 3. **The Worker edge.** `apps/dashboard/worker.ts` is the Worker's entry (left out of the type check, because the build output it imports exists only after the build) and wraps the OpenNext build with `src/edge.ts`. The edge forwards `/api/` and `/auth/` unchanged to the API Worker through the service binding `API`, so both are one site; sets the policy and the security headers on every page; and passes the policy to Next.js on the request, which puts the nonce on its scripts. Next.js's own `proxy.ts` is not used.
 4. **The session.** A page reads the session with `GET /auth/me` through the binding with the browser's cookies, and parses the answer. With no session it redirects to `/sign-in`, which says the session ended only when the session cookie was still there. The requested page waits in the cookie `__Host-roi_next` (one hour, a path of this site only) while the sign-in link is on its way, and the edge sends `/` there once after sign-in (REQ-DASH-014 AC2).

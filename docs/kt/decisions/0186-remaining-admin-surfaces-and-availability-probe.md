@@ -1,15 +1,16 @@
 ---
 title: "0186: Remaining admin surfaces, product bindings, and the availability probe"
 owner: "@SolarnodeCC"
-status: draft
-last_reviewed: 2026-12-22
+status: approved
+last_reviewed: 2026-12-28
 related: [REQ-DASH-001, REQ-DASH-009, REQ-ACC-004, REQ-ACC-010, REQ-ADM-004, REQ-DATA-011, REQ-NFR-016, REQ-NFR-017, REQ-NFR-019, REQ-NFR-021, REQ-AGENT-011, REQ-TEST-004]
 ---
 
 # 0186: Remaining admin surfaces, product bindings, and the availability probe
 
-- Decision status: Proposed
+- Decision status: Accepted by the owner on 2026-12-28
 - Date: 2026-12-22
+- Changed by: [ADR 0199](0199-checks-that-tell-unknown-from-down.md) (a redirect to the Access login page is not a sample)
 - Builds on: [ADR 0025](0025-export-policy-mvp.md), [ADR 0030](0030-alert-delivery-in-phase-1.md), [ADR 0153](0153-accounts-core-before-the-hostnames.md), [ADR 0172](0172-latency-check-on-10000-opportunities.md), [ADR 0182](0182-staging-product-site.md)
 
 ## Context

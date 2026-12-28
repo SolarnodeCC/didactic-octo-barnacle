@@ -1,14 +1,14 @@
 ---
 title: "0165: Admins hide and unhide an opportunity, recorded in admin_action"
 owner: "@SolarnodeCC"
-status: draft
-last_reviewed: 2026-12-15
+status: approved
+last_reviewed: 2026-12-28
 related: [REQ-ADM-001, REQ-ACC-008, REQ-ACC-009, REQ-DATA-008, REQ-DASH-014, REQ-NFR-012]
 ---
 
 # 0165: Admins hide and unhide an opportunity, recorded in admin_action
 
-- Decision status: Proposed
+- Decision status: Accepted by the owner on 2026-12-28
 - Date: 2026-12-15
 - Builds on: [ADR 0018](0018-separate-auth-and-admin-api.md), [ADR 0155](0155-data-api-list-detail-and-score-review.md)
 

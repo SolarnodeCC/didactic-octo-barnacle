@@ -1,14 +1,14 @@
 ---
 title: "0167: The role matrix fixture gates dispatch and is checked against the route catalog"
 owner: "@SolarnodeCC"
-status: draft
-last_reviewed: 2026-12-15
+status: approved
+last_reviewed: 2026-12-28
 related: [REQ-ADM-004, REQ-NFR-012, REQ-API-005]
 ---
 
 # 0167: The role matrix fixture gates dispatch and is checked against the route catalog
 
-- Decision status: Proposed
+- Decision status: Accepted by the owner on 2026-12-28
 - Date: 2026-12-15
 - Builds on: [ADR 0018](0018-separate-auth-and-admin-api.md), [ADR 0153](0153-accounts-core-before-the-hostnames.md)
 

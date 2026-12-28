@@ -1,14 +1,14 @@
 ---
 title: "0160: The dashboard's opportunity list and detail read the data API on the server"
 owner: "@SolarnodeCC"
-status: draft
-last_reviewed: 2026-12-14
+status: approved
+last_reviewed: 2026-12-28
 related: [REQ-DASH-001, REQ-DASH-002, REQ-API-001, REQ-API-002, REQ-API-003, REQ-API-006, REQ-DASH-014, REQ-NFR-013]
 ---
 
 # 0160: The dashboard's opportunity list and detail read the data API on the server
 
-- Decision status: Proposed
+- Decision status: Accepted by the owner on 2026-12-28
 - Date: 2026-12-14
 - Builds on: [ADR 0158](0158-data-api-contract-and-error-reference.md), [ADR 0159](0159-dashboard-foundation-on-workers.md)
 
@@ -25,5 +25,5 @@ WP6 of [phase 4](../phase-4/build-plan.md#wp6-opportunity-views) starts with the
 
 ## Consequences
 
-- REQ-DASH-001 AC4 also asks to show the input mode (abstract or full text). The detail route does not return it yet; it is added to the route and the detail with the next step.
+- REQ-DASH-001 AC4 also asks to show the input mode (abstract or full text). The detail route returns it and the detail shows it since a later step of WP6.
 - The review and decision forms, Home, the priority matrix, and trends follow in the next steps of WP6.

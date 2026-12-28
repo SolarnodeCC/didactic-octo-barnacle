@@ -1,14 +1,14 @@
 ---
 title: "0166: An admin rerun is a new pipeline run that reuses the completed steps"
 owner: "@SolarnodeCC"
-status: draft
-last_reviewed: 2026-12-15
+status: approved
+last_reviewed: 2026-12-28
 related: [REQ-ADM-002, REQ-AGENT-016, REQ-NFR-005, REQ-ACC-009, REQ-API-005]
 ---
 
 # 0166: An admin rerun is a new pipeline run that reuses the completed steps
 
-- Decision status: Proposed
+- Decision status: Accepted by the owner on 2026-12-28
 - Date: 2026-12-15
 - Builds on: [ADR 0063](0063-automatic-recovery-without-an-admin.md), [ADR 0165](0165-admin-hide-and-unhide.md)
 
@@ -30,4 +30,4 @@ REQ-ADM-002 asks for an admin rerun of a failed or incomplete candidate that cre
 
 - A rerun after a prompt fix costs only the steps that did not complete.
 - Every rerun stays in the history with its link, so a later audit sees which run produced each output.
-- Staging and production need the same cross-script binding when the data API reaches them.
+- Staging has the same cross-script binding since [ADR 0196](0196-daily-candidate-runs-in-staging.md). Production needs it when the data API reaches it.

@@ -1,14 +1,14 @@
 ---
 title: "0156: Decision status, the calibration export, and the score explanation in the data API"
 owner: "@SolarnodeCC"
-status: draft
-last_reviewed: 2026-12-14
+status: approved
+last_reviewed: 2026-12-28
 related: [REQ-DASH-004, REQ-DASH-002, REQ-SCORE-004, REQ-SCORE-007, REQ-SCORE-008, REQ-API-002, REQ-ACC-008, REQ-NFR-018]
 ---
 
 # 0156: Decision status, the calibration export, and the score explanation in the data API
 
-- Decision status: Proposed
+- Decision status: Accepted by the owner on 2026-12-28
 - Date: 2026-12-14
 - Builds on: [ADR 0155](0155-data-api-list-detail-and-score-review.md), [ADR 0025](0025-export-policy-mvp.md)
 

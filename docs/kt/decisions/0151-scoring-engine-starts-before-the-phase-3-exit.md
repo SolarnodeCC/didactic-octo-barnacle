@@ -1,14 +1,14 @@
 ---
 title: "0151: The scoring engine starts before the phase 3 exit, with score model version 1"
 owner: "@SolarnodeCC"
-status: draft
-last_reviewed: 2026-12-14
+status: approved
+last_reviewed: 2026-12-28
 related: [REQ-SCORE-001, REQ-SCORE-002, REQ-SCORE-003, REQ-SCORE-004, REQ-SCORE-005, REQ-SCORE-008, REQ-NFR-020]
 ---
 
 # 0151: The scoring engine starts before the phase 3 exit, with score model version 1
 
-- Decision status: Proposed
+- Decision status: Accepted by the owner on 2026-12-28
 - Date: 2026-12-14
 - Builds on: [ADR 0005](0005-derive-category-scores.md), [ADR 0040](0040-evidence-levels-and-readiness-label.md), [ADR 0117](0117-thin-slice-runs-in-process.md)
 
