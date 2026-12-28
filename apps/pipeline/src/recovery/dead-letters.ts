@@ -8,13 +8,13 @@ export const MAX_AUTOMATIC_REPLAYS = 2;
 
 /**
  * Whether message `m` is a page of an ingestion run that a later run of the same source replaced.
- * The later run continues the window (REQ-DATA-009 AC4), so the old page has nothing left to
+ * The later run continues the window (REQ-DATA-009 AC4), so this page has nothing left to
  * fetch, and a replay would only reopen a finished run (ADR 0200).
  */
 const SUPERSEDED_PAGE = `(m.type = 'source.fetch_page' AND EXISTS (
-  SELECT 1 FROM ingestion_run old
-  JOIN ingestion_run later ON later.source = old.source AND later.started_at > old.started_at
-  WHERE old.id = json_extract(m.payload_json, '$.Ids.RunId')))`;
+  SELECT 1 FROM ingestion_run own
+  JOIN ingestion_run later ON later.source = own.source AND later.started_at > own.started_at
+  WHERE own.id = json_extract(m.payload_json, '$.Ids.RunId')))`;
 
 export type ReplayCounts = { Replayed: number; ReplayFailed: number; Exhausted: number };
 
