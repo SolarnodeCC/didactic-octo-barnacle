@@ -43,7 +43,7 @@ Notes: string(max 400)?
 
 ```yaml
 Name: string(max 80)
-Url: string(https, max 2048)?                # copied from a search result, else null (ADR 0134)
+Url: string(https, max 2048)?                # an address from the search results, else null (ADR 0134, ADR 0201)
 Kind: enum [direct, indirect, substitute]
 Description: string(max 200)
 Verified: boolean                           # true only when found by the search tool
@@ -62,6 +62,7 @@ Source: integer 1..50?                      # the number of the search result; r
 
 - `GapStrength` 5 is only valid when `Competitors` has no `Kind: direct` entry. A listed direct competitor means at least one existing solution addresses the problem, so `GapStrength` is at most 4. The contract refuses the combination.
 - A competitor is `Verified: true` only when a search result supports it, and `Source` then names that result. The pipeline turns the number into `external-url` evidence with the result's URL and retrieval time. A competitor from model knowledge has `Verified: false`. A result supports a competitor when its title or snippet names it or its address is the competitor's own site; a list article supports only the competitors its title or snippet names (ADR 0184).
+- The pipeline keeps a `Url` that is in the search results. It replaces any other by the address of the cited result when both are on the same site, and by null otherwise ([ADR 0201](../decisions/0201-competitor-address-from-the-cited-result.md)).
 - `Name` is the product or company as the result writes it, without a qualifier in parentheses; the parent company goes in `Description` (ADR 0184).
 - A result on a vendor's own site comes from that vendor: when the vendor offers a product for the problem, it is listed, verified by that result (ADR 0185).
 - With more than ten candidates, product vendors and the current alternative come before consultancies, service firms, and regulators (ADR 0185).

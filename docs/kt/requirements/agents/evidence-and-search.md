@@ -30,7 +30,7 @@ Market Analysis and Competition can search the web for sources, under bounds and
 - Phase: 3
 - Priority: must
 - Status: done
-- Source: ADR 0013, ADR 0126, ADR 0129
+- Source: ADR 0013, ADR 0126, ADR 0129, ADR 0201
 - Depends on: REQ-AGENT-003, REQ-AGENT-004, REQ-NFR-006, REQ-NFR-005
 - Acceptance criteria:
   1. Only these two agents have the tool. It returns titles, URLs, and snippets through a Worker; the model never calls the search provider directly.
@@ -38,6 +38,7 @@ Market Analysis and Competition can search the web for sources, under bounds and
   3. Tool results are delimited as untrusted data. Fixtures with injected instructions in a search result do not change the output beyond the contract (REQ-NFR-006).
   4. A competitor is `Verified: true` only when a result supports it. A figure is `Basis: sourced` only when it cites a result as `external-url` evidence with the retrieval date.
   5. Eval and contract tests use recorded search results and make no live search calls (REQ-TEST-003).
+  6. A competitor's `Url` is stored only when it is in the search results. Any other address is replaced, without a retry, by the address of the cited result when both are on the same site, and by null otherwise (ADR 0201).
 - Verification: contract tests with recorded tool results and injection fixtures, and eval
 
 ### REQ-AGENT-015: Validation brief

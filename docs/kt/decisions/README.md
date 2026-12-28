@@ -167,11 +167,11 @@ One numbered file per decision: `NNNN-short-title.md`. A decision is never edite
 | [0156](0156-decision-status-export-and-detail-explanation.md) | Decision status, the calibration export, and the score explanation in the data API | Accepted |
 | [0157](0157-search-and-brief-in-the-data-api.md) | Search by meaning and the opportunity brief in the data API | Accepted |
 | [0158](0158-data-api-contract-and-error-reference.md) | The data API contract and the error reference | Accepted |
-| [0159](0159-dashboard-foundation-on-workers.md) | The dashboard foundation on Workers: versions, a nonce policy, and the Worker edge | Accepted |
+| [0159](0159-dashboard-foundation-on-workers.md) | The dashboard foundation on Workers | Accepted |
 | [0160](0160-dashboard-opportunity-list-and-detail.md) | The dashboard's opportunity list and detail read the data API on the server | Accepted |
 | [0161](0161-dashboard-review-and-decision-forms.md) | The detail page writes score reviews and decisions from the browser | Accepted |
 | [0162](0162-priority-matrix.md) | The priority matrix is a data API route and a server-rendered chart | Accepted |
-| [0163](0163-home-summary.md) | Home reads one summary route, and the last visit is the user's previous session | Accepted |
+| [0163](0163-home-summary.md) | Home reads one summary route | Accepted |
 | [0164](0164-trends-by-primary-topic.md) | Trends count by month of publication and by the stored primary OpenAlex topic | Accepted |
 | [0165](0165-admin-hide-and-unhide.md) | Admins hide and unhide an opportunity, recorded in admin_action | Accepted |
 | [0166](0166-admin-rerun-of-a-candidate.md) | An admin rerun is a new pipeline run that reuses the completed steps | Accepted |
@@ -209,6 +209,7 @@ One numbered file per decision: `NNNN-short-title.md`. A decision is never edite
 | [0198](0198-search-ranks-only-publications-with-an-opportunity.md) | Search ranks only publications with an opportunity | Accepted |
 | [0199](0199-checks-that-tell-unknown-from-down.md) | Checks that tell unknown from down | Accepted |
 | [0200](0200-reports-without-noise.md) | Reports without noise | Proposed |
+| [0201](0201-competitor-address-from-the-cited-result.md) | Competitor address from the cited result | Proposed |
 
 ## When an ADR is needed
 

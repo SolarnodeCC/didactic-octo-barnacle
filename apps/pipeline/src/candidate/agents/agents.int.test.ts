@@ -414,37 +414,47 @@ describe("REQ-AGENT-007: the candidate pipeline with real agent steps", () => {
     expect(h.Workflows[0]?.Error).toBeUndefined();
   });
 
-  it("REQ-AGENT-013: a competitor Url that is not in the search results is retried, not stored", async () => {
-    const motion = (url: string) => ({
-      ...COMPETITION,
-      Competitors: [
-        {
-          Name: "Motion",
-          Url: url,
-          Kind: "direct",
-          Description: "AI calendar",
-          Verified: true,
-          Source: 2,
-        },
-      ],
-    });
+  it.each([
+    ["an address in the results is kept", "https://source2.example/report", 2],
+    ["a cut address becomes that of the cited result", "https://source2.example/rep", 2],
+    ["a miscopied address becomes that of the cited result", "https://www.source2.example/rep", 2],
+    ["an address on another site becomes null", "https://lookalike.example/login", 2],
+    ["the site of a result that is not cited becomes null", "https://source2.example/rep", 1],
+    ["an address with a user name becomes null", "https://api@source2.example/rep", 2],
+    ["a host that only ends like the cited one becomes null", "https://evilsource2.example/", 2],
+  ])("REQ-AGENT-013: AC6 %s, without a retry (ADR 0201)", async (rule, url, source) => {
     const { Harness: h, Ai: ai } = setup({
       Replies: {
         competition: [
           output({ Queries: ["focus time planner vendors"] }),
-          output(motion("https://lookalike.example/login")),
-          output(motion("https://source2.example/report")),
+          output({
+            ...COMPETITION,
+            Competitors: [
+              {
+                Name: "Motion",
+                Url: url,
+                Kind: "direct",
+                Description: "AI calendar",
+                Verified: true,
+                Source: source,
+              },
+            ],
+          }),
         ],
       },
     });
     await handleCandidateRun(h.Deps, candidateRunEnvelope(CANDIDATE));
 
-    expect(ai.callsOf("competition")).toHaveLength(3);
+    expect(ai.callsOf("competition")).toHaveLength(2);
     expect(h.Workflows[0]?.Error).toBeUndefined();
     const stored = envelope(h, "Competition") as {
-      Output: { Competitors: Array<{ Url: string }> };
+      Output: { Competitors: Array<{ Url: string | null; Verified: boolean; Source: number }> };
     };
-    expect(stored.Output.Competitors[0]?.Url).toBe("https://source2.example/report");
+    expect(stored.Output.Competitors[0]).toMatchObject({
+      Url: rule.endsWith("becomes null") ? null : "https://source2.example/report",
+      Verified: true,
+      Source: source,
+    });
   });
 
   it("REQ-AGENT-004: with no verified competitor the gap is none-found", async () => {
