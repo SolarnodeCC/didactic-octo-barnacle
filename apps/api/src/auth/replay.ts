@@ -14,10 +14,13 @@ export type ReplayQueues = {
 
 export type ReplayOutcome = "replayed" | "not-dead-lettered" | "unknown-message";
 
-function queueOf(queues: ReplayQueues, type: QueueMessageEnvelope["Type"]): QueuePort {
+/** The queue the pipeline sends this type to (ADR 0047, ADR 0053, ADR 0196). */
+export function queueOf(queues: ReplayQueues, type: QueueMessageEnvelope["Type"]): QueuePort {
   if (type === "document.ingest") return queues.Document;
   if (type === "document.extract_text") return queues.Text;
-  if (type === "publication.triage" || type === "publication.extract") return queues.Model;
+  if (type === "publication.triage" || type === "publication.extract" || type === "candidate.run") {
+    return queues.Model;
+  }
   if (type === "publication.embed") return queues.Embedding;
   return queues.Publication;
 }

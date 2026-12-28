@@ -43,11 +43,11 @@ Node 24 and pnpm via Corepack (ADR 0008), Python 3, and `make`:
 ```bash
 make setup          # the install command from .cursor/environment.json
 bash scripts/ci-doctor.sh
-pnpm check          # the config and toolchain lanes CI runs (ADR 0132)
+pnpm check          # the config, toolchain, and e2e lanes CI runs (ADR 0132)
 pnpm check:fast     # the Python checks, lint, and format check
 ```
 
-`scripts/ci-local.sh` runs one lane by name (`fast`, `config`, or `toolchain`). The lanes live in `ops/ci/`, and the workflows call the same scripts. To run the fast lane before every push, set `git config core.hooksPath ops/git-hooks`.
+`scripts/ci-local.sh` runs one lane by name (`fast`, `config`, `toolchain`, or `e2e`). The lanes live in `ops/ci/`, and the workflows call the same scripts. To run the fast lane before every push, set `git config core.hooksPath ops/git-hooks`.
 
 ## Contributing
 

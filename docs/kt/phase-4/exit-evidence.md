@@ -8,7 +8,7 @@ related: [REQ-SCORE-001, REQ-SCORE-006, REQ-API-001, REQ-API-005, REQ-DASH-001, 
 
 # Phase 4 exit evidence
 
-Where the evidence of the phase 4 exit is collected (WP9 of the [build plan](build-plan.md)). The exit criterion of the [roadmap](../roadmap.md#exit-criteria) is: authenticated users can rank, filter, and open explained opportunities in the dashboard, admins can hide and rerun, the calibration report shows Spearman at least 0.6 with its interval (REQ-SCORE-006), and the launch checklist in [operations](../operations.md#launch-checklist-planned) is complete. Each row is filled in by the pull request that adds its evidence, as in [phase 3](../phase-3/exit-evidence.md).
+Where the evidence of the phase 4 exit is collected (WP9 of the [build plan](build-plan.md)). The exit criterion of the [roadmap](../roadmap.md#exit-criteria) is: authenticated users can rank, filter, and open explained opportunities in the dashboard, admins can hide and rerun, the calibration report shows Spearman at least 0.6 with its interval (REQ-SCORE-006), and the launch checklist in [operations](../operations.md#launch-checklist) is complete. Each row is filled in by the pull request that adds its evidence, as in [phase 3](../phase-3/exit-evidence.md).
 
 ## Work package exits
 
@@ -46,7 +46,7 @@ Staging D1 still has no `app_user` row, no `sign_in_link` row, and no `user_sess
 
 ## Launch checklist
 
-The items of the [launch checklist](../operations.md#launch-checklist-planned) and who closes them.
+The items of the [launch checklist](../operations.md#launch-checklist) and who closes them.
 
 | Item | Closed by | Status |
 |---|---|---|

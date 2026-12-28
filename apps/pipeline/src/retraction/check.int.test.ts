@@ -310,3 +310,44 @@ describe("REQ-DATA-008: the weekly retraction check", () => {
     expect(plan.join("; ")).not.toMatch(/TEMP B-TREE FOR ORDER BY/u);
   });
 });
+
+describe("REQ-DATA-008: a retraction check survives a failed write or send", () => {
+  async function twoPages() {
+    const h = createHarness();
+    const count = ARXIV_IDS_PER_PAGE + 1;
+    await store(
+      h,
+      "2026-09-13T06:00:00.000Z",
+      Array.from({ length: count }, (_, i) =>
+        mapArxivEntry(arxivEntry(i + 1), "2026-09-13T06:00:00.000Z"),
+      ),
+    );
+    h.SetArxivEntries(Array.from({ length: count }, (_, i) => arxivEntry(i + 1)));
+    h.SetOpenAlexPages([openAlexPage([], null)]);
+    h.Clock.Now = "2026-09-14T08:00:00.000Z";
+    await startRetractionCheck(h.Deps, "2026-09-14");
+    return h;
+  }
+
+  it("REQ-DATA-008 AC1, REQ-DATA-011: a page whose next page cannot be sent is retried, and the run finishes", async () => {
+    const h = await twoPages();
+    const queue = h.Deps.Queue;
+    let failures = 0;
+    h.Deps.Queue = {
+      sendBatch: (messages) => queue.sendBatch(messages),
+      send: (body, options) => {
+        if (failures === 0) {
+          failures += 1;
+          return Promise.reject(new Error("queue unavailable"));
+        }
+        return queue.send(body, options);
+      },
+    };
+    await h.Drain();
+    expect(failures).toBe(1);
+    expect(run(h, "2026-09-14")?.status).toBe("succeeded");
+    expect(JSON.parse(run(h, "2026-09-14")?.counts_json ?? "{}")).toMatchObject({
+      ArxivChecked: ARXIV_IDS_PER_PAGE + 1,
+    });
+  });
+});

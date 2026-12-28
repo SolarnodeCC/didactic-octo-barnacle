@@ -2,7 +2,7 @@
 title: Data requirements
 owner: "@SolarnodeCC"
 status: approved
-last_reviewed: 2026-12-06
+last_reviewed: 2026-12-27
 ---
 
 # Data requirements
@@ -32,7 +32,7 @@ The research collector fetches preprints from arXiv in the configured categories
 
 - Phase: 1
 - Priority: must
-- Status: done
+- Status: in-progress
 - Source: README roadmap phase 1 and Data Sources section
 - Acceptance criteria:
   1. Only preprints whose primary or cross-listed category is in the configured category list are fetched.
@@ -60,7 +60,7 @@ A publication found in more than one source has one publication record.
 
 - Phase: 1
 - Priority: must
-- Status: done
+- Status: in-progress
 - Source: KT review of data sources
 - Depends on: REQ-DATA-001, REQ-DATA-002
 - Acceptance criteria:
@@ -76,7 +76,7 @@ Ingestion runs on a schedule and fetches only what is new or changed since the l
 
 - Phase: 1
 - Priority: must
-- Status: done
+- Status: in-progress
 - Source: overview (continuous scanning), ADR 0068
 - Depends on: REQ-DATA-001, REQ-DATA-002
 - Acceptance criteria:
@@ -171,7 +171,7 @@ Every Queue consumer and Workflow step tolerates repeated delivery.
 
 - Phase: 1
 - Priority: must
-- Status: done
+- Status: in-progress
 - Source: Readiness assessment; ADR 0004, ADR 0069, ADR 0073
 - Depends on: REQ-DATA-009
 - Acceptance criteria:

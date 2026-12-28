@@ -42,7 +42,7 @@ pnpm install --frozen-lockfile
 
 CI is defined in `.github/workflows/config.yml`, `.github/workflows/ci.yml`, and `.github/workflows/jankurai.yml`, and runs on every pull request and on pushes to `main`. The commands of the required checks live in `ops/ci/`, so `scripts/ci-local.sh` runs the same lanes locally (REQ-TEST-009).
 
-## Environments (planned)
+## Environments
 
 | Environment | Purpose | Deployed from | Data |
 |---|---|---|---|
@@ -53,7 +53,7 @@ CI is defined in `.github/workflows/config.yml`, `.github/workflows/ci.yml`, and
 
 The bootstrap planner in `infrastructure/cloudflare` (`pnpm --filter @roi/cloudflare-infra bootstrap -- --env <name>`) lists the D1, R2, Queues with dead-letter queues, Vectorize, and AI Gateway for an environment and reports drift (REQ-NFR-020, ADR 0027). `--apply` creates missing resources when `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` are set; running it twice creates nothing. Each environment has its own resources, budget (REQ-NFR-005), and Cloudflare API token. A staging environment is a production-like copy: its own D1 database, R2 bucket, Vectorize index, Queues, AI Gateway, Durable Object namespace (created by the Worker deploy), budget, and the production Resend sending domain, fed by a smaller ingestion scope. It is deployed from `main` before production and is where the load test, the restore drill, and the email checks of the launch checklist run. Preview stays for pull requests. Wrangler configuration and numbered SQL migrations live under `infrastructure/cloudflare`.
 
-The bootstrap script creates D1, R2, two Queues, one for pages and one for PDF downloads (ADR 0047), each with its dead-letter queue, a Vectorize index (768 dimensions, cosine, ADR 0027), and an AI Gateway through the Cloudflare API; Durable Object namespaces come from a Worker deploy (ADR 0027). The manual workflow `.github/workflows/staging-bootstrap.yml` reports drift for staging and, with `apply`, creates what is missing and then checks that nothing is still missing, using the secrets of the GitHub environment `staging`. Run it by hand with `apply`. The `fail_on_drift` input is for the automated `Staging pipeline`, which runs without `apply` and stops before the deploy when a resource is missing; with `apply` set, the run fails only if a resource is still missing after it. Vectorize creates a metadata index asynchronously, so after creating one, apply lists the index's metadata indexes every 10 seconds for up to 5 minutes until it shows up; one still missing then fails the last step. The workflow `.github/workflows/staging-database.yml` lists and applies the migrations on `roi-staging`. Migration `0001_init.sql` is frozen at the phase 1 ingestion tables; tables for later phases come in new migrations (ADR 0028). Migrations 0001 to 0018 are applied to staging (2026-12-05); the staging deploy applies newer ones.
+The bootstrap script creates D1, R2, two Queues, one for pages and one for PDF downloads (ADR 0047), each with its dead-letter queue, a Vectorize index (768 dimensions, cosine, ADR 0027), and an AI Gateway through the Cloudflare API; Durable Object namespaces come from a Worker deploy (ADR 0027). The manual workflow `.github/workflows/staging-bootstrap.yml` reports drift for staging and, with `apply`, creates what is missing and then checks that nothing is still missing, using the secrets of the GitHub environment `staging`. The `fail_on_drift` input is for the automated `Staging pipeline`, which runs without `apply` and stops before the deploy when a resource is missing; with `apply` set, the run fails only if a resource is still missing after it. Vectorize creates a metadata index asynchronously, so apply looks for a new one every 10 seconds for up to 5 minutes; one still missing then fails the last step. The workflow `.github/workflows/staging-database.yml` lists and applies the migrations on `roi-staging`. Migration `0001_init.sql` is frozen at the phase 1 ingestion tables; tables for later phases come in new migrations (ADR 0028). The staging deploy applies pending migrations.
 
 ## Deployment
 
@@ -154,7 +154,7 @@ Severity: **SEV1** production down or data loss risk; **SEV2** ingestion or pipe
 | Availability below 99.5% (REQ-NFR-017) | SEV1 | Check Workers/D1 status, last deploy, and error rate; roll back Worker if the last deploy correlates; open a SEV1 issue. |
 | Need to restore D1 | SEV1 | Time Travel to the restore point; apply erasure list since that point; rebuild vectors from publications; verify with a smoke list/detail request. |
 
-## Backup and recovery (planned)
+## Backup and recovery
 
 D1 Time Travel restores the database to an earlier point. Targets are a recovery point of 24 hours and a recovery time of 4 hours, tested once with a restore drill before launch (REQ-NFR-017). The drill restores a bookmark on a scratch database and never touches an environment database ([ADR 0174](decisions/0174-d1-restore-drill-on-a-scratch-database.md)). After a restore, apply the list of erasures made since the restore point (REQ-NFR-015). R2 objects can be rebuilt from the sources. Vectors can be rebuilt from stored publications (REQ-PROC-001).
 
@@ -165,7 +165,7 @@ Store OpenAlex, model-provider, and Cloudflare credentials in the Cursor environ
 | Secret name | Purpose | Stored in | Environments |
 |---|---|---|---|
 | `RESEND_API_KEY` | Sends invitation and sign-in emails (REQ-ACC-007) and alert emails (REQ-NFR-019) | Cloudflare Worker secret; GitHub Actions secret for deployment | preview, staging, production |
-| `RESEND_WEBHOOK_SECRET` | Verifies Resend bounce and complaint webhooks (REQ-ACC-007) | Worker secret | preview, production |
+| `RESEND_WEBHOOK_SECRET` | Verifies Resend webhooks (REQ-ACC-007) | Worker secret | preview, production |
 | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | Deploy with Wrangler and run the bootstrap script; the token has the least permissions each environment needs | GitHub Actions secret | preview, staging, production |
 | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` (benchmark) | Run model benchmark rounds through AI Gateway ([running a round](test/model-benchmark-run.md)); the token has Workers AI Read, R2 Read on the search fixtures (ADR 0179), and R2 Edit for raw responses in R2 | GitHub environment `evals` or Cursor environment secret | evals |
 | `SCOPE_PR_TOKEN` | Opens the draft pull request of `OpenAlex scope sync`; fine-grained token for this repository with Contents and Pull requests write, so the CI checks run on that pull request (ADR 0046) | GitHub environment secret | staging |
@@ -173,12 +173,13 @@ Store OpenAlex, model-provider, and Cloudflare credentials in the Cursor environ
 | `SEARCH_PROVIDER_API_KEY` | Tavily, the web search provider of Market Analysis and Competition (ADR 0126); also a network secret for `api.tavily.com` in the `evals` and agent environments (ADR 0039) | Worker secret | preview, staging, production |
 | `ALERT_GITHUB_TOKEN` | Opens and comments on alert issues; a fine-grained token for this repository only, with the permission Issues: read and write and no other (REQ-NFR-019 AC5) | Cloudflare Worker secret | preview, staging, production |
 | `ERASURE_HASH_KEY` | Keys the erasure list: at least 32 random characters. Ingestion stops without it. The API erase route needs it too (ADR 0186). Never rotate it ([privacy](architecture/privacy.md), REQ-NFR-016, ADR 0031, ADR 0074) | Cloudflare Worker secret | staging, production |
+| `STAGING_ACCESS_CLIENT_ID`, `STAGING_ACCESS_CLIENT_SECRET` | Service token of the availability probe ([setup](staging-product.md), ADR 0199) | GitHub environment secret | staging |
 | `ALERT_EMAIL_TO` | Ops address that receives alert emails (REQ-NFR-019); kept out of the repository | Worker variable | preview, staging, production |
 | `ALERT_EMAIL_FROM` | Sender of alert emails: `alerts@qesto.cc` in staging, on a domain verified in the same Resend account (ADR 0149); an address on the verified product domain in production (ADR 0030) | Worker variable (`wrangler.toml`) | staging, production |
 | `ALERT_GITHUB_REPO` | `owner/repo` that receives alert issues | Worker variable (`wrangler.toml`) | staging, production |
 | `EVAL_ANTHROPIC_API_KEY`, `EVAL_AI_GATEWAY_TOKEN` | Live evals (REQ-TEST-004, ADR 0006); the judge is Anthropic, a different provider than the Workers AI agents (ADR 0049) | GitHub environment `evals`, with required reviewer approval | evals |
 
-## Launch checklist (planned)
+## Launch checklist
 
 The first production launch is an invited pilot without billing (see the non-goals in the [overview](overview.md)). It needs all of these:
 

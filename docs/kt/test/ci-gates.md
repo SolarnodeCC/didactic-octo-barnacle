@@ -12,7 +12,7 @@ A gate blocks a merge when it fails. Gates add up: each phase keeps the gates of
 
 | Phase | Gates added |
 |---|---|
-| Now (specification only) | Configuration check, KT check, workspace install |
+| Before phase 1 | Configuration check, KT check, workspace install |
 | 1 | Lint (ESLint), format check (Prettier), typecheck, build, unit tests, integration tests, traceability check (REQ-TEST-001), dependency review |
 | 2 | Contract tests (REQ-TEST-002) |
 | 3 | Evals on prompt and model changes (REQ-TEST-004) |

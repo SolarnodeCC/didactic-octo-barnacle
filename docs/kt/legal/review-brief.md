@@ -8,7 +8,7 @@ related: [REQ-DATA-010, REQ-ACC-011, REQ-NFR-016]
 
 # Legal review brief
 
-Written answers from the legal contact cover the questions below. The **phase-2 gate** answers were approved on 2026-11-06 (see [Answers](#answers)). Launch questions 6 to 12 are an item of the launch checklist in [operations](../operations.md#launch-checklist-planned), no longer an open question (closed as OQ-014 on 2026-11-10). Until they are answered, the platform stays abstract-first and stores only license-permitted PDFs (ADR 0014).
+Written answers from the legal contact cover the questions below. The **phase-2 gate** answers were approved on 2026-11-06 (see [Answers](#answers)). Launch questions 6 to 12 are an item of the launch checklist in [operations](../operations.md#launch-checklist), no longer an open question (closed as OQ-014 on 2026-11-10). Until they are answered, the platform stays abstract-first and stores only license-permitted PDFs (ADR 0014).
 
 ## Named contact
 

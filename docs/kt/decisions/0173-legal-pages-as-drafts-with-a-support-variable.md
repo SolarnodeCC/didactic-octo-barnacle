@@ -14,7 +14,7 @@ related: [REQ-ACC-011, REQ-ACC-003, REQ-NFR-015, REQ-NFR-013]
 
 ## Context
 
-REQ-ACC-011 asks for the terms, the privacy policy, and a support contact, linked from every page and from the create-account screen, with the processors and retention periods named. ADR 0159 left the legal pages open until the owner approves their text, and the launch checklist in [operations](../operations.md#launch-checklist-planned) needs that text published. No support address has been chosen, and an address in the repository would be a guess.
+REQ-ACC-011 asks for the terms, the privacy policy, and a support contact, linked from every page and from the create-account screen, with the processors and retention periods named. ADR 0159 left the legal pages open until the owner approves their text, and the launch checklist in [operations](../operations.md#launch-checklist) needs that text published. No support address has been chosen, and an address in the repository would be a guess.
 
 ## Decision
 

@@ -52,7 +52,7 @@ export async function decisionPanel(
 export type DecisionOutcome =
   { Kind: "created"; Decision: DecisionView } | { Kind: "unknown-opportunity" };
 
-/** Records a decision on an opportunity that is listed (REQ-DASH-004 AC1, AC2). */
+/** Records a decision on any opportunity that is not hidden, also an incomplete one (REQ-DASH-004 AC1, AC2). */
 export async function createDecision(
   scope: OrgScope,
   user: UserPrincipal,

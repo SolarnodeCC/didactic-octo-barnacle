@@ -20,7 +20,7 @@
     },
     "apps/api/": {
       "command": "pnpm --filter @roi/api run test:unit && pnpm --filter @roi/api run test:integration",
-      "purpose": "the read route of the thin slice"
+      "purpose": "the data API, accounts, sessions, roles, and admin routes"
     },
     "apps/dashboard/": {
       "command": "pnpm --filter @roi/dashboard run test:unit && pnpm --filter @roi/dashboard run test:integration && bash ops/ci/e2e.sh",
