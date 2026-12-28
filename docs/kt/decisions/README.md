@@ -208,6 +208,7 @@ One numbered file per decision: `NNNN-short-title.md`. A decision is never edite
 | [0197](0197-ingestion-windows-that-finish.md) | Ingestion windows that finish | Proposed |
 | [0198](0198-search-ranks-only-publications-with-an-opportunity.md) | Search ranks only publications with an opportunity | Proposed |
 | [0199](0199-checks-that-tell-unknown-from-down.md) | Checks that tell unknown from down | Proposed |
+| [0200](0200-reports-without-noise.md) | Reports without noise | Proposed |
 
 ## When an ADR is needed
 

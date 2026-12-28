@@ -313,6 +313,16 @@ export async function qualityRates(
   };
 }
 
+/**
+ * How far the day's events lie from the events the median predicts, in standard deviations of a
+ * count (the square root of the expected count). Counts of a few events move by half from one day
+ * to the next by chance, so the relative band alone cannot tell noise from a change (ADR 0200).
+ */
+function deviations(item: Rate, baseline: number): number {
+  const expected = baseline * item.Items;
+  return Math.abs(item.Value * item.Items - expected) / Math.sqrt(expected);
+}
+
 function median(values: number[]): number | null {
   if (values.length === 0) {
     return null;
@@ -374,7 +384,8 @@ export async function qualitySection(
       baseline > 0 &&
       item.Items >= monitor.MinDailyItems &&
       Math.max(item.Value, baseline) * item.Items >= monitor.MinExpectedEvents &&
-      Math.abs(item.Value - baseline) / baseline > monitor.DriftBand;
+      Math.abs(item.Value - baseline) / baseline > monitor.DriftBand &&
+      deviations(item, baseline) >= monitor.MinDeviations;
     metrics.push({
       Metric: item.Metric,
       Value: item.Value,

@@ -187,6 +187,8 @@ export type PipelineDeps = {
      * median, before it can alert (ADR 0147).
      */
     MinExpectedEvents: number;
+    /** `monitor.min_deviations`: fewest standard deviations a rate moves before it can alert. */
+    MinDeviations: number;
     /** `monitor.near_duplicate_cosine`: publication-vector cosine for possible near-duplicates. */
     NearDuplicateCosine: number;
   };

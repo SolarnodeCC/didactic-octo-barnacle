@@ -129,6 +129,7 @@ Read by `loadProcessingConfig` into `PipelineDeps.Monitor` (WP9, ADR 0071, ADR 0
 | `monitor.drift_band` | `0.5` | Relative move from the median that counts as drift; a median of 0 never alerts |
 | `monitor.min_daily_items` | `20` | Fewest items behind a rate before it can alert |
 | `monitor.min_expected_events` | `5` | Fewest events a rate stands for on the day's items, at the day's value or at the median, before it can alert (ADR 0147) |
+| `monitor.min_deviations` | `3` | Fewest standard deviations of the expected count between the day's events and the median before a rate can alert (ADR 0200) |
 | `monitor.near_duplicate_cosine` | `0.92` | Publication-vector cosine for counting possible near-duplicate opportunities |
 
 ## Owner review tool (phase 2)

@@ -284,6 +284,7 @@ function buildDeps(env: Env): PipelineDeps {
       DriftBand: processing.MonitorDriftBand,
       MinDailyItems: processing.MonitorMinDailyItems,
       MinExpectedEvents: processing.MonitorMinExpectedEvents,
+      MinDeviations: processing.MonitorMinDeviations,
       NearDuplicateCosine: processing.MonitorNearDuplicateCosine,
     },
     Recovery: {
@@ -405,8 +406,8 @@ export class CandidateWorkflow extends WorkflowEntrypoint<Env, CandidateRunParam
 }
 
 export default {
-  async fetch(_request: Request, env: Env): Promise<Response> {
-    return Response.json({ service: "roi-pipeline", environment: env.ENVIRONMENT });
+  fetch(): Response {
+    return Response.json({ service: "roi-pipeline" });
   },
 
   async scheduled(controller: { cron: string }, env: Env): Promise<void> {

@@ -94,6 +94,8 @@ export type ProcessingConfig = {
   MonitorDriftBand: number;
   MonitorMinDailyItems: number;
   MonitorMinExpectedEvents: number;
+  /** `monitor.min_deviations` (ADR 0200). */
+  MonitorMinDeviations: number;
   MonitorNearDuplicateCosine: number;
   /** `recovery.max_redrives`: re-drives of an item's failed step before it is failed-final (ADR 0063). */
   MaxRedrives: number;
@@ -183,6 +185,7 @@ export const DEFAULT_PROCESSING_CONFIG: ProcessingConfig = {
   MonitorDriftBand: 0.5,
   MonitorMinDailyItems: 20,
   MonitorMinExpectedEvents: 5,
+  MonitorMinDeviations: 3,
   MonitorNearDuplicateCosine: 0.92,
   MaxRedrives: 3,
   MaxRedrivesPerDay: 20,

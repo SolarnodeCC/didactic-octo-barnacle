@@ -6,6 +6,16 @@ import { dailyRunId } from "../store/processing-run-repo.js";
 /** Automatic replays per message ID (REQ-DATA-012 AC1). */
 export const MAX_AUTOMATIC_REPLAYS = 2;
 
+/**
+ * Whether message `m` is a page of an ingestion run that a later run of the same source replaced.
+ * The later run continues the window (REQ-DATA-009 AC4), so the old page has nothing left to
+ * fetch, and a replay would only reopen a finished run (ADR 0200).
+ */
+const SUPERSEDED_PAGE = `(m.type = 'source.fetch_page' AND EXISTS (
+  SELECT 1 FROM ingestion_run old
+  JOIN ingestion_run later ON later.source = old.source AND later.started_at > old.started_at
+  WHERE old.id = json_extract(m.payload_json, '$.Ids.RunId')))`;
+
 export type ReplayCounts = { Replayed: number; ReplayFailed: number; Exhausted: number };
 
 /**
@@ -14,7 +24,8 @@ export type ReplayCounts = { Replayed: number; ReplayFailed: number; Exhausted: 
  * message ID, through the replay function of REQ-DATA-011 AC4, so a replay creates no
  * duplicates and a replayed page can reopen and finish its run. A message still dead-lettered
  * after its second replay stays there and is listed in the day's processing run report; the
- * `dead-letter` alert is still sent for every dead letter by the dead-letter consumer.
+ * `dead-letter` alert is still sent for every dead letter by the dead-letter consumer. A page of
+ * an ingestion run that a later run replaced is neither replayed nor listed (ADR 0200).
  */
 export async function replayDueDeadLetters(deps: PipelineDeps): Promise<ReplayCounts> {
   const counts: ReplayCounts = { Replayed: 0, ReplayFailed: 0, Exhausted: 0 };
@@ -27,10 +38,10 @@ export async function replayDueDeadLetters(deps: PipelineDeps): Promise<ReplayCo
     Date.parse(now) - recovery.DeadLetterReplayHours * 3600 * 1000,
   ).toISOString();
   const { results } = await deps.Db.prepare(
-    `SELECT message_id FROM queue_message_log
-     WHERE status = 'dead-lettered' AND replay_count < ? AND dead_lettered_at IS NOT NULL
-       AND dead_lettered_at <= ?
-     ORDER BY dead_lettered_at, message_id`,
+    `SELECT m.message_id FROM queue_message_log m
+     WHERE m.status = 'dead-lettered' AND m.replay_count < ? AND m.dead_lettered_at IS NOT NULL
+       AND m.dead_lettered_at <= ? AND NOT ${SUPERSEDED_PAGE}
+     ORDER BY m.dead_lettered_at, m.message_id`,
   )
     .bind(MAX_AUTOMATIC_REPLAYS, due)
     .all<{ message_id: string }>();
@@ -56,7 +67,8 @@ export async function replayDueDeadLetters(deps: PipelineDeps): Promise<ReplayCo
   }
 
   const { results: exhausted } = await deps.Db.prepare(
-    "SELECT message_id, type FROM queue_message_log WHERE status = 'dead-lettered' AND replay_count >= ?",
+    `SELECT m.message_id, m.type FROM queue_message_log m
+     WHERE m.status = 'dead-lettered' AND m.replay_count >= ? AND NOT ${SUPERSEDED_PAGE}`,
   )
     .bind(MAX_AUTOMATIC_REPLAYS)
     .all<{ message_id: string; type: string }>();
