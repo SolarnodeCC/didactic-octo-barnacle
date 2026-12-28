@@ -38,7 +38,7 @@ corepack prepare pnpm@10.18.2 --activate
 pnpm install --frozen-lockfile
 ```
 
-`make setup` runs the `install` command of `.cursor/environment.json`, which does all of the above. `bash scripts/ci-doctor.sh` reports a missing or wrong tool.
+`make setup` runs all of this; `.claude/hooks/session-start.sh` does so in Claude cloud sessions. `bash scripts/ci-doctor.sh` reports a missing or wrong tool.
 
 CI is defined in `.github/workflows/config.yml`, `.github/workflows/ci.yml`, and `.github/workflows/jankurai.yml`, and runs on every pull request and on pushes to `main`. The commands of the required checks live in `ops/ci/`, so `scripts/ci-local.sh` runs the same lanes locally (REQ-TEST-009).
 
