@@ -91,6 +91,7 @@ export type Env = {
   BUDGET_EXPECTED_DAILY_EMBEDDINGS?: string;
   /** `candidate.daily_runs` of the environment; unset starts none (ADR 0196). */
   CANDIDATE_DAILY_RUNS?: string;
+  EXTRACTION_DAILY_LIMIT?: string;
   /** The candidate Workflow; bound in local, preview, and staging (ADR 0117, ADR 0196). */
   CANDIDATE_WORKFLOW?: CandidateWorkflowBinding;
   /** The dashboard origin the availability probe calls (ADR 0186). */

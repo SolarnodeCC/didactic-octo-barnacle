@@ -210,26 +210,10 @@ One numbered file per decision: `NNNN-short-title.md`. A decision is never edite
 | [0199](0199-checks-that-tell-unknown-from-down.md) | Checks that tell unknown from down | Accepted |
 | [0200](0200-reports-without-noise.md) | Reports without noise | Proposed |
 | [0201](0201-competitor-address-from-the-cited-result.md) | Competitor address from the cited result | Proposed |
+| [0202](0202-staging-only.md) | Staging only until production is needed | Accepted |
+| [0203](0203-staging-extracts-50-a-day.md) | Staging extracts 50 publications a day | Accepted |
+| [0204](0204-evals-only-on-changed-inputs.md) | Evals run only when their inputs changed | Accepted |
 
-## When an ADR is needed
+## Writing an ADR
 
-Write an ADR when a change:
-
-- adds, replaces, or removes a technology, service, or external data source;
-- changes how components talk to each other, where data is stored, or how it is identified;
-- changes the scoring model, an eval threshold policy, or a CI gate;
-- is hard to reverse, or the team discussed alternatives before choosing.
-
-A choice in one package that is easy to change later needs no ADR.
-
-## Lifecycle
-
-1. **Proposed**: the ADR is merged with frontmatter `status: draft`. Documents may cite it only as a proposal.
-2. **Accepted**: a code owner of `docs/kt` accepts it in a pull request that sets `Decision status: Accepted` and `status: approved` and updates the affected documents.
-3. **Superseded**: a new ADR replaces it. The old ADR only gets the status `Superseded by NNNN`.
-
-See also the [open questions](../open-questions.md).
-
-## Template
-
-Start from the [template](template.md).
+[Writing an ADR](writing-adrs.md) says when one is needed and how its status changes. Start from the [template](template.md).

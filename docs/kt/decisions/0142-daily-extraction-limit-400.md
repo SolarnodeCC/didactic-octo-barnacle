@@ -45,3 +45,7 @@ For the metric:
 - Up to 400 extract messages are sent per admission, 3.3 seconds apart. The queueing reads the admitted decisions by index (ADR 0141), so it does not grow with the pool.
 - Stored `triage.accept_rate` values stay in `quality_metric` as history. `triage.pass_rate` has no baseline on its first day and cannot alert then (ADR 0115).
 - The limit stays configuration: a change is a reviewed pull request with the measured cost behind it.
+
+## Later changes
+
+- 2026-12-29: [ADR 0203](0203-staging-extracts-50-a-day.md) sets the limit to 50 in staging. 400 stays the default.

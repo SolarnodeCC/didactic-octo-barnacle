@@ -105,8 +105,8 @@ class HardeningTest(ScriptTestCase):
     def test_req_test_004_fails_when_the_plan_job_reads_a_secret(self) -> None:
         self.replace(
             EVALS,
-            "          BASE_SHA: ${{ github.event.pull_request.base.sha }}\n        run: bash ops/ci/evals.sh plan \"$BASE_SHA\" eval-plan.json",
-            "          BASE_SHA: ${{ github.event.pull_request.base.sha }}\n          TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}\n        run: bash ops/ci/evals.sh plan \"$BASE_SHA\" eval-plan.json",
+            "          GH_TOKEN: ${{ github.token }}\n        run: bash ops/ci/evals.sh plan \"$BASE_SHA\" eval-plan.json",
+            "          GH_TOKEN: ${{ github.token }}\n          TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}\n        run: bash ops/ci/evals.sh plan \"$BASE_SHA\" eval-plan.json",
         )
         self.assert_fails_with("evals.yml: job plan reads secrets or an environment")
 

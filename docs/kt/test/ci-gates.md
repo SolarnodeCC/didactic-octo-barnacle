@@ -26,7 +26,7 @@ When a gate is added, record the name of its status check here and add it to the
 |---|---|
 | `parse` | Configuration check, KT check, hardening check (REQ-NFR-021), workspace install |
 | `toolchain` | Dependency audit (REQ-NFR-021), lint, format check, typecheck, build, unit tests, integration tests, tests of the check scripts, traceability (REQ-TEST-001); also prints a coverage report that does not gate |
-| `eval-gate` | Evals of the steps a pull request affects (REQ-TEST-004, ADR 0143): passes when none is affected, fails when an eval falls below threshold, did not run, or the pull request comes from a fork; a required check of `main` since 2026-12-07 |
+| `eval-gate` | Evals of the steps a pull request affects (REQ-TEST-004, ADR 0143): passes when none is affected or each passed before on the same inputs (ADR 0204), fails when an eval falls below threshold, did not run, or the pull request comes from a fork; a required check of `main` since 2026-12-07 |
 | `e2e` | End-to-end tests of the dashboard in Chromium against the Worker build, with the accessibility check in the browser, and a short Firefox and WebKit smoke (ADR 0177); reports until it is added to the required checks of `main` |
 | `jankurai` | Jankurai repository audit with a ratchet gate (REQ-TEST-008, ADR 0133): fails only on a regression against `agent/baselines/main.repo-score.json` |
 
@@ -84,7 +84,7 @@ Its job `e2e` runs the lane `ops/ci/e2e.sh` (ADR 0177): install, build, Chromium
 `.github/workflows/evals.yml` runs on every pull request to `main` (ADR 0143). Its lane `ops/ci/evals.sh` is not part of `scripts/ci-local.sh`, because the eval step calls live models:
 
 ```bash
-bash ops/ci/evals.sh plan <base commit> <plan file>      # job plan: the affected steps, no secret
+bash ops/ci/evals.sh plan <base commit> <plan file>      # job plan: the affected steps, no secret; EVAL_REUSE=true leaves out earlier passes
 bash ops/ci/evals.sh step <plan file> <step> <out dir>   # job evals: one step, in the evals environment
 ```
 

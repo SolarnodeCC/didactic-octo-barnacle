@@ -12,7 +12,9 @@
 # `plan` writes the affected steps and their configured models as JSON, and, when
 # $GITHUB_OUTPUT is set, `runnable=true|false` and `steps=<JSON list>` for the job matrix. `step`
 # runs one runnable step on its configured model with `--gate --no-judge`, and fails when a run
-# falls below the step's threshold minus its tolerance. EVAL_RUNS (3), EVAL_GATEWAY (roi-evals),
+# falls below the step's threshold minus its tolerance. With EVAL_REUSE=true, `plan` leaves out a
+# step that passed before on the same inputs (ADR 0204); that needs `gh` with a token that reads
+# the artifacts of $GITHUB_REPOSITORY. EVAL_RUNS (3), EVAL_GATEWAY (roi-evals),
 # and EVAL_BUDGET_EUR (3, per step) override the defaults.
 #
 # `plan-round` plans one step, or every step, whatever changed. Two variables change what `step`
@@ -37,22 +39,65 @@ plan_field() {
     const field = process.argv[2];
     if (field === "price-table") console.log(plan.PriceTable);
     const runnable = plan.Evals.filter((e) => e.Runnable);
-    if (field === "steps") console.log(JSON.stringify(runnable.map((e) => e.Step)));
-    if (field === "model") console.log(runnable.find((e) => e.Step === process.argv[3])?.Model ?? "");
-    if (field === "table") for (const e of plan.Evals) console.log(`| ${e.Step} | ${e.Model === null ? "no benchmark step" : "`" + e.Model + "`"} | ${e.PromptVersion ?? ""} |`);
+    const find = (step) => runnable.find((e) => e.Step === step);
+    if (field === "steps") console.log(JSON.stringify(runnable.filter((e) => !e.PassedBefore).map((e) => e.Step)));
+    if (field === "fingerprint") console.log(find(process.argv[3])?.Fingerprint ?? "");
+    if (field === "model") console.log(find(process.argv[3])?.Model ?? "");
+    if (field === "table") for (const e of plan.Evals) console.log(`| ${e.Step} | ${e.Model === null ? "no benchmark step" : "`" + e.Model + "`"} | ${e.PromptVersion ?? ""} | ${e.PassedBefore ? "passed before on the same inputs" : e.Runnable ? "runs" : "not run"} |`);
   ' "$@"
 }
 
+# Marks the evals of plan $1 that passed before on the same inputs (ADR 0204): the job uploads an
+# artifact named after the step and its fingerprint when an eval passes. Only an artifact of a
+# branch in this repository counts, because a fork's run could upload any name. A failed lookup
+# runs the eval. Without EVAL_REUSE=true, nothing is looked up.
+mark_passed() {
+  local file="$1" name count
+  local -a passed=()
+  if [ "${EVAL_REUSE:-false}" != true ]; then
+    return
+  fi
+  step "Look up evals that passed on the same inputs"
+  while read -r name; do
+    count="$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100&name=$name" \
+      --jq '[.artifacts[] | select((.expired | not) and .workflow_run.repository_id != null and .workflow_run.head_repository_id == .workflow_run.repository_id)] | length')" || count=0
+    if [[ "$count" =~ ^[1-9][0-9]*$ ]]; then
+      echo "$name: passed before"
+      passed+=("$name")
+    fi
+  done < <(node -e '
+    const plan = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"));
+    for (const e of plan.Evals) if (e.Runnable && e.Fingerprint) console.log(`eval-pass-${e.Step}-${e.Fingerprint}`);
+  ' "$file")
+  node -e '
+    const fs = require("fs");
+    const [file, ...passed] = process.argv.slice(1);
+    const plan = JSON.parse(fs.readFileSync(file, "utf8"));
+    for (const e of plan.Evals) e.PassedBefore = passed.includes(`eval-pass-${e.Step}-${e.Fingerprint}`);
+    fs.writeFileSync(file, `${JSON.stringify(plan, null, 2)}\n`);
+  ' "$file" ${passed[@]+"${passed[@]}"}
+}
+
 plan() {
-  local base="$1" out="$2" paths
-  paths="$(mktemp)"
+  local base="$1" out="$2" work paths
+  local -a options=()
+  work="$(mktemp -d)"
+  paths="$work/paths"
   step "Changed files since $base"
   git diff --name-only "$base" HEAD >"$paths"
   wc -l <"$paths"
   step "Build the eval planner"
   pnpm --filter "@roi/pipeline..." run build >/dev/null
   step "Plan the evals"
-  pnpm --silent --filter @roi/pipeline run eval-plan "$paths" >"$out"
+  git ls-tree -r HEAD >"$work/tree"
+  # The configured models of the base commit, so only the steps whose values changed run. Without
+  # them, a change of the file affects every step.
+  if git show "$base:apps/pipeline/src/model-config.ts" >"$work/base-models.mts" 2>/dev/null; then
+    options+=(--base-models "$work/base-models.mts")
+  fi
+  pnpm --silent --filter @roi/pipeline run eval-plan "$paths" --tree "$work/tree" \
+    ${options[@]+"${options[@]}"} >"$out"
+  mark_passed "$out"
   cat "$out"
   finish
   local steps runnable=false
@@ -70,20 +115,17 @@ plan() {
     summary "No prompt, model configuration, golden set, or agent changed: no eval runs."
     return
   fi
-  summary "| Step | Configured model | Prompt |"
-  summary "|---|---|---|"
+  summary "| Step | Configured model | Prompt | Eval |"
+  summary "|---|---|---|---|"
   summary "$(plan_field "$out" table)"
 }
 
 plan_round() {
-  local name="$1" out="$2" paths
-  paths="$(mktemp)"
-  # The processing configuration affects every step, so the planner lists them all.
-  echo "apps/pipeline/src/processing-config.ts" >"$paths"
+  local name="$1" out="$2"
   step "Build the eval planner"
   pnpm --filter "@roi/pipeline..." run build >/dev/null
   step "Plan the round"
-  pnpm --silent --filter @roi/pipeline run eval-plan "$paths" >"$out"
+  pnpm --silent --filter @roi/pipeline run eval-plan --every >"$out"
   node -e '
     const fs = require("fs");
     const [file, name] = process.argv.slice(1);
@@ -103,7 +145,7 @@ plan_round() {
 }
 
 eval_step() {
-  local plan_file="$1" name="$2" out="$3" model prices report
+  local plan_file="$1" name="$2" out="$3" model prices fingerprint report
   local set_name="golden set" label
   local -a options=()
   model="$(plan_field "$plan_file" model "$name")"
@@ -141,6 +183,7 @@ eval_step() {
       ;;
   esac
   prices="$(plan_field "$plan_file" price-table)"
+  fingerprint="$(plan_field "$plan_file" fingerprint "$name")"
   mkdir -p "$out"
   step "Build the benchmark command"
   pnpm --filter "@roi/agent-extraction..." run build >/dev/null
@@ -151,6 +194,11 @@ eval_step() {
     --gateway "${EVAL_GATEWAY:-roi-evals}" --budget-eur "${EVAL_BUDGET_EUR:-3}" \
     --prices "$prices" --out "$out" --no-judge || status=$?
   finish
+  # The name of the artifact that lets a later push reuse this pass: gated, on the plain set.
+  if [ "$status" = 0 ] && [ -n "$fingerprint" ] && [ -n "${GITHUB_OUTPUT:-}" ] &&
+    [ "${EVAL_MODELS:-configured}" = configured ] && [ "${EVAL_INJECTION:-false}" = false ]; then
+    echo "pass=eval-pass-$name-$fingerprint" >>"$GITHUB_OUTPUT"
+  fi
   summary "## Eval of $name"
   summary ""
   summary "Set: $set_name."

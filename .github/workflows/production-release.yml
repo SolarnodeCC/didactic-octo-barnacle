@@ -1,6 +1,9 @@
 name: Production release
 
-# Weekly promotion of main to production (REQ-NFR-020, REQ-NFR-021, ADR 0044). A release is a
+# Production is off (ADR 0202): this workflow has no schedule, and `Production deploy` runs only
+# while the repository variable PRODUCTION_ENABLED is "true". By hand it still prints a plan.
+#
+# Promotion of main to production (REQ-NFR-020, REQ-NFR-021, ADR 0044). A release is a
 # prefix of main: everything up to one commit ships together. The plan (infrastructure/cloudflare
 # src/release/plan.ts) picks the newest commit for which every change since the last release
 # tag is green, has been on staging for SOAK hours, has no open dependency (`Depends on #N`), is
@@ -11,8 +14,6 @@ name: Production release
 # tags the commit `release-<date>-<sha>` after it and opens an alert if it fails (ADR 0046).
 
 on:
-  schedule:
-    - cron: "23 7 * * 2"
   workflow_dispatch:
     inputs:
       dry_run:
@@ -72,7 +73,7 @@ jobs:
 
   dispatch:
     needs: plan
-    if: ${{ needs.plan.outputs.sha != '' && vars.PRODUCTION_AUTO_RELEASE == 'true' && (github.event_name == 'schedule' || inputs.dry_run == false) }}
+    if: ${{ needs.plan.outputs.sha != '' && vars.PRODUCTION_ENABLED == 'true' && vars.PRODUCTION_AUTO_RELEASE == 'true' && (github.event_name == 'schedule' || inputs.dry_run == false) }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -103,7 +104,7 @@ jobs:
         run: |
           title="Production release failed"
           number=$(gh issue list --repo "$GITHUB_REPOSITORY" --label alert --state open --search "$title in:title" --json number --jq '.[0].number // empty')
-          body="The weekly production release failed: $RUN_URL"
+          body="The production release failed: $RUN_URL"
           if [ -n "$number" ]; then
             gh issue comment "$number" --repo "$GITHUB_REPOSITORY" --body "$body"
           else

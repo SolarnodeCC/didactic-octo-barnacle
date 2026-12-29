@@ -19,7 +19,7 @@ The locked pilot scope for phase 1. It is deliberately narrow: measure volume an
 | OpenAlex topics | works whose primary topic has a field or subfield in the topic map below (ADR 0041) | locked names; subfield IDs still to be filled (see below) |
 | OpenAlex work types | `article`, `preprint`, `review`, `conference-paper`, with an abstract (ADR 0048) | locked for phase 1 |
 | Languages | English only (also the language of the interface, agent outputs, and briefs) | locked |
-| Daily limit to extraction | 400 publications | from the measured staging volume and cost (ADR 0142) |
+| Daily limit to extraction | 400 publications; 50 in staging | from the measured staging volume and cost (ADR 0142); staging follows its candidate runs (ADR 0203) |
 | Day boundary | UTC | locked |
 
 The manual workflow `OpenAlex scope lookup` (`.github/workflows/openalex-scope-lookup.yml`, `pnpm --filter @roi/pipeline scope-lookup`) reads the OpenAlex taxonomy with the staging key and prints, for each topic-map name, the matching fields and subfields with their IDs, which names have no exact match, and the number of works per subfield in a window. It stores nothing and downloads no works.

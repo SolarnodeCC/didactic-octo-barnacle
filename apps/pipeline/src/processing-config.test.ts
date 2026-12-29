@@ -41,6 +41,14 @@ describe("REQ-NFR-005: processing configuration", () => {
     );
   });
 
+  it("REQ-PROC-005: the daily extraction limit is set per environment", () => {
+    expect(loadProcessingConfig({ EXTRACTION_DAILY_LIMIT: "50" }).DailyExtractionLimit).toBe(50);
+    expect(loadProcessingConfig({}).DailyExtractionLimit).toBe(400);
+    expect(() => loadProcessingConfig({ EXTRACTION_DAILY_LIMIT: "-1" })).toThrow(
+      /EXTRACTION_DAILY_LIMIT/,
+    );
+  });
+
   it("REQ-NFR-005: the other keys hold the values of docs/kt/architecture/defaults.md", () => {
     expect(loadProcessingConfig({ PROCESSING_ENABLED: "true" })).toEqual({
       ...DEFAULT_PROCESSING_CONFIG,

@@ -2,7 +2,7 @@
 title: Operations
 owner: "@SolarnodeCC"
 status: approved
-last_reviewed: 2026-12-22
+last_reviewed: 2026-12-29
 related: [REQ-NFR-001, REQ-NFR-005, REQ-NFR-008, REQ-NFR-015, REQ-NFR-017, REQ-ADM-001, REQ-ADM-002, REQ-REV-005, REQ-TEST-009]
 ---
 
@@ -49,7 +49,7 @@ CI is defined in `.github/workflows/config.yml`, `.github/workflows/ci.yml`, and
 | local | Development and tests | a developer's machine or a Cloud Agent | local bindings and fixtures |
 | preview | Check a change before merge | a pull request branch, on request | a small fixed corpus |
 | staging | Launch checklist, load test, restore drill, email checks | `main`, before production | a smaller ingestion scope, production-like volume |
-| production | The running platform | `main`, after CI passes | full ingestion scope |
+| production | The running platform; off until it is needed (ADR 0202) | `main`, after CI passes | full ingestion scope |
 
 The bootstrap planner in `infrastructure/cloudflare` (`pnpm --filter @roi/cloudflare-infra bootstrap -- --env <name>`) lists the D1, R2, Queues with dead-letter queues, Vectorize, and AI Gateway for an environment and reports drift (REQ-NFR-020, ADR 0027). `--apply` creates missing resources when `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` are set; running it twice creates nothing. Each environment has its own resources, budget (REQ-NFR-005), and Cloudflare API token. A staging environment is a production-like copy: its own D1 database, R2 bucket, Vectorize index, Queues, AI Gateway, Durable Object namespace (created by the Worker deploy), budget, and the production Resend sending domain, fed by a smaller ingestion scope. It is deployed from `main` before production and is where the load test, the restore drill, and the email checks of the launch checklist run. Preview stays for pull requests. Wrangler configuration and numbered SQL migrations live under `infrastructure/cloudflare`.
 
@@ -57,7 +57,7 @@ The bootstrap script creates D1, R2, two Queues, one for pages and one for PDF d
 
 ## Deployment
 
-Staging is deployed by `.github/workflows/staging-deploy.yml`, run from `main` only. `.github/workflows/staging-pipeline.yml` starts it automatically, as a run of its own, when `CI` and `Configuration` are green for the newest commit of `main`; the deploy first stops if a resource is missing, and the pull request approval is the gate (ADR 0046). You can also run it by hand. It builds, applies pending database migrations (unless switched off), and uploads the Worker together with its secrets in one version (`wrangler deploy --secrets-file`), so the Worker never runs without its erasure key. The workflow then lists the live deployment. Production is released weekly by `.github/workflows/production-release.yml`: a planner picks the newest commit of `main` whose changes ran on staging for the soak time (`RELEASE_SOAK_HOURS`, default 48), have no open `Depends on #N`, no `hold` label, and no drop or rename migration without `contract-ok`, and it starts `production-deploy.yml` as a run of its own, which deploys that commit and tags it `release-<date>-<sha>` (ADR 0044, ADR 0046). A run by hand is a dry run unless `dry_run` is off, and nothing deploys until the variable `PRODUCTION_AUTO_RELEASE` is `true` after the launch checklist. A failed release opens an `alert` issue, which pauses releases until it is closed. Database migrations are plain SQL files that `wrangler d1 migrations` applies before the Worker that needs them (ADR 0020, REQ-NFR-020). A rollback redeploys the previous Worker version via Wrangler rollback or re-deploy of the prior git tag; migrations are written expand/contract so the previous version still works with the new schema. Vectorize index rebuilds are a separate runbook step after a restore.
+Staging is deployed by `.github/workflows/staging-deploy.yml`, run from `main` only. `.github/workflows/staging-pipeline.yml` starts it automatically, as a run of its own, when `CI` and `Configuration` are green for the newest commit of `main`; the deploy first stops if a resource is missing, and the pull request approval is the gate (ADR 0046). You can also run it by hand. It builds, applies pending database migrations (unless switched off), and uploads the Worker together with its secrets in one version (`wrangler deploy --secrets-file`), so the Worker never runs without its erasure key. The workflow then lists the live deployment. Production is off: `production-deploy.yml` is skipped unless the variable `PRODUCTION_ENABLED` is `true` ([ADR 0202](decisions/0202-staging-only.md)). Once it is on, `production-release.yml` plans a release of a prefix of `main` by the rules of [ADR 0044](decisions/0044-weekly-production-release.md) and starts `production-deploy.yml`, when `PRODUCTION_AUTO_RELEASE` is `true` too. A failed release opens an `alert` issue, which pauses releases until it is closed. Database migrations are plain SQL files that `wrangler d1 migrations` applies before the Worker that needs them (ADR 0020, REQ-NFR-020). A rollback redeploys the previous Worker version via Wrangler rollback or re-deploy of the prior git tag; migrations are written expand/contract so the previous version still works with the new schema. Vectorize index rebuilds are a separate runbook step after a restore.
 
 ### Phase 2 processing in staging
 
@@ -109,6 +109,7 @@ Set these in the GitHub environment `staging` before the first run:
 | Secret | `SEARCH_PROVIDER_API_KEY` | for candidate runs (ADR 0196) |
 | Secret | `ALERT_EMAIL_TO` | for alert emails (a variable shows in the log) |
 | Secret | `SCOPE_PR_TOKEN` | for the monthly `OpenAlex scope sync` (ADR 0046) |
+| Variable | `PRODUCTION_ENABLED` (repository) | Not set: production is off. `true` lets `Production deploy` run (ADR 0202) |
 | Variable | `PRODUCTION_AUTO_RELEASE` (repository), `RELEASE_SOAK_HOURS` (optional, default 48) | `true` switches on the weekly production deploy (ADR 0044) |
 
 Also create the GitHub label `alert` once. The first runs start at the next 06:00 UTC (OpenAlex) and 07:30 UTC (arXiv); a run cannot be started by hand before phase 4. The manual workflow `.github/workflows/openalex-scope-lookup.yml` looks up the OpenAlex subfield IDs of the topic map and the volume per subfield with the staging `OPENALEX_API_KEY` (read-only; see [ingestion scope](data-sources/ingestion-scope.md)). After a few runs, `Staging measure` reports volume, data quality, and cost (ADR 0032).
@@ -125,7 +126,7 @@ Cron expressions (UTC) are in [defaults](architecture/defaults.md).
 | Retention job | daily 03:00 | REQ-NFR-015 |
 | Weekly evals and model retirement report (waits for the owner to approve `evals`) | weekly Monday 02:00 (ADR 0188) | REQ-AGENT-014 |
 | Staging scheduled checks (drift, measure) | weekly Monday 05:17 | REQ-NFR-020 |
-| Production release (prefix of `main`) | weekly Tuesday 07:23 | REQ-NFR-020 |
+| Production release (prefix of `main`) | off (ADR 0202); weekly Tuesday 07:23 once production is on | REQ-NFR-020 |
 | OpenAlex scope sync (draft PR on changed IDs) | monthly, day 1 at 05:43 | REQ-DATA-001 |
 
 ## Monitoring

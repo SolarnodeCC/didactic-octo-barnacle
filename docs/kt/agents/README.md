@@ -37,7 +37,7 @@ Triage (REQ-PROC-006) and opportunity extraction (REQ-PROC-004) are model-backed
 
 ## Models, prompts, and thresholds
 
-The configured model of each step is in [defaults](../architecture/defaults.md) and `ProcessingConfig` (`apps/pipeline/src/processing-config.ts`); the threshold is stored with the golden set (REQ-TEST-005). An eval run fails below the minimum minus the tolerance ([golden sets](../test/golden-sets.md)). State on 2026-12-06:
+The configured model of each step is in [defaults](../architecture/defaults.md) and `apps/pipeline/src/model-config.ts`; the threshold is stored with the golden set (REQ-TEST-005). An eval run fails below the minimum minus the tolerance ([golden sets](../test/golden-sets.md)). State on 2026-12-06:
 
 | Step | Model | Prompt | Threshold (minimum, tolerance) | State |
 |---|---|---|---|---|

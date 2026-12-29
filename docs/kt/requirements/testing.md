@@ -59,7 +59,7 @@ A change to prompts or to the model configuration runs the evals.
 - Status: done
 - Source: test strategy, ADR 0006, and ADR 0143
 - Acceptance criteria:
-  1. A pull request from a branch in this repository that changes prompts, model configuration, or an agent runs the evals for the affected agents.
+  1. A pull request from a branch in this repository that changes prompts, model configuration, or an agent runs the evals for the affected agents. An eval that passed on the same inputs in the last 30 days counts and is not repeated (ADR 0204).
   2. The pull request cannot merge when an agent falls below its eval threshold.
   3. A pull request from a fork does not run live evals; a maintainer runs them from a branch in this repository before merging.
 - Verification: CI job
