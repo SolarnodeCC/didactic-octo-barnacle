@@ -158,56 +158,58 @@ One numbered file per decision: `NNNN-short-title.md`. A decision is never edite
 | [0147](0147-drift-alert-needs-expected-events.md) | A drift alert needs enough expected events behind the rate | Accepted |
 | [0148](0148-recall-relevance-labelled-by-meaning.md) | The recall corpus labels relevance by meaning | Accepted |
 | [0149](0149-staging-alerts-send-from-a-verified-domain.md) | Staging alerts send from a verified domain of the same Resend account | Accepted |
-| [0150](0150-evidence-check-and-adversarial-sets-for-every-agent.md) | An evidence check and adversarial sets for every agent | Proposed |
-| [0151](0151-scoring-engine-starts-before-the-phase-3-exit.md) | The scoring engine starts before the phase 3 exit | Proposed |
+| [0150](0150-evidence-check-and-adversarial-sets-for-every-agent.md) | An evidence check and adversarial sets for every agent | Accepted |
+| [0151](0151-scoring-engine-starts-before-the-phase-3-exit.md) | The scoring engine starts before the phase 3 exit | Accepted |
 | [0152](0152-score-calibration-method.md) | Score calibration compares a blind owner ranking with one score model version | Proposed |
-| [0153](0153-accounts-core-before-the-hostnames.md) | The accounts core is built in apps/api before the product hostnames are chosen | Proposed |
-| [0154](0154-account-self-service-and-delivery-reports.md) | Account settings, deletion, and Resend delivery reports in the accounts core | Proposed |
-| [0155](0155-data-api-list-detail-and-score-review.md) | First step of the data API: list, detail, and score review | Proposed |
-| [0156](0156-decision-status-export-and-detail-explanation.md) | Decision status, the calibration export, and the score explanation in the data API | Proposed |
-| [0157](0157-search-and-brief-in-the-data-api.md) | Search by meaning and the opportunity brief in the data API | Proposed |
-| [0158](0158-data-api-contract-and-error-reference.md) | The data API contract and the error reference | Proposed |
-| [0159](0159-dashboard-foundation-on-workers.md) | The dashboard foundation on Workers: versions, a nonce policy, and the Worker edge | Proposed |
-| [0160](0160-dashboard-opportunity-list-and-detail.md) | The dashboard's opportunity list and detail read the data API on the server | Proposed |
-| [0161](0161-dashboard-review-and-decision-forms.md) | The detail page writes score reviews and decisions from the browser | Proposed |
-| [0162](0162-priority-matrix.md) | The priority matrix is a data API route and a server-rendered chart | Proposed |
-| [0163](0163-home-summary.md) | Home reads one summary route, and the last visit is the user's previous session | Proposed |
-| [0164](0164-trends-by-primary-topic.md) | Trends count by month of publication and by the stored primary OpenAlex topic | Proposed |
-| [0165](0165-admin-hide-and-unhide.md) | Admins hide and unhide an opportunity, recorded in admin_action | Proposed |
-| [0166](0166-admin-rerun-of-a-candidate.md) | An admin rerun is a new pipeline run that reuses the completed steps | Proposed |
-| [0167](0167-role-matrix-gates-dispatch.md) | The role matrix fixture gates dispatch and is checked against the route catalog | Proposed |
-| [0168](0168-usage-and-cost-view.md) | The usage and cost view sums model_call per day, step, and agent for admins | Proposed |
-| [0169](0169-pipeline-health-view.md) | The pipeline health view reads the last runs, counts, and budget stops for admins | Proposed |
-| [0170](0170-rescore-job-and-active-score-model.md) | Rescore job and the switch of the active score model | Proposed |
+| [0153](0153-accounts-core-before-the-hostnames.md) | The accounts core is built in apps/api before the product hostnames are chosen | Accepted |
+| [0154](0154-account-self-service-and-delivery-reports.md) | Account settings, deletion, and Resend delivery reports in the accounts core | Accepted |
+| [0155](0155-data-api-list-detail-and-score-review.md) | First step of the data API: list, detail, and score review | Accepted |
+| [0156](0156-decision-status-export-and-detail-explanation.md) | Decision status, the calibration export, and the score explanation in the data API | Accepted |
+| [0157](0157-search-and-brief-in-the-data-api.md) | Search by meaning and the opportunity brief in the data API | Accepted |
+| [0158](0158-data-api-contract-and-error-reference.md) | The data API contract and the error reference | Accepted |
+| [0159](0159-dashboard-foundation-on-workers.md) | The dashboard foundation on Workers | Accepted |
+| [0160](0160-dashboard-opportunity-list-and-detail.md) | The dashboard's opportunity list and detail read the data API on the server | Accepted |
+| [0161](0161-dashboard-review-and-decision-forms.md) | The detail page writes score reviews and decisions from the browser | Accepted |
+| [0162](0162-priority-matrix.md) | The priority matrix is a data API route and a server-rendered chart | Accepted |
+| [0163](0163-home-summary.md) | Home reads one summary route | Accepted |
+| [0164](0164-trends-by-primary-topic.md) | Trends count by month of publication and by the stored primary OpenAlex topic | Accepted |
+| [0165](0165-admin-hide-and-unhide.md) | Admins hide and unhide an opportunity, recorded in admin_action | Accepted |
+| [0166](0166-admin-rerun-of-a-candidate.md) | An admin rerun is a new pipeline run that reuses the completed steps | Accepted |
+| [0167](0167-role-matrix-gates-dispatch.md) | The role matrix fixture gates dispatch and is checked against the route catalog | Accepted |
+| [0168](0168-usage-and-cost-view.md) | The usage and cost view sums model_call per day, step, and agent for admins | Accepted |
+| [0169](0169-pipeline-health-view.md) | The pipeline health view reads the last runs, counts, and budget stops for admins | Accepted |
+| [0170](0170-rescore-job-and-active-score-model.md) | Rescore job and the switch of the active score model | Accepted |
 | [0171](0171-daily-retention-job.md) | A daily retention run deletes records past their period | Accepted |
 | [0172](0172-latency-check-on-10000-opportunities.md) | Latency check on 10,000 seeded opportunities | Accepted |
-| [0173](0173-legal-pages-as-drafts-with-a-support-variable.md) | Legal pages ship as marked drafts; the support address is a variable | Proposed |
+| [0173](0173-legal-pages-as-drafts-with-a-support-variable.md) | Legal pages ship as marked drafts; the support address is a variable | Accepted |
 | [0174](0174-d1-restore-drill-on-a-scratch-database.md) | The D1 restore drill runs Time Travel on a scratch database | Accepted |
-| [0175](0175-openapi-document-generated-from-the-route-lists.md) | OpenAPI document generated from the schemas and route lists | Proposed |
-| [0176](0176-self-hosted-variable-fonts.md) | The dashboard serves the fonts of ADR 0024 as self-hosted variable fonts | Proposed |
-| [0177](0177-end-to-end-tests-against-the-worker-build.md) | End-to-end tests run against the Worker build | Proposed |
+| [0175](0175-openapi-document-generated-from-the-route-lists.md) | OpenAPI document generated from the schemas and route lists | Accepted |
+| [0176](0176-self-hosted-variable-fonts.md) | The dashboard serves the fonts of ADR 0024 as self-hosted variable fonts | Accepted |
+| [0177](0177-end-to-end-tests-against-the-worker-build.md) | End-to-end tests run against the Worker build | Accepted |
 | [0178](0178-legal-texts-need-no-approval-for-a-non-commercial-platform.md) | Legal texts need no approval: the platform is non-commercial | Accepted |
-| [0179](0179-market-and-competition-benchmark-step.md) | Benchmark step for Market Analysis and Competition | Proposed |
-| [0180](0180-processing-report-reads-one-run-by-index.md) | The daily processing report reads one run by index | Proposed |
+| [0179](0179-market-and-competition-benchmark-step.md) | Benchmark step for Market Analysis and Competition | Accepted |
+| [0180](0180-processing-report-reads-one-run-by-index.md) | The daily processing report reads one run by index | Accepted |
 | [0181](0181-phase-1-measure-reads-covering-indexes.md) | The phase 1 measure reads covering indexes | Proposed |
-| [0182](0182-staging-product-site.md) | Staging serves the dashboard and the API at staging.wispel.cc | Proposed |
+| [0182](0182-staging-product-site.md) | Staging serves the dashboard and the API at staging.wispel.cc | Accepted |
 | [0183](0183-wp4-round-selects-the-market-analysis-model.md) | The WP4 round selects the Market Analysis model | Accepted |
 | [0184](0184-wp4-round-two-on-the-second-prompts.md) | WP4 round two on the second prompts | Accepted |
 | [0185](0185-wp4-competition-selects-gemma-on-competition-four.md) | Competition selects Gemma on competition@4 | Accepted |
-| [0186](0186-remaining-admin-surfaces-and-availability-probe.md) | Remaining admin surfaces, product bindings, and the availability probe | Proposed |
-| [0187](0187-manual-benchmark-round-in-evals.md) | A manual benchmark round in the evals environment | Proposed |
+| [0186](0186-remaining-admin-surfaces-and-availability-probe.md) | Remaining admin surfaces, product bindings, and the availability probe | Accepted |
+| [0187](0187-manual-benchmark-round-in-evals.md) | A manual benchmark round in the evals environment | Accepted |
 | [0188](0188-weekly-eval-run-and-recorded-golden-set-review.md) | Weekly eval run and recorded golden-set review | Accepted |
-| [0189](0189-deepseek-flash-1214-replaces-1017.md) | DeepSeek V4.1 Flash 1214 replaces 1017 | Proposed |
+| [0189](0189-deepseek-flash-1214-replaces-1017.md) | DeepSeek V4.1 Flash 1214 replaces 1017 | Accepted |
 | [0190](0190-tests-replace-named-reviews-where-possible.md) | Tests replace named reviews where possible | Accepted |
 | [0191](0191-owner-confirmations-of-2026-12-22.md) | The owner's confirmations of 2026-12-22 | Accepted |
 | [0192](0192-wp5-round-selects-the-startup-generator-model.md) | The WP5 round selects Gemma for the Startup Generator | Proposed |
-| [0193](0193-staging-product-behind-cloudflare-access.md) | Staging product sits behind Cloudflare Access, and keeps invitation sign-in | Proposed; sign-in changed by 0194 |
+| [0193](0193-staging-product-behind-cloudflare-access.md) | Staging product sits behind Cloudflare Access, and keeps invitation sign-in | Accepted; sign-in changed by 0194 |
 | [0194](0194-staging-signs-in-with-cloudflare-access.md) | Staging signs in with Cloudflare Access only | Proposed |
 | [0195](0195-owner-review-of-the-triage-and-extraction-labels.md) | Owner review of the triage and extraction labels | Accepted |
-| [0196](0196-daily-candidate-runs-in-staging.md) | Daily candidate runs in staging | Proposed |
+| [0196](0196-daily-candidate-runs-in-staging.md) | Daily candidate runs in staging | Accepted |
 | [0197](0197-ingestion-windows-that-finish.md) | Ingestion windows that finish | Proposed |
-| [0198](0198-search-ranks-only-publications-with-an-opportunity.md) | Search ranks only publications with an opportunity | Proposed |
-| [0199](0199-checks-that-tell-unknown-from-down.md) | Checks that tell unknown from down | Proposed |
+| [0198](0198-search-ranks-only-publications-with-an-opportunity.md) | Search ranks only publications with an opportunity | Accepted |
+| [0199](0199-checks-that-tell-unknown-from-down.md) | Checks that tell unknown from down | Accepted |
+| [0200](0200-reports-without-noise.md) | Reports without noise | Proposed |
+| [0201](0201-competitor-address-from-the-cited-result.md) | Competitor address from the cited result | Proposed |
 
 ## When an ADR is needed
 

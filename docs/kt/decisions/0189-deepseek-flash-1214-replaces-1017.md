@@ -1,14 +1,14 @@
 ---
 title: "0189: DeepSeek V4.1 Flash 1214 replaces 1017 before Workers AI aliases it"
 owner: "@SolarnodeCC"
-status: draft
-last_reviewed: 2026-12-22
+status: approved
+last_reviewed: 2026-12-28
 related: [REQ-AGENT-014, REQ-TEST-004, REQ-NFR-011]
 ---
 
 # 0189: DeepSeek V4.1 Flash 1214 replaces 1017 before Workers AI aliases it
 
-- Decision status: Proposed
+- Decision status: Accepted by the owner on 2026-12-28
 - Date: 2026-12-22
 - Changes: the model of extraction (ADR 0091), Research Analyst (ADR 0137), Relevance (ADR 0106), and Market Analysis (ADR 0183)
 

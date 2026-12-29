@@ -80,11 +80,11 @@ afterEach(() => {
 });
 
 describe("REQ-NFR-002: collector Worker entry", () => {
-  it("REQ-NFR-002: the fetch handler answers a health check with the service and environment", async () => {
-    const response = await worker.fetch(new Request("https://pipeline.invalid/"), makeEnv());
+  it("REQ-NFR-002: the fetch handler answers a health check with the service only, not the environment", async () => {
+    const response = worker.fetch();
 
     expect(response.status).toBe(200);
-    expect(await response.json()).toEqual({ service: "roi-pipeline", environment: "test" });
+    expect(await response.json()).toEqual({ service: "roi-pipeline" });
   });
 
   it("REQ-DATA-009: an unknown cron expression starts no run and is logged", async () => {

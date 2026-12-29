@@ -358,4 +358,32 @@ describe("REQ-DATA-012: automatic dead-letter replay", () => {
       }),
     ]);
   });
+
+  it("REQ-DATA-012: AC3 a page of a run that a later run replaced is neither replayed nor listed (ADR 0200)", async () => {
+    const h = createHarness();
+    const outage = new Error("OpenAlex is down");
+    h.SetOpenAlexPages([outage, outage, outage, outage]);
+    await runScheduled(h.Deps, OPENALEX_CRON);
+    await h.Drain({ MaxRetries: 3 });
+
+    // The next day's run takes over the window before the replay is due.
+    h.Clock.Now = "2026-10-31T06:00:00.000Z";
+    h.SetOpenAlexPages([openAlexPage([makeWork(1)], null)]);
+    await runScheduled(h.Deps, OPENALEX_CRON);
+    await h.Drain({ MaxRetries: 3 });
+
+    h.Clock.Now = "2026-10-31T12:01:00.000Z";
+    const none = { Replayed: 0, ReplayFailed: 0, Exhausted: 0 };
+    expect(await replayDueDeadLetters(h.Deps)).toEqual(none);
+    h.Database.Raw.prepare(
+      "UPDATE queue_message_log SET replay_count = 2 WHERE status = 'dead-lettered'",
+    ).run();
+    expect(await replayDueDeadLetters(h.Deps)).toEqual(none);
+    expect(
+      h.Database.Raw.prepare(
+        "SELECT COUNT(*) AS n FROM queue_message_log WHERE status = 'dead-lettered'",
+      ).get(),
+    ).toEqual({ n: 1 });
+    expect(runFailures(h, "2026-10-31")).toEqual([]);
+  });
 });

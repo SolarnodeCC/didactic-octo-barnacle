@@ -1,14 +1,14 @@
 ---
 title: "0176: The dashboard serves the fonts of ADR 0024 as self-hosted variable fonts"
 owner: "@SolarnodeCC"
-status: draft
-last_reviewed: 2026-12-15
+status: approved
+last_reviewed: 2026-12-28
 related: [REQ-NFR-013, REQ-DASH-006, REQ-NFR-021]
 ---
 
 # 0176: The dashboard serves the fonts of ADR 0024 as self-hosted variable fonts
 
-- Decision status: Proposed
+- Decision status: Accepted by the owner on 2026-12-28
 - Date: 2026-12-15
 - Builds on: [ADR 0024](0024-design-system-foundation.md), [ADR 0159](0159-dashboard-foundation-on-workers.md)
 

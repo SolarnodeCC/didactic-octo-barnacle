@@ -1,14 +1,14 @@
 ---
 title: "0199: Checks that tell unknown from down"
 owner: "@SolarnodeCC"
-status: draft
-last_reviewed: 2026-12-27
+status: approved
+last_reviewed: 2026-12-28
 related: [REQ-NFR-017, REQ-NFR-019, REQ-NFR-020]
 ---
 
 # 0199: Checks that tell unknown from down
 
-- Decision status: Proposed
+- Decision status: Accepted by the owner on 2026-12-28
 - Date: 2026-12-27
 - Changes: [ADR 0186](0186-remaining-admin-surfaces-and-availability-probe.md) (what the availability probe counts)
 

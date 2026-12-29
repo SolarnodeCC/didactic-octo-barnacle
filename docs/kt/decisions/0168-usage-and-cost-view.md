@@ -1,14 +1,14 @@
 ---
 title: "0168: The usage and cost view sums model_call per day, step, and agent for admins"
 owner: "@SolarnodeCC"
-status: draft
-last_reviewed: 2026-12-15
+status: approved
+last_reviewed: 2026-12-28
 related: [REQ-DASH-008, REQ-NFR-005, REQ-NFR-011, REQ-AGENT-011, REQ-NFR-012]
 ---
 
 # 0168: The usage and cost view sums model_call per day, step, and agent for admins
 
-- Decision status: Proposed
+- Decision status: Accepted by the owner on 2026-12-28
 - Date: 2026-12-15
 - Builds on: [ADR 0018](0018-separate-auth-and-admin-api.md), [ADR 0167](0167-role-matrix-gates-dispatch.md)
 
@@ -28,4 +28,4 @@ REQ-DASH-008 asks admins for total tokens, calls, and cost over a date range; co
 ## Consequences
 
 - The view needs no new record: it reads what the pipeline already writes.
-- The figures name no user, because the pipeline, not users, makes model calls.
+- The figures name no user. Search by meaning is the one model call a user starts, and its `model_call` rows hold no user or query ([ADR 0157](0157-search-and-brief-in-the-data-api.md)).

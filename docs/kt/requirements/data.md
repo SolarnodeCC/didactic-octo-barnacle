@@ -196,5 +196,5 @@ Dead-lettered messages are replayed without a person, a limited number of times 
 - Acceptance criteria:
   1. A dead-lettered message is replayed automatically `recovery.dead_letter_replay_hours` after it was dead-lettered, at most twice per message ID, through the replay function of REQ-DATA-011 AC4.
   2. A replay creates no duplicate rows, and a replayed page can reopen and finish its run.
-  3. After the second replay fails, the message stays dead-lettered and is listed in the run report; the `dead-letter` alert of REQ-NFR-019 is still sent for each dead letter.
+  3. After the second replay fails, the message stays dead-lettered and is listed in the run report; the `dead-letter` alert of REQ-NFR-019 is still sent for each dead letter. A page of an ingestion run that a later run of the same source replaced is neither replayed nor listed, because the later run continues its window (ADR 0200).
 - Verification: integration test that dead-letters a message, advances the clock, and checks the replay count and the stored rows

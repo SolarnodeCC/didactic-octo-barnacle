@@ -1,14 +1,14 @@
 ---
 title: "0162: The priority matrix is a data API route and a server-rendered chart"
 owner: "@SolarnodeCC"
-status: draft
-last_reviewed: 2026-12-14
+status: approved
+last_reviewed: 2026-12-28
 related: [REQ-DASH-010, REQ-DASH-002, REQ-DASH-006, REQ-SCORE-005, REQ-SCORE-006, REQ-NFR-013]
 ---
 
 # 0162: The priority matrix is a data API route and a server-rendered chart
 
-- Decision status: Proposed
+- Decision status: Accepted by the owner on 2026-12-28
 - Date: 2026-12-14
 - Builds on: [ADR 0155](0155-data-api-list-detail-and-score-review.md), [ADR 0160](0160-dashboard-opportunity-list-and-detail.md)
 
@@ -28,4 +28,4 @@ REQ-DASH-010 asks for a chart of Market Potential against Technical Feasibility 
 ## Consequences
 
 - More than 1000 matching opportunities need narrower filters; the page says so.
-- The end-to-end test of REQ-DASH-010 waits for the browser check of the dashboard in a deployed preview.
+- The end-to-end test of REQ-DASH-010 runs in a browser against the Worker build ([ADR 0177](0177-end-to-end-tests-against-the-worker-build.md)).

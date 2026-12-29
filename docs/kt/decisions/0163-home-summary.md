@@ -1,14 +1,14 @@
 ---
 title: "0163: Home reads one summary route, and the last visit is the user's previous session"
 owner: "@SolarnodeCC"
-status: draft
-last_reviewed: 2026-12-14
+status: approved
+last_reviewed: 2026-12-28
 related: [REQ-DASH-011, REQ-SCORE-005, REQ-DATA-008, REQ-NFR-018]
 ---
 
 # 0163: Home reads one summary route, and the last visit is the user's previous session
 
-- Decision status: Proposed
+- Decision status: Accepted by the owner on 2026-12-28
 - Date: 2026-12-14
 - Builds on: [ADR 0155](0155-data-api-list-detail-and-score-review.md), [ADR 0160](0160-dashboard-opportunity-list-and-detail.md)
 
@@ -26,4 +26,4 @@ REQ-DASH-011 asks Home to show what was scored since the user's last visit, how 
 
 ## Consequences
 
-- The end-to-end test of REQ-DASH-011 waits for the browser check of the dashboard in a deployed preview.
+- The end-to-end test of REQ-DASH-011 runs in a browser against the Worker build ([ADR 0177](0177-end-to-end-tests-against-the-worker-build.md)).

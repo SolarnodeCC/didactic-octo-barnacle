@@ -1,15 +1,16 @@
 ---
 title: "0155: The first step of the data API: list, detail, and score review behind a session"
 owner: "@SolarnodeCC"
-status: draft
-last_reviewed: 2026-12-14
+status: approved
+last_reviewed: 2026-12-28
 related: [REQ-API-001, REQ-API-002, REQ-API-004, REQ-SCORE-007, REQ-ACC-008, REQ-NFR-007, REQ-NFR-012, REQ-NFR-014, REQ-NFR-018]
 ---
 
 # 0155: The first step of the data API: list, detail, and score review behind a session
 
-- Decision status: Proposed
+- Decision status: Accepted by the owner on 2026-12-28
 - Date: 2026-12-14
+- Changed by: [ADR 0182](0182-staging-product-site.md) (the data API also runs on staging)
 - Builds on: [ADR 0117](0117-thin-slice-runs-in-process.md), [ADR 0153](0153-accounts-core-before-the-hostnames.md), [ADR 0154](0154-account-self-service-and-delivery-reports.md)
 
 ## Context

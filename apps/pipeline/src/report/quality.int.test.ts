@@ -337,6 +337,22 @@ describe("REQ-NFR-023: the quality section of the daily report", () => {
     expect(s.alerts.map((alert) => alert.Source)).toEqual(["triage.signal.named_party"]);
   });
 
+  it("REQ-NFR-023: AC3 a rare rate that moves past the band by chance does not alert (ADR 0200)", async () => {
+    const s = setup();
+    seedDay(s);
+    // 16 events against 9 expected: 78 % more, but only 2.3 standard deviations of the count.
+    seedBaseline(s.h, "triage.pass_rate", 0.45);
+    const section = await qualitySection(s.h.Deps, { RunId: RUN, Day: DAY, Counts: {} });
+
+    expect(metric(section, "triage.pass_rate")).toMatchObject({
+      Value: 0.8,
+      Items: 20,
+      Baseline: 0.45,
+      Drift: false,
+    });
+    expect(s.alerts).toEqual([]);
+  });
+
   it("REQ-NFR-023: AC3 a rate within the band does not alert, and the day's rates join the baseline", async () => {
     const s = setup();
     seedDay(s);

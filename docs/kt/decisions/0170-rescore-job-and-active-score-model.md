@@ -1,15 +1,16 @@
 ---
 title: "0170: A rescore is a job the recovery cron runs, and a model becomes active only when it covers every scored opportunity"
 owner: "@SolarnodeCC"
-status: draft
-last_reviewed: 2026-12-15
+status: approved
+last_reviewed: 2026-12-28
 related: [REQ-ADM-003, REQ-SCORE-003, REQ-SCORE-007, REQ-NFR-008, REQ-ADM-004]
 ---
 
 # 0170: A rescore is a job the recovery cron runs, and a model becomes active only when it covers every scored opportunity
 
-- Decision status: Proposed
+- Decision status: Accepted by the owner on 2026-12-28
 - Date: 2026-12-15
+- Changed by: [ADR 0186](0186-remaining-admin-surfaces-and-availability-probe.md) (the score models are at `/admin/operations`; `/admin/scoring` redirects there)
 - Builds on: [ADR 0151](0151-scoring-engine-starts-before-the-phase-3-exit.md), [ADR 0166](0166-admin-rerun-of-a-candidate.md), [ADR 0167](0167-role-matrix-gates-dispatch.md)
 
 ## Context

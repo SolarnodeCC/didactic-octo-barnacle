@@ -1,14 +1,14 @@
 ---
 title: "0154: Account settings, deletion, and Resend delivery reports in the accounts core"
 owner: "@SolarnodeCC"
-status: draft
-last_reviewed: 2026-12-14
+status: approved
+last_reviewed: 2026-12-28
 related: [REQ-ACC-006, REQ-ACC-007, REQ-ACC-008, REQ-ACC-009, REQ-ACC-010, REQ-NFR-009, REQ-NFR-014]
 ---
 
 # 0154: Account settings, deletion, and Resend delivery reports in the accounts core
 
-- Decision status: Proposed
+- Decision status: Accepted by the owner on 2026-12-28
 - Date: 2026-12-14
 - Builds on: [ADR 0153](0153-accounts-core-before-the-hostnames.md)
 

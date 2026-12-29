@@ -1,14 +1,14 @@
 ---
 title: "0198: Search ranks only publications with an opportunity"
 owner: "@SolarnodeCC"
-status: draft
-last_reviewed: 2026-12-27
+status: approved
+last_reviewed: 2026-12-28
 related: [REQ-API-006, REQ-DASH-015, REQ-PROC-002, REQ-PROC-003, REQ-NFR-020]
 ---
 
 # 0198: Search ranks only publications with an opportunity
 
-- Decision status: Proposed
+- Decision status: Accepted by the owner on 2026-12-28
 - Date: 2026-12-27
 - Changes: [ADR 0157](0157-search-and-brief-in-the-data-api.md) (which publications search ranks)
 - Builds on: [ADR 0056](0056-embedding-index-versioning.md)

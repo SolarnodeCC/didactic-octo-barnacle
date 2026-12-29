@@ -1,14 +1,14 @@
 ---
 title: "0169: The pipeline health view reads the last runs, counts, and budget stops for admins"
 owner: "@SolarnodeCC"
-status: draft
-last_reviewed: 2026-12-15
+status: approved
+last_reviewed: 2026-12-28
 related: [REQ-DASH-012, REQ-NFR-005, REQ-NFR-008, REQ-NFR-012, REQ-ADM-002]
 ---
 
 # 0169: The pipeline health view reads the last runs, counts, and budget stops for admins
 
-- Decision status: Proposed
+- Decision status: Accepted by the owner on 2026-12-28
 - Date: 2026-12-15
 - Builds on: [ADR 0167](0167-role-matrix-gates-dispatch.md), [ADR 0168](0168-usage-and-cost-view.md)
 

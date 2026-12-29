@@ -1,15 +1,16 @@
 ---
 title: "0157: Search by meaning and the opportunity brief in the data API"
 owner: "@SolarnodeCC"
-status: draft
-last_reviewed: 2026-12-14
+status: approved
+last_reviewed: 2026-12-28
 related: [REQ-API-006, REQ-DASH-009, REQ-PROC-003, REQ-NFR-003, REQ-NFR-005, REQ-NFR-011, REQ-ACC-005, REQ-DATA-010]
 ---
 
 # 0157: Search by meaning and the opportunity brief in the data API
 
-- Decision status: Proposed
+- Decision status: Accepted by the owner on 2026-12-28
 - Date: 2026-12-14
+- Changed by: [ADR 0198](0198-search-ranks-only-publications-with-an-opportunity.md) (search ranks only publications with an opportunity) and [ADR 0182](0182-staging-product-site.md) (staging has the bindings of search)
 - Builds on: [ADR 0155](0155-data-api-list-detail-and-score-review.md), [ADR 0156](0156-decision-status-export-and-detail-explanation.md), [ADR 0025](0025-export-policy-mvp.md), [ADR 0056](0056-embedding-index-versioning.md)
 
 ## Context

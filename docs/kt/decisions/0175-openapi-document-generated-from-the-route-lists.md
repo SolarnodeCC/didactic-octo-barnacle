@@ -1,14 +1,14 @@
 ---
 title: "0175: The OpenAPI document is generated from the shared schemas and the route lists"
 owner: "@SolarnodeCC"
-status: draft
-last_reviewed: 2026-12-15
+status: approved
+last_reviewed: 2026-12-28
 related: [REQ-API-005, REQ-API-003, REQ-ADM-004, REQ-NFR-012]
 ---
 
 # 0175: The OpenAPI document is generated from the shared schemas and the route lists
 
-- Decision status: Proposed
+- Decision status: Accepted by the owner on 2026-12-28
 - Date: 2026-12-15
 - Builds on: [ADR 0158](0158-data-api-contract-and-error-reference.md), [ADR 0167](0167-role-matrix-gates-dispatch.md)
 

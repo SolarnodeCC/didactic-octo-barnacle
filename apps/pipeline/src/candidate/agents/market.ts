@@ -119,20 +119,44 @@ function sourceChecks(
   );
 }
 
+/** The host of an address without `www.`, or null when it is no plain address. */
+function siteOf(url: string): string | null {
+  const parsed = URL.canParse(url) ? new URL(url) : null;
+  // An address with a user name, such as https://api@host/, hides its host from a reader.
+  return parsed && parsed.username === "" ? parsed.hostname.replace(/^www\./u, "") : null;
+}
+
+/** Whether `text` holds the whole address, not one that goes on after it: a cut link is broken. */
+function holdsAddress(text: string, url: string): boolean {
+  for (let at = text.indexOf(url); at !== -1; at = text.indexOf(url, at + 1)) {
+    if (url.endsWith("/") || !/^(?:[\w%~=&+-]|\.\w)/u.test(text.slice(at + url.length))) {
+      return true;
+    }
+  }
+  return false;
+}
+
 /**
  * A competitor's `Url` must come from the results given, as a result's address or verbatim in
- * its title or snippet (ADR 0129, ADR 0134). The model reads live web content, so a link it
- * invents or an injected result plants is retried, never stored.
+ * its title or snippet (ADR 0134). The model reads live web content, so a link it invents or an
+ * injected result plants is never stored. It also miscopies long addresses, and repeats the same
+ * mistake on a retry, so any other address is replaced, not retried (ADR 0201): by the address
+ * of the cited result when that is on the same site, and by null otherwise.
  */
-function urlChecks(results: readonly SearchResult[], urls: Array<string | null | undefined>) {
-  const text = results.map((r) => `${r.Url}\n${r.Title}\n${r.Snippet}`).join("\n");
-  return urls.flatMap((url, index) =>
-    typeof url === "string" && !text.includes(url)
-      ? [
-          `Competitors.${index}.Url: ${url.slice(0, 100)} is not in the search results; copy an address exactly from a result or set null`,
-        ]
-      : [],
-  );
+function knownUrl(
+  results: readonly SearchResult[],
+  competitor: { Url?: string | null | undefined; Source?: number | null | undefined },
+): string | null {
+  const { Url: url, Source: source } = competitor;
+  if (typeof url !== "string") {
+    return null;
+  }
+  if (results.some((r) => [r.Url, r.Title, r.Snippet].some((text) => holdsAddress(text, url)))) {
+    return url;
+  }
+  const result = typeof source === "number" ? results[source - 1] : undefined;
+  const site = siteOf(url);
+  return result && site !== null && siteOf(result.Url) === site ? result.Url : null;
 }
 
 /** `external-url` evidence for a cited result, with its URL and retrieval time. */
@@ -220,20 +244,19 @@ export function competitionStep(deps: MarketStepDeps): AgentStep {
         Sampling: COMPETITION_SAMPLING,
         Contract: COMPETITION_CONTRACT,
         Prompt: built.Prompt,
-        ItemChecks: (output) => [
-          ...sourceChecks(
+        ItemChecks: (output) =>
+          sourceChecks(
             Results,
             output.Competitors.map(
               (c, i) => [`Competitors.${i}`, c.Source] as [string, number | null | undefined],
             ),
           ),
-          ...urlChecks(
-            Results,
-            output.Competitors.map((c) => c.Url),
-          ),
-        ],
       });
-      const output = CompetitionOutputSchema.parse(called.Output);
+      const answered = CompetitionOutputSchema.parse(called.Output);
+      const output = CompetitionOutputSchema.parse({
+        ...answered,
+        Competitors: answered.Competitors.map((c) => ({ ...c, Url: knownUrl(Results, c) })),
+      });
       const evidence: Evidence[] = [];
       const gapSources = new Set<number>();
       output.Competitors.forEach((competitor, index) => {

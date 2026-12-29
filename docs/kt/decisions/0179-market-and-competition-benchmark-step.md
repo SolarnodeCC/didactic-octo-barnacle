@@ -1,15 +1,16 @@
 ---
 title: "0179: Market Analysis and Competition get a benchmark step on their recorded searches"
 owner: "@SolarnodeCC"
-status: draft
-last_reviewed: 2026-12-16
+status: approved
+last_reviewed: 2026-12-28
 related: [REQ-AGENT-003, REQ-AGENT-004, REQ-AGENT-013, REQ-TEST-004, REQ-TEST-005, REQ-NFR-006]
 ---
 
 # 0179: Market Analysis and Competition get a benchmark step on their recorded searches
 
-- Decision status: Proposed
+- Decision status: Accepted by the owner on 2026-12-28
 - Date: 2026-12-16
+- Changed by: [ADR 0189](0189-deepseek-flash-1214-replaces-1017.md) (the DeepSeek candidate is `deepseek-v4.1-flash-1214`)
 - Builds on: [ADR 0129](0129-market-and-competition-search-in-two-steps.md), [ADR 0134](0134-real-candidate-steps.md), [ADR 0138](0138-startup-generator-evals-on-code-checks.md), [ADR 0143](0143-eval-job-on-pull-requests.md), [ADR 0150](0150-evidence-check-and-adversarial-sets-for-every-agent.md)
 
 ## Context
