@@ -44,10 +44,12 @@ export const MODEL_CONFIG: StepModels = {
       OutputMode: "json-schema",
       Reasoning: { Thinking: false },
     },
+    // Better and cheaper without reasoning (ADR 0205); also the query step of the agent.
     market_analysis: {
       Model: DEEPSEEK,
       PromptVersion: "market-analysis@2",
       OutputMode: "json-schema",
+      Reasoning: { Thinking: false },
     },
     // Chosen by WP4 round four on competition@4 (ADR 0185, OQ-036).
     competition: {
@@ -56,7 +58,13 @@ export const MODEL_CONFIG: StepModels = {
       OutputMode: "json-schema",
       Reasoning: { Thinking: false },
     },
-    relevance: { Model: DEEPSEEK, PromptVersion: "relevance@5", OutputMode: "json-schema" },
+    // Better and cheaper without reasoning (ADR 0205).
+    relevance: {
+      Model: DEEPSEEK,
+      PromptVersion: "relevance@5",
+      OutputMode: "json-schema",
+      Reasoning: { Thinking: false },
+    },
     // Chosen by the WP5 benchmark round (ADR 0192, OQ-036).
     startup_generator: {
       Model: GEMMA,

@@ -45,3 +45,7 @@ Proposed for the owner, who accepts it by merging the pull request:
 - The WP4 row of the [phase 3 exit evidence](../phase-3/exit-evidence.md) stays open until Competition meets its threshold.
 - Market Analysis takes about 26 seconds per candidate at p50 and costs about EUR 48 per 10,000 candidates; it runs in the per-candidate Workflow, not in a user request.
 - The round cost EUR 1.15 (484 calls, USD 1.2852 in the gateway logs), including about EUR 0.21 for runs redone after two container restarts.
+
+## Later changes
+
+- 2026-12-29: [ADR 0205](0205-no-reasoning-for-relevance-and-market-analysis.md) turns the reasoning of this step off.

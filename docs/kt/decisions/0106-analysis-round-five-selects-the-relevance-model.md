@@ -40,3 +40,7 @@ The owner chose, on 2026-11-13, after a question-and-answer review:
 - Relevance takes about 23 seconds per item at p50; it runs in the per-candidate Workflow ([orchestration](../architecture/orchestration.md)), not in a user request.
 - The daily judge sample of [ADR 0081](0081-workers-ai-judge-for-a-daily-sample-of-live-output.md) shows whether the misses on 007, 018, and 021 recur on live output.
 - Round five cost EUR 0.30 (200 calls, USD 0.3388), the same as the gateway logs record.
+
+## Later changes
+
+- 2026-12-29: [ADR 0205](0205-no-reasoning-for-relevance-and-market-analysis.md) turns the reasoning of this step off.
