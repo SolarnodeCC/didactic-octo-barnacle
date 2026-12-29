@@ -1,5 +1,8 @@
 name: Production deploy
 
+# Production is off (ADR 0202): the deploy job is skipped, also by hand, unless the repository
+# variable PRODUCTION_ENABLED is "true".
+#
 # Deploy of the collector Worker to production at an exact commit (REQ-NFR-002, REQ-NFR-020,
 # ADR 0044). `Production release` starts it with the commit its plan picked, as a run of its
 # own (`gh workflow run`): the secrets are secrets of the GitHub environment `production`, and
@@ -31,7 +34,7 @@ concurrency:
 
 jobs:
   deploy:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && vars.PRODUCTION_ENABLED == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: production

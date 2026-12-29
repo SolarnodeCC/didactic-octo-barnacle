@@ -2,7 +2,7 @@
 title: MVP roadmap
 owner: "@SolarnodeCC"
 status: approved
-last_reviewed: 2026-12-06
+last_reviewed: 2026-12-29
 ---
 
 # MVP roadmap
@@ -31,6 +31,8 @@ The Research Analyst, Problem Discovery, and Relevance agents are in phase 3 bec
 How phase 2 is delivered (solution, approach, design, build order, and dependencies) is in the [phase 2 delivery plan](phase-2/README.md). The [phase 3 delivery plan](phase-3/README.md) holds its solution, design, schema, work packages, gates, and exit evidence; work after WP0, WP1, and WP7 waits for its gates.
 
 The Requirements per phase table is checked against the `Phase` field of every requirement by `scripts/check-kt.py`, which also fails on a requirement that depends on a requirement in a later phase (ADR 0125).
+
+Only staging runs for now; production stays off until the owner turns it on ([ADR 0202](decisions/0202-staging-only.md)). The launch checklist of the phase 4 exit waits for that.
 
 ## Definition of Ready for a phase
 

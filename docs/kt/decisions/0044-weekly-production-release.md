@@ -40,3 +40,7 @@ The first change that fails a rule ends the release; it and everything after it 
 - A held-back pull request also holds back every later pull request, which is the price of never shipping an untested combination. Remove the label or merge the dependency to release them.
 - Only explicit dependencies are seen. Everything merged earlier on `main` always ships first.
 - A failed release opens an `alert` issue, which stops the next release until someone closes it.
+
+## Later changes
+
+- 2026-12-29: [ADR 0202](0202-staging-only.md) turns production off. The weekly schedule is removed, and `Production deploy` also needs `PRODUCTION_ENABLED`.

@@ -210,6 +210,7 @@ One numbered file per decision: `NNNN-short-title.md`. A decision is never edite
 | [0199](0199-checks-that-tell-unknown-from-down.md) | Checks that tell unknown from down | Accepted |
 | [0200](0200-reports-without-noise.md) | Reports without noise | Proposed |
 | [0201](0201-competitor-address-from-the-cited-result.md) | Competitor address from the cited result | Proposed |
+| [0202](0202-staging-only.md) | Staging only until production is needed | Accepted |
 
 ## When an ADR is needed
 
@@ -227,8 +228,6 @@ A choice in one package that is easy to change later needs no ADR.
 1. **Proposed**: the ADR is merged with frontmatter `status: draft`. Documents may cite it only as a proposal.
 2. **Accepted**: a code owner of `docs/kt` accepts it in a pull request that sets `Decision status: Accepted` and `status: approved` and updates the affected documents.
 3. **Superseded**: a new ADR replaces it. The old ADR only gets the status `Superseded by NNNN`.
-
-See also the [open questions](../open-questions.md).
 
 ## Template
 

@@ -53,6 +53,17 @@ class ProductDeployTest(unittest.TestCase):
         self.assertEqual(listings, 5)
 
 
+class ProductionOffTest(unittest.TestCase):
+    def test_req_nfr_020_production_is_off_unless_the_variable_is_set(self) -> None:
+        guard = "vars.PRODUCTION_ENABLED == 'true'"
+        deploy = yaml.safe_load((WORKFLOWS / "production-deploy.yml").read_text(encoding="utf-8"))
+        self.assertIn(f"&& {guard}", deploy["jobs"]["deploy"]["if"])
+        release = yaml.safe_load((WORKFLOWS / "production-release.yml").read_text(encoding="utf-8"))
+        self.assertIn(f"&& {guard} &&", release["jobs"]["dispatch"]["if"])
+        # YAML reads the key `on` as true. No schedule while production is off (ADR 0202).
+        self.assertEqual(list(release[True]), ["workflow_dispatch"])
+
+
 class ProductionDeployInputTest(unittest.TestCase):
     def test_req_nfr_020_production_deploy_refuses_an_input_that_is_no_full_sha(self) -> None:
         text = (WORKFLOWS / "production-deploy.yml").read_text(encoding="utf-8")
