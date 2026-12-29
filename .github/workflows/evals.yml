@@ -2,9 +2,10 @@ name: Evals
 
 # The live evals of a pull request that changes a prompt, the model configuration, a golden
 # set, or an agent (REQ-TEST-004, REQ-TEST-005, ADR 0006, ADR 0143). Job `plan` needs no secret:
-# it lists the affected steps and their configured models. Job `evals` runs each runnable step
-# on its configured model in the `evals` environment, which has a required reviewer, and fails
-# when a run falls below the step's threshold minus its tolerance. It runs only for branches of
+# it lists the affected steps and their configured models, without the steps that passed before
+# on the same inputs (ADR 0204). Job `evals` runs each listed step on its configured model in the
+# `evals` environment, which has a required reviewer, and fails when a run falls below the step's
+# threshold minus its tolerance. It runs only for branches of
 # this repository, so code from a fork never reaches the environment's secrets; a maintainer
 # pushes a fork's change to a branch here to run them. The commands live in ops/ci/evals.sh.
 
@@ -24,6 +25,10 @@ jobs:
   plan:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: read
+      # Finds the evals that passed before on the same inputs (ADR 0204).
+      actions: read
     outputs:
       runnable: ${{ steps.plan.outputs.runnable }}
       steps: ${{ steps.plan.outputs.steps }}
@@ -52,6 +57,8 @@ jobs:
         id: plan
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          EVAL_REUSE: "true"
+          GH_TOKEN: ${{ github.token }}
         run: bash ops/ci/evals.sh plan "$BASE_SHA" eval-plan.json
 
       - name: Note a pull request from a fork
@@ -102,6 +109,7 @@ jobs:
         run: bash ops/ci/evals.sh plan "$BASE_SHA" "$RUNNER_TEMP/eval-plan.json" >/dev/null
 
       - name: Run the eval
+        id: eval
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -115,6 +123,16 @@ jobs:
           name: evals-${{ matrix.step }}
           path: eval-out
           if-no-files-found: ignore
+          retention-days: 30
+
+      # The name carries the fingerprint of the eval's inputs, so a later push with the same
+      # inputs does not run it again (ADR 0204).
+      - name: Record the pass
+        if: steps.eval.outputs.pass != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ steps.eval.outputs.pass }}
+          path: eval-out
           retention-days: 30
 
   # The one required check of this workflow (ADR 0143): the matrix jobs change their names with
@@ -137,7 +155,7 @@ jobs:
             exit 1
           fi
           if [ "$RUNNABLE" != true ]; then
-            echo "No eval runs for this pull request."
+            echo "No eval runs: no step is affected, or each affected step passed before on the same inputs."
             exit 0
           fi
           if [ "$FROM_FORK" = true ]; then

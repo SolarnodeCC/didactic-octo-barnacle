@@ -6,6 +6,7 @@ import {
 
 import { type BudgetEstimate } from "./budget/daily-budget.js";
 import { MODEL_BACKED_STEPS, type AgentModels } from "./candidate/agents/common.js";
+import { MODEL_CONFIG } from "./model-config.js";
 
 /**
  * Runtime configuration of phase 2 processing (docs/kt/phase-2/schema.md, defaults in
@@ -150,9 +151,6 @@ export type ProcessingConfig = {
   AgentModels: AgentModels;
 };
 
-const DEEPSEEK = "@cf/deepseek-ai/deepseek-v4.1-flash-1214";
-const GEMMA = "@cf/google/gemma-4-26b-a4b-it";
-
 export const DEFAULT_PROCESSING_CONFIG: ProcessingConfig = {
   Enabled: false,
   AdmissionPoolDays: 7,
@@ -199,50 +197,7 @@ export const DEFAULT_PROCESSING_CONFIG: ProcessingConfig = {
   ModelMaxAttempts: 3,
   ModelSemaphoreMax: 8,
   ModelSemaphoreLeaseMs: 300_000,
-  TriageModel: {
-    Model: GEMMA,
-    PromptVersion: "triage@3",
-    OutputMode: "json-schema",
-    Reasoning: { Thinking: false },
-  },
-  ExtractionModel: {
-    Model: DEEPSEEK,
-    PromptVersion: "extraction@4",
-    OutputMode: "json-schema",
-  },
-  AgentModels: {
-    research_analyst: {
-      Model: DEEPSEEK,
-      PromptVersion: "research-analyst@3",
-      OutputMode: "json-schema",
-    },
-    problem_discovery: {
-      Model: GEMMA,
-      PromptVersion: "problem-discovery@1",
-      OutputMode: "json-schema",
-      Reasoning: { Thinking: false },
-    },
-    market_analysis: {
-      Model: DEEPSEEK,
-      PromptVersion: "market-analysis@2",
-      OutputMode: "json-schema",
-    },
-    // Chosen by WP4 round four on competition@4 (ADR 0185, OQ-036).
-    competition: {
-      Model: GEMMA,
-      PromptVersion: "competition@4",
-      OutputMode: "json-schema",
-      Reasoning: { Thinking: false },
-    },
-    relevance: { Model: DEEPSEEK, PromptVersion: "relevance@5", OutputMode: "json-schema" },
-    // Chosen by the WP5 benchmark round (ADR 0192, OQ-036).
-    startup_generator: {
-      Model: GEMMA,
-      PromptVersion: "startup-generator@1",
-      OutputMode: "json-schema",
-      Reasoning: { Thinking: false },
-    },
-  },
+  ...MODEL_CONFIG,
 };
 
 /** A Workers AI model ID with its provider, name, and no floating suffix (REQ-AGENT-014 AC1). */

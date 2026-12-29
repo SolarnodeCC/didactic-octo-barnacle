@@ -90,6 +90,53 @@ class EvalsLaneTest(unittest.TestCase):
             self.assertEqual(result.returncode, 2, env)
             self.assertNotIn("BENCHMARK", result.stdout)
 
+    def plan_steps(self, gh: str, **env: str) -> list[str]:
+        """Plans HEAD against itself; the stubbed planner answers with PLAN and fingerprints."""
+        plan = json.loads(json.dumps(PLAN))
+        for number, entry in enumerate(plan["Evals"]):
+            entry["Fingerprint"] = f"f{number}"
+        self.plan.write_text(json.dumps(plan), encoding="utf-8")
+        self.stub(self.dir / "bin" / "gh", gh)
+        output = self.dir / "output"
+        output.write_text("", encoding="utf-8")
+        result = self.lane(
+            "plan",
+            "HEAD",
+            str(self.dir / "made.json"),
+            GITHUB_OUTPUT=str(output),
+            GITHUB_REPOSITORY="example/repo",
+            **env,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        lines = dict(line.split("=", 1) for line in output.read_text().splitlines())
+        steps = json.loads(lines["steps"])
+        self.assertEqual(lines["runnable"], "true" if steps else "false")
+        return steps
+
+    def test_req_test_004_a_pass_on_the_same_inputs_is_not_repeated(self) -> None:
+        both = ["triage", "startup-generator"]
+        one = 'case "$*" in *name=eval-pass-triage-f0*) echo 1 ;; *) echo 0 ;; esac\n'
+        self.assertEqual(self.plan_steps(one, EVAL_REUSE="true"), ["startup-generator"])
+        self.assertEqual(self.plan_steps("echo 1\n", EVAL_REUSE="true"), [])
+        # A failed lookup, an odd answer, and a run without reuse all run the evals.
+        self.assertEqual(self.plan_steps("exit 1\n", EVAL_REUSE="true"), both)
+        self.assertEqual(self.plan_steps("echo '{}'\n", EVAL_REUSE="true"), both)
+        self.assertEqual(self.plan_steps("echo 1\n"), both)
+
+    def test_req_test_004_only_a_gated_pass_is_recorded(self) -> None:
+        plan = json.loads(json.dumps(PLAN))
+        plan["Evals"][1]["Fingerprint"] = "abc"
+        self.plan.write_text(json.dumps(plan), encoding="utf-8")
+        output = self.dir / "output"
+        for env, expected in (
+            ({}, "pass=eval-pass-startup-generator-abc\n"),
+            ({"EVAL_MODELS": "candidates"}, ""),
+            ({"EVAL_INJECTION": "true"}, ""),
+        ):
+            output.write_text("", encoding="utf-8")
+            self.benchmark(GITHUB_OUTPUT=str(output), **env)
+            self.assertEqual(output.read_text(), expected, env)
+
     def test_req_test_004_a_round_plans_one_step_or_every_step(self) -> None:
         output = self.dir / "output"
         for name, steps in (("triage", ["triage"]), ("every", ["triage", "startup-generator"])):

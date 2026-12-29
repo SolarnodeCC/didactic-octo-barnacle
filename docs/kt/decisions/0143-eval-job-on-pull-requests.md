@@ -64,3 +64,7 @@ Phase 4 adds one schema file per API route or view to `packages/models/src`. Eac
 - Every other file of the package still maps to every step, including a file not listed yet, so a new contract fails safe.
 - A test fails when a file outside the list imports one on the list, because a step could then read it.
 - A pull request that changes a view schema and a contract still runs every step.
+
+## Later changes
+
+- 2026-12-29: [ADR 0204](0204-evals-only-on-changed-inputs.md) moves the models to `model-config.ts`, compares their values per step, and does not repeat an eval that passed on the same inputs.

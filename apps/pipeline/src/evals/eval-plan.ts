@@ -1,6 +1,12 @@
+import { createHash } from "node:crypto";
+import { isDeepStrictEqual } from "node:util";
+
 import { type ModelConfig } from "@roi/models";
 
-import { type ProcessingConfig } from "../processing-config.js";
+import { type StepModels } from "../model-config.js";
+
+/** The configured models and prompt versions; only the steps whose values changed are evaluated. */
+export const MODEL_CONFIG_PATH = "apps/pipeline/src/model-config.ts";
 
 /**
  * The model-backed steps of the golden sets, in pipeline order (REQ-TEST-004, REQ-TEST-005,
@@ -67,6 +73,8 @@ export const VIEW_SCHEMA_FILES: readonly string[] = [
   "rerun",
   "rescore",
   "review",
+  // The parser of JSON stored in D1; the benchmark command and the agents do not use it.
+  "stored-json",
   "trends",
   "admin",
   "usage",
@@ -86,8 +94,8 @@ export function stepsForPath(path: string): readonly EvalStep[] {
     // A shared file (delimiters, industries, the prompt builder) reaches every prompt.
     return PROMPT_FILES[prompt[1] ?? ""] ?? ALL;
   }
-  if (path === "apps/pipeline/src/processing-config.ts") {
-    // The configured models and prompt versions of every step live here.
+  if (path === MODEL_CONFIG_PATH) {
+    // Every step, unless the caller compared the values (`changedModelSteps`).
     return ALL;
   }
   const modelsFile = /^packages\/models\/src\/(.+)\.ts$/u.exec(path);
@@ -148,8 +156,13 @@ export function stepsForPath(path: string): readonly EvalStep[] {
 }
 
 /** The affected steps of a change, in pipeline order and without repeats. */
-export function affectedEvalSteps(paths: readonly string[]): EvalStep[] {
-  const hit = new Set(paths.flatMap((path) => stepsForPath(path)));
+export function affectedEvalSteps(
+  paths: readonly string[],
+  modelSteps: readonly EvalStep[] = ALL,
+): EvalStep[] {
+  const hit = new Set(
+    paths.flatMap((path) => (path === MODEL_CONFIG_PATH ? modelSteps : stepsForPath(path))),
+  );
   return EVAL_STEPS.filter((step) => hit.has(step));
 }
 
@@ -173,31 +186,51 @@ export function benchmarkModel(config: ModelConfig): string {
     : `${config.Model}+reasoning=${reasoning.Effort}`;
 }
 
-function modelConfig(config: ProcessingConfig, step: EvalStep): ModelConfig {
-  switch (step) {
-    case "triage":
-      return config.TriageModel;
-    case "extraction":
-      return config.ExtractionModel;
-    case "research-analyst":
-      return config.AgentModels.research_analyst;
-    case "problem-discovery":
-      return config.AgentModels.problem_discovery;
-    case "relevance":
-      return config.AgentModels.relevance;
-    case "market-analysis":
-      return config.AgentModels.market_analysis;
-    case "competition":
-      return config.AgentModels.competition;
-    case "startup-generator":
-      return config.AgentModels.startup_generator;
-  }
+/** The model configuration, of this commit or as read from the base commit. */
+type ModelsByStep<Config> = {
+  TriageModel: Config;
+  ExtractionModel: Config;
+  AgentModels: Readonly<Record<string, Config>>;
+};
+
+function modelOf<Config>(models: ModelsByStep<Config>, step: EvalStep): Config | undefined {
+  if (step === "triage") return models.TriageModel;
+  if (step === "extraction") return models.ExtractionModel;
+  return models.AgentModels[step.replaceAll("-", "_")];
 }
 
-/** The evals a change needs, each on its configured model (REQ-TEST-004 AC1, ADR 0143). */
-export function planEvals(paths: readonly string[], config: ProcessingConfig): PlannedEval[] {
-  return affectedEvalSteps(paths).map((step) => {
-    const model = modelConfig(config, step);
+/** The steps whose model, prompt version, or sampling differs between two configurations (ADR 0204). */
+export function changedModelSteps(base: ModelsByStep<unknown>, head: StepModels): EvalStep[] {
+  return EVAL_STEPS.filter((step) => !isDeepStrictEqual(modelOf(base, step), modelOf(head, step)));
+}
+
+/**
+ * Identifies everything a step's eval reads: the files that affect the step, as `git ls-tree -r`
+ * prints them, and its model configuration. Two commits with the same fingerprint run the same
+ * eval, so a pass on one counts for the other (ADR 0204).
+ */
+export function evalFingerprint(
+  step: EvalStep,
+  tree: readonly string[],
+  config: StepModels,
+): string {
+  const files = tree.filter((line) => {
+    const path = line.slice(line.indexOf("\t") + 1);
+    return path !== MODEL_CONFIG_PATH && stepsForPath(path).includes(step);
+  });
+  return createHash("sha256")
+    .update(JSON.stringify([step, modelOf(config, step), [...files].sort()]))
+    .digest("hex")
+    .slice(0, 32);
+}
+
+/** The evals of the given steps, each on its configured model (REQ-TEST-004 AC1, ADR 0143). */
+export function planEvals(steps: readonly EvalStep[], config: StepModels): PlannedEval[] {
+  return steps.map((step) => {
+    const model = modelOf<ModelConfig>(config, step);
+    if (model === undefined) {
+      throw new Error(`no model is configured for ${step}`);
+    }
     const runnable = RUNNABLE_STEPS.includes(step);
     return {
       Step: step,
