@@ -111,8 +111,9 @@ describe("REQ-NFR-005: the daily budget from the formula of ADR 0059", () => {
   it.each([
     ["local", 2.1767],
     ["preview", 2.1767],
-    // 20 candidate runs at USD 0.063 add EUR 1.689 (ADR 0196).
-    ["staging", 4.5594],
+    // 20 candidate runs at USD 0.063 add EUR 1.689 (ADR 0196); 50 extractions instead of 400
+    // take off EUR 1.891 (ADR 0203).
+    ["staging", 2.6682],
     ["production", 2.8708],
   ])("REQ-NFR-005: %s has its own budget from its wrangler.toml volumes", (environment, euro) => {
     expect(budgetOf(environment)).toBeCloseTo(euro, 3);

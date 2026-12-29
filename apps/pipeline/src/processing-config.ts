@@ -48,7 +48,10 @@ export type ProcessingConfig = {
   TextBackfillPerRun: number;
   /** `triage.accept_score_cut`: the share of true signals a publication needs (REQ-PROC-008). */
   AcceptScoreCut: number;
-  /** `ingestion.daily_extraction_limit`: publications admitted to extraction a UTC day (REQ-PROC-005). */
+  /**
+   * `ingestion.daily_extraction_limit`: publications admitted to extraction a UTC day
+   * (REQ-PROC-005), per environment (`EXTRACTION_DAILY_LIMIT`, ADR 0203).
+   */
   DailyExtractionLimit: number;
   /**
    * `extraction.full_text_wait_hours`: how long the admission waits for a publication's full
@@ -280,6 +283,7 @@ export type ProcessingVars = {
   BUDGET_EXPECTED_DAILY_TRIAGED?: string;
   BUDGET_EXPECTED_DAILY_EMBEDDINGS?: string;
   CANDIDATE_DAILY_RUNS?: string;
+  EXTRACTION_DAILY_LIMIT?: string;
 };
 
 /**
@@ -301,6 +305,11 @@ export function loadProcessingConfig(vars: ProcessingVars): ProcessingConfig {
       "BUDGET_EXPECTED_DAILY_EMBEDDINGS",
       vars.BUDGET_EXPECTED_DAILY_EMBEDDINGS,
       DEFAULT_PROCESSING_CONFIG.ExpectedDailyEmbeddings,
+    ),
+    DailyExtractionLimit: parseCount(
+      "EXTRACTION_DAILY_LIMIT",
+      vars.EXTRACTION_DAILY_LIMIT,
+      DEFAULT_PROCESSING_CONFIG.DailyExtractionLimit,
     ),
     DailyCandidateRuns: parseCount(
       "CANDIDATE_DAILY_RUNS",

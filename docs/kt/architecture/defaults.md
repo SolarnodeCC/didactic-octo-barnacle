@@ -14,7 +14,7 @@ Starter configuration values. Stored as versioned config in `infrastructure/clou
 
 | Key | Default | Notes |
 |---|---|---|
-| `ingestion.daily_extraction_limit` | `400` | From the measured staging volume and cost (ADR 0142); see [ingestion scope](../data-sources/ingestion-scope.md) |
+| `ingestion.daily_extraction_limit` | `400`; `50` in staging | Worker variable `EXTRACTION_DAILY_LIMIT`. The default covers a measured day (ADR 0142); staging extracts what its candidate runs can use (ADR 0203); see [ingestion scope](../data-sources/ingestion-scope.md) |
 | `triage.accept_score_cut` | `0.55` | Inclusive; publications at or above are accepted (REQ-PROC-005). `TriageScore` is true signals divided by five, so three signals give 0.6 and pass, and two give 0.4 (REQ-PROC-008) |
 | `triage.required_signals` | `NamedParty`, `StatedHarm` | Both must be true for a publication to be accepted (REQ-PROC-008) |
 | `extraction.max_candidates_per_publication` | `3` | Hard cap (REQ-PROC-004) |
@@ -90,7 +90,7 @@ Payload of every message: `{ schemaVersion, type, ids: { runId?, source?, page?,
 
 ## Processing (phase 2)
 
-Read by `loadProcessingConfig` in `apps/pipeline/src/processing-config.ts`. `processing.enabled` and `candidate.daily_runs` vary per environment, through the Worker variables `PROCESSING_ENABLED` and `CANDIDATE_DAILY_RUNS`.
+Read by `loadProcessingConfig` in `apps/pipeline/src/processing-config.ts`. `processing.enabled`, `candidate.daily_runs`, and `ingestion.daily_extraction_limit` vary per environment, through the Worker variables `PROCESSING_ENABLED`, `CANDIDATE_DAILY_RUNS`, and `EXTRACTION_DAILY_LIMIT`.
 
 | Key | Default | Notes |
 |---|---|---|
@@ -148,7 +148,7 @@ Read by `apps/review` from the Worker variable `REVIEW_DAILY_SAMPLE` (ADR 0124).
 | `candidate.runs_per_minute` | `1` | Pace of the starts, after the day's extractions (ADR 0196) |
 | `budget.phase2_multiplier` | `1.5` | Margin on the phase 2 budget: (expected daily triage calls × triage cost + daily limit × extraction cost + expected daily embeddings × embedding cost + daily candidate runs × candidate cost) × multiplier (ADR 0059, ADR 0196) |
 | `budget.cost_per_opportunity_ceiling_eur` | `2.0` | Until ADR 0023 lock |
-| `budget.daily_eur` | computed | Not configured: the ADR 0059 formula, computed per environment on the first use of each day and stored in `budget_day.limit_amount` (ADR 0113). About EUR 2.87 in staging and production and EUR 2.18 in local and preview with the benchmark costs and a limit of 400; about EUR 2.37 in staging with the measured costs (ADR 0142). The 20 candidate runs add EUR 1.69 in staging (ADR 0196). The ADR 0023 formula replaces it before phase 4 scoring |
+| `budget.daily_eur` | computed | Not configured: the ADR 0059 formula, computed per environment on the first use of each day and stored in `budget_day.limit_amount` (ADR 0113). About EUR 2.87 in staging and production and EUR 2.18 in local and preview with the benchmark costs and a limit of 400; about EUR 2.37 in staging with the measured costs (ADR 0142). The 20 candidate runs add EUR 1.69 in staging (ADR 0196), and its extraction limit of 50 takes off EUR 1.89 (ADR 0203): EUR 2.67 with the benchmark costs. The ADR 0023 formula replaces it before phase 4 scoring |
 | `budget.expected_daily_triaged`, `budget.expected_daily_embeddings` | `4634` in staging and production, `100` in local and preview | Worker variables `BUDGET_EXPECTED_DAILY_TRIAGED` and `BUDGET_EXPECTED_DAILY_EMBEDDINGS` in `wrangler.toml`; the largest measured day until a steady state is known (ADR 0059) |
 | `budget.measured_cost_days` | `7` | Complete days of `model_call` rows behind a step's measured cost per item (ADR 0113) |
 | `budget.measured_cost_min_items` | `20` | Items a step needs in that window before its measured cost replaces the estimate (ADR 0032, ADR 0113) |
