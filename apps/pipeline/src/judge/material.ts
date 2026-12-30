@@ -26,9 +26,6 @@ type CandidateRow = {
   alternative_quote: string | null;
 };
 
-const CANDIDATE_COLUMNS = `c.finding, c.evidence_quote, c.customer, c.customer_quote, c.why_now,
-  c.why_now_quote, c.current_alternative, c.alternative_quote`;
-
 function candidateText(row: CandidateRow): string {
   const claim = (label: string, value: string | null, quote: string | null) =>
     value === null ? `${label}: none` : `${label}: ${value} (quote: "${quote ?? ""}")`;
@@ -75,7 +72,8 @@ export async function loadMaterial(
 
   if (target.Kind === "candidate") {
     const row = await deps.Db.prepare(
-      `SELECT p.title, p.abstract, e.input_mode, ${CANDIDATE_COLUMNS}
+      `SELECT p.title, p.abstract, e.input_mode, c.finding, c.evidence_quote, c.customer,
+         c.customer_quote, c.why_now, c.why_now_quote, c.current_alternative, c.alternative_quote
        FROM candidate c JOIN publication p ON p.id = c.publication_id
        JOIN extraction_result e ON e.id = c.extraction_result_id
        WHERE c.id = ? AND c.hidden_reason IS NULL AND p.retracted = 0`,
@@ -94,7 +92,8 @@ export async function loadMaterial(
   }
 
   const row = await deps.Db.prepare(
-    `SELECT p.title, p.abstract, a.envelope_json, ${CANDIDATE_COLUMNS}
+    `SELECT p.title, p.abstract, a.envelope_json, c.finding, c.evidence_quote, c.customer,
+         c.customer_quote, c.why_now, c.why_now_quote, c.current_alternative, c.alternative_quote
      FROM agent_output a JOIN candidate c ON c.id = a.candidate_id
      JOIN publication p ON p.id = c.publication_id
      WHERE a.id = ? AND c.hidden_reason IS NULL AND p.retracted = 0`,
