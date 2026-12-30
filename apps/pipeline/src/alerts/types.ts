@@ -16,6 +16,11 @@ export type AlertEvent = {
   MessageId?: string;
   Summary: string;
   Report?: RunReport;
+  /**
+   * Days in which a key that already has an alert is not reported again, not even as a comment:
+   * for a signal that stays true for a while after its cause (ADR 0206). Absent repeats as usual.
+   */
+  QuietDays?: number;
 };
 
 /** Delivers an alert; it never throws, so a broken channel cannot stop the pipeline. */

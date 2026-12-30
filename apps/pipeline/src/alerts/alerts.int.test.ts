@@ -126,6 +126,32 @@ describe("REQ-NFR-019: alerts reach people by issue and email", () => {
     });
   });
 
+  it("REQ-NFR-019: AC3 a key with quiet days is sent once in those days, then again (ADR 0206)", async () => {
+    const { h, network, logs } = setup();
+    const start = Date.parse(h.Clock.Now);
+    const drift = () =>
+      h.Deps.Alert?.({
+        Type: "quality-drift",
+        Source: "extraction.drop_rate",
+        Summary: "0.03 on 301 items",
+        QuietDays: 7,
+      });
+    // The daily cron fires a few seconds early on the last day.
+    for (const [day, seconds] of [
+      [0, 0],
+      [1, 0],
+      [6, 0],
+      [7, -5],
+    ] as const) {
+      h.Clock.Now = new Date(start + day * 24 * HOUR + seconds * 1000).toISOString();
+      await drift();
+      expect(network.issuesCreated()).toHaveLength(day === 7 ? 2 : 1);
+    }
+    expect(network.comments()).toHaveLength(0);
+    expect(network.emails()).toHaveLength(2);
+    expect(logs.filter((entry) => entry.event === "alert.quiet")).toHaveLength(2);
+  });
+
   it("REQ-NFR-019: another source is another alert", async () => {
     const { h, network } = setup();
     await deadLetteredRun(h);

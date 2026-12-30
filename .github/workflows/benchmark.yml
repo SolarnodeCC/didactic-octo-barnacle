@@ -4,10 +4,13 @@ name: Benchmark round
 # (REQ-AGENT-014, REQ-TEST-003, REQ-TEST-004, REQ-TEST-005, ADR 0187, ADR 0188).
 # Every Monday it runs each step on its configured model with the gate, so a changed model is
 # seen without a pull request, and job `models` reports the announced retirement of every pinned
-# model. It reports and never blocks a merge. By hand, `evals.yml` checks only the configured model of a step a pull request affects. This workflow
-# runs what it cannot: the default candidates of a step, to pick a model (OQ-036), and the
-# adversarial injection set (REQ-NFR-006, ADR 0150). It runs only on `main`, and the required
-# reviewer of `evals` approves the spend. The commands live in ops/ci/evals.sh.
+# model. It runs in the environment `evals-weekly`, which has no reviewer, so it waits for nobody,
+# and a failure opens a GitHub issue labeled `alert`, or comments on the one that is open
+# (ADR 0207). It never blocks a merge.
+# By hand it runs what `evals.yml` cannot, because that checks only the configured model of a step
+# a pull request affects: the default candidates of a step, to pick a model (OQ-036), and the
+# adversarial injection set (REQ-NFR-006, ADR 0150). The required reviewer of `evals` approves
+# that spend. Both run only on `main`. The commands live in ops/ci/evals.sh.
 
 on:
   schedule:
@@ -46,7 +49,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: benchmark-round
+  # Apart per trigger: a round that waits for its approval does not hold back the weekly run.
+  group: benchmark-round-${{ github.event_name }}
   cancel-in-progress: false
 
 jobs:
@@ -83,12 +87,12 @@ jobs:
         run: bash ops/ci/evals.sh plan-round "$ROUND_STEP" round-plan.json
 
   models:
-    # After `plan`, so one approval of the environment starts this job and the round.
+    # After `plan`, so one approval of `evals` starts this job and a round by hand.
     needs: plan
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    environment: evals
+    environment: ${{ github.event_name == 'schedule' && 'evals-weekly' || 'evals' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -121,7 +125,7 @@ jobs:
     runs-on: ubuntu-latest
     # The Startup Generator takes about an hour per model for three runs.
     timeout-minutes: 240
-    environment: evals
+    environment: ${{ github.event_name == 'schedule' && 'evals-weekly' || 'evals' }}
     strategy:
       fail-fast: false
       matrix:
@@ -169,3 +173,31 @@ jobs:
           path: eval-out
           if-no-files-found: ignore
           retention-days: 90
+
+  alert:
+    needs: [plan, models, round]
+    if: >-
+      ${{ always() && github.event_name == 'schedule' &&
+      (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Open or update the alert issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          PLAN_RESULT: ${{ needs.plan.result }}
+          MODELS_RESULT: ${{ needs.models.result }}
+          ROUND_RESULT: ${{ needs.round.result }}
+        run: |
+          title="Weekly eval run failed"
+          number=$(gh issue list --repo "$GITHUB_REPOSITORY" --label alert --state open --search "$title in:title" --json number --jq '.[0].number // empty')
+          body="The weekly eval run did not pass (plan: $PLAN_RESULT, model retirement report: $MODELS_RESULT, evals: $ROUND_RESULT): $RUN_URL"
+          if [ -n "$number" ]; then
+            gh issue comment "$number" --repo "$GITHUB_REPOSITORY" --body "$body"
+          else
+            gh issue create --repo "$GITHUB_REPOSITORY" --label alert --title "$title" --body "$body"
+          fi

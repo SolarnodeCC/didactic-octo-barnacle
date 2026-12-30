@@ -282,8 +282,9 @@ function buildDeps(env: Env): PipelineDeps {
     Retraction: { LookbackDays: processing.RetractionLookbackDays },
     Monitor: {
       BaselineDays: processing.MonitorBaselineDays,
+      WindowDays: processing.MonitorWindowDays,
       DriftBand: processing.MonitorDriftBand,
-      MinDailyItems: processing.MonitorMinDailyItems,
+      MinWindowItems: processing.MonitorMinWindowItems,
       MinExpectedEvents: processing.MonitorMinExpectedEvents,
       MinDeviations: processing.MonitorMinDeviations,
       NearDuplicateCosine: processing.MonitorNearDuplicateCosine,

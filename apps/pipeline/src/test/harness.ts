@@ -315,8 +315,9 @@ export function createHarness(
     Retraction: { LookbackDays: DEFAULT_PROCESSING_CONFIG.RetractionLookbackDays },
     Monitor: {
       BaselineDays: DEFAULT_PROCESSING_CONFIG.MonitorBaselineDays,
+      WindowDays: DEFAULT_PROCESSING_CONFIG.MonitorWindowDays,
       DriftBand: DEFAULT_PROCESSING_CONFIG.MonitorDriftBand,
-      MinDailyItems: DEFAULT_PROCESSING_CONFIG.MonitorMinDailyItems,
+      MinWindowItems: DEFAULT_PROCESSING_CONFIG.MonitorMinWindowItems,
       MinExpectedEvents: DEFAULT_PROCESSING_CONFIG.MonitorMinExpectedEvents,
       MinDeviations: DEFAULT_PROCESSING_CONFIG.MonitorMinDeviations,
       NearDuplicateCosine: DEFAULT_PROCESSING_CONFIG.MonitorNearDuplicateCosine,

@@ -70,6 +70,8 @@ export const VIEW_SCHEMA_FILES: readonly string[] = [
   "index",
   "matrix",
   "pipeline-health",
+  // The daily processing report; no step reads it.
+  "processing-report",
   "rerun",
   "rescore",
   "review",

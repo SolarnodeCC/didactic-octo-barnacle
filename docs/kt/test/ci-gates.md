@@ -2,7 +2,7 @@
 title: CI gates
 owner: "@SolarnodeCC"
 status: draft
-last_reviewed: 2026-12-26
+last_reviewed: 2026-12-30
 related: [REQ-TEST-001, REQ-TEST-002, REQ-TEST-003, REQ-TEST-004, REQ-TEST-008, REQ-TEST-009, REQ-NFR-021]
 ---
 
@@ -88,7 +88,7 @@ bash ops/ci/evals.sh plan <base commit> <plan file>      # job plan: the affecte
 bash ops/ci/evals.sh step <plan file> <step> <out dir>   # job evals: one step, in the evals environment
 ```
 
-`.github/workflows/benchmark.yml` is started by hand on `main` and gates no merge ([ADR 0187](../decisions/0187-manual-benchmark-round-in-evals.md)). It uses `plan-round` and `step` of the same lane.
+`.github/workflows/benchmark.yml` runs every Monday and by hand, on `main` only, and gates no merge ([ADR 0187](../decisions/0187-manual-benchmark-round-in-evals.md), [ADR 0207](../decisions/0207-weekly-evals-without-approval.md)). It uses `plan-round` and `step` of the same lane.
 
 `.github/workflows/jankurai.yml` runs the Jankurai audit with `neverhuman/jankurai-action` in `mode: ratchet` against `agent/baselines/main.repo-score.json`, pinned to a commit and to auditor release `v1.7.1`, the newest release that this Action commit can verify (ADR 0131). The Action's own gate also fails on every existing hard finding, so its step may fail; `scripts/check-jankurai-ratchet.py` then reads the ratchet decision from the fresh report and fails the job only on a regression: a lower score, a new cap, a changed audit policy, or a file with more hard findings of a rule than the baseline has; a finding that only moved within its file does not count (ADR 0133). The job also fails when the audit produced no report. It uses no secrets, and its `run:` steps read no event data. To accept a new baseline, replace the file with `repo-score.json` from the `jankurai-report` artifact of a `Jankurai` run, in a pull request that says why.
 

@@ -2,7 +2,7 @@
 title: AI evals
 owner: "@SolarnodeCC"
 status: approved
-last_reviewed: 2026-12-22
+last_reviewed: 2026-12-30
 related: [REQ-TEST-004, REQ-TEST-005, REQ-NFR-003, REQ-NFR-006, REQ-AGENT-008, REQ-SCORE-006]
 ---
 
@@ -68,12 +68,12 @@ Agent evals check each agent alone. The calibration set (REQ-SCORE-006, at least
 | Pull request from a branch in this repository that changes `packages/prompts`, model configuration, or an agent | live model through AI Gateway | blocks merge below threshold (REQ-TEST-004) |
 | Pull request from a fork with such changes | none until a maintainer runs it from a branch in this repository | merge waits for that run |
 | `Benchmark round`, started by hand on `main` ([ADR 0187](../decisions/0187-manual-benchmark-round-in-evals.md)) | live model through AI Gateway | the configured model or the default candidates, on the plain or the adversarial set; does not block a merge |
-| Weekly, Monday 02:00 UTC (`benchmark.yml`, ADR 0188) | live model through AI Gateway, after the owner approves the environment | reports regressions and the announced retirement of pinned models, does not block |
+| Weekly, Monday 02:00 UTC (`benchmark.yml`, ADR 0188) | live model through AI Gateway, without an approval (ADR 0207) | reports regressions and the announced retirement of pinned models, opens an alert issue when it fails, does not block |
 | Other pull requests | none | no eval run |
 
 The pull-request job is `.github/workflows/evals.yml` ([ADR 0143](../decisions/0143-eval-job-on-pull-requests.md)). Its `plan` job maps the changed paths to the affected steps (`apps/pipeline/src/evals/eval-plan.ts`; the view schemas of `packages/models` in `VIEW_SCHEMA_FILES` affect none, and a change of `apps/pipeline/src/model-config.ts` affects the steps whose values changed). A step that passed before on the same inputs is not run again ([ADR 0204](../decisions/0204-evals-only-on-changed-inputs.md)); each other affected step then runs on its configured model with `roi-benchmark --gate --no-judge`, three runs through the AI Gateway `roi-evals` and at most EUR 3 per step, and fails when any run falls below the threshold minus its tolerance. The report-only judges are skipped. Market Analysis and Competition replay their recorded searches from the private bucket, so for them the token also needs R2 read on `roi-search-fixtures-staging` ([ADR 0179](../decisions/0179-market-and-competition-benchmark-step.md)). Locally: `bash ops/ci/evals.sh plan origin/main /tmp/plan.json`, then `bash ops/ci/evals.sh step /tmp/plan.json <step> /tmp/out` with the two Cloudflare secrets set.
 
-Eval runs that call live models use the secrets of the `evals` GitHub environment, which requires approval by a reviewer before a job starts, and never run on code from forks (ADR 0006). Search results for the Market Analysis and Competition evals are recorded fixtures (REQ-AGENT-013): each entry freezes its searches, so every model answers the same results, and the query step is not graded ([ADR 0129](../decisions/0129-market-and-competition-search-in-two-steps.md)). Sampling settings are fixed in the model configuration for eval runs.
+Eval runs that call live models use the secrets of the `evals` GitHub environment, which requires approval by a reviewer before a job starts, and never run on code from forks (ADR 0006). The weekly run executes only `main` and uses `evals-weekly`, which has the same secrets and no reviewer ([ADR 0207](../decisions/0207-weekly-evals-without-approval.md)). Search results for the Market Analysis and Competition evals are recorded fixtures (REQ-AGENT-013): each entry freezes its searches, so every model answers the same results, and the query step is not graded ([ADR 0129](../decisions/0129-market-and-competition-search-in-two-steps.md)). Sampling settings are fixed in the model configuration for eval runs.
 
 ## Cost and latency
 

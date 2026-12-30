@@ -313,37 +313,64 @@ export async function qualityRates(
   };
 }
 
-/**
- * How far the day's events lie from the events the median predicts, in standard deviations of a
- * count (the square root of the expected count). Counts of a few events move by half from one day
- * to the next by chance, so the relative band alone cannot tell noise from a change (ADR 0200).
- */
-function deviations(item: Rate, baseline: number): number {
-  const expected = baseline * item.Items;
-  return Math.abs(item.Value * item.Items - expected) / Math.sqrt(expected);
-}
+/** One stored rate: its value and the items behind it. */
+export type DayRate = { Value: number; Items: number };
 
-function median(values: number[]): number | null {
-  if (values.length === 0) {
+type Monitor = NonNullable<PipelineDeps["Monitor"]>;
+
+/** The rate over several days, weighted by the items of each day; null without items. */
+function pooled(rates: readonly DayRate[]): DayRate | null {
+  const items = rates.reduce((sum, item) => sum + item.Items, 0);
+  if (items === 0) {
     return null;
   }
-  const sorted = [...values].sort((a, b) => a - b);
-  const middle = Math.floor(sorted.length / 2);
-  return sorted.length % 2 === 1
-    ? (sorted[middle] as number)
-    : ((sorted[middle - 1] as number) + (sorted[middle] as number)) / 2;
+  const events = rates.reduce((sum, item) => sum + item.Value * item.Items, 0);
+  return { Value: events / items, Items: items };
 }
 
 /**
- * The quality section of a daily run (REQ-NFR-023, ADR 0071). Each rate is stored for its day
- * and compared with its median over the previous `monitor.baseline_days`. A relative move of
- * more than `monitor.drift_band`, on at least `monitor.min_daily_items` items, is a drift and
- * raises one `quality-drift` alert per metric and day (REQ-NFR-019). A median of 0 is reported
- * without alerting, because a relative move from 0 is undefined. A rare rate is reported without
- * alerting too while it stands for fewer than `monitor.min_expected_events` events on the day's
- * items, both at the day's value and at the median: a drop rate of about one in 730 is 0 on most
- * days of 355 candidates (ADR 0147). During the first `monitor.baseline_days` after processing
- * starts, nothing alerts (AC4).
+ * How far the window's events lie from the events the baseline predicts, in standard deviations
+ * of a count (the square root of the expected count). A small count moves by half by chance, so
+ * the relative band alone cannot tell noise from a change (ADR 0200).
+ */
+function deviations(window: DayRate, baseline: number): number {
+  const expected = baseline * window.Items;
+  return Math.abs(window.Value * window.Items - expected) / Math.sqrt(expected);
+}
+
+/**
+ * Compares the last `monitor.window_days` of a rate, the day included, with the
+ * `monitor.baseline_days` before them (ADR 0206). Both are weighted by items, so a rare rate
+ * keeps its events: at 43 candidates a day the daily median of a 1 % rate is 0.
+ */
+export function compareWithBaseline(
+  window: readonly DayRate[],
+  before: readonly DayRate[],
+  monitor: Pick<Monitor, "DriftBand" | "MinWindowItems" | "MinExpectedEvents" | "MinDeviations">,
+): { Window: DayRate | null; Baseline: number | null; Drift: boolean } {
+  const recent = pooled(window);
+  const baseline = pooled(before)?.Value ?? null;
+  const drift =
+    recent !== null &&
+    baseline !== null &&
+    baseline > 0 &&
+    recent.Items >= monitor.MinWindowItems &&
+    Math.max(recent.Value, baseline) * recent.Items >= monitor.MinExpectedEvents &&
+    Math.abs(recent.Value - baseline) / baseline > monitor.DriftBand &&
+    deviations(recent, baseline) >= monitor.MinDeviations;
+  return { Window: recent, Baseline: baseline, Drift: drift };
+}
+
+/**
+ * The quality section of a daily run (REQ-NFR-023, ADR 0071, ADR 0206). Each rate is stored for
+ * its day, and its last `monitor.window_days` are compared with the `monitor.baseline_days`
+ * before them. A relative move of more than `monitor.drift_band`, on at least
+ * `monitor.min_window_items` items, is a drift and raises a `quality-drift` alert (REQ-NFR-019),
+ * at most one per metric in `monitor.window_days`, because the same events stay in the window
+ * that long. A baseline of 0 is reported without alerting, because a relative move from 0 is
+ * undefined. So is a rate that stands for fewer than `monitor.min_expected_events` events in the
+ * window, both at its value and at the baseline (ADR 0147). Until a full window and baseline lie
+ * behind the first processing day, nothing alerts (AC4).
  */
 export async function qualitySection(
   deps: PipelineDeps,
@@ -366,32 +393,34 @@ export async function qualitySection(
   const startUp =
     first?.day === null ||
     first?.day === undefined ||
-    run.Day < dayOffset(first.day, monitor.BaselineDays);
-  const from = dayOffset(run.Day, -monitor.BaselineDays);
+    run.Day < dayOffset(first.day, monitor.BaselineDays + monitor.WindowDays - 1);
+  const windowFrom = dayOffset(run.Day, 1 - monitor.WindowDays);
+  const from = dayOffset(windowFrom, -monitor.BaselineDays);
 
   const metrics: QualityMetric[] = [];
   for (const item of Rates) {
     const { results } = await db
       .prepare(
-        "SELECT value FROM quality_metric WHERE metric = ? AND day >= ? AND day < ? ORDER BY day",
+        "SELECT day, value, items FROM quality_metric WHERE metric = ? AND day >= ? AND day < ? ORDER BY day",
       )
       .bind(item.Metric, from, run.Day)
-      .all<{ value: number }>();
-    const baseline = median(results.map((row) => row.value));
-    const drift =
-      !startUp &&
-      baseline !== null &&
-      baseline > 0 &&
-      item.Items >= monitor.MinDailyItems &&
-      Math.max(item.Value, baseline) * item.Items >= monitor.MinExpectedEvents &&
-      Math.abs(item.Value - baseline) / baseline > monitor.DriftBand &&
-      deviations(item, baseline) >= monitor.MinDeviations;
+      .all<{ day: string; value: number; items: number }>();
+    const days = results.map((row) => ({ Day: row.day, Value: row.value, Items: row.items }));
+    const compared = compareWithBaseline(
+      [...days.filter((row) => row.Day >= windowFrom), item],
+      days.filter((row) => row.Day < windowFrom),
+      monitor,
+    );
     metrics.push({
       Metric: item.Metric,
       Value: item.Value,
       Items: item.Items,
-      Baseline: baseline === null ? null : round(baseline),
-      Drift: drift,
+      Window: compared.Window && {
+        Value: round(compared.Window.Value),
+        Items: compared.Window.Items,
+      },
+      Baseline: compared.Baseline === null ? null : round(compared.Baseline),
+      Drift: !startUp && compared.Drift,
     });
   }
 
@@ -410,7 +439,9 @@ export async function qualitySection(
       Type: "quality-drift",
       Source: metric.Metric,
       RunId: run.RunId,
-      Summary: `The quality metric ${metric.Metric} of ${run.Day} is ${metric.Value} on ${metric.Items} items, against a median of ${String(metric.Baseline)} over the previous ${monitor.BaselineDays} days. Check the daily processing report before changing a prompt or model (ADR 0071).`,
+      QuietDays: monitor.WindowDays,
+      // Short enough for the 160 characters of an alert summary; the source names the metric.
+      Summary: `${String(metric.Window?.Value)} on ${String(metric.Window?.Items)} items in the ${monitor.WindowDays} days to ${run.Day}, against ${String(metric.Baseline)} in the ${monitor.BaselineDays} days before (ADR 0206).`,
     });
   }
   return QualitySectionSchema.parse({ Metrics: metrics, ...rest, StartUp: startUp });

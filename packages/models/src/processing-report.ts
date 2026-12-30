@@ -71,14 +71,27 @@ export const ModelConcurrencySchema = z
   .strict();
 export type ModelConcurrency = z.infer<typeof ModelConcurrencySchema>;
 
-/** One quality rate of the day against its baseline (ADR 0071, REQ-NFR-023 AC3). */
+/** A quality rate over one or more days, with the items it is computed over. */
+const QualityRateSchema = z
+  .object({
+    Value: z.number().nonnegative().finite(),
+    Items: z.number().int().nonnegative(),
+  })
+  .strict();
+
+/** One quality rate of the day, its window, and its baseline (ADR 0071, REQ-NFR-023 AC3). */
 export const QualityMetricSchema = z
   .object({
     Metric: z.string().min(1),
     Value: z.number().nonnegative().finite(),
     /** The items the rate is computed over. */
     Items: z.number().int().nonnegative(),
-    /** Median of the previous `monitor.baseline_days`; null without earlier values. */
+    /**
+     * The rate over the last `monitor.window_days`, weighted by items; a report from before
+     * ADR 0206 has none.
+     */
+    Window: QualityRateSchema.nullable().optional(),
+    /** The rate over the `monitor.baseline_days` before the window; null without values. */
     Baseline: z.number().nonnegative().finite().nullable(),
     Drift: z.boolean(),
   })
@@ -102,7 +115,7 @@ export const QualitySectionSchema = z
     Industries: z.record(z.string().min(1), z.number().int().nonnegative()),
     /** Pairs of candidates that are possible near-duplicates; null without a vector index. */
     NearDuplicates: z.number().int().nonnegative().nullable(),
-    /** True during the first `monitor.baseline_days` after processing starts (AC4). */
+    /** True until a full window and baseline lie behind the first processing day (AC4). */
     StartUp: z.boolean(),
   })
   .strict();

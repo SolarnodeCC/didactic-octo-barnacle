@@ -2,7 +2,7 @@
 title: Runtime defaults
 owner: "@SolarnodeCC"
 status: approved
-last_reviewed: 2026-12-14
+last_reviewed: 2026-12-30
 related: [REQ-PROC-005, REQ-PROC-006, REQ-AGENT-007, REQ-AGENT-012, REQ-AGENT-013, REQ-DATA-011, REQ-NFR-005]
 ---
 
@@ -125,11 +125,12 @@ Read by `loadProcessingConfig` into `PipelineDeps.Monitor` (WP9, ADR 0071, ADR 0
 
 | Key | Default | Notes |
 |---|---|---|
-| `monitor.baseline_days` | `14` | Days in the rolling median of each quality rate; no drift alert before that many days after processing starts |
-| `monitor.drift_band` | `0.5` | Relative move from the median that counts as drift; a median of 0 never alerts |
-| `monitor.min_daily_items` | `20` | Fewest items behind a rate before it can alert |
-| `monitor.min_expected_events` | `5` | Fewest events a rate stands for on the day's items, at the day's value or at the median, before it can alert (ADR 0147) |
-| `monitor.min_deviations` | `3` | Fewest standard deviations of the expected count between the day's events and the median before a rate can alert (ADR 0200) |
+| `monitor.window_days` | `7` | Days a quality rate is taken over, the report's day included; a metric alerts at most once in that time (ADR 0206) |
+| `monitor.baseline_days` | `14` | Days before the window that the rate is compared with; no drift alert before a full window and baseline (ADR 0071, ADR 0206) |
+| `monitor.drift_band` | `0.5` | Relative move from the baseline that counts as drift; a baseline of 0 never alerts (ADR 0071) |
+| `monitor.min_window_items` | `20` | Fewest items in the window before a rate can alert (ADR 0206) |
+| `monitor.min_expected_events` | `5` | Fewest events a rate stands for on the window's items, at its value or at the baseline, before it can alert (ADR 0147) |
+| `monitor.min_deviations` | `3` | Fewest standard deviations of the expected count between the window's events and the baseline before a rate can alert (ADR 0200) |
 | `monitor.near_duplicate_cosine` | `0.92` | Publication-vector cosine for counting possible near-duplicate opportunities |
 
 ## Owner review tool (phase 2)

@@ -2,7 +2,7 @@
 title: Phase 2 schema, configuration, and bindings
 owner: "@SolarnodeCC"
 status: approved
-last_reviewed: 2026-12-21
+last_reviewed: 2026-12-30
 related: [REQ-NFR-020, REQ-NFR-008, REQ-NFR-019, REQ-NFR-011, REQ-PROC-001, REQ-PROC-006, REQ-PROC-009, REQ-DATA-006, REQ-DATA-008, REQ-PROC-007, REQ-REV-001, REQ-REV-002, REQ-REV-003, REQ-REV-006]
 ---
 
@@ -126,11 +126,12 @@ New keys for [defaults](../architecture/defaults.md). They are added there in th
 | `recovery.dead_letter_replay_hours` | `6` | Delay before a dead letter is replayed, at most twice (ADR 0063) |
 | `recovery.breaker_failure_share` | `0.5` | Share of `provider-error` calls in an hour that pauses a step (ADR 0063) |
 | `recovery.breaker_min_calls` | `10` | Calls a step needs in the hour before its share is judged, so one failed call does not pause it (WP6) |
-| `monitor.baseline_days` | `14` | Days in the rolling median of each quality rate; no drift alert before that many days (ADR 0071) |
-| `monitor.drift_band` | `0.5` | Relative move from the median that counts as drift (ADR 0071) |
-| `monitor.min_daily_items` | `20` | Fewest items behind a rate before it can alert (ADR 0071) |
-| `monitor.min_expected_events` | `5` | Fewest events a rate stands for, at the day's value or at the median, before it can alert (ADR 0147) |
-| `monitor.min_deviations` | `3` | Fewest standard deviations of the expected count between the day's events and the median before a rate can alert (ADR 0200) |
+| `monitor.window_days` | `7` | Days a quality rate is taken over, the report's day included; a metric alerts at most once in that time (ADR 0206) |
+| `monitor.baseline_days` | `14` | Days before the window that the rate is compared with; no drift alert before a full window and baseline (ADR 0071, ADR 0206) |
+| `monitor.drift_band` | `0.5` | Relative move from the baseline that counts as drift; a baseline of 0 never alerts (ADR 0071) |
+| `monitor.min_window_items` | `20` | Fewest items in the window before a rate can alert (ADR 0206) |
+| `monitor.min_expected_events` | `5` | Fewest events a rate stands for on the window's items, at its value or at the baseline, before it can alert (ADR 0147) |
+| `monitor.min_deviations` | `3` | Fewest standard deviations of the expected count between the window's events and the baseline before a rate can alert (ADR 0200) |
 | `monitor.near_duplicate_cosine` | `0.92` | Publication-vector cosine for counting possible near-duplicate opportunities (ADR 0071) |
 
 Schedules: admission at `0 11 * * *` UTC, after both ingestion crons, with the re-drive before it; the recovery check (dead-letter replay and breaker probe) every 30 minutes, `*/30 * * * *`. The retraction check stays `0 8 * * 1`, which Cloudflare runs on Sunday (ADR 0140). The thin slice has no cron: it runs from `pnpm --filter @roi/pipeline slice` (ADR 0117).

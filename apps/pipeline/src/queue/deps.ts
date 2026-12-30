@@ -176,15 +176,17 @@ export type PipelineDeps = {
     };
   };
   Monitor?: {
-    /** `monitor.baseline_days`: days in each metric's median; no alert before that many. */
+    /** `monitor.baseline_days`: days before the window that a rate is compared with. */
     BaselineDays: number;
-    /** `monitor.drift_band`: relative move from the median that counts as drift. */
+    /** `monitor.window_days`: days a rate is taken over, the report's day included (ADR 0206). */
+    WindowDays: number;
+    /** `monitor.drift_band`: relative move from the baseline that counts as drift. */
     DriftBand: number;
-    /** `monitor.min_daily_items`: fewest items behind a rate before it can alert. */
-    MinDailyItems: number;
+    /** `monitor.min_window_items`: fewest items in the window before a rate can alert. */
+    MinWindowItems: number;
     /**
-     * `monitor.min_expected_events`: fewest events a rate stands for, on the day or at its
-     * median, before it can alert (ADR 0147).
+     * `monitor.min_expected_events`: fewest events a rate stands for in the window, at its
+     * value or at the baseline, before it can alert (ADR 0147).
      */
     MinExpectedEvents: number;
     /** `monitor.min_deviations`: fewest standard deviations a rate moves before it can alert. */

@@ -63,8 +63,15 @@ export function createAlertSink(options: AlertSinkOptions): AlertSink {
         stateReadable = false;
         failure("state", key, error);
       }
-      const repeat =
-        state && Date.parse(now) - Date.parse(state.first_alerted_at) < ALERT_DEDUPE_WINDOW_MS;
+      const age = state ? Date.parse(now) - Date.parse(state.first_alerted_at) : Infinity;
+      const repeat = state && age < ALERT_DEDUPE_WINDOW_MS;
+      // Quiet only once the issue exists; until then a repeat still tries to open it. Half a day
+      // of slack keeps a cron that fires seconds early or late on the intended day.
+      const quietMs = ((event.QuietDays ?? 0) - 0.5) * 24 * 60 * 60 * 1000;
+      if (state && age < quietMs && (state.issue_number !== null || !options.Github)) {
+        log("alert.quiet", { key, runId: event.RunId });
+        return;
+      }
 
       if (state && repeat) {
         let issueNumber = state.issue_number;

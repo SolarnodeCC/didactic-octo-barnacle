@@ -2,7 +2,7 @@
 title: Operations requirements
 owner: "@SolarnodeCC"
 status: approved
-last_reviewed: 2026-12-14
+last_reviewed: 2026-12-30
 ---
 
 # Operations requirements
@@ -65,7 +65,7 @@ Alerts reach people by email and open a GitHub issue.
 - Acceptance criteria:
   1. An alert is raised for a failed scheduled run, a run past its time window, a budget stop, a dead-lettered message (REQ-DATA-011; a PDF whose host stays unreachable is recorded as unavailable instead, ADR 0073), a paused pipeline step (`step-paused`, ADR 0063), a drift in live output quality (`quality-drift`, ADR 0071), a breach of the availability target (REQ-NFR-017), and an availability probe that Access stops (`availability-unmeasured`, ADR 0199).
   2. Each alert sends an email to the configured ops address and opens a GitHub issue in this repository with the label `alert`, the alert type, the environment, the run ID, the summary of the run report, and the path of the full report (served by the admin API from phase 4, REQ-ADM-004).
-  3. A repeated alert with the same key (type, environment, source) within 24 hours adds a comment to the open issue instead of opening another issue or email.
+  3. A repeated alert with the same key (type, environment, source) within 24 hours adds a comment to the open issue instead of opening another issue or email. A `quality-drift` alert is not repeated within `monitor.window_days`, not even as a comment (ADR 0206).
   4. An alert never contains publication text, prompts, user data, or secrets.
   5. The alert credentials are secrets listed in [operations](../../operations.md); the GitHub token can only create and comment on issues.
   6. A retry cannot duplicate an alert: the email carries an idempotency key, and an issue or comment request is retried only after a 429 (REQ-NFR-021).
@@ -96,12 +96,12 @@ The daily run report shows the quality of live triage and extraction output and 
 - Phase: 2
 - Priority: should
 - Status: in-progress
-- Source: ADR 0071, ADR 0115, ADR 0147, ADR 0200
+- Source: ADR 0071, ADR 0115, ADR 0147, ADR 0200, ADR 0206
 - Depends on: REQ-NFR-008, REQ-NFR-011, REQ-NFR-019
 - Acceptance criteria:
   1. The daily processing run report has a quality section computed from stored rows: triage pass rate (ADR 0142) and signal shares; empty-extraction share, candidates per publication, and abstract-only share; first-attempt validity, repair, quote-failure, and drop rates per step; the report-only code checks of ADR 0066; the extraction `Confidence` histogram; counts per industry; where accepted quotes fall in the input; agreement between triage signals and extraction; and possible near-duplicate opportunities.
   2. Near-duplicates are candidates whose publications are nearest neighbours at a cosine of at least `monitor.near_duplicate_cosine` in the current index and share a normalised `Customer`. They are counted only and use no new embedding.
-  3. Each rate is compared with its median over the previous `monitor.baseline_days`. A relative move of more than `monitor.drift_band`, on a day with at least `monitor.min_daily_items` items, raises one `quality-drift` alert per metric and day (REQ-NFR-019), when the rate stands for at least `monitor.min_expected_events` events on the day's items at the day's value or at the median (ADR 0147) and lies at least `monitor.min_deviations` standard deviations of that count from the median (ADR 0200).
-  4. During the first `monitor.baseline_days` after processing starts, the section is reported without alerts.
+  3. Each rate is taken over the last `monitor.window_days`, weighted by items, and compared with the `monitor.baseline_days` before that window (ADR 0206). A relative move of more than `monitor.drift_band`, on at least `monitor.min_window_items` items, raises a `quality-drift` alert, at most one per metric in `monitor.window_days` (REQ-NFR-019), when the rate stands for at least `monitor.min_expected_events` events on the window's items at its value or at the baseline (ADR 0147) and lies at least `monitor.min_deviations` standard deviations of that count from the baseline (ADR 0200).
+  4. Until a full window and baseline lie behind the first processing day, the section is reported without alerts.
   5. The quality section holds counts and rates only, never publication text.
 - Verification: integration test that builds the report from seeded rows and checks a drift alert against a seeded baseline
