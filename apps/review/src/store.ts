@@ -551,9 +551,9 @@ async function findTarget(db: SqlDatabase, kind: OutputKind, id: string): Promis
 }
 
 /**
- * A corrected quote must occur in the text the step read (REQ-REV-008 AC2), and a claim has a quote
- * as the extraction contract asks. Only abstract input can be checked here; full text is checked
- * once the tool reads stored texts.
+ * A corrected quote must occur in the text the step read (REQ-REV-008 AC2), and a claim and its
+ * quote are set together, like in the extraction contract. The quote check covers abstract input
+ * only, until the tool reads stored full texts.
  */
 function correctionProblem(target: Target, correction: CandidateCorrection | null): string | null {
   if (!correction) {
