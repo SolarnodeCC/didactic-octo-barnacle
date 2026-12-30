@@ -44,12 +44,11 @@ export const MODEL_CONFIG: StepModels = {
       OutputMode: "json-schema",
       Reasoning: { Thinking: false },
     },
-    // Better and cheaper without reasoning (ADR 0205); also the query step of the agent.
+    // Needs its default reasoning for the market arithmetic (ADR 0212); also the query step.
     market_analysis: {
       Model: DEEPSEEK,
       PromptVersion: "market-analysis@2",
       OutputMode: "json-schema",
-      Reasoning: { Thinking: false },
     },
     // Chosen by WP4 round four on competition@4 (ADR 0185, OQ-036).
     competition: {

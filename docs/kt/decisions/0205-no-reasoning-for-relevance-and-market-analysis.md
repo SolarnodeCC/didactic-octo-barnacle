@@ -49,3 +49,7 @@ The model of Market Analysis also writes its search queries, which no golden set
 - Both steps give the same answer more often: stability rises from 71.0 to 96.8 % for Relevance and from 77.4 to 93.5 % for Market Analysis.
 - The scores come from about 30 entries per step that the prompts were tuned on. Compare the refused answers and the share of sourced figures in staging with the days before the change.
 - To undo it, remove the two `Reasoning` settings in `apps/pipeline/src/model-config.ts`.
+
+## Later changes
+
+- 2026-12-30: [ADR 0212](0212-market-analysis-reasons-again.md) turns the reasoning of Market Analysis on again.

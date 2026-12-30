@@ -49,3 +49,4 @@ Proposed for the owner, who accepts it by merging the pull request:
 ## Later changes
 
 - 2026-12-29: [ADR 0205](0205-no-reasoning-for-relevance-and-market-analysis.md) turns the reasoning of this step off.
+- 2026-12-30: [ADR 0212](0212-market-analysis-reasons-again.md) turns the reasoning of Market Analysis on again.
