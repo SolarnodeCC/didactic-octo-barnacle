@@ -12,6 +12,7 @@ import { Fragment, useCallback, useEffect, useRef, useState, type ReactNode } fr
 
 import { AgentOutputCard } from "./AgentOutputCard.js";
 import { getPublication, recordVerdict, undoVerdict } from "./api.js";
+import { GoldenCasePanel } from "./GoldenCasePanel.js";
 import { GoldenDraftPanel } from "./GoldenDraftPanel.js";
 import { navigate } from "./router.js";
 import { reviewKeyAction } from "./review-keys.js";
@@ -578,7 +579,19 @@ export function ReviewPanel({
         ))}
 
         {required.every((target) => target.Current !== null) && (
-          <GoldenDraftPanel publicationId={detail.Publication.Id} card={card} />
+          <>
+            <GoldenCasePanel
+              key={required.map((target) => target.Current?.CreatedAt).join()}
+              publicationId={detail.Publication.Id}
+              card={card}
+            />
+            <details>
+              <summary className="cursor-pointer text-sm text-slate-500">
+                Copy the golden-set files by hand
+              </summary>
+              <GoldenDraftPanel publicationId={detail.Publication.Id} card={`mt-2 ${card}`} />
+            </details>
+          </>
         )}
       </div>
 

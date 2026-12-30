@@ -1,12 +1,12 @@
 import { z } from "zod";
 
-import { type Evidence, type InputMode } from "./agent-contract.js";
+import { IndustrySchema, type Evidence, type Industry, type InputMode } from "./agent-contract.js";
 import { type AgentName, type AgentStepName } from "./opportunity.js";
 import { TriageSignalsSchema, type TriageReason, type TriageSignals } from "./triage.js";
 
 /**
- * Contracts of the owner review tool (`apps/review`, ADR 0116, ADR 0124, ADR 0208, and
- * ADR 0209, REQ-REV-001 to REQ-REV-014).
+ * Contracts of the owner review tool (`apps/review`, ADR 0116, ADR 0124, ADR 0208,
+ * ADR 0209, and ADR 0211, REQ-REV-001 to REQ-REV-016).
  * The request schemas are validated by the Worker; the response types are shared with the
  * single-page app, which imports them as types only.
  */
@@ -456,3 +456,69 @@ export function agreementRate(correct: number, incorrect: number): number | null
   const decided = correct + incorrect;
   return decided === 0 ? null : correct / decided;
 }
+
+/** The longest basis or reason the owner types for a golden-set entry (REQ-REV-016). */
+export const GOLDEN_TEXT_MAX = 500;
+
+const GoldenTextSchema = z.string().trim().max(GOLDEN_TEXT_MAX);
+const GoldenBasisSchema = z.strictObject({
+  NamedParty: GoldenTextSchema,
+  StatedHarm: GoldenTextSchema,
+  Trigger: GoldenTextSchema,
+  ExistingAlternative: GoldenTextSchema,
+  Adoptable: GoldenTextSchema,
+});
+
+/** An expected candidate of an extraction entry: every field is there, and null means absent. */
+const GoldenCandidateSchema = z.strictObject({
+  Finding: z.string().min(1),
+  EvidenceQuote: z.string().min(1),
+  Customer: z.string().min(1),
+  CustomerQuote: z.string().min(1),
+  WhyNow: z.string().min(1).nullable(),
+  WhyNowQuote: z.string().min(1).nullable(),
+  CurrentAlternative: z.string().min(1).nullable(),
+  AlternativeQuote: z.string().min(1).nullable(),
+});
+export type GoldenCandidate = z.infer<typeof GoldenCandidateSchema>;
+
+/**
+ * The labels of one publication for the triage and extraction golden sets (REQ-REV-011,
+ * REQ-REV-016). `golden_case.labels_json` keeps them once the owner has confirmed them. The arXiv
+ * ID becomes a file name, so only the new-style ID is allowed.
+ */
+export const GoldenLabelsSchema = z.strictObject({
+  ArxivId: z.string().regex(/^\d{4}\.\d{4,5}$/u),
+  Title: z.string().min(1),
+  Abstract: z.string(),
+  /** Null until the owner has chosen one. */
+  Industry: IndustrySchema.nullable(),
+  Signals: TriageSignalsSchema,
+  Accepted: z.boolean(),
+  /** The words behind each true signal, empty when the owner still has to state them. */
+  Basis: GoldenBasisSchema,
+  /** Empty for a rejected publication, which has no extraction entry. */
+  Candidates: z.array(GoldenCandidateSchema),
+  /** Why an accepted publication has no candidate; empty when it has one or was rejected. */
+  Reason: GoldenTextSchema,
+});
+export type GoldenLabels = z.infer<typeof GoldenLabelsSchema>;
+
+/** What the owner adds to the draft. `DraftHash` names the draft they saw (REQ-REV-016 AC1). */
+export const ConfirmGoldenCaseRequestSchema = z.strictObject({
+  DraftHash: z.string().regex(/^[0-9a-f]{64}$/u),
+  Industry: IndustrySchema,
+  Basis: GoldenBasisSchema,
+  Reason: GoldenTextSchema,
+});
+export type ConfirmGoldenCaseRequest = z.infer<typeof ConfirmGoldenCaseRequestSchema>;
+
+export type GoldenCaseResponse = {
+  /** The labels built from the current verdicts, or null with the problems that prevent them. */
+  Draft: GoldenLabels | null;
+  DraftHash: string | null;
+  Problems: string[];
+  Industries: readonly Industry[];
+  /** `Outdated`: a verdict changed after the confirmation, so the export holds the case back. */
+  Confirmed: { At: string; Outdated: boolean } | null;
+};

@@ -245,3 +245,19 @@ An error the reviewer finds repeatedly opens one issue.
   3. The alert names the step, tag, prompt version, and count, and links to at most five examples in the review tool. It holds no title, note, or correction.
   4. The check runs once a day where processing is on and the review tool runs, and its failure affects no other step.
 - Verification: integration test
+
+### REQ-REV-016: Confirmed cases for the golden sets
+
+A case the reviewer confirms reaches the golden sets without copying.
+
+- Phase: 3
+- Priority: should
+- Status: in-progress
+- Source: owner request of 2026-12-30 (ADR 0211)
+- Depends on: REQ-REV-011, REQ-TEST-006
+- Acceptance criteria:
+  1. A publication whose triage decision and candidates all have a verdict can be confirmed once the reviewer has chosen the industry and given the words behind each true signal. The page shows every label first, and refuses a draft that changed since it was shown. What cannot become an entry is refused with the reason.
+  2. A confirmation can be withdrawn. The exported entries carry the owner and the date of the confirmation, and no reviewer ID.
+  3. Once a week at most five confirmed publications, oldest first, are proposed in one draft pull request with free entry numbers, after `scripts/check-golden-sets.py` passes. While that pull request is open, no other is made.
+  4. A publication already in the golden set, a retracted one, and one whose verdicts changed after the confirmation are left out. Thresholds never change.
+- Verification: integration test and the golden-set check

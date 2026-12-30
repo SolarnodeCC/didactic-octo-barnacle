@@ -62,7 +62,7 @@ One numbered file per decision: `NNNN-short-title.md`. A decision is never edite
 | [0049](0049-workers-ai-for-pipeline-anthropic-for-judge.md) | Workers AI for the pipeline steps, Anthropic for the eval judge | Accepted |
 | [0050](0050-no-candidate-without-an-actionable-party.md) | No extraction candidate without a party that can act | Accepted |
 | [0051](0051-phase-1-exits-on-sufficient-data.md) | Phase 1 exits on sufficient data, not on a succeeded run | Accepted |
-| [0052](0052-phase-1-requirement-status-sweep.md) | Phase 1 requirement status sweep and the dashboard split of REQ-NFR-002 | Accepted |
+| [0052](0052-phase-1-requirement-status-sweep.md) | Phase 1 requirement status sweep | Accepted |
 | [0053](0053-phase-2-queue-topology.md) | Phase 2 queue topology | Accepted |
 | [0054](0054-processing-runs-and-model-call-records.md) | Processing runs and model-call records | Accepted |
 | [0055](0055-daily-admission-and-budget-stop.md) | Daily admission to extraction and the budget stop | Accepted |
@@ -87,7 +87,7 @@ One numbered file per decision: `NNNN-short-title.md`. A decision is never edite
 | [0074](0074-ci-secret-scoping-and-response-caps.md) | CI secret scoping, capped responses, and release cooldowns | Accepted |
 | [0076](0076-stream-benchmark-calls-and-larger-output-budget.md) | Stream benchmark calls, with a larger output budget | Accepted |
 | [0077](0077-full-workers-observability.md) | Keep every log line and trace of the deployed Worker | Accepted |
-| [0078](0078-cached-input-tokens-in-the-cost-estimate.md) | Bill cached input tokens at the cached-input price in the cost estimate | Accepted |
+| [0078](0078-cached-input-tokens-in-the-cost-estimate.md) | Cached input tokens at their own price in the cost estimate | Accepted |
 | [0080](0080-no-outside-expert-review-and-no-claim-of-independent-validation.md) | No outside expert review or claim of independent validation | Accepted |
 | [0081](0081-workers-ai-judge-for-a-daily-sample-of-live-output.md) | A Workers AI judge grades a small daily sample of live output | Accepted |
 | [0082](0082-benchmark-round-one-selects-no-model.md) | Benchmark round one selects no model for triage or extraction | Accepted |
@@ -106,7 +106,7 @@ One numbered file per decision: `NNNN-short-title.md`. A decision is never edite
 | [0095](0095-fact-judge-not-calibrated.md) | The fact judge is not calibrated; its verdicts are reported only | Accepted |
 | [0096](0096-analysis-round-one-results.md) | Analysis round one: Gemma for Problem Discovery, provisionally | Accepted |
 | [0097](0097-relevance-industry-fit-against-focus-areas.md) | Relevance scores IndustryFit against each industry's focus areas | Accepted |
-| [0098](0098-relevance-rerun-label-review.md) | Relevance stays open after the relevance@2 rerun; its labels are reviewed | Accepted |
+| [0098](0098-relevance-rerun-label-review.md) | Relevance stays open after the relevance@2 rerun | Accepted |
 | [0099](0099-research-analyst-and-relevance-label-review.md) | Research Analyst and Relevance label review | Accepted |
 | [0100](0100-analysis-rerun-and-industry-rules-in-the-prompts.md) | Analysis rerun; the industry rules go into the prompts | Accepted |
 | [0101](0101-analysis-round-three-results.md) | Analysis round three: no candidate yet; entry 010 relabeled other | Accepted |
@@ -219,6 +219,7 @@ One numbered file per decision: `NNNN-short-title.md`. A decision is never edite
 | [0208](0208-review-of-agent-output.md) | The review tool judges the output of the six agents | Proposed |
 | [0209](0209-live-judge-and-daily-cases.md) | A live judge orders five review cases a day | Proposed |
 | [0210](0210-error-pattern-opens-one-issue.md) | A repeated error opens one issue | Proposed |
+| [0211](0211-confirmed-cases-become-a-golden-set-pull-request.md) | Confirmed cases become a golden-set pull request | Proposed |
 
 ## Writing an ADR
 

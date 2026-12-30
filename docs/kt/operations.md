@@ -104,7 +104,7 @@ Set these in the GitHub environment `staging` before the first run:
 | Secret | `ALERT_GITHUB_TOKEN`, `RESEND_API_KEY` | for alerts; without them that channel is off |
 | Secret | `SEARCH_PROVIDER_API_KEY` | for candidate runs (ADR 0196) |
 | Secret | `ALERT_EMAIL_TO` | for alert emails (a variable shows in the log) |
-| Secret | `SCOPE_PR_TOKEN` | for the monthly `OpenAlex scope sync` (ADR 0046) |
+| Secret | `SCOPE_PR_TOKEN` | for the monthly `OpenAlex scope sync` (ADR 0046) and the weekly `Golden cases` (ADR 0211) |
 | Variable | `PRODUCTION_ENABLED` (repository) | Not set: production is off. `true` lets `Production deploy` run (ADR 0202) |
 | Variable | `PRODUCTION_AUTO_RELEASE` (repository), `RELEASE_SOAK_HOURS` (optional, default 48) | `true` switches on the weekly production deploy (ADR 0044) |
 
@@ -123,6 +123,7 @@ Cron expressions (UTC) are in [defaults](architecture/defaults.md).
 | Weekly evals and model retirement report, in the environment `evals-weekly` | weekly Monday 02:00 (ADR 0188, ADR 0207) | REQ-AGENT-014 |
 | Staging scheduled checks (drift, measure) | weekly Monday 05:17 | REQ-NFR-020 |
 | Production release (prefix of `main`) | off (ADR 0202); weekly Tuesday 07:23 once production is on | REQ-NFR-020 |
+| Golden cases (draft PR with confirmed cases) | weekly Tuesday 04:41 | REQ-REV-016 |
 | OpenAlex scope sync (draft PR on changed IDs) | monthly, day 1 at 05:43 | REQ-DATA-001 |
 
 ## Monitoring
@@ -165,7 +166,7 @@ Store OpenAlex, model-provider, and Cloudflare credentials in the Cursor environ
 | `RESEND_WEBHOOK_SECRET` | Verifies Resend webhooks (REQ-ACC-007) | Worker secret | preview, production |
 | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | Deploy with Wrangler and run the bootstrap script; the token has the least permissions each environment needs | GitHub Actions secret | preview, staging, production |
 | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` (benchmark) | Run model benchmark rounds through AI Gateway ([running a round](test/model-benchmark-run.md)); the token has Workers AI Read, R2 Read on the search fixtures (ADR 0179), and R2 Edit for raw responses in R2 | GitHub environments `evals` and `evals-weekly` (ADR 0207), or Cursor environment secret | evals |
-| `SCOPE_PR_TOKEN` | Opens the draft pull request of `OpenAlex scope sync`; fine-grained token for this repository with Contents and Pull requests write, so the CI checks run on that pull request (ADR 0046) | GitHub environment secret | staging |
+| `SCOPE_PR_TOKEN` | Opens the draft pull requests of `OpenAlex scope sync` and `Golden cases` (ADR 0211); fine-grained token for this repository with Contents and Pull requests write, so the CI checks run on that pull request (ADR 0046) | GitHub environment secret | staging |
 | `OPENALEX_API_KEY` | OpenAlex requests by the collector (REQ-DATA-001); free key required for cursor paging (ADR 0034) | Worker secret, uploaded by `Staging deploy` from the GitHub environment secret; also Cursor environment secret for local agent work | preview, staging, production |
 | `SEARCH_PROVIDER_API_KEY` | Tavily, the web search provider of Market Analysis and Competition (ADR 0126); also a network secret for `api.tavily.com` in the `evals` and agent environments (ADR 0039) | Worker secret | preview, staging, production |
 | `ALERT_GITHUB_TOKEN` | Opens and comments on alert issues; a fine-grained token for this repository only, with the permission Issues: read and write and no other (REQ-NFR-019 AC5) | Cloudflare Worker secret | preview, staging, production |

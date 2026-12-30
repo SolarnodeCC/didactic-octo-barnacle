@@ -12,6 +12,8 @@ import type {
   ReviewListResponse,
   ReviewInsightsResponse,
   ReviewStatsResponse,
+  ConfirmGoldenCaseRequest,
+  GoldenCaseResponse,
 } from "@roi/models";
 import type { CalibrationReport } from "@roi/scoring";
 
@@ -75,6 +77,29 @@ export function listPublications(
 
 export function getPublication(id: string): Promise<ReviewDetailResponse> {
   return request(`/api/review/publications/${encodeURIComponent(id)}`);
+}
+
+function goldenCasePath(id: string): string {
+  return `/api/review/publications/${encodeURIComponent(id)}/golden-case`;
+}
+
+export function getGoldenCase(id: string): Promise<GoldenCaseResponse> {
+  return request(goldenCasePath(id));
+}
+
+export function confirmGoldenCase(
+  id: string,
+  body: ConfirmGoldenCaseRequest,
+): Promise<GoldenCaseResponse> {
+  return request(goldenCasePath(id), {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+}
+
+export function withdrawGoldenCase(id: string): Promise<GoldenCaseResponse> {
+  return request(goldenCasePath(id), { method: "DELETE" });
 }
 
 export type GoldenDraftFile = { Path: string; Content: string };

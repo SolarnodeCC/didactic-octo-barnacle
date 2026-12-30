@@ -11,7 +11,8 @@ owner. The review is recorded in one of two places:
 - in every changed entry, as a new `confirmedBy` and `confirmedOn` (ADR 0072, ADR 0143). A
   threshold or a rubric has no such fields and needs the line.
 
-Only the owner writes either one; an agent drafts the change and leaves the review out. The script
+Only the owner writes either one; an agent drafts the change and leaves the review out. The export of
+the review tool fills in `confirmedBy` from the confirmation the owner gave there (ADR 0211). The script
 sees that a review is recorded, not who typed it. Without BASE_SHA there is nothing to compare.
 """
 

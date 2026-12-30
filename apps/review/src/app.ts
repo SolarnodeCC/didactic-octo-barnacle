@@ -1,4 +1,5 @@
 import {
+  ConfirmGoldenCaseRequestSchema,
   CalibrationOrderRequestSchema,
   CreateCalibrationSetRequestSchema,
   RecordVerdictRequestSchema,
@@ -21,6 +22,7 @@ import {
   type CalibrationResult,
 } from "./calibration.js";
 import { errorResponse, json, jsonLines, sameOrigin } from "./http.js";
+import { confirmGoldenCase, getGoldenCase, withdrawGoldenCase } from "./golden-cases.js";
 import { buildGoldenDraft } from "./golden-draft.js";
 import { getCases, judgeAgreement } from "./cases.js";
 import { getQueue } from "./queue.js";
@@ -55,6 +57,7 @@ export type AppDeps = {
 
 const PUBLICATION_PATH = /^\/api\/review\/publications\/([^/]+)$/u;
 const DRAFT_PATH = /^\/api\/review\/publications\/([^/]+)\/golden-draft$/u;
+const GOLDEN_CASE_PATH = /^\/api\/review\/publications\/([^/]+)\/golden-case$/u;
 const ENTRY_NUMBER = /^\d{1,3}$/u;
 const BODY_LIMIT = 16 * 1024;
 /** An order lists up to 200 opportunities, so its body may be larger. */
@@ -134,6 +137,16 @@ export async function handleApi(request: Request, deps: AppDeps): Promise<Respon
     return result.Kind === "draft"
       ? json({ Files: result.Files })
       : errorResponse("validation", result.Problems.join("; "));
+  }
+
+  const goldenCase = GOLDEN_CASE_PATH.exec(path);
+  if (goldenCase) {
+    return handleGoldenCase(
+      request,
+      decodeURIComponent(goldenCase[1] ?? ""),
+      deps,
+      identity.Subject,
+    );
   }
 
   const match = PUBLICATION_PATH.exec(path);
@@ -225,6 +238,45 @@ export async function handleApi(request: Request, deps: AppDeps): Promise<Respon
   }
 
   return errorResponse("not-found", "no such route");
+}
+
+/** Reads, confirms, or withdraws the golden case of one publication (REQ-REV-016, ADR 0211). */
+async function handleGoldenCase(
+  request: Request,
+  publicationId: string,
+  deps: AppDeps,
+  subject: string,
+): Promise<Response> {
+  const method = request.method;
+  if (method !== "GET" && method !== "POST" && method !== "DELETE") {
+    return errorResponse("method-not-allowed", "use GET, POST, or DELETE");
+  }
+  if (method !== "GET" && !sameOrigin(request)) {
+    return errorResponse("forbidden", "the Origin header must match this site");
+  }
+  if (method === "DELETE" && !(await withdrawGoldenCase(deps.Db, publicationId))) {
+    return errorResponse("not-found", "no confirmation to withdraw");
+  }
+  if (method === "POST") {
+    let body: unknown;
+    try {
+      body = await readJson(request);
+    } catch {
+      return errorResponse("validation", "the body must be a JSON object of at most 16 KiB");
+    }
+    const parsed = ConfirmGoldenCaseRequestSchema.safeParse(body);
+    if (!parsed.success) {
+      return errorResponse("validation", parsed.error.issues.map((i) => i.message).join("; "));
+    }
+    const result = await confirmGoldenCase(deps, publicationId, parsed.data, subject);
+    if (result.Kind === "conflict") return errorResponse("conflict", result.Message);
+    if (result.Kind === "invalid") return errorResponse("validation", result.Message);
+    // A missing publication is answered by the read below.
+  }
+  const view = await getGoldenCase(deps.Db, publicationId);
+  return view
+    ? json(view, method === "POST" ? 201 : 200)
+    : errorResponse("not-found", "no triaged publication with this ID");
 }
 
 /** A calibration result as a response: the value, or the error it names. */

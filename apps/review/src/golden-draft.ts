@@ -1,33 +1,32 @@
 import {
+  GoldenLabelsSchema,
+  IndustrySchema,
   cleanLatexMarkup,
   decideTriage,
   quoteOccurs,
+  type GoldenCandidate,
+  type GoldenLabels,
   type ReviewCandidate,
   type ReviewDetailResponse,
   type TriageSignals,
 } from "@roi/models";
+import { z } from "zod";
 
 /**
- * Draft golden-set entries from a reviewed publication (REQ-REV-011, ADR 0072). The draft uses the
- * corrected values, is checked by the rules of `scripts/check-golden-sets.py` before it is
- * returned, and is added only by a pull request the owner merges: it carries no `confirmedBy`.
+ * Golden-set entries from a reviewed publication (REQ-REV-011, REQ-REV-016, ADR 0072, ADR 0211).
+ * `draftLabels` builds the labels from the corrected values, by the rules of
+ * `scripts/check-golden-sets.py`; `renderGoldenFiles` gives the files. A file carries
+ * `confirmedBy` only when the owner confirmed these labels in the tool.
  */
 
 export type GoldenDraftFile = { Path: string; Content: string };
 export type GoldenDraft =
   { Kind: "draft"; Files: GoldenDraftFile[] } | { Kind: "refused"; Problems: string[] };
+export type GoldenLabelsDraft =
+  { Kind: "draft"; Labels: GoldenLabels } | { Kind: "refused"; Problems: string[] };
 
-/** The candidate fields of an extraction entry, in the order of `agents/extraction/evals`. */
-type DraftCandidate = {
-  finding: string;
-  evidenceQuote: string;
-  customer: string;
-  customerQuote: string;
-  whyNow: string | null;
-  whyNowQuote: string | null;
-  currentAlternative: string | null;
-  alternativeQuote: string | null;
-};
+/** The owner who confirms entries (ADR 0072); `scripts/check-golden-sets.py` names the same one. */
+const OWNER = "@SolarnodeCC";
 
 const SIGNAL_KEYS = [
   ["NamedParty", "namedParty"],
@@ -35,6 +34,18 @@ const SIGNAL_KEYS = [
   ["Trigger", "trigger"],
   ["ExistingAlternative", "existingAlternative"],
   ["Adoptable", "adoptable"],
+] as const;
+
+/** The candidate fields of an extraction entry, in the order of `agents/extraction/evals`. */
+const CANDIDATE_KEYS = [
+  ["Finding", "finding"],
+  ["EvidenceQuote", "evidenceQuote"],
+  ["Customer", "customer"],
+  ["CustomerQuote", "customerQuote"],
+  ["WhyNow", "whyNow"],
+  ["WhyNowQuote", "whyNowQuote"],
+  ["CurrentAlternative", "currentAlternative"],
+  ["AlternativeQuote", "alternativeQuote"],
 ] as const;
 
 /** A YAML scalar: a JSON string is a valid double-quoted YAML string. */
@@ -62,7 +73,7 @@ function reviewedSignals(detail: ReviewDetailResponse): TriageSignals | string {
 }
 
 /** The candidate as the reviewer left it, null when it was judged wrong, or a problem. */
-function reviewedCandidate(candidate: ReviewCandidate): DraftCandidate | null | string {
+function reviewedCandidate(candidate: ReviewCandidate): GoldenCandidate | null | string {
   const current = candidate.Current;
   if (!current) return `candidate ${candidate.Id} has no verdict`;
   const correction = current.CorrectedCandidate;
@@ -74,109 +85,175 @@ function reviewedCandidate(candidate: ReviewCandidate): DraftCandidate | null | 
   const after = (corrected: string | null | undefined, original: string | null) =>
     corrected === undefined ? original : corrected;
   return {
-    finding: correction?.Finding ?? candidate.Finding,
-    evidenceQuote: correction?.EvidenceQuote ?? candidate.EvidenceQuote,
-    customer: correction?.Customer ?? candidate.Customer,
-    customerQuote: correction?.CustomerQuote ?? candidate.CustomerQuote,
-    whyNow: after(correction?.WhyNow, candidate.WhyNow),
-    whyNowQuote: after(correction?.WhyNowQuote, candidate.WhyNowQuote),
-    currentAlternative: after(correction?.CurrentAlternative, candidate.CurrentAlternative),
-    alternativeQuote: after(correction?.AlternativeQuote, candidate.AlternativeQuote),
+    Finding: correction?.Finding ?? candidate.Finding,
+    EvidenceQuote: correction?.EvidenceQuote ?? candidate.EvidenceQuote,
+    Customer: correction?.Customer ?? candidate.Customer,
+    CustomerQuote: correction?.CustomerQuote ?? candidate.CustomerQuote,
+    WhyNow: after(correction?.WhyNow, candidate.WhyNow),
+    WhyNowQuote: after(correction?.WhyNowQuote, candidate.WhyNowQuote),
+    CurrentAlternative: after(correction?.CurrentAlternative, candidate.CurrentAlternative),
+    AlternativeQuote: after(correction?.AlternativeQuote, candidate.AlternativeQuote),
   };
 }
 
-/** The basis of each signal: a quote for a true signal, `none` for a false one. */
-function signalBasis(signals: TriageSignals, candidates: DraftCandidate[]): Record<string, string> {
+/** The words behind each true signal, empty when the review holds none; a false one is `none`. */
+function signalBasis(signals: TriageSignals, candidates: GoldenCandidate[]): GoldenLabels["Basis"] {
   const first = candidates[0];
-  const source: Record<(typeof SIGNAL_KEYS)[number][0], string | null | undefined> = {
-    NamedParty: first?.customerQuote,
-    StatedHarm: first?.evidenceQuote,
-    Trigger: first?.whyNowQuote,
-    ExistingAlternative: first?.alternativeQuote,
-    Adoptable: first?.finding,
+  const basis = (present: boolean, source: string | null | undefined) =>
+    present ? (source ?? "") : "none: judged absent in review";
+  return {
+    NamedParty: basis(signals.NamedParty, first?.CustomerQuote),
+    StatedHarm: basis(signals.StatedHarm, first?.EvidenceQuote),
+    Trigger: basis(signals.Trigger, first?.WhyNowQuote),
+    ExistingAlternative: basis(signals.ExistingAlternative, first?.AlternativeQuote),
+    Adoptable: basis(signals.Adoptable, first?.Finding),
   };
-  const basis: Record<string, string> = {};
-  for (const [signal, key] of SIGNAL_KEYS) {
-    basis[key] = signals[signal]
-      ? `draft from review: ${source[signal] ?? "state the basis before merging"}`
-      : "none: judged absent in review";
-  }
-  return basis;
 }
 
 /**
- * Builds the fixture and the triage and extraction entries of one reviewed arXiv publication,
- * numbered `triageNumber` and `extractionNumber`, or refuses with every problem it finds.
+ * The customer's industry in the first Research Analyst output, unless the owner judged it wrong.
+ * It is a proposal: the owner chooses.
  */
-export function buildGoldenDraft(
-  detail: ReviewDetailResponse,
-  triageNumber: number,
-  extractionNumber: number,
-  reviewedOn: string,
-): GoldenDraft {
+function proposedIndustry(detail: ReviewDetailResponse): GoldenLabels["Industry"] {
+  const analyst = detail.AgentOutputs.find((output) => output.Agent === "ResearchAnalyst");
+  if (!analyst || analyst.Current?.Verdict === "incorrect") return null;
+  const parsed = z.array(IndustrySchema).safeParse(analyst.Output["Industry"]);
+  return parsed.success ? (parsed.data[0] ?? null) : null;
+}
+
+/** What `scripts/check-golden-sets.py` would refuse in one candidate. */
+function candidateProblems(candidate: GoldenCandidate, index: number, text: string): string[] {
   const problems: string[] = [];
-  const arxivId = detail.Publication.ArxivId;
-  if (!arxivId) {
+  for (const key of [
+    "EvidenceQuote",
+    "CustomerQuote",
+    "WhyNowQuote",
+    "AlternativeQuote",
+  ] as const) {
+    const quote = candidate[key];
+    if (quote !== null && !quoteOccurs(text, quote)) {
+      problems.push(`candidate ${index}: ${key} is not verbatim in the title and abstract`);
+    }
+  }
+  if ((candidate.WhyNow === null) !== (candidate.WhyNowQuote === null)) {
+    problems.push(`candidate ${index}: WhyNow and WhyNowQuote must both be set or both be empty`);
+  }
+  if ((candidate.CurrentAlternative === null) !== (candidate.AlternativeQuote === null)) {
+    problems.push(
+      `candidate ${index}: CurrentAlternative and AlternativeQuote must both be set or both be empty`,
+    );
+  }
+  return problems;
+}
+
+/** The labels of one reviewed arXiv publication, or every problem that prevents them. */
+export function draftLabels(detail: ReviewDetailResponse): GoldenLabelsDraft {
+  const problems: string[] = [];
+  const { ArxivId, Title, Abstract } = detail.Publication;
+  if (!ArxivId) {
     problems.push("only an arXiv publication can become a fixture: arXiv metadata is CC0");
   }
   const signals = reviewedSignals(detail);
   if (typeof signals === "string") problems.push(signals);
 
-  const candidates: DraftCandidate[] = [];
+  const candidates: GoldenCandidate[] = [];
   for (const candidate of detail.Candidates) {
     const reviewed = reviewedCandidate(candidate);
     if (typeof reviewed === "string") problems.push(reviewed);
     else if (reviewed) candidates.push(reviewed);
   }
+  const text = cleanLatexMarkup(`${Title} ${Abstract ?? ""}`);
+  candidates.forEach((candidate, i) => problems.push(...candidateProblems(candidate, i, text)));
 
-  const text = cleanLatexMarkup(`${detail.Publication.Title} ${detail.Publication.Abstract ?? ""}`);
-  candidates.forEach((candidate, i) => {
-    for (const key of [
-      "evidenceQuote",
-      "customerQuote",
-      "whyNowQuote",
-      "alternativeQuote",
-    ] as const) {
-      const quote = candidate[key];
-      if (quote !== null && !quoteOccurs(text, quote)) {
-        problems.push(`candidate ${i}: ${key} is not verbatim in the title and abstract`);
-      }
-    }
-  });
-
-  if (problems.length > 0 || typeof signals === "string" || !arxivId) {
-    return { Kind: "refused", Problems: problems };
+  if (typeof signals === "string") return { Kind: "refused", Problems: problems };
+  const accepted = decideTriage(signals).Accepted;
+  if (accepted && !detail.Extraction) {
+    // No candidates here means "never extracted", not "none expected".
+    problems.push(
+      "the corrected signals accept the publication, but it has no extraction to review; write this entry by hand",
+    );
   }
+  if (problems.length > 0) return { Kind: "refused", Problems: problems };
 
-  const decision = decideTriage(signals);
-  const fixturePath = `fixtures/arxiv/${arxivId}.json`;
-  const triageId = `gs-triage-${entryNumber(triageNumber)}`;
-  const notes = `Draft from the review tool (REQ-REV-011), reviewed on ${reviewedOn}. Set the industry and the basis, then the owner confirms it by merging (ADR 0072).`;
-  const basis = signalBasis(signals, candidates);
+  const labels = GoldenLabelsSchema.safeParse({
+    ArxivId,
+    Title,
+    Abstract: Abstract ?? "",
+    Industry: proposedIndustry(detail),
+    Signals: signals,
+    Accepted: accepted,
+    Basis: signalBasis(signals, candidates),
+    Candidates: accepted ? candidates : [],
+    Reason: accepted && candidates.length === 0 ? (detail.Triage.Current?.Note ?? "").trim() : "",
+  });
+  return labels.success
+    ? { Kind: "draft", Labels: labels.data }
+    : {
+        Kind: "refused",
+        Problems: labels.error.issues.map((issue) => `${issue.path.join(".")}: ${issue.message}`),
+      };
+}
 
+/** What still keeps labels from being confirmed: the parts only the owner can fill in. */
+export function confirmationProblems(labels: GoldenLabels): string[] {
+  const problems: string[] = [];
+  if (labels.Industry === null) problems.push("choose the industry");
+  for (const [signal] of SIGNAL_KEYS) {
+    const none = labels.Basis[signal].startsWith("none");
+    if (labels.Signals[signal] && (none || labels.Basis[signal] === "")) {
+      problems.push(`${signal} is true: give the words behind it, not starting with "none"`);
+    }
+    if (!labels.Signals[signal] && !none) {
+      problems.push(`${signal} is false: its basis must start with "none"`);
+    }
+  }
+  if (labels.Accepted && labels.Candidates.length === 0 && labels.Reason === "") {
+    problems.push("say why this accepted publication has no candidate");
+  }
+  return problems;
+}
+
+/**
+ * The fixture and the triage and extraction entries, numbered `Triage` and `Extraction`. With
+ * `ConfirmedOn`, the day the owner confirmed these labels, the entries carry the confirmation.
+ */
+export function renderGoldenFiles(
+  labels: GoldenLabels,
+  options: { Triage: number; Extraction: number; Notes: string; ConfirmedOn: string | null },
+): GoldenDraftFile[] {
+  const fixturePath = `fixtures/arxiv/${labels.ArxivId}.json`;
+  const triageId = `gs-triage-${entryNumber(options.Triage)}`;
+  const head = [`publicationFixture: ${fixturePath}`, `industry: ${labels.Industry ?? "other"}`];
+  const tail = [
+    `notes: ${scalar(options.Notes)}`,
+    ...(options.ConfirmedOn === null
+      ? []
+      : [`confirmedBy: ${scalar(OWNER)}`, `confirmedOn: ${options.ConfirmedOn}`]),
+    "",
+  ];
   const triage = [
     `id: ${triageId}`,
-    `publicationFixture: ${fixturePath}`,
-    "industry: other",
+    ...head,
     "expected:",
     "  signals:",
-    ...SIGNAL_KEYS.map(([signal, key]) => `    ${key}: ${scalar(signals[signal])}`),
-    `  accepted: ${scalar(decision.Accepted)}`,
-    `  reason: ${decision.Reason}`,
+    ...SIGNAL_KEYS.map(([signal, key]) => `    ${key}: ${scalar(labels.Signals[signal])}`),
+    `  accepted: ${scalar(labels.Accepted)}`,
+    `  reason: ${labels.Accepted ? "accepted" : "low-score"}`,
     "basis:",
-    ...SIGNAL_KEYS.map(([, key]) => `  ${key}: ${scalar(basis[key] ?? "")}`),
-    `notes: ${scalar(notes)}`,
-    "",
+    ...SIGNAL_KEYS.map(
+      ([signal, key]) =>
+        `  ${key}: ${scalar(labels.Basis[signal] || "draft from review: state the basis before merging")}`,
+    ),
+    ...tail,
   ].join("\n");
-
   const files: GoldenDraftFile[] = [
     {
       Path: `agents/extraction/evals/${fixturePath}`,
       Content: `${JSON.stringify(
         {
-          id: `http://arxiv.org/abs/${arxivId}`,
-          title: detail.Publication.Title,
-          summary: detail.Publication.Abstract ?? "",
+          id: `http://arxiv.org/abs/${labels.ArxivId}`,
+          title: labels.Title,
+          summary: labels.Abstract,
         },
         null,
         2,
@@ -184,32 +261,49 @@ export function buildGoldenDraft(
     },
     { Path: `agents/extraction/evals/triage/${triageId}.yaml`, Content: triage },
   ];
+  if (!labels.Accepted) return files;
 
-  if (decision.Accepted) {
-    const extractionId = `gs-extraction-${entryNumber(extractionNumber)}`;
-    const reason = detail.Triage.Current?.Note ?? "no candidate survived review";
-    const extraction = [
-      `id: ${extractionId}`,
-      `publicationFixture: ${fixturePath}`,
-      "industry: other",
-      "expected:",
-      ...(candidates.length === 0
-        ? ["  candidates: []", `  reason: ${scalar(reason)}`]
-        : [
-            "  candidates:",
-            ...candidates.flatMap((candidate) =>
-              Object.entries(candidate).map(
-                ([key, value], i) => `${i === 0 ? "    - " : "      "}${key}: ${scalar(value)}`,
-              ),
-            ),
-          ]),
-      `notes: ${scalar(notes)}`,
-      "",
-    ].join("\n");
-    files.push({
-      Path: `agents/extraction/evals/extraction/${extractionId}.yaml`,
-      Content: extraction,
-    });
-  }
-  return { Kind: "draft", Files: files };
+  const extractionId = `gs-extraction-${entryNumber(options.Extraction)}`;
+  const candidates = labels.Candidates.flatMap((candidate) =>
+    CANDIDATE_KEYS.map(
+      ([field, key], i) => `${i === 0 ? "    - " : "      "}${key}: ${scalar(candidate[field])}`,
+    ),
+  );
+  const extraction = [
+    `id: ${extractionId}`,
+    ...head,
+    "expected:",
+    ...(candidates.length === 0
+      ? ["  candidates: []", `  reason: ${scalar(labels.Reason || "no candidate survived review")}`]
+      : ["  candidates:", ...candidates]),
+    ...tail,
+  ].join("\n");
+  files.push({
+    Path: `agents/extraction/evals/extraction/${extractionId}.yaml`,
+    Content: extraction,
+  });
+  return files;
+}
+
+/**
+ * The draft files of one reviewed publication for a hand-made pull request (REQ-REV-011), or
+ * every problem. They carry no confirmation.
+ */
+export function buildGoldenDraft(
+  detail: ReviewDetailResponse,
+  triageNumber: number,
+  extractionNumber: number,
+  reviewedOn: string,
+): GoldenDraft {
+  const draft = draftLabels(detail);
+  if (draft.Kind === "refused") return draft;
+  return {
+    Kind: "draft",
+    Files: renderGoldenFiles(draft.Labels, {
+      Triage: triageNumber,
+      Extraction: extractionNumber,
+      Notes: `Draft from the review tool (REQ-REV-011), reviewed on ${reviewedOn}. Check the industry and the basis, then the owner confirms it by merging (ADR 0072).`,
+      ConfirmedOn: null,
+    }),
+  };
 }
