@@ -2,7 +2,7 @@ import { customerQuoteOverlaps } from "@roi/models";
 
 import { type PipelineDeps } from "../queue/deps.js";
 import { type SqlDatabase } from "../store/sql.js";
-import { NEWEST_OUTPUT, agentName, judgeWindow, seededOrder } from "./sample.js";
+import { agentName, judgeWindow, seededOrder } from "./sample.js";
 import { targetKey, targetStep, type JudgeTarget } from "./types.js";
 
 /** Why a case was picked; also the order in which suspect cases are taken (ADR 0209). */
@@ -76,7 +76,10 @@ async function checkSignals(db: SqlDatabase, day: string): Promise<JudgeTarget[]
     .prepare(
       `SELECT 'agent-output' AS kind, a.id, c.publication_id, a.agent
        FROM agent_output a JOIN candidate c ON c.id = a.candidate_id
-       WHERE a.created_at >= ? AND a.created_at < ? AND ${NEWEST_OUTPUT}
+       WHERE a.created_at >= ? AND a.created_at < ? AND NOT EXISTS (
+           SELECT 1 FROM agent_output b
+           WHERE b.candidate_id = a.candidate_id AND b.agent = a.agent
+             AND (b.created_at, b.id) > (a.created_at, a.id))
          AND (COALESCE(json_array_length(a.envelope_json, '$.Repairs'), 0) > 0
            OR json_extract(a.output_json, '$.Confidence') < ?)`,
     )

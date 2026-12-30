@@ -39,12 +39,6 @@ export function agentName(value: string | null): AgentName | null {
   return Object.values(STEP_AGENTS).find((name) => name === value) ?? null;
 }
 
-/** `a` is the newest output of its agent for its candidate; a rerun adds a newer one. */
-export const NEWEST_OUTPUT = `NOT EXISTS (
-  SELECT 1 FROM agent_output b
-  WHERE b.candidate_id = a.candidate_id AND b.agent = a.agent
-    AND (b.created_at, b.id) > (a.created_at, a.id))`;
-
 type Row = { id: string; publication_id: string };
 
 /**
@@ -107,7 +101,11 @@ export async function drawSample(
   for (const candidate of pick(runs, sizes.SampleRuns, "run")) {
     const { results } = await db
       .prepare(
-        `SELECT a.id, a.agent FROM agent_output a WHERE a.candidate_id = ? AND ${NEWEST_OUTPUT}`,
+        `SELECT a.id, a.agent FROM agent_output a
+         WHERE a.candidate_id = ? AND NOT EXISTS (
+           SELECT 1 FROM agent_output b
+           WHERE b.candidate_id = a.candidate_id AND b.agent = a.agent
+             AND (b.created_at, b.id) > (a.created_at, a.id))`,
       )
       .bind(candidate.id)
       .all<{ id: string; agent: string }>();

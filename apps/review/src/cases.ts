@@ -56,7 +56,8 @@ export async function getCases(
 ): Promise<ReviewCasesResponse> {
   const days = (
     await db
-      .prepare(`SELECT DISTINCT day FROM review_case ORDER BY day DESC LIMIT ${RECENT_DAY_COUNT}`)
+      .prepare("SELECT DISTINCT day FROM review_case ORDER BY day DESC LIMIT ?")
+      .bind(RECENT_DAY_COUNT)
       .all<{ day: string }>()
   ).results.map((row) => row.day);
   const day = requestedDay ?? days[0] ?? null;
