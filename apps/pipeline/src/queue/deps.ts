@@ -12,6 +12,7 @@ import { type ArxivEntry } from "../collectors/arxiv/types.js";
 import { type OpenAlexPage } from "../collectors/openalex/client.js";
 import { QUEUE_SCHEMA_VERSION, type IngestConfig } from "../config.js";
 import { type AlertSink } from "../alerts/types.js";
+import { type PatternSettings } from "../judge/patterns.js";
 import { type JudgeSettings } from "../judge/types.js";
 import { type ObjectStore } from "../documents/object-store.js";
 import { type AuthorGuard } from "../privacy/author-guard.js";
@@ -200,6 +201,8 @@ export type PipelineDeps = {
    * `processing.enabled` is on.
    */
   Judge?: JudgeSettings;
+  /** Error patterns in the owner's verdicts (REQ-REV-015, ADR 0210). */
+  Patterns?: PatternSettings;
   /** The weekly retraction check (REQ-DATA-008 AC1, ADR 0061, ADR 0112). */
   Retraction?: {
     /** `retraction.lookback_days`. */

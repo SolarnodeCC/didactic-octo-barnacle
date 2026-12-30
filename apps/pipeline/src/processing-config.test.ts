@@ -172,6 +172,8 @@ describe("REQ-NFR-005: processing configuration", () => {
       JudgeSampleRuns: 5,
       JudgeCallsPerTrigger: 5,
       ReviewDailyCases: 5,
+      PatternMinVerdicts: 3,
+      PatternWindowDays: 14,
     });
   });
 

@@ -174,6 +174,7 @@ Store OpenAlex, model-provider, and Cloudflare credentials in the Cursor environ
 | `ALERT_EMAIL_TO` | Ops address that receives alert emails (REQ-NFR-019); kept out of the repository | Worker variable | preview, staging, production |
 | `ALERT_EMAIL_FROM` | Sender of alert emails: `alerts@qesto.cc` in staging, on a domain verified in the same Resend account (ADR 0149); an address on the verified product domain in production (ADR 0030) | Worker variable (`wrangler.toml`) | staging, production |
 | `ALERT_GITHUB_REPO` | `owner/repo` that receives alert issues | Worker variable (`wrangler.toml`) | staging, production |
+| `REVIEW_ORIGIN` | Address of the owner review tool, for the links in a `quality-pattern` issue; without it no pattern is reported (REQ-REV-015) | Worker variable (`wrangler.toml`) | staging |
 | `EVAL_ANTHROPIC_API_KEY`, `EVAL_AI_GATEWAY_TOKEN` | Live evals (REQ-TEST-004, ADR 0006); the judge is Anthropic, a different provider than the Workers AI agents (ADR 0049) | GitHub environment `evals`, with required reviewer approval | evals |
 
 ## Launch checklist

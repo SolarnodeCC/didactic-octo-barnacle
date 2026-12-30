@@ -26,6 +26,10 @@ export function formatAlert(
   }
   lines.push("", sanitizeReason(event.Summary));
 
+  if (event.Links && event.Links.length > 0) {
+    lines.push("", "Examples:", ...event.Links.map((link) => `- ${link}`));
+  }
+
   const report = event.Report;
   if (report) {
     const c = report.Counts;

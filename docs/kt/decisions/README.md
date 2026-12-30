@@ -88,7 +88,7 @@ One numbered file per decision: `NNNN-short-title.md`. A decision is never edite
 | [0076](0076-stream-benchmark-calls-and-larger-output-budget.md) | Stream benchmark calls, with a larger output budget | Accepted |
 | [0077](0077-full-workers-observability.md) | Keep every log line and trace of the deployed Worker | Accepted |
 | [0078](0078-cached-input-tokens-in-the-cost-estimate.md) | Bill cached input tokens at the cached-input price in the cost estimate | Accepted |
-| [0080](0080-no-outside-expert-review-and-no-claim-of-independent-validation.md) | No outside expert review, and no claim of independent validation | Accepted |
+| [0080](0080-no-outside-expert-review-and-no-claim-of-independent-validation.md) | No outside expert review or claim of independent validation | Accepted |
 | [0081](0081-workers-ai-judge-for-a-daily-sample-of-live-output.md) | A Workers AI judge grades a small daily sample of live output | Accepted |
 | [0082](0082-benchmark-round-one-selects-no-model.md) | Benchmark round one selects no model for triage or extraction | Accepted |
 | [0083](0083-benchmark-checkpoint-and-resume.md) | The benchmark command checkpoints each run and can resume a round | Accepted |
@@ -186,7 +186,7 @@ One numbered file per decision: `NNNN-short-title.md`. A decision is never edite
 | [0175](0175-openapi-document-generated-from-the-route-lists.md) | OpenAPI document generated from the schemas and route lists | Accepted |
 | [0176](0176-self-hosted-variable-fonts.md) | The dashboard serves the fonts of ADR 0024 as self-hosted variable fonts | Accepted |
 | [0177](0177-end-to-end-tests-against-the-worker-build.md) | End-to-end tests run against the Worker build | Accepted |
-| [0178](0178-legal-texts-need-no-approval-for-a-non-commercial-platform.md) | Legal texts need no approval: the platform is non-commercial | Accepted |
+| [0178](0178-legal-texts-need-no-approval-for-a-non-commercial-platform.md) | Legal texts need no approval (non-commercial) | Accepted |
 | [0179](0179-market-and-competition-benchmark-step.md) | Benchmark step for Market Analysis and Competition | Accepted |
 | [0180](0180-processing-report-reads-one-run-by-index.md) | The daily processing report reads one run by index | Accepted |
 | [0181](0181-phase-1-measure-reads-covering-indexes.md) | The phase 1 measure reads covering indexes | Proposed |
@@ -201,7 +201,7 @@ One numbered file per decision: `NNNN-short-title.md`. A decision is never edite
 | [0190](0190-tests-replace-named-reviews-where-possible.md) | Tests replace named reviews where possible | Accepted |
 | [0191](0191-owner-confirmations-of-2026-12-22.md) | The owner's confirmations of 2026-12-22 | Accepted |
 | [0192](0192-wp5-round-selects-the-startup-generator-model.md) | The WP5 round selects Gemma for the Startup Generator | Proposed |
-| [0193](0193-staging-product-behind-cloudflare-access.md) | Staging product sits behind Cloudflare Access, and keeps invitation sign-in | Accepted; sign-in changed by 0194 |
+| [0193](0193-staging-product-behind-cloudflare-access.md) | Staging product behind Cloudflare Access, with invitation sign-in | Accepted; sign-in changed by 0194 |
 | [0194](0194-staging-signs-in-with-cloudflare-access.md) | Staging signs in with Cloudflare Access only | Proposed |
 | [0195](0195-owner-review-of-the-triage-and-extraction-labels.md) | Owner review of the triage and extraction labels | Accepted |
 | [0196](0196-daily-candidate-runs-in-staging.md) | Daily candidate runs in staging | Accepted |
@@ -218,6 +218,7 @@ One numbered file per decision: `NNNN-short-title.md`. A decision is never edite
 | [0207](0207-weekly-evals-without-approval.md) | The weekly eval run needs no approval | Proposed |
 | [0208](0208-review-of-agent-output.md) | The review tool judges the output of the six agents | Proposed |
 | [0209](0209-live-judge-and-daily-cases.md) | A live judge orders five review cases a day | Proposed |
+| [0210](0210-error-pattern-opens-one-issue.md) | A repeated error opens one issue | Proposed |
 
 ## Writing an ADR
 
