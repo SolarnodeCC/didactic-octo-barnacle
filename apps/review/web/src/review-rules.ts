@@ -2,6 +2,7 @@ import type {
   AgentName,
   CandidateCorrection,
   ReviewCandidate,
+  ReviewCaseSource,
   ReviewTag,
   TriageSignals,
 } from "@roi/models";
@@ -69,6 +70,14 @@ export const TAG_OPTIONS: Record<TagGroup, TagOption[]> = {
     { Tag: "unrealistic-plan", Key: "r", Label: "Unrealistic plan or price" },
     ...COMMON_AGENT_OPTIONS,
   ],
+};
+
+/** Why a case was picked, shown after the verdict (REQ-REV-014). */
+export const CASE_SOURCE_TEXT: Record<ReviewCaseSource, string> = {
+  user: "a user disputed, rejected, or hid the opportunity",
+  judge: "the judge called it incorrect",
+  check: "a check found it suspect",
+  random: "a random pick",
 };
 
 export function tagLabel(tag: ReviewTag): string {

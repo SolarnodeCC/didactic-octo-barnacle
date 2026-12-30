@@ -17,6 +17,7 @@ import { createPdfFetcher } from "./documents/safe-fetch.js";
 import { extractPdfText } from "./documents/pdf-text.js";
 import { loadProcessingConfig, type ProcessingConfig } from "./processing-config.js";
 import { PRICE_TABLE } from "@roi/models";
+import { createJudgeUsageStore } from "./judge/usage.js";
 import { createModelUsageStore, type ModelBudget } from "./store/model-usage.js";
 import { type ObjectStore } from "./documents/object-store.js";
 import { ARXIV_MIN_REQUEST_INTERVAL_MS, createRateLimiter } from "./http/rate-limit.js";
@@ -123,7 +124,7 @@ function modelSteps(
   ai: NonNullable<Env["AI"]>,
   processing: ProcessingConfig,
   budget: ModelBudget,
-): Pick<PipelineDeps, "Triage" | "Extraction" | "Embedding"> {
+): Pick<PipelineDeps, "Triage" | "Extraction" | "Embedding" | "Judge"> {
   const queue = processing.Enabled && env.MODEL_QUEUE ? { Queue: env.MODEL_QUEUE } : {};
   const call = {
     Ai: ai,
@@ -148,6 +149,28 @@ function modelSteps(
       : {}),
   };
   return {
+    ...(processing.Enabled
+      ? {
+          Judge: {
+            Call: {
+              ...call,
+              Usage: createJudgeUsageStore(env.DB, {
+                Amount: processing.JudgeDailyBudgetEur,
+                Currency: "EUR",
+              }),
+              // One retry is enough: a missed judgement costs nothing but a sample item.
+              MaxAttempts: Math.min(2, processing.ModelMaxAttempts),
+            },
+            Model: processing.JudgeModel,
+            SampleTriage: processing.JudgeSampleTriage,
+            SampleCandidates: processing.JudgeSampleCandidates,
+            SampleRuns: processing.JudgeSampleRuns,
+            CallsPerTrigger: processing.JudgeCallsPerTrigger,
+            DailyCases: processing.ReviewDailyCases,
+            FullTextMaxChars: processing.FullTextMaxChars,
+          },
+        }
+      : {}),
     Triage: {
       ...queue,
       Call: call,

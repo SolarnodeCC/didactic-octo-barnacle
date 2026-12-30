@@ -5,8 +5,8 @@ import { type AgentName, type AgentStepName } from "./opportunity.js";
 import { TriageSignalsSchema, type TriageReason, type TriageSignals } from "./triage.js";
 
 /**
- * Contracts of the owner review tool (`apps/review`, ADR 0116, ADR 0124, and ADR 0208,
- * REQ-REV-001 to REQ-REV-012).
+ * Contracts of the owner review tool (`apps/review`, ADR 0116, ADR 0124, ADR 0208, and
+ * ADR 0209, REQ-REV-001 to REQ-REV-014).
  * The request schemas are validated by the Worker; the response types are shared with the
  * single-page app, which imports them as types only.
  */
@@ -203,6 +203,47 @@ export type ReviewQueueResponse = {
   Days: string[];
 };
 
+/** Why the pipeline picked a review case (REQ-REV-014, ADR 0209). */
+export type ReviewCaseSource = "user" | "judge" | "check" | "random";
+
+/** What the live judge said about an output (REQ-REV-013). */
+export type ReviewJudgement = {
+  Verdict: ReviewVerdict;
+  Tags: ReviewTag[];
+  Reason: string | null;
+};
+
+/** One output the owner is asked to judge today. */
+export type ReviewCase = {
+  PublicationId: string;
+  Title: string;
+  TargetKind: ReviewTargetKind;
+  TargetId: string;
+  Agent: AgentName | null;
+  /** Null until the owner has given a verdict, so neither the reason nor the judge steers it. */
+  Revealed: { Source: ReviewCaseSource; Judge: ReviewJudgement | null } | null;
+};
+
+/** `GET /api/review/cases` (REQ-REV-014). */
+export type ReviewCasesResponse = {
+  /** Null when no cases were made yet. */
+  Day: string | null;
+  Items: ReviewCase[];
+  Done: number;
+  /** Recent days with cases, newest first. */
+  Days: string[];
+};
+
+/** Agreement of the owner and the live judge per step (REQ-REV-014 AC5). */
+export type ReviewJudgeAgreementRow = {
+  TargetKind: ReviewTargetKind;
+  Agent: AgentName | null;
+  Cases: "random" | "suspect";
+  Agreed: number;
+  Disagreed: number;
+  Agreement: number | null;
+};
+
 /** Query of `GET /api/review/publications` (REQ-REV-001 AC2, AC3). */
 export const ReviewListQuerySchema = z
   .object({
@@ -387,6 +428,7 @@ export type ReviewInsightTagRow = {
 export type ReviewInsightsResponse = {
   Agreement: ReviewInsightAgreementRow[];
   Tags: ReviewInsightTagRow[];
+  Judge: ReviewJudgeAgreementRow[];
 };
 
 /** One line of the JSON-lines export (REQ-REV-004 AC2). */

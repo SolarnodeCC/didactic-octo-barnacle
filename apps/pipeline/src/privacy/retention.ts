@@ -44,7 +44,9 @@ export type RetentionClass =
   | "SignInLinks"
   | "AuditEvents"
   | "Invitations"
-  | "WebhookEvents";
+  | "WebhookEvents"
+  | "Judgements"
+  | "ReviewCases";
 
 /** The classes in the order of the run report. */
 export const RETENTION_CLASSES: readonly RetentionClass[] = [
@@ -59,6 +61,8 @@ export const RETENTION_CLASSES: readonly RetentionClass[] = [
   "AuditEvents",
   "Invitations",
   "WebhookEvents",
+  "Judgements",
+  "ReviewCases",
 ];
 export type RetentionCounts = Record<string, number>;
 
@@ -165,6 +169,18 @@ export const RETENTION_DELETES: readonly {
     Period: "webhook",
     Sql: `DELETE FROM account_webhook_event WHERE id IN (SELECT id FROM account_webhook_event
       WHERE received_at < ? ORDER BY received_at LIMIT ?)`,
+  },
+  {
+    Class: "Judgements",
+    Period: "run",
+    Sql: `DELETE FROM output_judgement WHERE id IN (SELECT id FROM output_judgement
+      WHERE day < ? ORDER BY day LIMIT ?)`,
+  },
+  {
+    Class: "ReviewCases",
+    Period: "run",
+    Sql: `DELETE FROM review_case WHERE (day, publication_id) IN (SELECT day, publication_id
+      FROM review_case WHERE day < ? ORDER BY day LIMIT ?)`,
   },
 ];
 

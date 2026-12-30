@@ -85,7 +85,7 @@ One numbered file per decision: `NNNN-short-title.md`. A decision is never edite
 | [0072](0072-one-owner-reviews-the-golden-sets-with-agents.md) | One owner reviews the golden sets, with agents to draft and cross-check | Accepted |
 | [0073](0073-unreachable-pdf-is-a-data-outcome.md) | A PDF host that stays unreachable is a data outcome, not an alert | Accepted |
 | [0074](0074-ci-secret-scoping-and-response-caps.md) | CI secret scoping, capped responses, and release cooldowns | Accepted |
-| [0076](0076-stream-benchmark-calls-and-larger-output-budget.md) | Stream benchmark calls, and a larger output budget for reasoning models | Accepted |
+| [0076](0076-stream-benchmark-calls-and-larger-output-budget.md) | Stream benchmark calls, with a larger output budget | Accepted |
 | [0077](0077-full-workers-observability.md) | Keep every log line and trace of the deployed Worker | Accepted |
 | [0078](0078-cached-input-tokens-in-the-cost-estimate.md) | Bill cached input tokens at the cached-input price in the cost estimate | Accepted |
 | [0080](0080-no-outside-expert-review-and-no-claim-of-independent-validation.md) | No outside expert review, and no claim of independent validation | Accepted |
@@ -108,7 +108,7 @@ One numbered file per decision: `NNNN-short-title.md`. A decision is never edite
 | [0097](0097-relevance-industry-fit-against-focus-areas.md) | Relevance scores IndustryFit against each industry's focus areas | Accepted |
 | [0098](0098-relevance-rerun-label-review.md) | Relevance stays open after the relevance@2 rerun; its labels are reviewed | Accepted |
 | [0099](0099-research-analyst-and-relevance-label-review.md) | Research Analyst and Relevance label review | Accepted |
-| [0100](0100-analysis-rerun-and-industry-rules-in-the-prompts.md) | Analysis rerun after the label review; the industry rules go into the prompts | Accepted |
+| [0100](0100-analysis-rerun-and-industry-rules-in-the-prompts.md) | Analysis rerun; the industry rules go into the prompts | Accepted |
 | [0101](0101-analysis-round-three-results.md) | Analysis round three: no candidate yet; entry 010 relabeled other | Accepted |
 | [0102](0102-effort-counts-three-blockers.md) | Implementation effort counts three blockers | Accepted |
 | [0103](0103-effort-passes-within-one-level.md) | Implementation effort passes within one level | Accepted |
@@ -147,7 +147,7 @@ One numbered file per decision: `NNNN-short-title.md`. A decision is never edite
 | [0136](0136-candidate-redrive.md) | Re-drive of candidate runs | Accepted |
 | [0137](0137-research-analyst-novelty-calibration.md) | Research Analyst Novelty calibration (`research-analyst@3`) | Accepted |
 | [0138](0138-startup-generator-evals-on-code-checks.md) | Startup Generator evals on code checks, with a report-only judge | Accepted |
-| [0139](0139-id-list-queries-and-queueing-retry.md) | ID-list queries search by the ID index, and the queueing of extractions is retried | Accepted |
+| [0139](0139-id-list-queries-and-queueing-retry.md) | ID-list queries use the ID index; queueing extractions is retried | Accepted |
 | [0140](0140-retraction-check-pages-by-key.md) | The retraction check pages arXiv records by key | Accepted |
 | [0141](0141-extraction-queueing-reads-admitted-by-index.md) | Queueing the admitted extractions reads the admitted decisions by index | Accepted |
 | [0142](0142-daily-extraction-limit-400.md) | Daily extraction limit of 400 from the measured cost | Accepted |
@@ -162,9 +162,9 @@ One numbered file per decision: `NNNN-short-title.md`. A decision is never edite
 | [0151](0151-scoring-engine-starts-before-the-phase-3-exit.md) | The scoring engine starts before the phase 3 exit | Accepted |
 | [0152](0152-score-calibration-method.md) | Score calibration compares a blind owner ranking with one score model version | Proposed |
 | [0153](0153-accounts-core-before-the-hostnames.md) | The accounts core is built in apps/api before the product hostnames are chosen | Accepted |
-| [0154](0154-account-self-service-and-delivery-reports.md) | Account settings, deletion, and Resend delivery reports in the accounts core | Accepted |
+| [0154](0154-account-self-service-and-delivery-reports.md) | Account settings, deletion, and delivery reports | Accepted |
 | [0155](0155-data-api-list-detail-and-score-review.md) | First step of the data API: list, detail, and score review | Accepted |
-| [0156](0156-decision-status-export-and-detail-explanation.md) | Decision status, the calibration export, and the score explanation in the data API | Accepted |
+| [0156](0156-decision-status-export-and-detail-explanation.md) | Decision status, calibration export, and score explanation in the API | Accepted |
 | [0157](0157-search-and-brief-in-the-data-api.md) | Search by meaning and the opportunity brief in the data API | Accepted |
 | [0158](0158-data-api-contract-and-error-reference.md) | The data API contract and the error reference | Accepted |
 | [0159](0159-dashboard-foundation-on-workers.md) | The dashboard foundation on Workers | Accepted |
@@ -194,7 +194,7 @@ One numbered file per decision: `NNNN-short-title.md`. A decision is never edite
 | [0183](0183-wp4-round-selects-the-market-analysis-model.md) | The WP4 round selects the Market Analysis model | Accepted |
 | [0184](0184-wp4-round-two-on-the-second-prompts.md) | WP4 round two on the second prompts | Accepted |
 | [0185](0185-wp4-competition-selects-gemma-on-competition-four.md) | Competition selects Gemma on competition@4 | Accepted |
-| [0186](0186-remaining-admin-surfaces-and-availability-probe.md) | Remaining admin surfaces, product bindings, and the availability probe | Accepted |
+| [0186](0186-remaining-admin-surfaces-and-availability-probe.md) | Remaining admin surfaces and the availability probe | Accepted |
 | [0187](0187-manual-benchmark-round-in-evals.md) | A manual benchmark round in the evals environment | Accepted |
 | [0188](0188-weekly-eval-run-and-recorded-golden-set-review.md) | Weekly eval run and recorded golden-set review | Accepted |
 | [0189](0189-deepseek-flash-1214-replaces-1017.md) | DeepSeek V4.1 Flash 1214 replaces 1017 | Accepted |
@@ -217,6 +217,7 @@ One numbered file per decision: `NNNN-short-title.md`. A decision is never edite
 | [0206](0206-drift-over-seven-days.md) | Quality drift is measured over seven days | Proposed |
 | [0207](0207-weekly-evals-without-approval.md) | The weekly eval run needs no approval | Proposed |
 | [0208](0208-review-of-agent-output.md) | The review tool judges the output of the six agents | Proposed |
+| [0209](0209-live-judge-and-daily-cases.md) | A live judge orders five review cases a day | Proposed |
 
 ## Writing an ADR
 

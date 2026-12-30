@@ -36,7 +36,8 @@ async function count(db: SqlDatabase, sql: string, values: string[]): Promise<nu
 
 /**
  * Statements that remove an author's personal data. The title-and-first-author key of the
- * author's publications is cleared too: it holds the first author's normalized name.
+ * author's publications is cleared too: it holds the first author's normalized name. So are the
+ * live judge's reasons on them, free text that could name a person (ADR 0209).
  */
 function removalStatements(db: SqlDatabase, authorId: string, now: string): SqlStatement[] {
   return [
@@ -45,6 +46,11 @@ function removalStatements(db: SqlDatabase, authorId: string, now: string): SqlS
         "UPDATE publication SET title_author_key = NULL, updated_at = ? WHERE id IN (SELECT publication_id FROM authorship WHERE author_id = ?)",
       )
       .bind(now, authorId),
+    db
+      .prepare(
+        "UPDATE output_judgement SET reason = NULL WHERE publication_id IN (SELECT publication_id FROM authorship WHERE author_id = ?)",
+      )
+      .bind(authorId),
     db.prepare("DELETE FROM authorship WHERE author_id = ?").bind(authorId),
     db.prepare("DELETE FROM author WHERE id = ?").bind(authorId),
   ];

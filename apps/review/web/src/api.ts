@@ -3,6 +3,7 @@ import type {
   CalibrationSetSummary,
   CalibrationSetView,
   CalibrationSetsResponse,
+  ReviewCasesResponse,
   ReviewQueueResponse,
   ReviewTargetKind,
   CurrentVerdict,
@@ -101,6 +102,10 @@ export function getStats(): Promise<ReviewStatsResponse> {
 
 export function getInsights(): Promise<ReviewInsightsResponse> {
   return request("/api/review/insights");
+}
+
+export function getCases(day?: string): Promise<ReviewCasesResponse> {
+  return request(`/api/review/cases${day ? `?day=${encodeURIComponent(day)}` : ""}`);
 }
 
 export function getQueue(day?: string): Promise<ReviewQueueResponse> {

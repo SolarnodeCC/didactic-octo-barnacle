@@ -12,6 +12,7 @@ import { type ArxivEntry } from "../collectors/arxiv/types.js";
 import { type OpenAlexPage } from "../collectors/openalex/client.js";
 import { QUEUE_SCHEMA_VERSION, type IngestConfig } from "../config.js";
 import { type AlertSink } from "../alerts/types.js";
+import { type JudgeSettings } from "../judge/types.js";
 import { type ObjectStore } from "../documents/object-store.js";
 import { type AuthorGuard } from "../privacy/author-guard.js";
 import { type FetchedPdf } from "../documents/safe-fetch.js";
@@ -194,6 +195,11 @@ export type PipelineDeps = {
     /** `monitor.near_duplicate_cosine`: publication-vector cosine for possible near-duplicates. */
     NearDuplicateCosine: number;
   };
+  /**
+   * The live judge and the daily review cases (REQ-REV-013, ADR 0209). Set only where
+   * `processing.enabled` is on.
+   */
+  Judge?: JudgeSettings;
   /** The weekly retraction check (REQ-DATA-008 AC1, ADR 0061, ADR 0112). */
   Retraction?: {
     /** `retraction.lookback_days`. */

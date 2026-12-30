@@ -723,7 +723,9 @@ const TAG_EXAMPLES = 3;
  * and stratum, and error tags per step and prompt version with example publications. Both read
  * current verdicts only, as the summary does.
  */
-export async function reviewInsights(db: SqlDatabase): Promise<ReviewInsightsResponse> {
+export async function reviewInsights(
+  db: SqlDatabase,
+): Promise<Omit<ReviewInsightsResponse, "Judge">> {
   const [agreement, tags] = await Promise.all([
     db
       .prepare(

@@ -133,13 +133,27 @@ Read by `loadProcessingConfig` into `PipelineDeps.Monitor` (WP9, ADR 0071, ADR 0
 | `monitor.min_deviations` | `3` | Fewest standard deviations of the expected count between the window's events and the baseline before a rate can alert (ADR 0200) |
 | `monitor.near_duplicate_cosine` | `0.92` | Publication-vector cosine for counting possible near-duplicate opportunities |
 
+## Live judge (phase 3)
+
+Read by `loadProcessingConfig` into `PipelineDeps.Judge`, only where `processing.enabled` is on (ADR 0209).
+
+| Key | Default | Notes |
+|---|---|---|
+| `model.judge` | `@cf/openai/gpt-oss-120b` at its default reasoning, rubric `judge@1`, `json-schema` output | On Workers AI; temperature 0, at most 4096 output tokens, at most 2 attempts |
+| `judge.daily_budget_eur` | `0.15` | Its own daily limit, apart from the model budget (REQ-REV-013) |
+| `judge.sample_triage` | `10` | Triage decisions judged a day |
+| `judge.sample_candidates` | `10` | Candidates judged a day |
+| `judge.sample_runs` | `5` | Candidate runs a day of which every agent output is judged |
+| `judge.calls_per_trigger` | `5` | Outputs judged per half-hourly trigger, from 13:00 UTC |
+| `review.daily_cases` | `5` | Review cases a day, one of them random (REQ-REV-014) |
+
 ## Owner review tool (phase 2)
 
 Read by `apps/review` from the Worker variable `REVIEW_DAILY_SAMPLE` (ADR 0124).
 
 | Key | Default | Notes |
 |---|---|---|
-| `review.daily_sample` | `20` | Publications in the daily review queue, between 5 and 100 (REQ-REV-006) |
+| `review.daily_sample` | `20` | Publications in the daily sample, between 5 and 100 (REQ-REV-006) |
 
 ## Budgets
 

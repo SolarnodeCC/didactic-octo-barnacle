@@ -22,6 +22,7 @@ import {
 } from "./calibration.js";
 import { errorResponse, json, jsonLines, sameOrigin } from "./http.js";
 import { buildGoldenDraft } from "./golden-draft.js";
+import { getCases, judgeAgreement } from "./cases.js";
 import { getQueue } from "./queue.js";
 import { type SqlDatabase } from "./sql.js";
 import {
@@ -197,6 +198,16 @@ export async function handleApi(request: Request, deps: AppDeps): Promise<Respon
     );
   }
 
+  if (path === "/api/review/cases") {
+    if (method !== "GET") return errorResponse("method-not-allowed", "use GET");
+    const day = url.searchParams.get("day");
+    const parsed = ReviewQueueQuerySchema.safeParse(day ? { Day: day } : {});
+    if (!parsed.success) {
+      return errorResponse("validation", "day must be YYYY-MM-DD");
+    }
+    return json(await getCases(deps.Db, parsed.data.Day));
+  }
+
   if (path === "/api/review/stats") {
     if (method !== "GET") return errorResponse("method-not-allowed", "use GET");
     return json({ Rows: await reviewStats(deps.Db) });
@@ -204,7 +215,8 @@ export async function handleApi(request: Request, deps: AppDeps): Promise<Respon
 
   if (path === "/api/review/insights") {
     if (method !== "GET") return errorResponse("method-not-allowed", "use GET");
-    return json(await reviewInsights(deps.Db));
+    const [insights, judge] = await Promise.all([reviewInsights(deps.Db), judgeAgreement(deps.Db)]);
+    return json({ ...insights, Judge: judge });
   }
 
   if (path === "/api/review/export") {

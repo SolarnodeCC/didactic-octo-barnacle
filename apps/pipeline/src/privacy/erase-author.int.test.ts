@@ -103,6 +103,28 @@ describe("REQ-NFR-016: erasing an author", () => {
     expect(rows(h, "SELECT title_author_key FROM publication")[0]?.["title_author_key"]).toBeNull();
   });
 
+  it("REQ-NFR-016: clears the live judge's reasons on the author's publications only", async () => {
+    const h = createHarness();
+    await ingest(h, [workWithTwoAuthors(1), { ...makeWork(2), authorships: [] }]);
+    h.Database.Raw.prepare(
+      `INSERT INTO output_judgement (id, day, position, target_kind, target_id, publication_id,
+         status, verdict, reason, created_at)
+       SELECT 'j_' || id, '2026-12-30', 0, 'triage', id, id, 'judged', 'correct', 'Lovelace', ''
+       FROM publication`,
+    ).run();
+    await eraseAuthor(h.Erasure, ADA_ID, { Reason: "author-request", Actor: ACTOR });
+    expect(
+      rows(
+        h,
+        `SELECT j.verdict, j.reason, p.title FROM output_judgement j
+         JOIN publication p ON p.id = j.publication_id ORDER BY j.reason IS NULL DESC`,
+      ).map((row) => [row.verdict, row.reason]),
+    ).toEqual([
+      ["correct", null],
+      ["correct", "Lovelace"],
+    ]);
+  });
+
   it("REQ-NFR-016: records an audit event with counts and a reason code, without personal data", async () => {
     const h = createHarness();
     await ingest(h, [workWithTwoAuthors(1), workWithTwoAuthors(2)]);

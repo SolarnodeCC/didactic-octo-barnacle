@@ -16,7 +16,9 @@ import {
 import { z } from "zod";
 
 import { type SqlDatabase } from "./sql.js";
-import { type RecordResult, type VerdictDeps } from "./store.js";
+// `import type`, because store.ts reads constants of this file while it loads: an import that
+// stays at run time would be a cycle, and the constants would be undefined there.
+import type { RecordResult, VerdictDeps } from "./store.js";
 import { VISIBLE_CANDIDATE } from "./visible.js";
 
 /**
@@ -36,7 +38,7 @@ export const CURRENT_AGENT_REVIEW = `
   )`;
 
 /** `a` is the newest output of its agent for its candidate; a rerun adds a newer one. */
-const NEWEST_OUTPUT = `NOT EXISTS (
+export const NEWEST_OUTPUT = `NOT EXISTS (
   SELECT 1 FROM agent_output b
   WHERE b.candidate_id = a.candidate_id AND b.agent = a.agent
     AND (b.created_at, b.id) > (a.created_at, a.id))`;

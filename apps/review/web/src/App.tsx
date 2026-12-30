@@ -2,6 +2,7 @@ import { CalibrationPage } from "./CalibrationPage.js";
 import { ListPage } from "./ListPage.js";
 import { ReviewPanel } from "./ReviewPanel.js";
 import { Link, useLocation } from "./router.js";
+import { SamplePage } from "./SamplePage.js";
 import { StatsPage } from "./StatsPage.js";
 import { TodayPage } from "./TodayPage.js";
 
@@ -22,13 +23,14 @@ export function App() {
       <header className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 py-4 dark:border-slate-800">
         <div>
           <h1 className="text-lg font-semibold">Output review</h1>
-          <p className="text-xs text-slate-500">
-            Triage and extraction output, calibration · staging
-          </p>
+          <p className="text-xs text-slate-500">Pipeline output and calibration · staging</p>
         </div>
         <nav className="flex gap-1">
           <Link href="/" className={linkClass(Path === "/")}>
             Today
+          </Link>
+          <Link href="/sample" className={linkClass(Path === "/sample")}>
+            Sample
           </Link>
           <Link href="/browse" className={linkClass(Path === "/browse" || detail !== null)}>
             Browse
@@ -58,6 +60,8 @@ export function App() {
           <StatsPage />
         ) : Path === "/browse" ? (
           <ListPage search={Search} />
+        ) : Path === "/sample" ? (
+          <SamplePage search={Search} />
         ) : (
           <TodayPage search={Search} />
         )}
