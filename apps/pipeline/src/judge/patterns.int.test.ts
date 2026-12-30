@@ -25,8 +25,8 @@ function setup() {
     Backoff: { MaxAttempts: 3, BaseMs: 1, Sleep: () => Promise.resolve() },
     Now: () => h.Clock.Now,
     Environment: "staging",
-    Github: { Repo: "example/repo", Token: "fake-github-issue-writer" },
-    Email: { ApiKey: "fake-resend-sender", From: "a@example.org", To: "ops@example.org" },
+    Github: { Repo: "example/repo", Token: "stub" },
+    Email: { ApiKey: "k", From: "a@example.org", To: "ops@example.org" },
   });
   return { h, network };
 }
