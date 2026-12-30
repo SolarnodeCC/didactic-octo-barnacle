@@ -135,7 +135,7 @@ Read by `loadProcessingConfig` into `PipelineDeps.Monitor` (WP9, ADR 0071, ADR 0
 
 ## Live judge (phase 3)
 
-Read by `loadProcessingConfig` into `PipelineDeps.Judge`, only where `processing.enabled` is on (ADR 0209).
+Read by `loadProcessingConfig` into `PipelineDeps.Judge` and `PipelineDeps.Patterns`, only where `processing.enabled` is on (ADR 0209).
 
 | Key | Default | Notes |
 |---|---|---|
@@ -146,6 +146,8 @@ Read by `loadProcessingConfig` into `PipelineDeps.Judge`, only where `processing
 | `judge.sample_runs` | `5` | Candidate runs a day of which every agent output is judged |
 | `judge.calls_per_trigger` | `5` | Outputs judged per half-hourly trigger, from 13:00 UTC |
 | `review.daily_cases` | `5` | Review cases a day, one of them random (REQ-REV-014) |
+| `pattern.min_verdicts` | `3` | Publications with the same error, by the owner's verdicts, before an issue opens (REQ-REV-015, ADR 0210) |
+| `pattern.window_days` | `14` | How old those verdicts may be |
 
 ## Owner review tool (phase 2)
 

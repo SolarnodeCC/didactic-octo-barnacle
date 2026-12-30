@@ -229,3 +229,19 @@ The reviewer gets a few cases a day that are most worth a look.
   4. The tool opens on the newest day with cases and asks for one verdict per case; the other output of the publication is context. The daily sample (REQ-REV-006) stays available.
   5. The agreement between the reviewer and the judge is shown per step, for random and suspect cases apart, without unsure verdicts.
 - Verification: unit test and integration test
+
+### REQ-REV-015: Error patterns
+
+An error the reviewer finds repeatedly opens one issue.
+
+- Phase: 3
+- Priority: should
+- Status: in-progress
+- Source: owner request of 2026-12-30 (ADR 0210)
+- Depends on: REQ-REV-007, REQ-REV-012, REQ-NFR-019
+- Acceptance criteria:
+  1. A pattern is the same error tag on the same step or agent and prompt version, in current `incorrect` verdicts of the reviewer on at least `pattern.min_verdicts` different publications within `pattern.window_days`. Withdrawn and replaced verdicts and the judgements of the live judge do not count.
+  2. A pattern raises one `quality-pattern` alert. Later verdicts on the same pattern add no issue, comment, or email; a new prompt version is a new pattern.
+  3. The alert names the step, tag, prompt version, and count, and links to at most five examples in the review tool. It holds no title, note, or correction.
+  4. The check runs once a day where processing is on and the review tool runs, and its failure affects no other step.
+- Verification: integration test

@@ -1,7 +1,10 @@
 import { type AlertType, type RunReport } from "@roi/models";
 
-/** Alerts only the pipeline knows: Access stops the availability probe (ADR 0199). */
-export type PipelineAlertType = "availability-unmeasured";
+/**
+ * Alerts only the pipeline knows: Access stops the availability probe (ADR 0199), and the owner
+ * found the same error several times (ADR 0210).
+ */
+export type PipelineAlertType = "availability-unmeasured" | "quality-pattern";
 
 /**
  * What the pipeline reports when something needs a person (REQ-NFR-019). Every field is
@@ -16,6 +19,8 @@ export type AlertEvent = {
   MessageId?: string;
   Summary: string;
   Report?: RunReport;
+  /** Links to our own review tool, listed below the summary (REQ-REV-015). */
+  Links?: string[];
   /**
    * Days in which a key that already has an alert is not reported again, not even as a comment:
    * for a signal that stays true for a while after its cause (ADR 0206). Absent repeats as usual.

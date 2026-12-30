@@ -79,6 +79,8 @@ export type Env = {
   ERASURE_HASH_KEY?: string;
   /** Alert delivery (REQ-NFR-019). A channel without its settings is skipped. */
   ALERT_GITHUB_REPO?: string;
+  /** Origin of the owner review tool, for links in an issue; only where that tool runs. */
+  REVIEW_ORIGIN?: string;
   /** Worker secret: a fine-grained token limited to issues on this repository. */
   ALERT_GITHUB_TOKEN?: string;
   /** Worker secret; the key that sends alert emails. */
@@ -302,6 +304,15 @@ function buildDeps(env: Env): PipelineDeps {
       },
     },
     ...(env.AI ? modelSteps(env, env.AI, processing, budget) : {}),
+    ...(processing.Enabled && env.REVIEW_ORIGIN
+      ? {
+          Patterns: {
+            MinVerdicts: processing.PatternMinVerdicts,
+            WindowDays: processing.PatternWindowDays,
+            ReviewOrigin: env.REVIEW_ORIGIN,
+          },
+        }
+      : {}),
     Retraction: { LookbackDays: processing.RetractionLookbackDays },
     Monitor: {
       BaselineDays: processing.MonitorBaselineDays,

@@ -167,6 +167,9 @@ export type ProcessingConfig = {
   JudgeCallsPerTrigger: number;
   /** `review.daily_cases`: cases the owner is asked to review a day (REQ-REV-014). */
   ReviewDailyCases: number;
+  /** `pattern.min_verdicts`, `pattern.window_days` (REQ-REV-015, ADR 0210). */
+  PatternMinVerdicts: number;
+  PatternWindowDays: number;
 };
 
 export const DEFAULT_PROCESSING_CONFIG: ProcessingConfig = {
@@ -230,6 +233,8 @@ export const DEFAULT_PROCESSING_CONFIG: ProcessingConfig = {
   JudgeSampleRuns: 5,
   JudgeCallsPerTrigger: 5,
   ReviewDailyCases: 5,
+  PatternMinVerdicts: 3,
+  PatternWindowDays: 14,
 };
 
 /** A Workers AI model ID with its provider, name, and no floating suffix (REQ-AGENT-014 AC1). */
