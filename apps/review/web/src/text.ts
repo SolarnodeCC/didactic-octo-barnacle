@@ -1,4 +1,4 @@
-import type { AbstractHighlight } from "@roi/models";
+import type { AbstractHighlight, AgentName } from "@roi/models";
 
 /**
  * Pure helpers of the review pages. Source and model text is only ever split into strings that
@@ -11,6 +11,24 @@ import type { AbstractHighlight } from "@roi/models";
  */
 export const NOTE_MAX = 500;
 export const CORRECTED_MAX = 2000;
+
+export const AGENT_LABELS: Record<AgentName, string> = {
+  ResearchAnalyst: "Research Analyst",
+  ProblemDiscovery: "Problem Discovery",
+  MarketAnalysis: "Market Analysis",
+  Competition: "Competition",
+  Relevance: "Relevance",
+  StartupGenerator: "Startup Generator",
+};
+
+/** A field name of a contract as words: `NoveltyRationale` becomes `Novelty rationale`. */
+export function fieldLabel(name: string): string {
+  const words = name.replace(/([a-z\d])([A-Z])/gu, "$1 $2").replace(/[-_]/gu, " ");
+  return (
+    words.charAt(0).toUpperCase() +
+    words.slice(1).replace(/\b[A-Z](?=[a-z])/gu, (c) => c.toLowerCase())
+  );
+}
 
 export type Segment = { Text: string; CandidateIds: string[] };
 

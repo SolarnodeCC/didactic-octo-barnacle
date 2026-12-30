@@ -224,6 +224,8 @@ describe("REQ-REV-001: review list", () => {
       [`?limit=1${cursor}`, keyset],
       [`?reviewed=yes&limit=1${cursor}`, keyset],
       [`?day=2026-11-21&limit=1${cursor}`, seek],
+      ["?agentOutput=open", walk],
+      ["?agentOutput=any&day=2026-11-21", day],
     ];
     for (const [filter, access] of cases) {
       const recorded = recordStatements(fixture.Deps.Db);
@@ -501,6 +503,7 @@ describe("REQ-REV-004: summary and export", () => {
     expect(Rows).toEqual([
       {
         TargetKind: "triage",
+        Agent: null,
         PromptVersion: "triage-v1",
         Correct: 1,
         Incorrect: 1,
@@ -509,6 +512,7 @@ describe("REQ-REV-004: summary and export", () => {
       },
       {
         TargetKind: "triage",
+        Agent: null,
         PromptVersion: "triage-v2",
         Correct: 0,
         Incorrect: 0,
@@ -517,6 +521,7 @@ describe("REQ-REV-004: summary and export", () => {
       },
       {
         TargetKind: "candidate",
+        Agent: null,
         PromptVersion: "extraction-v1",
         Correct: 1,
         Incorrect: 0,
@@ -661,6 +666,7 @@ describe("REQ-REV-010: review insights", () => {
       {
         Week: week,
         TargetKind: "triage",
+        Agent: null,
         PromptVersion: "triage-v1",
         Stratum: null,
         Correct: 0,
@@ -671,6 +677,7 @@ describe("REQ-REV-010: review insights", () => {
       {
         Week: week,
         TargetKind: "triage",
+        Agent: null,
         PromptVersion: "triage-v1",
         Stratum: "borderline",
         Correct: 0,
@@ -681,6 +688,7 @@ describe("REQ-REV-010: review insights", () => {
       {
         Week: week,
         TargetKind: "triage",
+        Agent: null,
         PromptVersion: "triage-v2",
         Stratum: null,
         Correct: 0,
@@ -691,6 +699,7 @@ describe("REQ-REV-010: review insights", () => {
       {
         Week: week,
         TargetKind: "candidate",
+        Agent: null,
         PromptVersion: "extraction-v1",
         Stratum: null,
         Correct: 0,

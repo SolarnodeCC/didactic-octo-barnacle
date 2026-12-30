@@ -1,6 +1,6 @@
-import type { CurrentVerdict, ReviewTag, ReviewTargetKind, ReviewVerdict } from "@roi/models";
+import type { CurrentVerdict, ReviewTag, ReviewVerdict } from "@roi/models";
 
-import { TAG_OPTIONS, tagLabel } from "./review-rules.js";
+import { TAG_OPTIONS, tagLabel, type TagGroup } from "./review-rules.js";
 import { NOTE_MAX } from "./text.js";
 
 /** The open reason picker of one target: the verdict being given and the tags chosen so far. */
@@ -21,7 +21,7 @@ export const VERDICTS: { Value: ReviewVerdict; Label: string; Key: string; Tone:
  * review panel owns the drafts, so keys and clicks share one path.
  */
 export function VerdictBar({
-  kind,
+  group,
   current,
   selected,
   saving,
@@ -33,7 +33,7 @@ export function VerdictBar({
   onPicker,
   onSavePicker,
 }: {
-  kind: ReviewTargetKind;
+  group: TagGroup;
   current: CurrentVerdict | null;
   selected: boolean;
   saving: boolean;
@@ -88,7 +88,8 @@ export function VerdictBar({
           <span className="text-xs text-slate-500">
             Saved {current.CreatedAt.slice(0, 16).replace("T", " ")}
             {current.Tags.length > 0 && ` · ${current.Tags.map(tagLabel).join(", ")}`}
-            {(current.CorrectedSignals || current.CorrectedCandidate) && " · with correction"}
+            {(current.CorrectedSignals || current.CorrectedCandidate || current.Corrected) &&
+              " · with correction"}
           </span>
         )}
       </div>
@@ -103,7 +104,7 @@ export function VerdictBar({
             <kbd>Esc</kbd> to cancel.
           </p>
           <div className="flex flex-wrap gap-1.5">
-            {TAG_OPTIONS[kind].map((option) => {
+            {TAG_OPTIONS[group].map((option) => {
               const on = picker.Tags.includes(option.Tag);
               return (
                 <button

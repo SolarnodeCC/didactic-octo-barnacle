@@ -2,13 +2,13 @@
 title: Output review requirements
 owner: "@SolarnodeCC"
 status: approved
-last_reviewed: 2026-12-14
+last_reviewed: 2026-12-30
 related: [REQ-PROC-004, REQ-PROC-005, REQ-NFR-013, REQ-NFR-014, REQ-NFR-021, REQ-TEST-005, REQ-TEST-006]
 ---
 
 # Output review requirements
 
-The owner reviews what the model-backed steps produce (triage decisions and extraction candidates) in a small interactive tool, before the phase 4 dashboard exists ([ADR 0116](../decisions/0116-owner-review-frontend.md)). The tool is `apps/review`, one Worker with static assets, served at `review.wispel.cc` behind Cloudflare Access and reading the staging database. It is an internal tool for one reviewer; it does not replace the dashboard, accounts, or the data API of phase 4.
+The owner reviews what the model-backed steps produce (triage decisions, extraction candidates, and the output of the six agents) in a small interactive tool, before the phase 4 dashboard exists ([ADR 0116](../decisions/0116-owner-review-frontend.md), [ADR 0208](../decisions/0208-review-of-agent-output.md)). The tool is `apps/review`, one Worker with static assets, served at `review.wispel.cc` behind Cloudflare Access and reading the staging database. It is an internal tool for one reviewer; it does not replace the dashboard, accounts, or the data API of phase 4.
 
 ### REQ-REV-001: Review list
 
@@ -114,7 +114,7 @@ An incorrect or unsure verdict says why.
 - Source: owner request of 2026-11-24 (ADR 0124)
 - Depends on: REQ-REV-003
 - Acceptance criteria:
-  1. A verdict carries tags from the list `tags-v1` of ADR 0124 for its step; a tag of the other step, or a tag on a correct verdict, is refused with a validation error.
+  1. A verdict carries tags from the list `tags-v2` (ADR 0124, ADR 0208) for its step or agent; a tag of another step or agent, or a tag on a correct verdict, is refused with a validation error.
   2. Tags are stored with the verdict, returned with the current verdict, and included in the export.
   3. The reasons can be chosen with one key each while the reason picker is open.
 - Verification: unit test and integration test
@@ -130,7 +130,7 @@ The reviewer records what the right output is, and can take a verdict back.
 - Depends on: REQ-REV-003
 - Acceptance criteria:
   1. A triage verdict can carry the five signals as the reviewer reads them, and the tool previews the score and decision with the pipeline's triage rule (REQ-PROC-008).
-  2. A candidate verdict can carry a corrected finding, customer, evidence quote, and customer quote. When extraction read the abstract, a corrected quote that does not occur in it after normalisation (ADR 0064) is refused.
+  2. A candidate verdict can carry a corrected finding, customer, evidence quote, customer quote, why-now, and current alternative; the last two are changed or removed together with their quotes (ADR 0208). When extraction read the abstract, a corrected quote that does not occur in it after normalisation (ADR 0064) is refused.
   3. Undo withdraws the current verdict of a target: the row stays, the newest verdict that is not withdrawn becomes current, and the list, queue, summary, and export reflect it. Undo with nothing left to withdraw answers not-found.
   4. `a` marks every item of a publication without a verdict correct, and `u` undoes the last verdict of the session.
 - Verification: unit test and integration test
@@ -176,3 +176,21 @@ Reviewed and corrected output becomes golden-set entries with little retyping.
   1. A reviewed publication can be exported as a draft golden-set entry in the format of `agents/extraction/evals`, using the corrected values.
   2. A draft passes `scripts/check-golden-sets.py` before export, and is added only by a pull request the owner merges, so the owner confirms every label (ADR 0072).
 - Verification: integration test and the golden-set check
+
+### REQ-REV-012: Review of agent output
+
+The reviewer judges what the six agents wrote about a candidate.
+
+- Phase: 3
+- Priority: should
+- Status: in-progress
+- Source: owner request of 2026-12-30 (ADR 0208)
+- Depends on: REQ-REV-003, REQ-REV-007, REQ-REV-008, REQ-AGENT-007
+- Acceptance criteria:
+  1. The detail shows, for each visible candidate, the newest output of each agent in pipeline order, with its evidence, model, and prompt version, as plain text.
+  2. A verdict on an agent output follows REQ-REV-003 and can be undone (REQ-REV-008). A corrected value is stored with the verdict, and the original output does not change.
+  3. The error tags of a verdict are those of the agent that wrote the output; other tags are refused.
+  4. An agent output without a verdict does not hold back the reviewed state of its publication or the daily queue, and marking everything correct leaves it alone.
+  5. The list can be filtered to publications with agent output, and to those with an agent output that has no verdict.
+  6. The summary, the insights, and the export include the verdicts on agent output, per agent.
+- Verification: unit test and integration test

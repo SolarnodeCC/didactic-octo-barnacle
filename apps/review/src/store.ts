@@ -7,6 +7,7 @@ import {
   parseJsonWith,
   quoteOccurs,
   type AbstractHighlight,
+  type AgentName,
   type CandidateCorrection,
   type CurrentVerdict,
   type InputMode,
@@ -28,11 +29,21 @@ import {
   type TriageReason,
 } from "@roi/models";
 
+import {
+  CURRENT_AGENT_REVIEW,
+  OPEN_AGENT_OUTPUT,
+  exportAgentVerdicts,
+  getAgentOutputs,
+  recordAgentVerdict,
+  undoAgentVerdict,
+} from "./agent-outputs.js";
 import { type SqlDatabase, type SqlValue } from "./sql.js";
+import { VISIBLE_CANDIDATE } from "./visible.js";
 
 /**
  * Reads of the pipeline's output and writes of review verdicts (ADR 0116). The tool writes only
- * `output_review`; pipeline tables are read-only here.
+ * `output_review` and, for the output of the agents, `agent_output_review` (agent-outputs.ts,
+ * ADR 0208); pipeline tables are read-only here.
  */
 
 /**
@@ -49,8 +60,16 @@ export const CURRENT_REVIEW = `
     SELECT r.* FROM output_review r JOIN latest ON r.rowid = latest.rid
   )`;
 
-/** Visible candidates; retracted ones are hidden from review as from every other view. */
-export const VISIBLE_CANDIDATE = "c.hidden_reason IS NULL";
+/** The current verdicts of both tables, one row per reviewed target (REQ-REV-004, REQ-REV-010). */
+const ALL_CURRENT = `${CURRENT_REVIEW}, ${CURRENT_AGENT_REVIEW},
+  all_current AS (
+    SELECT id, target_kind, NULL AS agent, publication_id, verdict, tags_json, prompt_version,
+      created_at
+    FROM current_review
+    UNION ALL
+    SELECT id, 'agent-output', agent, publication_id, verdict, tags_json, prompt_version, created_at
+    FROM current_agent_review
+  )`;
 
 type ListRow = {
   PublicationId: string;
@@ -158,6 +177,12 @@ export async function listPublications(
     );
     values.push(query.PromptVersion, query.PromptVersion);
   }
+  if (query.AgentOutput) {
+    where.push(`EXISTS (
+      SELECT 1 FROM candidate c JOIN agent_output a ON a.candidate_id = c.id
+      WHERE c.publication_id = p.id AND ${VISIBLE_CANDIDATE}
+        ${query.AgentOutput === "open" ? `AND ${OPEN_AGENT_OUTPUT}` : ""})`);
+  }
   if (query.Day) {
     where.push("t.created_at >= ? AND t.created_at < ?");
     values.push(...dayRange(query.Day));
@@ -254,9 +279,12 @@ type TriageRow = {
   created_at: string;
 };
 
+/** The targets of `output_review`. */
+type OutputKind = Exclude<ReviewTargetKind, "agent-output">;
+
 type ReviewRow = {
   id: string;
-  target_kind: ReviewTargetKind;
+  target_kind: OutputKind;
   target_id: string;
   publication_id: string;
   verdict: ReviewVerdict;
@@ -357,7 +385,7 @@ export async function getPublication(
     return null;
   }
 
-  const [extraction, candidates, reviews, previous, next] = await Promise.all([
+  const [extraction, candidates, reviews, previous, next, agentOutputs] = await Promise.all([
     db
       .prepare(
         "SELECT id, model, prompt_version, input_mode, confidence, notes, created_at FROM extraction_result WHERE publication_id = ?",
@@ -407,6 +435,7 @@ export async function getPublication(
       )
       .bind(triage.created_at, triage.id)
       .first<{ publication_id: string }>(),
+    getAgentOutputs(db, publicationId),
   ]);
 
   const byTarget = new Map(
@@ -468,6 +497,9 @@ export async function getPublication(
         }
       : null,
     Candidates: reviewCandidates,
+    AgentOutputs: reviewCandidates.flatMap((candidate) =>
+      agentOutputs.filter((output) => output.CandidateId === candidate.Id),
+    ),
     Highlights: abstractHighlights(publication.abstract, reviewCandidates),
     PreviousId: previous?.publication_id ?? null,
     NextId: next?.publication_id ?? null,
@@ -487,17 +519,19 @@ type Target = {
   prompt_version: string | null;
   input_mode: InputMode | null;
   abstract: string | null;
+  why_now: string | null;
+  why_now_quote: string | null;
+  current_alternative: string | null;
+  alternative_quote: string | null;
 };
 
-async function findTarget(
-  db: SqlDatabase,
-  kind: ReviewTargetKind,
-  id: string,
-): Promise<Target | null> {
+async function findTarget(db: SqlDatabase, kind: OutputKind, id: string): Promise<Target | null> {
   return kind === "triage"
     ? db
         .prepare(
-          `SELECT t.publication_id, t.model, t.prompt_version, NULL AS input_mode, p.abstract
+          `SELECT t.publication_id, t.model, t.prompt_version, NULL AS input_mode, p.abstract,
+             NULL AS why_now, NULL AS why_now_quote, NULL AS current_alternative,
+             NULL AS alternative_quote
            FROM triage_decision t JOIN publication p ON p.id = t.publication_id
            WHERE t.id = ?`,
         )
@@ -505,7 +539,8 @@ async function findTarget(
         .first<Target>()
     : db
         .prepare(
-          `SELECT c.publication_id, e.model, e.prompt_version, e.input_mode, p.abstract
+          `SELECT c.publication_id, e.model, e.prompt_version, e.input_mode, p.abstract,
+             c.why_now, c.why_now_quote, c.current_alternative, c.alternative_quote
            FROM candidate c
            JOIN extraction_result e ON e.id = c.extraction_result_id
            JOIN publication p ON p.id = c.publication_id
@@ -516,16 +551,40 @@ async function findTarget(
 }
 
 /**
- * A corrected quote must occur in the text the step read (REQ-REV-008 AC2). Only abstract input
- * can be checked here; full text is checked once the tool reads stored texts.
+ * A corrected quote must occur in the text the step read (REQ-REV-008 AC2), and a claim and its
+ * quote are set together, like in the extraction contract. The quote check covers abstract input
+ * only, until the tool reads stored full texts.
  */
-function quoteProblem(target: Target, correction: CandidateCorrection | null): string | null {
-  if (!correction || target.input_mode !== "abstract" || !target.abstract) {
+function correctionProblem(target: Target, correction: CandidateCorrection | null): string | null {
+  if (!correction) {
     return null;
   }
-  for (const field of ["EvidenceQuote", "CustomerQuote"] as const) {
+  // `undefined` keeps the value of the model; null removes it.
+  const after = (corrected: string | null | undefined, original: string | null) =>
+    corrected === undefined ? original : corrected;
+  const pairs = [
+    ["WhyNow", target.why_now, "WhyNowQuote", target.why_now_quote],
+    [
+      "CurrentAlternative",
+      target.current_alternative,
+      "AlternativeQuote",
+      target.alternative_quote,
+    ],
+  ] as const;
+  for (const [claim, claimed, quote, quoted] of pairs) {
+    if (
+      (after(correction[claim], claimed) === null) !==
+      (after(correction[quote], quoted) === null)
+    ) {
+      return `${claim} and ${quote} are set together`;
+    }
+  }
+  if (target.input_mode !== "abstract" || !target.abstract) {
+    return null;
+  }
+  for (const field of CANDIDATE_QUOTE_FIELDS) {
     const quote = correction[field];
-    if (quote !== undefined && !quoteOccurs(target.abstract, quote)) {
+    if (typeof quote === "string" && !quoteOccurs(target.abstract, quote)) {
       return `the corrected ${field} does not occur in the abstract`;
     }
   }
@@ -542,11 +601,14 @@ export async function recordVerdict(
   verdict: RecordVerdict,
   reviewer: string,
 ): Promise<RecordResult> {
+  if (verdict.TargetKind === "agent-output") {
+    return recordAgentVerdict(deps, verdict, reviewer);
+  }
   const target = await findTarget(deps.Db, verdict.TargetKind, verdict.TargetId);
   if (!target) {
     return { Kind: "not-found" };
   }
-  const problem = quoteProblem(target, verdict.CorrectedCandidate);
+  const problem = correctionProblem(target, verdict.CorrectedCandidate);
   if (problem) {
     return { Kind: "invalid", Message: problem };
   }
@@ -594,7 +656,7 @@ export async function recordVerdict(
 /** The current verdict of one target, or null. */
 async function currentVerdict(
   db: SqlDatabase,
-  kind: ReviewTargetKind,
+  kind: OutputKind,
   id: string,
 ): Promise<CurrentVerdict | null> {
   const row = await db
@@ -617,6 +679,9 @@ export async function undoVerdict(
   kind: ReviewTargetKind,
   id: string,
 ): Promise<{ Current: CurrentVerdict | null } | null> {
+  if (kind === "agent-output") {
+    return undoAgentVerdict(deps, id);
+  }
   const latest = await deps.Db.prepare(
     `SELECT rowid AS rid FROM output_review
      WHERE target_kind = ? AND target_id = ? AND withdrawn_at IS NULL
@@ -637,14 +702,14 @@ export async function undoVerdict(
 export async function reviewStats(db: SqlDatabase): Promise<ReviewStatsRow[]> {
   const { results } = await db
     .prepare(
-      `WITH ${CURRENT_REVIEW}
-       SELECT target_kind AS TargetKind, prompt_version AS PromptVersion,
+      `WITH ${ALL_CURRENT}
+       SELECT target_kind AS TargetKind, agent AS Agent, prompt_version AS PromptVersion,
          SUM(verdict = 'correct') AS Correct,
          SUM(verdict = 'incorrect') AS Incorrect,
          SUM(verdict = 'unsure') AS Unsure
-       FROM current_review
-       GROUP BY target_kind, prompt_version
-       ORDER BY target_kind DESC, prompt_version`,
+       FROM all_current
+       GROUP BY target_kind, agent, prompt_version
+       ORDER BY target_kind DESC, agent, prompt_version`,
     )
     .all<Omit<ReviewStatsRow, "Agreement">>();
   return results.map((row) => ({ ...row, Agreement: agreementRate(row.Correct, row.Incorrect) }));
@@ -662,36 +727,37 @@ export async function reviewInsights(db: SqlDatabase): Promise<ReviewInsightsRes
   const [agreement, tags] = await Promise.all([
     db
       .prepare(
-        `WITH ${CURRENT_REVIEW},
+        `WITH ${ALL_CURRENT},
          stratified AS (
-           SELECT r.target_kind, r.prompt_version, r.verdict,
+           SELECT r.target_kind, r.agent, r.prompt_version, r.verdict,
              date(r.created_at, 'weekday 0', '-6 days') AS week,
              (SELECT s.stratum FROM review_sample s WHERE s.publication_id = r.publication_id
               ORDER BY s.day DESC LIMIT 1) AS stratum
-           FROM current_review r
+           FROM all_current r
          )
-         SELECT week AS Week, target_kind AS TargetKind, prompt_version AS PromptVersion,
-           stratum AS Stratum,
+         SELECT week AS Week, target_kind AS TargetKind, agent AS Agent,
+           prompt_version AS PromptVersion, stratum AS Stratum,
            SUM(verdict = 'correct') AS Correct,
            SUM(verdict = 'incorrect') AS Incorrect,
            SUM(verdict = 'unsure') AS Unsure
          FROM stratified
-         GROUP BY week, target_kind, prompt_version, stratum
-         ORDER BY week, target_kind DESC, prompt_version, stratum`,
+         GROUP BY week, target_kind, agent, prompt_version, stratum
+         ORDER BY week, target_kind DESC, agent, prompt_version, stratum`,
       )
       .all<Omit<ReviewInsightAgreementRow, "Agreement">>(),
     db
       .prepare(
-        `WITH ${CURRENT_REVIEW}
-         SELECT r.target_kind AS TargetKind, r.prompt_version AS PromptVersion, t.value AS Tag,
-           r.publication_id AS PublicationId, p.title AS Title
-         FROM current_review r
+        `WITH ${ALL_CURRENT}
+         SELECT r.target_kind AS TargetKind, r.agent AS Agent, r.prompt_version AS PromptVersion,
+           t.value AS Tag, r.publication_id AS PublicationId, p.title AS Title
+         FROM all_current r
          JOIN json_each(r.tags_json) t
          JOIN publication p ON p.id = r.publication_id
          ORDER BY r.created_at DESC, r.id DESC`,
       )
       .all<{
         TargetKind: ReviewTargetKind;
+        Agent: AgentName | null;
         PromptVersion: string | null;
         Tag: ReviewTag;
         PublicationId: string;
@@ -700,9 +766,10 @@ export async function reviewInsights(db: SqlDatabase): Promise<ReviewInsightsRes
   ]);
   const byTag = new Map<string, ReviewInsightTagRow>();
   for (const row of tags.results) {
-    const key = JSON.stringify([row.TargetKind, row.PromptVersion, row.Tag]);
+    const key = JSON.stringify([row.TargetKind, row.Agent, row.PromptVersion, row.Tag]);
     const entry = byTag.get(key) ?? {
       TargetKind: row.TargetKind,
+      Agent: row.Agent,
       PromptVersion: row.PromptVersion,
       Tag: row.Tag,
       Count: 0,
@@ -725,6 +792,7 @@ export async function reviewInsights(db: SqlDatabase): Promise<ReviewInsightsRes
     Tags: [...byTag.values()].sort(
       (a, b) =>
         b.TargetKind.localeCompare(a.TargetKind) ||
+        (a.Agent ?? "").localeCompare(b.Agent ?? "") ||
         (a.PromptVersion ?? "").localeCompare(b.PromptVersion ?? "") ||
         b.Count - a.Count ||
         a.Tag.localeCompare(b.Tag),
@@ -737,12 +805,13 @@ export async function exportVerdicts(db: SqlDatabase): Promise<ReviewExportLine[
   const { results } = await db
     .prepare("SELECT * FROM output_review ORDER BY rowid ASC")
     .all<ReviewRow>();
-  return results.map((row) => {
+  const verdicts = results.map((row): ReviewExportLine => {
     const correction = parseCorrection(row);
     return {
       Id: row.id,
       TargetKind: row.target_kind,
       TargetId: row.target_id,
+      Agent: null,
       PublicationId: row.publication_id,
       Verdict: row.verdict,
       Note: row.note,
@@ -756,4 +825,8 @@ export async function exportVerdicts(db: SqlDatabase): Promise<ReviewExportLine[
       WithdrawnAt: row.withdrawn_at,
     };
   });
+  // Both lists are in insertion order, and the sort is stable.
+  return [...verdicts, ...(await exportAgentVerdicts(db))].sort((a, b) =>
+    a.CreatedAt < b.CreatedAt ? -1 : a.CreatedAt > b.CreatedAt ? 1 : 0,
+  );
 }

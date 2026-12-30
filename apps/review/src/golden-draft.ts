@@ -70,15 +70,18 @@ function reviewedCandidate(candidate: ReviewCandidate): DraftCandidate | null | 
   if (!correction && current.Verdict === "unsure") {
     return `candidate ${candidate.Id} is unsure and has no correction`;
   }
+  // `undefined` keeps the value of the model; null removes it (REQ-REV-008 AC2).
+  const after = (corrected: string | null | undefined, original: string | null) =>
+    corrected === undefined ? original : corrected;
   return {
     finding: correction?.Finding ?? candidate.Finding,
     evidenceQuote: correction?.EvidenceQuote ?? candidate.EvidenceQuote,
     customer: correction?.Customer ?? candidate.Customer,
     customerQuote: correction?.CustomerQuote ?? candidate.CustomerQuote,
-    whyNow: candidate.WhyNow,
-    whyNowQuote: candidate.WhyNowQuote,
-    currentAlternative: candidate.CurrentAlternative,
-    alternativeQuote: candidate.AlternativeQuote,
+    whyNow: after(correction?.WhyNow, candidate.WhyNow),
+    whyNowQuote: after(correction?.WhyNowQuote, candidate.WhyNowQuote),
+    currentAlternative: after(correction?.CurrentAlternative, candidate.CurrentAlternative),
+    alternativeQuote: after(correction?.AlternativeQuote, candidate.AlternativeQuote),
   };
 }
 

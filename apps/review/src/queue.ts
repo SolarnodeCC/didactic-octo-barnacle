@@ -7,7 +7,8 @@ import {
 } from "@roi/models";
 
 import { type SqlDatabase } from "./sql.js";
-import { CURRENT_REVIEW, VISIBLE_CANDIDATE, dayRange } from "./store.js";
+import { CURRENT_REVIEW, dayRange } from "./store.js";
+import { VISIBLE_CANDIDATE } from "./visible.js";
 
 /**
  * The daily review queue (REQ-REV-006, ADR 0124): a small sample of one decision day, drawn so

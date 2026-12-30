@@ -20,6 +20,7 @@ import { useLocation } from "./router.js";
 type Target = { Kind: ReviewTargetKind; Id: string; Current: CurrentVerdict | null };
 const publications = new Map<string, Target[]>();
 const posted: string[] = [];
+const bodies: Map<string, unknown>[] = [];
 
 const VERDICT: CurrentVerdict = {
   Verdict: "correct",
@@ -38,13 +39,16 @@ function targetOf(id: string): Target {
 }
 
 function queue(): ReviewQueueResponse {
-  const items = [...publications].map(([id, targets]) => ({
-    PublicationId: id,
-    Title: `Title of ${id}`,
-    Stratum: "random" as const,
-    ReviewedTargets: targets.filter((target) => target.Current !== null).length,
-    Targets: targets.length,
-  }));
+  const items = [...publications].map(([id, all]) => {
+    const targets = all.filter((target) => target.Kind !== "agent-output");
+    return {
+      PublicationId: id,
+      Title: `Title of ${id}`,
+      Stratum: "random" as const,
+      ReviewedTargets: targets.filter((target) => target.Current !== null).length,
+      Targets: targets.length,
+    };
+  });
   return {
     Day: "2026-12-20",
     Items: items,
@@ -54,7 +58,10 @@ function queue(): ReviewQueueResponse {
 }
 
 function detail(id: string): ReviewDetailResponse {
-  const [triage, ...candidates] = publications.get(id) ?? [];
+  const targets = publications.get(id) ?? [];
+  const [triage, ...rest] = targets;
+  const candidates = rest.filter((target) => target.Kind === "candidate");
+  const outputs = rest.filter((target) => target.Kind === "agent-output");
   return {
     Publication: {
       Id: id,
@@ -96,6 +103,18 @@ function detail(id: string): ReviewDetailResponse {
       AlternativeQuote: null,
       Current: candidate.Current,
     })),
+    AgentOutputs: outputs.map((output) => ({
+      Id: output.Id,
+      CandidateId: candidates[0]?.Id ?? "",
+      Step: "competition" as const,
+      Agent: "Competition" as const,
+      Model: "m",
+      PromptVersion: "competition@1",
+      Output: { Gap: "<b>No tool</b>", Competitors: [{ Name: "Acme", Verified: false }] },
+      Evidence: [],
+      CreatedAt: "2026-12-20T09:30:00.000Z",
+      Current: output.Current,
+    })),
     Highlights: [],
     PreviousId: null,
     NextId: null,
@@ -111,6 +130,7 @@ function answer(url: string, init?: RequestInit): unknown {
   const target = targetOf(id);
   if (url === "/api/review/verdicts") {
     posted.push(`${String(sent.get("Verdict"))} ${id}`);
+    bodies.push(sent);
     target.Current = { ...VERDICT };
     return target.Current;
   }
@@ -144,6 +164,7 @@ beforeEach(async () => {
     Promise.resolve(new Response(JSON.stringify(answer(url, init)))),
   );
   posted.length = 0;
+  bodies.length = 0;
   publications.clear();
   const open = (kind: ReviewTargetKind, id: string): Target => ({
     Kind: kind,
@@ -206,5 +227,43 @@ describe("REQ-REV-006, REQ-REV-008: the daily queue in the page", () => {
     await press("u");
     expect(posted).toEqual(["correct t_1", "undo t_1"]);
     expect(targetOf("t_1").Current).toBeNull();
+  });
+});
+
+describe("REQ-REV-012: agent output in the page", () => {
+  beforeEach(async () => {
+    publications.get("pub_1")?.push({ Kind: "agent-output", Id: "ao_1", Current: null });
+    publications.delete("pub_2");
+    await act(async () => {
+      root.unmount();
+      root = createRoot(document.body.appendChild(document.createElement("div")));
+      root.render(<App />);
+      await Promise.resolve();
+    });
+    await settle();
+  });
+
+  it("REQ-REV-012: AC1 shows the output as plain text", () => {
+    expect(document.body.textContent).toContain("<b>No tool</b>");
+    expect(document.body.textContent).toContain("Acme");
+    expect(document.querySelector("b")).toBeNull();
+  });
+
+  it("REQ-REV-012: AC4 a leaves the agent output without a verdict and moves on", async () => {
+    await press("a");
+    expect(posted).toEqual(["correct t_1", "correct c_1"]);
+    expect(title()).toContain("pub_3");
+  });
+
+  it("REQ-REV-012: AC3 the picker offers the tags of the agent, one key each", async () => {
+    await press("j");
+    await press("j");
+    await press("2");
+    await press("m");
+    await press("Enter");
+    expect(posted).toEqual(["incorrect ao_1"]);
+    expect(bodies[0]?.get("Tags")).toEqual(["missing-competitor"]);
+    // The triage decision and the candidate are still open, so the page stays.
+    expect(title()).toContain("pub_1");
   });
 });

@@ -1,12 +1,25 @@
-import type { ReviewInsightsResponse, ReviewStatsRow } from "@roi/models";
+import type {
+  AgentName,
+  ReviewInsightsResponse,
+  ReviewStatsRow,
+  ReviewTargetKind,
+} from "@roi/models";
 import { useEffect, useState } from "react";
 
 import { EXPORT_PATH, getInsights, getStats } from "./api.js";
 import { Link } from "./router.js";
-import { percent } from "./text.js";
+import { AGENT_LABELS, percent } from "./text.js";
 import { ErrorNotice } from "./ui.js";
 
 const STEP = { triage: "Triage", candidate: "Extraction candidate" } as const;
+
+/** The step of a row: the agent's name for agent output (REQ-REV-012). */
+function stepName(row: { TargetKind: ReviewTargetKind; Agent: AgentName | null }): string {
+  return row.TargetKind === "agent-output"
+    ? AGENT_LABELS[row.Agent ?? "ResearchAnalyst"]
+    : STEP[row.TargetKind];
+}
+
 const TH = "px-3 py-2";
 const TABLE =
   "overflow-x-auto rounded-lg border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900";
@@ -60,10 +73,10 @@ export function StatsPage() {
           <tbody>
             {rows?.map((row) => (
               <tr
-                key={`${row.TargetKind}:${row.PromptVersion ?? ""}`}
+                key={`${row.TargetKind}:${row.Agent ?? ""}:${row.PromptVersion ?? ""}`}
                 className="border-b border-slate-100 last:border-0 dark:border-slate-800"
               >
-                <td className="px-3 py-2">{STEP[row.TargetKind]}</td>
+                <td className="px-3 py-2">{stepName(row)}</td>
                 <td className="px-3 py-2">{row.PromptVersion ?? "rule"}</td>
                 <td className="px-3 py-2 text-right">{row.Correct}</td>
                 <td className="px-3 py-2 text-right">{row.Incorrect}</td>
@@ -104,11 +117,11 @@ export function StatsPage() {
           <tbody>
             {insights?.Agreement.map((row) => (
               <tr
-                key={`${row.Week}:${row.TargetKind}:${row.PromptVersion ?? ""}:${row.Stratum ?? ""}`}
+                key={`${row.Week}:${row.TargetKind}:${row.Agent ?? ""}:${row.PromptVersion ?? ""}:${row.Stratum ?? ""}`}
                 className={ROW}
               >
                 <td className={TH}>{row.Week}</td>
-                <td className={TH}>{STEP[row.TargetKind]}</td>
+                <td className={TH}>{stepName(row)}</td>
                 <td className={TH}>{row.PromptVersion ?? "rule"}</td>
                 <td className={TH}>{row.Stratum ?? "not sampled"}</td>
                 <td className={`${TH} text-right`}>{row.Correct}</td>
@@ -145,8 +158,11 @@ export function StatsPage() {
           </thead>
           <tbody>
             {insights?.Tags.map((row) => (
-              <tr key={`${row.TargetKind}:${row.PromptVersion ?? ""}:${row.Tag}`} className={ROW}>
-                <td className={TH}>{STEP[row.TargetKind]}</td>
+              <tr
+                key={`${row.TargetKind}:${row.Agent ?? ""}:${row.PromptVersion ?? ""}:${row.Tag}`}
+                className={ROW}
+              >
+                <td className={TH}>{stepName(row)}</td>
                 <td className={TH}>{row.PromptVersion ?? "rule"}</td>
                 <td className={TH}>{row.Tag}</td>
                 <td className={`${TH} text-right font-medium`}>{row.Count}</td>

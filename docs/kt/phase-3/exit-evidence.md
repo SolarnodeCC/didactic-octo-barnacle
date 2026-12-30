@@ -2,7 +2,7 @@
 title: Phase 3 exit evidence
 owner: "@SolarnodeCC"
 status: approved
-last_reviewed: 2026-12-28
+last_reviewed: 2026-12-30
 related: [REQ-AGENT-001, REQ-AGENT-002, REQ-AGENT-003, REQ-AGENT-004, REQ-AGENT-005, REQ-AGENT-006, REQ-AGENT-007, REQ-AGENT-008, REQ-AGENT-012, REQ-AGENT-013, REQ-AGENT-016, REQ-NFR-006, REQ-NFR-008, REQ-TEST-004, REQ-TEST-005]
 ---
 
@@ -39,7 +39,7 @@ Read from staging D1 on 2026-12-28 at 11:30 UTC. The admission of 2026-12-27 que
 | Cost per complete opportunity | EUR 0.057 on average, from EUR 0.052 to EUR 0.078, refused attempts and the re-drive included |
 | Scores | 12 Medium (41 to 59) and 8 Low (18 to 39); none High |
 
-This does not show the quality of the outputs: nobody has reviewed them yet (REQ-REV-009).
+This does not show the quality of the outputs: nobody has reviewed them yet. The review tool can take verdicts on them since REQ-REV-012 (ADR 0208).
 
 ## Phase 3 requirements
 
@@ -56,4 +56,5 @@ Every phase 3 requirement stays `planned` or `in-progress` until the evidence ab
 | REQ-AGENT-008, REQ-NFR-006 | The WP6 exit |
 | REQ-TEST-004, REQ-TEST-005 | The WP7 exit |
 | REQ-REV-009, REQ-REV-010, REQ-REV-011 | The WP8 exit |
+| REQ-REV-012 | A verdict on an agent output in the staging review tool |
 | REQ-NFR-008 | WP9 log lines |
