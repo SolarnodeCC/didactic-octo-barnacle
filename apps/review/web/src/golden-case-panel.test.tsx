@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import type { ConfirmGoldenCaseRequest, GoldenCaseResponse } from "@roi/models";
+import type { GoldenCaseResponse } from "@roi/models";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -51,7 +51,7 @@ const VIEW: GoldenCaseResponse = {
 let root: Root;
 let host: HTMLElement;
 let view: GoldenCaseResponse;
-let sent: { Method: string; Body: ConfirmGoldenCaseRequest | null }[];
+let sent: { Method: string; Body: unknown }[];
 
 beforeEach(() => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
@@ -60,8 +60,7 @@ beforeEach(() => {
   vi.stubGlobal("fetch", (_path: string, init?: RequestInit) => {
     const method = init?.method ?? "GET";
     if (method !== "GET") {
-      const body = typeof init?.body === "string" ? init.body : "null";
-      sent.push({ Method: method, Body: JSON.parse(body) as ConfirmGoldenCaseRequest | null });
+      sent.push({ Method: method, Body: init?.body });
       const confirmed = { At: "2026-12-30T10:00:00.000Z", Outdated: false };
       view = { ...VIEW, Confirmed: method === "POST" ? confirmed : null };
     }
@@ -89,12 +88,14 @@ describe("REQ-REV-016: the golden-set panel", () => {
 
     await act(async () => button("Confirm for the golden set")?.click());
     expect(sent[0]?.Method).toBe("POST");
-    expect(sent[0]?.Body).toEqual({
-      DraftHash: VIEW.DraftHash,
-      Industry: "life-sciences",
-      Basis: VIEW.Draft?.Basis,
-      Reason: "",
-    });
+    expect(sent[0]?.Body).toBe(
+      JSON.stringify({
+        DraftHash: VIEW.DraftHash,
+        Industry: "life-sciences",
+        Basis: VIEW.Draft?.Basis,
+        Reason: "",
+      }),
+    );
     expect(host.textContent).toContain("Confirmed on 2026-12-30");
     expect(button("Confirm for the golden set")).toBeUndefined();
 
