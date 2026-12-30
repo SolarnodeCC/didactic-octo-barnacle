@@ -1,4 +1,4 @@
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -18,9 +18,16 @@ const NEIGHBOURS_DIR = join(ROOT, "agents/analysis/evals/fixtures/neighbors");
 const RELEVANCE = join(CORPUS_DIR, "relevance.json");
 
 describe("REQ-PROC-003: the recall-at-10 corpus (ADR 0057, ADR 0148)", () => {
-  it("REQ-PROC-003 AC3: the committed corpus is the one built from the committed fixtures and the relevance labels", () => {
+  it("REQ-PROC-003 AC3: the committed corpus is built from the committed fixtures and the relevance labels; a later golden fixture stays out until its relevance is labelled (ADR 0211)", () => {
     const built = buildRecallCorpus(ARXIV_DIR, NEIGHBOURS_DIR, RELEVANCE);
-    expect(loadRecallCorpus(CORPUS_DIR)).toEqual(built);
+    const committed = loadRecallCorpus(CORPUS_DIR);
+    const ids = new Set(committed.Publications.map((p) => p.Id));
+    expect(committed.Queries).toEqual(built.Queries);
+    expect(committed.Publications).toEqual(built.Publications.filter((p) => ids.has(p.Id)));
+    // Only a golden fixture can be left out, never a publication of a neighbour file.
+    const golden = new Set(readdirSync(ARXIV_DIR).map((name) => name.replace(/\.json$/u, "")));
+    const leftOut = built.Publications.filter((p) => !ids.has(p.Id)).map((p) => p.Id);
+    expect(leftOut.filter((id) => !golden.has(id))).toEqual([]);
   });
 
   it("REQ-PROC-003 AC3: relevance is labelled by meaning, not taken from the neighbour files: a query labelled with none is left out (ADR 0148)", () => {

@@ -1,0 +1,71 @@
+name: Golden cases
+
+# Weekly draft pull request with the golden-set entries the owner confirmed in the review tool
+# (REQ-REV-016, ADR 0211): at most five publications, and one open pull request at a time. The
+# commands live in ops/ci/golden-cases.sh. It only reads the staging database. A pull request
+# made with GITHUB_TOKEN would not start CI, so it uses the secret SCOPE_PR_TOKEN of the
+# environment `staging`, like `OpenAlex scope sync`. A failure opens an issue labeled `alert`.
+
+on:
+  schedule:
+    - cron: "41 4 * * 2"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: golden-cases
+  cancel-in-progress: false
+
+jobs:
+  export:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: staging
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: ".nvmrc"
+
+      - name: Install and build
+        run: bash ops/ci/golden-cases.sh prepare
+
+      - name: Export the confirmed cases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: bash ops/ci/golden-cases.sh export "$RUNNER_TEMP/golden-cases.md"
+
+      - name: Open the draft pull request
+        env:
+          GH_TOKEN: ${{ secrets.SCOPE_PR_TOKEN }}
+        run: bash ops/ci/golden-cases.sh publish "$RUNNER_TEMP/golden-cases.md"
+
+  alert:
+    needs: export
+    if: ${{ always() && needs.export.result == 'failure' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Open or update the alert issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: bash ops/ci/golden-cases.sh alert

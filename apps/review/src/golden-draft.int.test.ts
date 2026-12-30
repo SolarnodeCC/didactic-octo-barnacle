@@ -1,12 +1,24 @@
 import { execFileSync } from "node:child_process";
-import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
+import type { GoldenCaseResponse } from "@roi/models";
+
 import { handleApi, type AppDeps } from "./app.js";
+import { parseRows, runGoldenExport } from "./golden-export-cli.js";
 import {
   createTestDatabase,
   insertExtraction,
@@ -71,6 +83,14 @@ async function verdict(fixture: Fixture, body: Record<string, unknown>): Promise
 
 /** Runs `scripts/check-golden-sets.py` on a copy of the golden sets with the draft added. */
 function checkGoldenSets(files: { Path: string; Content: string }[]): string {
+  const dir = copyGoldenSets();
+  for (const file of files) {
+    writeFileSync(join(dir, file.Path), file.Content);
+  }
+  return runCheck(dir);
+}
+
+function copyGoldenSets(): string {
   const dir = mkdtempSync(join(tmpdir(), "roi-golden-draft-"));
   dirs.push(dir);
   mkdirSync(join(dir, "scripts"));
@@ -80,9 +100,10 @@ function checkGoldenSets(files: { Path: string; Content: string }[]): string {
       recursive: true,
     });
   }
-  for (const file of files) {
-    writeFileSync(join(dir, file.Path), file.Content);
-  }
+  return dir;
+}
+
+function runCheck(dir: string): string {
   return execFileSync("python3", [join(dir, "scripts/check-golden-sets.py")], {
     encoding: "utf8",
   });
@@ -161,5 +182,186 @@ describe("REQ-REV-011: golden-set drafts from reviews", () => {
       (await handleApi(get("/api/review/publications/pub-1/golden-draft?triage=x"), fixture.Deps))
         .status,
     ).toBe(400);
+  });
+});
+
+describe("REQ-REV-016: confirmed cases become golden-set entries", () => {
+  let fixture: Fixture;
+  beforeEach(() => {
+    fixture = setup();
+  });
+
+  const CASE = "/api/review/publications/pub-1/golden-case";
+  const EVALS = "agents/extraction/evals";
+
+  const send = (method: string, body?: unknown, origin = ORIGIN) =>
+    handleApi(
+      new Request(`${ORIGIN}${CASE}`, {
+        method,
+        headers: { "Cf-Access-Jwt-Assertion": TOKEN, Origin: origin },
+        ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+      }),
+      fixture.Deps,
+    );
+  const read = async () =>
+    (await (await handleApi(get(CASE), fixture.Deps)).json()) as GoldenCaseResponse;
+
+  const reviewAll = async () => {
+    await verdict(fixture, { TargetKind: "triage", TargetId: "triage-pub-1", Verdict: "correct" });
+    await verdict(fixture, {
+      TargetKind: "candidate",
+      TargetId: "cand-pub-1-1",
+      Verdict: "correct",
+    });
+    await verdict(fixture, {
+      TargetKind: "candidate",
+      TargetId: "cand-pub-1-2",
+      Verdict: "incorrect",
+    });
+  };
+
+  /** The request the page sends, with every open basis filled in. */
+  const choices = (view: GoldenCaseResponse) => {
+    if (!view.Draft) throw new Error(view.Problems.join("; "));
+    const basis = { ...view.Draft.Basis };
+    for (const key of [
+      "NamedParty",
+      "StatedHarm",
+      "Trigger",
+      "ExistingAlternative",
+      "Adoptable",
+    ] as const) {
+      if (basis[key] === "") basis[key] = "stated by the owner";
+    }
+    return { DraftHash: view.DraftHash, Industry: "life-sciences", Basis: basis, Reason: "" };
+  };
+
+  const confirm = async () => {
+    await reviewAll();
+    const response = await send("POST", choices(await read()));
+    expect(response.status).toBe(201);
+  };
+
+  const exportTo = (dir: string) =>
+    runGoldenExport(["--root", dir, "--body", join(dir, "body.md")], (sql) =>
+      JSON.stringify([{ results: fixture.Raw.prepare(sql).all() }]),
+    );
+
+  it("REQ-REV-016: AC1 an unreviewed publication cannot be confirmed; a confirmation needs an industry, a basis, and the draft that was shown", async () => {
+    const empty = await read();
+    expect(empty.Draft).toBeNull();
+    expect(empty.Problems.join()).toContain("has no verdict");
+
+    await reviewAll();
+    const body = choices(await read());
+    expect((await send("POST", { ...body, Industry: null })).status).toBe(400);
+    expect((await send("POST", { ...body, Industry: "farming" })).status).toBe(400);
+    const noBasis = await send("POST", { ...body, Basis: { ...body.Basis, NamedParty: "" } });
+    expect(noBasis.status).toBe(400);
+    expect(JSON.stringify(await noBasis.json())).toContain("NamedParty is true");
+    expect((await send("POST", { ...body, DraftHash: "0".repeat(64) })).status).toBe(409);
+    expect((await send("POST", body, "https://evil.example")).status).toBe(403);
+    expect((await read()).Confirmed).toBeNull();
+
+    expect((await send("POST", body)).status).toBe(201);
+    expect((await read()).Confirmed).toMatchObject({ Outdated: false });
+  });
+
+  it("REQ-REV-016: AC1 refuses a publication that only the corrected signals accept, because it was never extracted", async () => {
+    fixture.Raw.prepare("UPDATE publication SET arxiv_id = '2611.00002' WHERE id = 'pub-2'").run();
+    await verdict(fixture, {
+      TargetKind: "triage",
+      TargetId: "triage-pub-2",
+      Verdict: "incorrect",
+      Tags: ["should-accept"],
+      CorrectedSignals: {
+        NamedParty: true,
+        StatedHarm: true,
+        Trigger: true,
+        ExistingAlternative: false,
+        Adoptable: true,
+      },
+    });
+    const response = await handleApi(
+      get("/api/review/publications/pub-2/golden-case"),
+      fixture.Deps,
+    );
+    const view = (await response.json()) as GoldenCaseResponse;
+    expect(view.Draft).toBeNull();
+    expect(view.Problems.join()).toContain("no extraction to review");
+  });
+
+  it("REQ-REV-016: AC2 AC3 AC4 the export writes confirmed entries with free numbers that pass check-golden-sets.py, and a second run writes nothing", async () => {
+    await confirm();
+    const dir = copyGoldenSets();
+    const before = readdirSync(join(dir, EVALS, "triage"));
+    expect(exportTo(dir)).toBe(1);
+
+    const added = readdirSync(join(dir, EVALS, "triage")).filter((f) => !before.includes(f));
+    expect(added).toHaveLength(1);
+    expect((added[0] ?? "") > (before.sort().at(-1) ?? "")).toBe(true);
+    const entry = readFileSync(join(dir, EVALS, "triage", added[0] ?? ""), "utf8");
+    expect(entry).toContain('confirmedBy: "@SolarnodeCC"');
+    expect(entry).toMatch(/^confirmedOn: 2026-12-14$/mu);
+    expect(entry).toContain("industry: life-sciences");
+    expect(entry).not.toContain("subject-1");
+    expect(runCheck(dir)).toContain("golden sets ok");
+    expect(readFileSync(join(dir, "body.md"), "utf8")).toContain("2611.00001");
+
+    rmSync(join(dir, "body.md"));
+    expect(exportTo(dir)).toBe(0);
+    expect(existsSync(join(dir, "body.md"))).toBe(false);
+  });
+
+  it("REQ-REV-016: AC4 a withdrawn case, a case with a later verdict, and a retracted publication are not exported", async () => {
+    await confirm();
+    const dir = copyGoldenSets();
+    await verdict(fixture, {
+      TargetKind: "candidate",
+      TargetId: "cand-pub-1-2",
+      Verdict: "incorrect",
+      Tags: ["overstated"],
+    });
+    expect((await read()).Confirmed).toMatchObject({ Outdated: true });
+    expect(exportTo(dir)).toBe(0);
+
+    expect((await send("POST", choices(await read()))).status).toBe(201);
+    fixture.Raw.prepare("UPDATE publication SET retracted = 1 WHERE id = 'pub-1'").run();
+    expect(exportTo(dir)).toBe(0);
+    fixture.Raw.prepare("UPDATE publication SET retracted = 0 WHERE id = 'pub-1'").run();
+
+    expect((await send("DELETE")).status).toBe(200);
+    expect((await send("DELETE")).status).toBe(404);
+    expect((await read()).Confirmed).toBeNull();
+    expect(exportTo(dir)).toBe(0);
+  });
+
+  it("REQ-REV-016: AC3 a run takes at most the limit, oldest confirmation first", async () => {
+    await confirm();
+    const row = fixture.Raw.prepare("SELECT labels_json FROM golden_case").get() as {
+      labels_json: string;
+    };
+    const insert = fixture.Raw.prepare("INSERT INTO golden_case VALUES (?, ?, 's', ?)");
+    for (let i = 3; i <= 9; i += 1) {
+      const id = insertPublication(fixture.Raw, i);
+      insert.run(
+        id,
+        row.labels_json.replace("2611.00001", `2611.0000${i}`),
+        `2026-12-0${i}T00:00:00.000Z`,
+      );
+    }
+    const dir = copyGoldenSets();
+    expect(exportTo(dir)).toBe(5);
+    const body = readFileSync(join(dir, "body.md"), "utf8");
+    expect(body).toContain("2611.00007");
+    expect(body).not.toContain("2611.00008");
+    expect(body).toContain("3 confirmed case(s) wait");
+    expect(exportTo(dir)).toBe(3);
+    expect(runCheck(dir)).toContain("golden sets ok");
+  });
+
+  it("REQ-REV-016: AC3 reads wrangler output after a warning and refuses bad arguments", () => {
+    expect(parseRows('warning [x]\n[\n  {"results": [{"a": 1}]}\n]')).toEqual([{ a: 1 }]);
+    expect(() => runGoldenExport(["--root", ".", "--body", "b", "--limit", "0"])).toThrow("Usage");
   });
 });

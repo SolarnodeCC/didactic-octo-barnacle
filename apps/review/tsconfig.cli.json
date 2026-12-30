@@ -1,0 +1,11 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist/cli",
+    "composite": false,
+    "declaration": false,
+    "declarationMap": false
+  },
+  "files": ["src/golden-export-cli.ts"]
+}

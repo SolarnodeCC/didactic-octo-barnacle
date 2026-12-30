@@ -3,7 +3,7 @@ title: Phase 3 build plan
 owner: "@SolarnodeCC"
 status: approved
 last_reviewed: 2026-12-30
-related: [REQ-AGENT-001, REQ-AGENT-002, REQ-AGENT-003, REQ-AGENT-004, REQ-AGENT-005, REQ-AGENT-006, REQ-AGENT-007, REQ-AGENT-008, REQ-AGENT-009, REQ-AGENT-010, REQ-AGENT-011, REQ-AGENT-012, REQ-AGENT-013, REQ-AGENT-014, REQ-AGENT-015, REQ-AGENT-016, REQ-NFR-006, REQ-NFR-008, REQ-TEST-002, REQ-TEST-004, REQ-TEST-005, REQ-REV-009, REQ-REV-010, REQ-REV-011, REQ-REV-012, REQ-REV-013, REQ-REV-014, REQ-REV-015]
+related: [REQ-AGENT-001, REQ-AGENT-002, REQ-AGENT-003, REQ-AGENT-004, REQ-AGENT-005, REQ-AGENT-006, REQ-AGENT-007, REQ-AGENT-008, REQ-AGENT-009, REQ-AGENT-010, REQ-AGENT-011, REQ-AGENT-012, REQ-AGENT-013, REQ-AGENT-014, REQ-AGENT-015, REQ-AGENT-016, REQ-NFR-006, REQ-NFR-008, REQ-TEST-002, REQ-TEST-004, REQ-TEST-005, REQ-REV-009, REQ-REV-010, REQ-REV-011, REQ-REV-012, REQ-REV-013, REQ-REV-014, REQ-REV-015, REQ-REV-016]
 ---
 
 # Phase 3 build plan
@@ -20,7 +20,7 @@ Ten work packages. Each one is a pull request or a short series, and names its R
 | WP5 | Startup Generator and validation brief | REQ-AGENT-005, REQ-AGENT-015 | WP4, OQ-036 for the agent |
 | WP6 | Evidence checks and untrusted input | REQ-AGENT-008, REQ-NFR-006 | phase 2 exit |
 | WP7 | Golden sets and evals in pull requests | REQ-TEST-004, REQ-TEST-005, REQ-TEST-002 | none: gate-enabling |
-| WP8 | Review tool extensions | REQ-REV-009, REQ-REV-010, REQ-REV-011, REQ-REV-012, REQ-REV-013, REQ-REV-014, REQ-REV-015 | phase 2 exit |
+| WP8 | Review tool extensions | REQ-REV-009, REQ-REV-010, REQ-REV-011, REQ-REV-012, REQ-REV-013, REQ-REV-014, REQ-REV-015, REQ-REV-016 | phase 2 exit |
 | WP9 | Exit | REQ-NFR-008, phase 3 exit | all of the above |
 
 ## WP0: Readiness
@@ -97,6 +97,7 @@ Ten work packages. Each one is a pull request or a short series, and names its R
 - Quotes shown in full-text context, review insights, and golden-set drafts from reviewed output. These moved from phase 2 by ADR 0125.
 - Review insights (REQ-REV-010) built on 2026-12-14: `GET /api/review/insights` gives agreement per week, step, prompt version, and stratum, and error tags per step and prompt version with up to three example publications; the Stats page shows both.
 - Golden-set drafts (REQ-REV-011) built on 2026-12-14: once every target of an arXiv publication has a verdict, `GET /api/review/publications/{id}/golden-draft?triage=N&extraction=M` returns its fixture and its triage and extraction entries with the corrected values, or refuses with every problem. Candidates judged incorrect without a correction are left out; the entries carry no `confirmedBy`. An integration test runs `scripts/check-golden-sets.py` on a draft. Quotes in full-text context (REQ-REV-009) stay open: they need the stored text in the review Worker.
+- Confirmed cases (REQ-REV-016, ADR 0211) built on 2026-12-30: the owner confirms the labels of a reviewed publication in the review tool, and the weekly workflow `Golden cases` proposes at most five in one draft pull request.
 - Review of agent output (REQ-REV-012) built on 2026-12-30 ([ADR 0208](../decisions/0208-review-of-agent-output.md)): verdicts, tags per agent, and a corrected text on the output of the six agents, stored in `agent_output_review`.
 - Live judge and daily cases (REQ-REV-013, REQ-REV-014) built on 2026-12-30 ([ADR 0209](../decisions/0209-live-judge-and-daily-cases.md)): a Workers AI model judges about 50 outputs a day, and Today shows five cases picked from user signals, the judge, checks, and one at random.
 - Error patterns (REQ-REV-015) built on 2026-12-30 ([ADR 0210](../decisions/0210-error-pattern-opens-one-issue.md)): the same error on three publications opens one issue.

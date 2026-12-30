@@ -373,6 +373,10 @@ export const EXPECTED_PHASE2_TABLES: ExpectedTable[] = [
     ],
   },
   {
+    name: "golden_case",
+    columns: ["publication_id", "labels_json", "confirmed_by_opaque", "confirmed_at"],
+  },
+  {
     name: "review_sample",
     columns: ["day", "publication_id", "stratum", "position", "created_at"],
   },

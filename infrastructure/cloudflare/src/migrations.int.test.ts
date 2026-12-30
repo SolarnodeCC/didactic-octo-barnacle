@@ -64,6 +64,7 @@ describe("REQ-NFR-020: migrations hold columns required by packages/models", () 
       "0040_embedding_opportunity_mark.sql",
       "0041_agent_output_review.sql",
       "0042_live_judge.sql",
+      "0043_golden_case.sql",
     ]);
   });
 
@@ -115,6 +116,7 @@ describe("REQ-NFR-020: migrations hold columns required by packages/models", () 
       "0040_embedding_opportunity_mark.sql",
       "0041_agent_output_review.sql",
       "0042_live_judge.sql",
+      "0043_golden_case.sql",
     ]);
 
     for (const table of [...EXPECTED_PHASE1_TABLES, ...EXPECTED_PHASE2_TABLES]) {
