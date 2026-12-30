@@ -57,4 +57,5 @@ Every phase 3 requirement stays `planned` or `in-progress` until the evidence ab
 | REQ-TEST-004, REQ-TEST-005 | The WP7 exit |
 | REQ-REV-009, REQ-REV-010, REQ-REV-011 | The WP8 exit |
 | REQ-REV-012 | A verdict on an agent output in the staging review tool |
+| REQ-REV-013, REQ-REV-014 | A week of judged samples on staging within the judge budget, and verdicts on their cases |
 | REQ-NFR-008 | WP9 log lines |

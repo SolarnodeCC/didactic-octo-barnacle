@@ -3,7 +3,7 @@ title: Phase 3 solution
 owner: "@SolarnodeCC"
 status: approved
 last_reviewed: 2026-12-30
-related: [REQ-AGENT-001, REQ-AGENT-002, REQ-AGENT-003, REQ-AGENT-004, REQ-AGENT-005, REQ-AGENT-006, REQ-AGENT-007, REQ-AGENT-008, REQ-AGENT-009, REQ-AGENT-010, REQ-AGENT-011, REQ-AGENT-012, REQ-AGENT-013, REQ-AGENT-014, REQ-AGENT-015, REQ-AGENT-016, REQ-NFR-006, REQ-NFR-008, REQ-TEST-002, REQ-TEST-004, REQ-TEST-005, REQ-REV-009, REQ-REV-010, REQ-REV-011, REQ-REV-012]
+related: [REQ-AGENT-001, REQ-AGENT-002, REQ-AGENT-003, REQ-AGENT-004, REQ-AGENT-005, REQ-AGENT-006, REQ-AGENT-007, REQ-AGENT-008, REQ-AGENT-009, REQ-AGENT-010, REQ-AGENT-011, REQ-AGENT-012, REQ-AGENT-013, REQ-AGENT-014, REQ-AGENT-015, REQ-AGENT-016, REQ-NFR-006, REQ-NFR-008, REQ-TEST-002, REQ-TEST-004, REQ-TEST-005, REQ-REV-009, REQ-REV-010, REQ-REV-011, REQ-REV-012, REQ-REV-013, REQ-REV-014]
 ---
 
 # Phase 3 solution
@@ -49,7 +49,7 @@ flowchart LR
 | Recovery | REQ-AGENT-016 | Re-drive of failed and budget-deferred candidate runs (ADR 0136) |
 | Evidence and untrusted input | REQ-AGENT-008, REQ-NFR-006 | Evidence rules for every claim, the hard checks and the adversarial set on every agent (ADR 0122) |
 | Golden sets and evals | REQ-TEST-002, REQ-TEST-004, REQ-TEST-005 | Contract tests per agent, confirmed golden sets, and evals on pull requests (ADR 0006) |
-| Review tool extensions | REQ-REV-009 to REQ-REV-012 | Quotes in context, review insights, golden-set drafts from reviewed output (ADR 0125), verdicts on agent output (ADR 0208) |
+| Review tool extensions | REQ-REV-009 to REQ-REV-014 | Quotes in context, review insights, golden-set drafts from reviewed output (ADR 0125), verdicts on agent output (ADR 0208), a live judge with daily review cases (ADR 0209) |
 | Exit | REQ-NFR-008 | The opportunity ID in log lines, and the golden-set run with its cost |
 
 ## Out of scope

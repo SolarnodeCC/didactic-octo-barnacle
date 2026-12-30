@@ -291,7 +291,11 @@ async function hasResult(db: SqlDatabase, publicationId: string): Promise<boolea
  * reads the abstract (REQ-DATA-006 AC3). A stored text that cannot be read throws, and the
  * queue retries the message.
  */
-async function readFullText(deps: PipelineDeps, publicationId: string): Promise<string | null> {
+/** The extracted text of a publication, or null when it has none. */
+export async function readFullText(
+  deps: Pick<PipelineDeps, "Db" | "Documents">,
+  publicationId: string,
+): Promise<string | null> {
   const document = await deps.Db.prepare(
     "SELECT id, status, extracted_text_r2_key FROM document WHERE publication_id = ?",
   )

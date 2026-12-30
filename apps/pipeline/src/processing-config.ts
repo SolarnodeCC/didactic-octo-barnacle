@@ -6,6 +6,7 @@ import {
 
 import { type BudgetEstimate } from "./budget/daily-budget.js";
 import { MODEL_BACKED_STEPS, type AgentModels } from "./candidate/agents/common.js";
+import { JUDGE_RUBRIC_VERSION, JUDGE_SAMPLING } from "./judge/rubric.js";
 import { MODEL_CONFIG } from "./model-config.js";
 
 /**
@@ -151,6 +152,21 @@ export type ProcessingConfig = {
    * provisional until a benchmark round settles them.
    */
   AgentModels: AgentModels;
+  /**
+   * `model.judge`: the live judge (REQ-REV-013, ADR 0209), of another family than every model it
+   * judges. Not in `model-config.ts`, because no eval reads it.
+   */
+  JudgeModel: ModelConfig;
+  /** `judge.daily_budget_eur`: the judge's own limit, apart from the daily model budget. */
+  JudgeDailyBudgetEur: number;
+  /** `judge.sample_triage`, `judge.sample_candidates`, `judge.sample_runs`. */
+  JudgeSampleTriage: number;
+  JudgeSampleCandidates: number;
+  JudgeSampleRuns: number;
+  /** `judge.calls_per_trigger`: outputs judged per half-hourly recovery trigger. */
+  JudgeCallsPerTrigger: number;
+  /** `review.daily_cases`: cases the owner is asked to review a day (REQ-REV-014). */
+  ReviewDailyCases: number;
 };
 
 export const DEFAULT_PROCESSING_CONFIG: ProcessingConfig = {
@@ -201,6 +217,19 @@ export const DEFAULT_PROCESSING_CONFIG: ProcessingConfig = {
   ModelSemaphoreMax: 8,
   ModelSemaphoreLeaseMs: 300_000,
   ...MODEL_CONFIG,
+  JudgeModel: {
+    Model: "@cf/openai/gpt-oss-120b",
+    PromptVersion: JUDGE_RUBRIC_VERSION,
+    OutputMode: "json-schema",
+    Temperature: JUDGE_SAMPLING.Temperature,
+    MaxTokens: JUDGE_SAMPLING.MaxTokens,
+  },
+  JudgeDailyBudgetEur: 0.15,
+  JudgeSampleTriage: 10,
+  JudgeSampleCandidates: 10,
+  JudgeSampleRuns: 5,
+  JudgeCallsPerTrigger: 5,
+  ReviewDailyCases: 5,
 };
 
 /** A Workers AI model ID with its provider, name, and no floating suffix (REQ-AGENT-014 AC1). */
@@ -213,12 +242,13 @@ const FLOATING = /(^|[-.])(latest|stable|preview|default)$/u;
  * a version change is a reviewed price-table and configuration change. Returns the problems.
  */
 export function checkPinnedModels(
-  config: Pick<ProcessingConfig, "TriageModel" | "ExtractionModel" | "AgentModels">,
+  config: Pick<ProcessingConfig, "TriageModel" | "ExtractionModel" | "AgentModels" | "JudgeModel">,
   pricedModels: ReadonlySet<string>,
 ): string[] {
   const models: Array<[string, ModelConfig]> = [
     ["model.triage", config.TriageModel],
     ["model.extraction", config.ExtractionModel],
+    ["model.judge", config.JudgeModel],
     ...MODEL_BACKED_STEPS.map((step): [string, ModelConfig] => [
       `model.${step}`,
       config.AgentModels[step],

@@ -3,7 +3,7 @@ title: Phase 3 schema
 owner: "@SolarnodeCC"
 status: approved
 last_reviewed: 2026-12-30
-related: [REQ-AGENT-007, REQ-AGENT-012, REQ-AGENT-016, REQ-REV-009, REQ-REV-010, REQ-REV-011, REQ-REV-012]
+related: [REQ-AGENT-007, REQ-AGENT-012, REQ-AGENT-016, REQ-REV-009, REQ-REV-010, REQ-REV-011, REQ-REV-012, REQ-REV-013, REQ-REV-014]
 ---
 
 # Phase 3 schema
@@ -21,11 +21,13 @@ What phase 3 stores, and which migrations it needs. The migrations are in `infra
 | `model_call` | 0009, 0010, 0018 | A row per model call and per search call (`call_kind` `search`), with `wait_ms` and `concurrency` from the model-call limit (ADR 0135) |
 | `output_review` | 0014, 0016 | Owner review of triage and extraction output (ADR 0116, ADR 0124) |
 | `agent_output_review` | 0041 | Owner review of agent output (ADR 0208) |
+| `output_judgement`, `review_case` | 0042 | What the live judge said about the daily sample, and the daily review cases (ADR 0209) |
 
 ## Migrations phase 3 added
 
 - **0018: model-call wait and concurrency** (ADR 0135; REQ-AGENT-012 AC4). Added during phase 2; described in the [phase 2 schema](../phase-2/schema.md#migration-0018-model-call-wait-and-concurrency).
-- **0041: review of agent output** (ADR 0208; REQ-REV-012). `agent_output_review` (`id`, `agent_output_id`, `publication_id`, `agent`, `verdict`, `corrected`, `note`, `tags_json`, `reviewer_opaque`, `model`, `prompt_version`, `created_at`, `withdrawn_at`), with the limits and the rule for the current verdict of `output_review`. Indexes on (`agent_output_id`, `created_at`) and (`publication_id`, `created_at`). The pipeline never reads it.
+- **0041: review of agent output** (ADR 0208; REQ-REV-012). `agent_output_review` (`id`, `agent_output_id`, `publication_id`, `agent`, `verdict`, `corrected`, `note`, `tags_json`, `reviewer_opaque`, `model`, `prompt_version`, `created_at`, `withdrawn_at`), with the limits and the rule for the current verdict of `output_review`. Indexes on (`agent_output_id`, `created_at`) and (`publication_id`, `created_at`). The pipeline reads it only to leave reviewed output out of the daily cases.
+- **0042: live judge and review cases** (ADR 0209; REQ-REV-013, REQ-REV-014). `output_judgement` holds the day's sample, one row per target, `pending` until it is `judged` or `failed`, with the verdict, tags, reason, model, and rubric version. `review_case` holds the cases of a day with their `source` (`user`, `judge`, `check`, `random`) and position, one per publication a day. The pipeline writes both; the review tool only reads them.
 
 The candidate re-drive (ADR 0136) and the real agent steps (ADR 0134) needed no migration: they use the tables above.
 

@@ -23,11 +23,12 @@ export type PinnedModel = { Model: string; Steps: string[] };
 
 /** The exact models the pipeline calls, each once, with the steps that use it. */
 export function pinnedModels(
-  config: Pick<ProcessingConfig, "TriageModel" | "ExtractionModel" | "AgentModels">,
+  config: Pick<ProcessingConfig, "TriageModel" | "ExtractionModel" | "AgentModels" | "JudgeModel">,
 ): PinnedModel[] {
   const uses: Array<[string, string]> = [
     [config.TriageModel.Model, "triage"],
     [config.ExtractionModel.Model, "extraction"],
+    [config.JudgeModel.Model, "judge"],
     ...MODEL_BACKED_STEPS.map((step): [string, string] => [config.AgentModels[step].Model, step]),
     [REFERENCE_EMBEDDING.Model, "embedding"],
   ];

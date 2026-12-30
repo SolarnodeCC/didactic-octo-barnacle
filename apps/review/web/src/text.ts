@@ -1,4 +1,4 @@
-import type { AbstractHighlight, AgentName } from "@roi/models";
+import type { AbstractHighlight, AgentName, ReviewTargetKind } from "@roi/models";
 
 /**
  * Pure helpers of the review pages. Source and model text is only ever split into strings that
@@ -22,6 +22,17 @@ export const AGENT_LABELS: Record<AgentName, string> = {
 };
 
 /** A field name of a contract as words: `NoveltyRationale` becomes `Novelty rationale`. */
+/** The step a target belongs to: the agent's name for agent output (REQ-REV-012). */
+export function stepLabel(target: {
+  TargetKind: ReviewTargetKind;
+  Agent: AgentName | null;
+}): string {
+  if (target.TargetKind === "agent-output") {
+    return AGENT_LABELS[target.Agent ?? "ResearchAnalyst"];
+  }
+  return target.TargetKind === "triage" ? "Triage" : "Extraction candidate";
+}
+
 export function fieldLabel(name: string): string {
   const words = name.replace(/([a-z\d])([A-Z])/gu, "$1 $2").replace(/[-_]/gu, " ");
   return (

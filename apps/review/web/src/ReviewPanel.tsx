@@ -79,6 +79,7 @@ export function ReviewPanel({
   header,
   onProgress,
   onComplete,
+  focus,
 }: {
   id: string;
   /** Defaults to the neighbours in the list order. */
@@ -88,6 +89,11 @@ export function ReviewPanel({
   onProgress?: () => void;
   /** Called once every target of the publication has a verdict (REQ-REV-006 auto-advance). */
   onComplete?: () => void;
+  /**
+   * The one target a review case is about (REQ-REV-014). It is selected and scrolled to, its
+   * verdict completes the panel, and `a` does nothing, because the other targets are context.
+   */
+  focus?: string;
 }) {
   const [detail, setDetail] = useState<ReviewDetailResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -136,7 +142,9 @@ export function ReviewPanel({
         }
         setDrafts(initial);
         const targets = [body.Triage, ...body.Candidates, ...body.AgentOutputs];
-        const firstOpen = targets.findIndex((t) => t.Current === null);
+        const firstOpen = targets.findIndex((t) =>
+          focus === undefined ? t.Current === null : t.Id === focus,
+        );
         setSelected(firstOpen === -1 ? 0 : firstOpen);
       })
       .catch((e: unknown) => !cancelled && setError(String((e as Error).message)));
@@ -144,6 +152,16 @@ export function ReviewPanel({
       cancelled = true;
     };
   }, [id]);
+
+  const loaded = detail !== null;
+  useEffect(() => {
+    if (!loaded || focus === undefined) return;
+    // Not in jsdom, so optional.
+    document
+      .getElementById(`target-${focus}`)
+      ?.closest("section")
+      ?.scrollIntoView?.({ block: "start" });
+  }, [loaded, focus]);
 
   const targets: Target[] = detail
     ? [
@@ -215,7 +233,9 @@ export function ReviewPanel({
         undoStack.current.push(target);
         setPicker(null);
         onProgress?.();
-        if (advance) {
+        if (advance && focus !== undefined) {
+          if (target.Id === focus) onComplete?.();
+        } else if (advance) {
           const after = targets.map((t, i) => (i === index ? { ...t, Current: stored } : t));
           const open = (kinds: Target[]) => kinds.findIndex((t) => t.Current === null);
           const next = after.findIndex((t, i) => i > index && t.Current === null);
@@ -233,7 +253,7 @@ export function ReviewPanel({
         setSaving(false);
       }
     },
-    [detail, drafts, applyCurrent, onComplete, onProgress],
+    [detail, drafts, applyCurrent, onComplete, onProgress, focus],
   );
 
   const undo = useCallback(async () => {
@@ -250,11 +270,12 @@ export function ReviewPanel({
   }, [detail, applyCurrent, onProgress]);
 
   const allCorrect = useCallback(async () => {
+    if (focus !== undefined) return;
     for (const [index, target] of required.entries()) {
       if (target.Current === null) await save(index, "correct", [], false);
     }
     onComplete?.();
-  }, [detail, save, onComplete]);
+  }, [detail, save, onComplete, focus]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -328,6 +349,7 @@ export function ReviewPanel({
     const target = targets[index] as Target;
     return (
       <VerdictBar
+        id={`target-${target.Id}`}
         group={target.Tags}
         current={target.Current}
         selected={selected === index}

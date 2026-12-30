@@ -8,6 +8,7 @@ import { admitDay } from "../triage/admission.js";
 import { backfillPrimaryTopics } from "../trends/primary-topic.js";
 import { continueRescoreJob } from "../candidate/rescore-job.js";
 import { continueRetention } from "../privacy/retention.js";
+import { continueJudge } from "../judge/judge.js";
 import { probeAvailability } from "../recovery/availability.js";
 import { startRetractionCheck } from "../retraction/check.js";
 import { sweepRetractions } from "../retraction/sweep.js";
@@ -83,6 +84,16 @@ export async function runScheduled(
       deps.Log?.("cron.step_failed", {
         cron: RECOVERY_CRON,
         step: "availability",
+        error: error instanceof Error ? error.message : "unknown error",
+      });
+    }
+    // Last, because it waits for model calls: the live judge and the review cases (ADR 0209).
+    try {
+      await continueJudge(deps);
+    } catch (error) {
+      deps.Log?.("cron.step_failed", {
+        cron: RECOVERY_CRON,
+        step: "judge",
         error: error instanceof Error ? error.message : "unknown error",
       });
     }

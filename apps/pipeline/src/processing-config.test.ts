@@ -159,6 +159,19 @@ describe("REQ-NFR-005: processing configuration", () => {
           Reasoning: { Thinking: false },
         },
       },
+      JudgeModel: {
+        Model: "@cf/openai/gpt-oss-120b",
+        PromptVersion: "judge@1",
+        OutputMode: "json-schema",
+        Temperature: 0,
+        MaxTokens: 4096,
+      },
+      JudgeDailyBudgetEur: 0.15,
+      JudgeSampleTriage: 10,
+      JudgeSampleCandidates: 10,
+      JudgeSampleRuns: 5,
+      JudgeCallsPerTrigger: 5,
+      ReviewDailyCases: 5,
     });
   });
 

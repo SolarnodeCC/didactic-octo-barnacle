@@ -21,6 +21,7 @@ export const VERDICTS: { Value: ReviewVerdict; Label: string; Key: string; Tone:
  * review panel owns the drafts, so keys and clicks share one path.
  */
 export function VerdictBar({
+  id,
   group,
   current,
   selected,
@@ -33,6 +34,8 @@ export function VerdictBar({
   onPicker,
   onSavePicker,
 }: {
+  /** The element ID, for scrolling to a review case. */
+  id: string;
   group: TagGroup;
   current: CurrentVerdict | null;
   selected: boolean;
@@ -56,6 +59,7 @@ export function VerdictBar({
 
   return (
     <div
+      id={id}
       className={`mt-3 rounded-md border p-3 ${
         selected ? "border-blue-500 ring-1 ring-blue-500" : "border-slate-200 dark:border-slate-800"
       }`}

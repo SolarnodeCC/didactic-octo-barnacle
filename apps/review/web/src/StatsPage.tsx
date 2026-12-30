@@ -1,24 +1,10 @@
-import type {
-  AgentName,
-  ReviewInsightsResponse,
-  ReviewStatsRow,
-  ReviewTargetKind,
-} from "@roi/models";
+import type { ReviewInsightsResponse, ReviewStatsRow } from "@roi/models";
 import { useEffect, useState } from "react";
 
 import { EXPORT_PATH, getInsights, getStats } from "./api.js";
 import { Link } from "./router.js";
-import { AGENT_LABELS, percent } from "./text.js";
+import { percent, stepLabel } from "./text.js";
 import { ErrorNotice } from "./ui.js";
-
-const STEP = { triage: "Triage", candidate: "Extraction candidate" } as const;
-
-/** The step of a row: the agent's name for agent output (REQ-REV-012). */
-function stepName(row: { TargetKind: ReviewTargetKind; Agent: AgentName | null }): string {
-  return row.TargetKind === "agent-output"
-    ? AGENT_LABELS[row.Agent ?? "ResearchAnalyst"]
-    : STEP[row.TargetKind];
-}
 
 const TH = "px-3 py-2";
 const TABLE =
@@ -76,7 +62,7 @@ export function StatsPage() {
                 key={`${row.TargetKind}:${row.Agent ?? ""}:${row.PromptVersion ?? ""}`}
                 className="border-b border-slate-100 last:border-0 dark:border-slate-800"
               >
-                <td className="px-3 py-2">{stepName(row)}</td>
+                <td className="px-3 py-2">{stepLabel(row)}</td>
                 <td className="px-3 py-2">{row.PromptVersion ?? "rule"}</td>
                 <td className="px-3 py-2 text-right">{row.Correct}</td>
                 <td className="px-3 py-2 text-right">{row.Incorrect}</td>
@@ -121,7 +107,7 @@ export function StatsPage() {
                 className={ROW}
               >
                 <td className={TH}>{row.Week}</td>
-                <td className={TH}>{stepName(row)}</td>
+                <td className={TH}>{stepLabel(row)}</td>
                 <td className={TH}>{row.PromptVersion ?? "rule"}</td>
                 <td className={TH}>{row.Stratum ?? "not sampled"}</td>
                 <td className={`${TH} text-right`}>{row.Correct}</td>
@@ -134,6 +120,43 @@ export function StatsPage() {
               <tr>
                 <td colSpan={8} className="px-3 py-8 text-center text-slate-500">
                   No verdicts yet.
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+
+      <h2 className="mb-2 mt-8 text-base font-semibold">You and the judge</h2>
+      <p className="mb-2 text-sm text-slate-500">
+        How often the live judge gave your verdict. Only the random cases say how good it is; the
+        suspect ones are mostly those it rejected.
+      </p>
+      <div className={TABLE}>
+        <table className="w-full text-left text-sm tabular-nums">
+          <thead className="border-b border-slate-200 text-xs uppercase text-slate-500 dark:border-slate-800">
+            <tr>
+              <th className={TH}>Cases</th>
+              <th className={TH}>Step</th>
+              <th className={`${TH} text-right`}>Same</th>
+              <th className={`${TH} text-right`}>Different</th>
+              <th className={`${TH} text-right`}>Agreement</th>
+            </tr>
+          </thead>
+          <tbody>
+            {insights?.Judge.map((row) => (
+              <tr key={`${row.Cases}:${row.TargetKind}:${row.Agent ?? ""}`} className={ROW}>
+                <td className={TH}>{row.Cases}</td>
+                <td className={TH}>{stepLabel(row)}</td>
+                <td className={`${TH} text-right`}>{row.Agreed}</td>
+                <td className={`${TH} text-right`}>{row.Disagreed}</td>
+                <td className={`${TH} text-right font-medium`}>{percent(row.Agreement)}</td>
+              </tr>
+            ))}
+            {insights?.Judge.length === 0 && (
+              <tr>
+                <td colSpan={5} className="px-3 py-8 text-center text-slate-500">
+                  No reviewed cases yet.
                 </td>
               </tr>
             )}
@@ -162,7 +185,7 @@ export function StatsPage() {
                 key={`${row.TargetKind}:${row.Agent ?? ""}:${row.PromptVersion ?? ""}:${row.Tag}`}
                 className={ROW}
               >
-                <td className={TH}>{stepName(row)}</td>
+                <td className={TH}>{stepLabel(row)}</td>
                 <td className={TH}>{row.PromptVersion ?? "rule"}</td>
                 <td className={TH}>{row.Tag}</td>
                 <td className={`${TH} text-right font-medium`}>{row.Count}</td>

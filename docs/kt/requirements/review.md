@@ -194,3 +194,38 @@ The reviewer judges what the six agents wrote about a candidate.
   5. The list can be filtered to publications with agent output, and to those with an agent output that has no verdict.
   6. The summary, the insights, and the export include the verdicts on agent output, per agent.
 - Verification: unit test and integration test
+
+### REQ-REV-013: Live judge
+
+A second model reads a small daily sample of live output and says what looks wrong.
+
+- Phase: 3
+- Priority: should
+- Status: in-progress
+- Source: owner request of 2026-12-30 (ADR 0209, ADR 0081)
+- Depends on: REQ-AGENT-009, REQ-AGENT-014, REQ-NFR-005, REQ-NFR-006
+- Acceptance criteria:
+  1. The sample of a day has model triage decisions, visible candidates, and every agent output of a few complete candidate runs from the 24 hours before 13:00 UTC. The same data and day give the same sample, and retracted or hidden items are left out.
+  2. Judging starts at 13:00 UTC where processing is on, continues over the recovery triggers with the stored sample, and judges an output once.
+  3. The judge has its own daily budget. When it is used up the judge stops for the day; it never counts towards the daily budget of the pipeline or stops it.
+  4. A failure of the judge affects no other step. A provider error is tried again at the next trigger; an answer outside the contract marks the output as failed.
+  5. The judge changes no output, score, or run, and raises no alert.
+  6. The judge gives a verdict, the error tags of the step or agent (REQ-REV-007), and a short reason.
+- Verification: unit test and integration test
+
+### REQ-REV-014: Daily review cases
+
+The reviewer gets a few cases a day that are most worth a look.
+
+- Phase: 3
+- Priority: should
+- Status: in-progress
+- Source: owner request of 2026-12-30 (ADR 0209)
+- Depends on: REQ-REV-003, REQ-REV-012, REQ-REV-013
+- Acceptance criteria:
+  1. A day has at most the configured number of cases, at most one per publication: one drawn at random from the judged outputs, whatever the judgement, and for the rest suspect outputs, taken in turn over the steps.
+  2. Suspects come from a user's signal first, then from the judge, then from checks. An output with a verdict, an earlier case, and a hidden or retracted item are left out. A case never says who gave a signal or what they wrote.
+  3. The reason a case was picked and the judgement are not sent to the page before the reviewer has given a verdict on it.
+  4. The tool opens on the newest day with cases and asks for one verdict per case; the other output of the publication is context. The daily sample (REQ-REV-006) stays available.
+  5. The agreement between the reviewer and the judge is shown per step, for random and suspect cases apart, without unsure verdicts.
+- Verification: unit test and integration test

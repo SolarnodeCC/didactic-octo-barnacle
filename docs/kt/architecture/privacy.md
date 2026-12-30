@@ -2,7 +2,7 @@
 title: Privacy and data retention
 owner: "@SolarnodeCC"
 status: approved
-last_reviewed: 2026-12-22
+last_reviewed: 2026-12-30
 related: [REQ-NFR-009, REQ-NFR-015, REQ-NFR-016, REQ-ACC-008, REQ-ACC-009, REQ-ACC-011]
 ---
 
@@ -48,7 +48,7 @@ Authors are not users. The notice is a public page, linked from the footer, that
 ## Erasure
 
 - **User**: account deletion in settings (REQ-ACC-008).
-- **Author**: a request to the support contact. An admin finds the stored author records (an ORCID identifies one author; an arXiv author has one record per paper and is found by exact name) and erases each of them (`eraseAuthor`; the route `POST /admin/authors/:id/erase` comes with the admin API in phase 4). Erasure removes the author record and every affiliation. The publications stay. It also clears the title-and-first-author key of the author's publications, which holds the first author's normalized name. The reason is a code (`author-request`, `legal-order`, `ingested-in-error`), never free text.
+- **Author**: a request to the support contact. An admin finds the stored author records (an ORCID identifies one author; an arXiv author has one record per paper and is found by exact name) and erases each of them (`eraseAuthor`; the route `POST /admin/authors/:id/erase` comes with the admin API in phase 4). Erasure removes the author record and every affiliation. The publications stay. It also clears the title-and-first-author key of the author's publications, which holds the first author's normalized name, and the live judge's reasons on those publications (ADR 0209). The reason is a code (`author-request`, `legal-order`, `ingested-in-error`), never free text.
 - **Not stored again:** the next ingestion would fetch the same work and store the author again, so an erased author is put on an erasure list. The list holds an HMAC-SHA256 of the stored author ID, keyed with the Worker secret `ERASURE_HASH_KEY`, and a reason code: no name, ORCID, or affiliation. Ingestion skips listed authors. Without the key, ingestion stops instead of storing an author (ADR 0031).
 - **One key, never rotated:** the list cannot be re-hashed with a new `ERASURE_HASH_KEY`, because it holds no author ID and the erased records are gone, so a new key would let every erased author be stored again. The key lives in the GitHub environment secrets and as an offline copy in the owner's password manager. If it leaks, someone with the list could test known ORCIDs against it. Rotating would not prevent that for the existing entries, so a dual-key transition was considered and declined (ADR 0074, update 2026-11-10).
 - **Who can read the key:** only the deploy workflows read it, to upload it as a Worker secret; `scripts/check-hardening.py` fails when another workflow does (rule 14, ADR 0123). Reading it otherwise needs admin access to the GitHub environments or the owner's password manager, and testing ORCIDs also needs read access to the erasure list in D1. The quarterly access review in [operations](../operations.md#secrets) lists who has either.
@@ -65,6 +65,7 @@ Authors are not users. The notice is a public page, linked from the footer, that
 | Stored PDFs and extracted text | kept while the license allows; removed with the publication |
 | Model call records | 12 months, then kept as daily totals in `model_call_day` |
 | Run reports (ingestion, processing, rescore, and retention runs) | 12 months |
+| Live judgements and review cases | 12 months; the judge's reasons on a publication are cleared when one of its authors is erased (ADR 0209) |
 | Your name, email address, and role (users) | until the user deletes the account |
 | Your score reviews and decisions (users) | kept while the opportunity is kept; the user is replaced by a deleted-user marker after account deletion |
 | Sign-in records and sessions | 6 months |

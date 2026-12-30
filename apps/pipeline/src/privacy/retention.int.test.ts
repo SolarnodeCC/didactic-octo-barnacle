@@ -159,6 +159,34 @@ function seed(h: Harness): void {
       at,
     );
   }
+  run(
+    h,
+    "INSERT INTO publication (id, title, completeness, created_at, updated_at) VALUES ('pub_j', 'T', 'complete', ?, ?)",
+    OLD,
+    OLD,
+  );
+  for (const [id, at] of [
+    ["old", OLD],
+    ["new", FRESH],
+  ] as const) {
+    run(
+      h,
+      `INSERT INTO output_judgement (id, day, position, target_kind, target_id, publication_id, created_at)
+       VALUES (?, ?, 0, 'triage', ?, 'pub_j', ?)`,
+      `jdg_${id}`,
+      at.slice(0, 10),
+      `tri_${id}`,
+      at,
+    );
+    run(
+      h,
+      `INSERT INTO review_case (day, publication_id, target_kind, target_id, source, position, created_at)
+       VALUES (?, 'pub_j', 'triage', ?, 'random', 0, ?)`,
+      at.slice(0, 10),
+      `tri_${id}`,
+      at,
+    );
+  }
 }
 
 function setup(): Harness {
@@ -196,6 +224,8 @@ describe("REQ-NFR-015: the retention job", () => {
       AuditEvents: 1,
       Invitations: 2,
       WebhookEvents: 1,
+      Judgements: 1,
+      ReviewCases: 1,
     });
     expect(
       h.Database.Raw.prepare("SELECT id FROM model_call")
@@ -207,6 +237,12 @@ describe("REQ-NFR-015: the retention job", () => {
     expect(count(h, "user_session")).toBe(1);
     expect(count(h, "audit_event")).toBe(1);
     expect(count(h, "account_webhook_event")).toBe(1);
+    expect(h.Database.Raw.prepare("SELECT id FROM output_judgement").all()).toEqual([
+      { id: "jdg_new" },
+    ]);
+    expect(h.Database.Raw.prepare("SELECT target_id FROM review_case").all()).toEqual([
+      { target_id: "tri_new" },
+    ]);
     expect(h.Database.Raw.prepare("SELECT id FROM invitation ORDER BY id").all()).toEqual([
       { id: "inv_pending" },
       { id: "inv_revoked_new" },
