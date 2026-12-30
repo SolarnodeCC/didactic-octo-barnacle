@@ -90,13 +90,15 @@ export type ProcessingConfig = {
   /** The estimate behind the budget until a cost is measured (ADR 0032, ADR 0059). */
   BudgetEstimate: BudgetEstimate;
   /**
-   * `monitor.baseline_days`, `monitor.drift_band`, `monitor.min_daily_items`,
+   * `monitor.baseline_days`, `monitor.drift_band`, `monitor.min_window_items`,
    * `monitor.min_expected_events`, and `monitor.near_duplicate_cosine`: the daily quality
    * section and its drift alert (ADR 0071, ADR 0147).
    */
   MonitorBaselineDays: number;
+  /** `monitor.window_days` (ADR 0206). */
+  MonitorWindowDays: number;
   MonitorDriftBand: number;
-  MonitorMinDailyItems: number;
+  MonitorMinWindowItems: number;
   MonitorMinExpectedEvents: number;
   /** `monitor.min_deviations` (ADR 0200). */
   MonitorMinDeviations: number;
@@ -183,8 +185,9 @@ export const DEFAULT_PROCESSING_CONFIG: ProcessingConfig = {
     CandidateUsdPerItem: 0.063,
   },
   MonitorBaselineDays: 14,
+  MonitorWindowDays: 7,
   MonitorDriftBand: 0.5,
-  MonitorMinDailyItems: 20,
+  MonitorMinWindowItems: 20,
   MonitorMinExpectedEvents: 5,
   MonitorMinDeviations: 3,
   MonitorNearDuplicateCosine: 0.92,

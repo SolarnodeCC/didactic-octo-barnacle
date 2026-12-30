@@ -2,7 +2,7 @@
 title: Phase 2 design
 owner: "@SolarnodeCC"
 status: approved
-last_reviewed: 2026-12-22
+last_reviewed: 2026-12-30
 related: [REQ-DATA-006, REQ-DATA-008, REQ-PROC-001, REQ-PROC-002, REQ-PROC-003, REQ-PROC-004, REQ-PROC-005, REQ-PROC-006, REQ-PROC-007, REQ-PROC-008, REQ-PROC-009, REQ-NFR-003, REQ-NFR-005, REQ-NFR-010, REQ-NFR-011]
 ---
 
@@ -128,7 +128,7 @@ Memory grows with about twice the file size and with the amount of text. `text.m
 ## Quality section
 
 - When the admission cron reports a `daily` run, `report/quality.ts` adds its quality section from stored rows and makes no model call (REQ-NFR-023, ADR 0071, ADR 0115). It reports rates, histograms, counts per industry, and near-duplicates.
-- Each rate is stored in `quality_metric` and compared with its median over `monitor.baseline_days`. A drift sends one `quality-drift` alert per metric and day; there are none during start-up.
+- Each rate is stored in `quality_metric` and its last `monitor.window_days` are compared with the `monitor.baseline_days` before them ([ADR 0206](../decisions/0206-drift-over-seven-days.md)). A drift sends one `quality-drift` alert per metric in a window; there are none during start-up.
 
 ## Recovery
 

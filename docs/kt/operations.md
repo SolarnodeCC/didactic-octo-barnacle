@@ -2,7 +2,7 @@
 title: Operations
 owner: "@SolarnodeCC"
 status: approved
-last_reviewed: 2026-12-29
+last_reviewed: 2026-12-30
 related: [REQ-NFR-001, REQ-NFR-005, REQ-NFR-008, REQ-NFR-015, REQ-NFR-017, REQ-ADM-001, REQ-ADM-002, REQ-REV-005, REQ-TEST-009]
 ---
 
@@ -70,14 +70,9 @@ Staging runs with `PROCESSING_ENABLED = "true"` for the seven staging days of WP
 
 ### Owner review tool
 
-The owner review tool (`apps/review`, ADR 0116, REQ-REV-001 to REQ-REV-005) is deployed to staging only, at `review.wispel.cc`, by `.github/workflows/review-deploy.yml` (by hand, from `main`, environment `staging`). It reads the staging D1 database and writes only `output_review`; migration 0014 ships with the normal staging deploy, so run `Staging deploy` first. Before the first deploy, the owner:
+The owner review tool (`apps/review`) runs in staging only, at `review.wispel.cc`. [Owner review tool](review-tool.md) says how to set it up, deploy it, and run it locally.
 
-1. Creates a self-hosted Cloudflare Access application for `review.wispel.cc` with one policy that allows only the owner's email address.
-2. Sets the variables `REVIEW_ACCESS_TEAM_DOMAIN` (for example `<team>.cloudflareaccess.com`) and `REVIEW_ACCESS_AUD` (the application's audience tag) in the GitHub environment `staging`. They are not secrets. The workflow stops when either is missing and passes both to the Worker as `ACCESS_TEAM_DOMAIN` and `ACCESS_AUD`; a Worker without them refuses every API request.
-3. Removes any custom domain on `wispel.cc` itself from `roi-pipeline-staging`; the pipeline Worker has no public route (REQ-NFR-021), and the bare domain is reserved for the product (ADR 0026).
-4. Gives the staging `CLOUDFLARE_API_TOKEN` the permission to edit Workers routes on the `wispel.cc` zone, so the deploy can attach the custom domain.
-
-The tool opens on **Today**: the daily queue of `review.daily_sample` publications (ADR 0124, REQ-REV-006); **Browse** is the full list. Press `?` for the keyboard shortcuts. The tool shows triage and extraction output only where processing is on (`PROCESSING_ENABLED`). Locally, `pnpm --filter @roi/review dev` builds the app, applies the migrations to the pipeline's local D1, and serves it on `wrangler dev` with a development bypass of the Access check that only the `local` environment allows; `pnpm --filter @roi/review seed:local` loads sample output (`apps/review/seed/local.sql`).
+### Settings outside the workflows
 
 Do not use Cloudflare Workers Builds to deploy `roi-pipeline-staging` (including Preview builds with `npx wrangler preview`). That path skips migrations and the secrets-file upload. Keep Workers Builds **Preview Builds** off for that Worker; staging stays on the GitHub Actions workflow above. The Wrangler `[env.preview]` environment in `infrastructure/cloudflare/wrangler.toml` is separate and remains for on-request preview deploys when that environment exists.
 
@@ -86,6 +81,7 @@ Settings outside the repository cannot be checked by `scripts/check-hardening.py
 | Setting | Expected |
 |---|---|
 | GitHub environment `staging` | No required reviewers (the pull request approval is the gate, ADR 0046); deployment limited to the `main` branch |
+| GitHub environment `evals-weekly` | No required reviewers; deployment limited to the `main` branch; `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` with the values of `evals` (ADR 0207) |
 | GitHub environment `production` | Own protection rules (for example a required reviewer or wait timer); deployment limited to the `main` branch |
 | Branch protection on `main` | Pull request required with at least one approval and code owner review; status checks `parse` and `toolchain` required; no force pushes |
 | Secret scanning and push protection | On (REQ-NFR-001) |
@@ -124,7 +120,7 @@ Cron expressions (UTC) are in [defaults](architecture/defaults.md).
 | arXiv ingestion | daily 07:30 | REQ-DATA-009 |
 | Retraction check | weekly Sunday 08:00 (ADR 0140) | REQ-DATA-008 |
 | Retention job | daily 03:00 | REQ-NFR-015 |
-| Weekly evals and model retirement report (waits for the owner to approve `evals`) | weekly Monday 02:00 (ADR 0188) | REQ-AGENT-014 |
+| Weekly evals and model retirement report, in the environment `evals-weekly` | weekly Monday 02:00 (ADR 0188, ADR 0207) | REQ-AGENT-014 |
 | Staging scheduled checks (drift, measure) | weekly Monday 05:17 | REQ-NFR-020 |
 | Production release (prefix of `main`) | off (ADR 0202); weekly Tuesday 07:23 once production is on | REQ-NFR-020 |
 | OpenAlex scope sync (draft PR on changed IDs) | monthly, day 1 at 05:43 | REQ-DATA-001 |
@@ -168,7 +164,7 @@ Store OpenAlex, model-provider, and Cloudflare credentials in the Cursor environ
 | `RESEND_API_KEY` | Sends invitation and sign-in emails (REQ-ACC-007) and alert emails (REQ-NFR-019) | Cloudflare Worker secret; GitHub Actions secret for deployment | preview, staging, production |
 | `RESEND_WEBHOOK_SECRET` | Verifies Resend webhooks (REQ-ACC-007) | Worker secret | preview, production |
 | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | Deploy with Wrangler and run the bootstrap script; the token has the least permissions each environment needs | GitHub Actions secret | preview, staging, production |
-| `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` (benchmark) | Run model benchmark rounds through AI Gateway ([running a round](test/model-benchmark-run.md)); the token has Workers AI Read, R2 Read on the search fixtures (ADR 0179), and R2 Edit for raw responses in R2 | GitHub environment `evals` or Cursor environment secret | evals |
+| `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` (benchmark) | Run model benchmark rounds through AI Gateway ([running a round](test/model-benchmark-run.md)); the token has Workers AI Read, R2 Read on the search fixtures (ADR 0179), and R2 Edit for raw responses in R2 | GitHub environments `evals` and `evals-weekly` (ADR 0207), or Cursor environment secret | evals |
 | `SCOPE_PR_TOKEN` | Opens the draft pull request of `OpenAlex scope sync`; fine-grained token for this repository with Contents and Pull requests write, so the CI checks run on that pull request (ADR 0046) | GitHub environment secret | staging |
 | `OPENALEX_API_KEY` | OpenAlex requests by the collector (REQ-DATA-001); free key required for cursor paging (ADR 0034) | Worker secret, uploaded by `Staging deploy` from the GitHub environment secret; also Cursor environment secret for local agent work | preview, staging, production |
 | `SEARCH_PROVIDER_API_KEY` | Tavily, the web search provider of Market Analysis and Competition (ADR 0126); also a network secret for `api.tavily.com` in the `evals` and agent environments (ADR 0039) | Worker secret | preview, staging, production |

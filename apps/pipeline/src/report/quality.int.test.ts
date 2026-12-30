@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { type AlertEvent } from "../alerts/types.js";
 import { createHarness, type Harness } from "../test/harness.js";
 import { reportProcessingRuns, storedProcessingReport } from "./processing-report.js";
-import { qualitySection } from "./quality.js";
+import { compareWithBaseline, qualitySection, type DayRate } from "./quality.js";
 
 beforeEach(() => {
   vi.stubGlobal(
@@ -180,7 +180,7 @@ function seedDay(s: Setup): void {
   );
 }
 
-/** A processing start 30 days back and 14 days of baseline for one metric. */
+/** A processing start 30 days back and 14 days of baseline, before the window, for one metric. */
 function seedBaseline(h: Harness, metric: string, value: number): void {
   const started = h.Database.Raw.prepare(
     "SELECT 1 FROM processing_run WHERE id = 'prun_first'",
@@ -190,7 +190,7 @@ function seedBaseline(h: Harness, metric: string, value: number): void {
   }
   for (let i = 1; i <= 14; i += 1) {
     const date = new Date(`${DAY}T00:00:00.000Z`);
-    date.setUTCDate(date.getUTCDate() - i);
+    date.setUTCDate(date.getUTCDate() - 6 - i);
     sql(
       h,
       "INSERT INTO quality_metric (day, metric, value, items) VALUES (?, ?, ?, 25)",
@@ -291,7 +291,7 @@ describe("REQ-NFR-023: the quality section of the daily report", () => {
     ).toEqual({ n: 0 });
   });
 
-  it("REQ-NFR-023: AC3 a rate far from its 14-day median raises one quality-drift alert per metric and day", async () => {
+  it("REQ-NFR-023: AC3 a rate far from its baseline raises one quality-drift alert per metric", async () => {
     const s = setup();
     seedDay(s);
     seedBaseline(s.h, "triage.pass_rate", 0.2);
@@ -303,21 +303,23 @@ describe("REQ-NFR-023: the quality section of the daily report", () => {
       Baseline: 0.2,
       Drift: true,
     });
-    // Far from its median too, but on 4 items, below monitor.min_daily_items.
+    // Far from its baseline too, but on 4 items, below monitor.min_window_items.
     expect(metric(section, "extraction.empty_share")).toMatchObject({ Drift: false });
     const drifts = s.alerts.filter((alert) => alert.Type === "quality-drift");
     expect(drifts).toHaveLength(1);
-    expect(drifts[0]).toMatchObject({ Source: "triage.pass_rate", RunId: RUN });
-    expect(drifts[0]?.Summary).toContain("0.8 on 20 items, against a median of 0.2");
+    expect(drifts[0]).toMatchObject({ Source: "triage.pass_rate", RunId: RUN, QuietDays: 7 });
+    expect(drifts[0]?.Summary).toBe(
+      "0.8 on 20 items in the 7 days to 2026-11-20, against 0.2 in the 14 days before (ADR 0206).",
+    );
     expect(section?.StartUp).toBe(false);
   });
 
   it("REQ-NFR-023: AC3 a rare rate that stands for fewer than monitor.min_expected_events events does not alert, while one that rises above them does (ADR 0147)", async () => {
     const s = setup();
     seedDay(s);
-    // Both medians are far below the day's values on 20 triage decisions, a relative move well
+    // Both baselines are far below the day's values on 20 triage decisions, a relative move well
     // past the band: the trigger signal at 0.05 is one event, under the 5 of
-    // monitor.min_expected_events at the day's value and at the median; the named party at 1 is
+    // monitor.min_expected_events at the window's value and at the baseline; the named party at 1 is
     // 20 events.
     seedBaseline(s.h, "triage.signal.trigger", 0.01);
     seedBaseline(s.h, "triage.signal.named_party", 0.01);
@@ -367,13 +369,57 @@ describe("REQ-NFR-023: the quality section of the daily report", () => {
     ).toEqual({ value: 0.8, items: 20 });
   });
 
-  it("REQ-NFR-023: AC4 sends no alert during the first baseline days after processing starts", async () => {
+  it("REQ-NFR-023: AC3 takes the rate over the window, weighted by the items of each day (ADR 0206)", async () => {
+    const s = setup();
+    seedDay(s);
+    seedBaseline(s.h, "triage.pass_rate", 0.4);
+    // The window starts on 2026-11-14; the day before it belongs to the baseline.
+    sql(
+      s.h,
+      "INSERT INTO quality_metric (day, metric, value, items) VALUES ('2026-11-14', 'triage.pass_rate', 0.2, 60)",
+    );
+    const section = await qualitySection(s.h.Deps, { RunId: RUN, Day: DAY, Counts: {} });
+    // The day has 16 of 20 and the earlier day 12 of 60: 28 of 80, not the mean of the two rates.
+    expect(metric(section, "triage.pass_rate")).toMatchObject({
+      Value: 0.8,
+      Items: 20,
+      Window: { Value: 0.35, Items: 80 },
+      Baseline: 0.4,
+      Drift: false,
+    });
+  });
+
+  it("REQ-NFR-023: AC3 at 43 candidates a day a rare rate that nearly triples drifts, and chance does not (ADR 0206)", () => {
+    const monitor = {
+      DriftBand: 0.5,
+      MinWindowItems: 20,
+      MinExpectedEvents: 5,
+      MinDeviations: 3,
+    };
+    const days = (events: number[]): DayRate[] =>
+      events.map((count) => ({ Value: count / 43, Items: 43 }));
+    // 5 of 602 candidates: 0.8 %. Its daily median is 0, which never alerted.
+    const before = days([1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0]);
+    // 8 of 301: 2.7 %, with at most 2 events on any one day.
+    expect(compareWithBaseline(days([1, 1, 2, 1, 1, 1, 1]), before, monitor)).toMatchObject({
+      Window: { Items: 301 },
+      Drift: true,
+    });
+    // 5 of 301: twice the baseline, which chance explains.
+    expect(compareWithBaseline(days([1, 0, 1, 1, 0, 1, 1]), before, monitor).Drift).toBe(false);
+    expect(compareWithBaseline(days([1]), [], monitor)).toMatchObject({
+      Baseline: null,
+      Drift: false,
+    });
+  });
+
+  it("REQ-NFR-023: AC4 sends no alert before a full window and baseline lie behind the first processing day", async () => {
     const s = setup();
     seedDay(s);
     seedBaseline(s.h, "triage.pass_rate", 0.2);
-    // Processing started 10 days ago, inside monitor.baseline_days.
+    // Processing started 19 days ago: a window of 7 days leaves 13 of the 14 baseline days.
     s.h.Database.Raw.prepare(
-      "UPDATE processing_run SET day = '2026-11-10' WHERE id = 'prun_first'",
+      "UPDATE processing_run SET day = '2026-11-01' WHERE id = 'prun_first'",
     ).run();
     const section = await qualitySection(s.h.Deps, { RunId: RUN, Day: DAY, Counts: {} });
     expect(section?.StartUp).toBe(true);

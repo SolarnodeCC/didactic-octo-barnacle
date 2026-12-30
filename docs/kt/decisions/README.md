@@ -2,7 +2,7 @@
 title: Decisions index
 owner: "@SolarnodeCC"
 status: approved
-last_reviewed: 2026-12-04
+last_reviewed: 2026-12-30
 ---
 
 # Architecture decision records
@@ -214,6 +214,8 @@ One numbered file per decision: `NNNN-short-title.md`. A decision is never edite
 | [0203](0203-staging-extracts-50-a-day.md) | Staging extracts 50 publications a day | Accepted |
 | [0204](0204-evals-only-on-changed-inputs.md) | Evals run only when their inputs changed | Accepted |
 | [0205](0205-no-reasoning-for-relevance-and-market-analysis.md) | Relevance and Market Analysis run without reasoning | Accepted |
+| [0206](0206-drift-over-seven-days.md) | Quality drift is measured over seven days | Proposed |
+| [0207](0207-weekly-evals-without-approval.md) | The weekly eval run needs no approval | Proposed |
 
 ## Writing an ADR
 

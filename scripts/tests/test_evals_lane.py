@@ -166,6 +166,24 @@ class EvalsLaneTest(unittest.TestCase):
         runs = [step.get("run", "") for step in workflow["jobs"]["models"]["steps"]]
         self.assertIn("bash ops/ci/evals.sh models", runs)
 
+    def test_req_agent_014_ac3_the_weekly_run_waits_for_nobody_and_reports_a_failure(self) -> None:
+        workflow = yaml.safe_load(
+            (REPO / ".github/workflows/benchmark.yml").read_text(encoding="utf-8")
+        )
+        jobs = workflow["jobs"]
+        for name in ("models", "round"):
+            # A round by hand keeps the environment with the required reviewer (ADR 0207).
+            self.assertEqual(
+                jobs[name]["environment"],
+                "${{ github.event_name == 'schedule' && 'evals-weekly' || 'evals' }}",
+            )
+        # A round that waits for its approval must not hold back the weekly run.
+        self.assertIn("github.event_name", workflow["concurrency"]["group"])
+        alert = jobs["alert"]
+        self.assertEqual(alert["needs"], ["plan", "models", "round"])
+        self.assertIn("github.event_name == 'schedule'", alert["if"])
+        self.assertNotIn("environment", alert)
+
     def test_req_agent_014_ac4_the_model_report_reaches_the_summary_and_fails_on_a_date(self) -> None:
         summary = self.dir / "summary"
         for exit_code in (0, 1):
