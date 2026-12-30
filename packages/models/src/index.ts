@@ -305,6 +305,7 @@ export {
 } from "./opportunity.js";
 
 export {
+  AGENT_TAGS,
   CANDIDATE_QUOTE_FIELDS,
   CANDIDATE_TAGS,
   CandidateCorrectionSchema,
@@ -334,6 +335,8 @@ export {
   ReviewVerdictSchema,
   agreementRate,
   type AbstractHighlight,
+  type AgentTag,
+  type ReviewAgentOutput,
   type CandidateQuoteField,
   type CurrentVerdict,
   type RecordVerdict,

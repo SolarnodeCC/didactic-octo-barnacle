@@ -1,16 +1,17 @@
 import { z } from "zod";
 
-import { type InputMode } from "./agent-contract.js";
+import { type Evidence, type InputMode } from "./agent-contract.js";
+import { type AgentName, type AgentStepName } from "./opportunity.js";
 import { TriageSignalsSchema, type TriageReason, type TriageSignals } from "./triage.js";
 
 /**
- * Contracts of the owner review tool (`apps/review`, ADR 0116 and ADR 0124, REQ-REV-001 to
- * REQ-REV-008).
+ * Contracts of the owner review tool (`apps/review`, ADR 0116, ADR 0124, and ADR 0208,
+ * REQ-REV-001 to REQ-REV-012).
  * The request schemas are validated by the Worker; the response types are shared with the
  * single-page app, which imports them as types only.
  */
 
-export const ReviewTargetKindSchema = z.enum(["triage", "candidate"]);
+export const ReviewTargetKindSchema = z.enum(["triage", "candidate", "agent-output"]);
 export type ReviewTargetKind = z.infer<typeof ReviewTargetKindSchema>;
 
 export const ReviewVerdictSchema = z.enum(["correct", "incorrect", "unsure"]);
@@ -25,9 +26,10 @@ export const REVIEW_PAGE_SIZE_MAX = 50;
 
 /**
  * Error tags of REQ-REV-007, per step. A tag says why output was judged incorrect or unsure; the
- * list is versioned so verdicts stay comparable when it changes (ADR 0124).
+ * list is versioned so verdicts stay comparable when it changes (ADR 0124). `tags-v2` adds the
+ * tags per agent and changes none of `tags-v1` (ADR 0208).
  */
-export const REVIEW_TAGS_VERSION = "tags-v1";
+export const REVIEW_TAGS_VERSION = "tags-v2";
 export const TRIAGE_TAGS = ["should-accept", "should-reject", "wrong-signal"] as const;
 export const CANDIDATE_TAGS = [
   "quote-does-not-support",
@@ -37,20 +39,42 @@ export const CANDIDATE_TAGS = [
   "overstated",
   "why-now-or-alternative-wrong",
 ] as const;
+/** Tags that fit every agent: a claim its evidence does not carry, and text that fits any idea. */
+const COMMON_AGENT_TAGS = ["unsupported-claim", "too-generic"] as const;
+export const AGENT_TAGS = {
+  ResearchAnalyst: ["wrong-novelty", "wrong-maturity", "wrong-industry", ...COMMON_AGENT_TAGS],
+  ProblemDiscovery: ["wrong-problem", "wrong-customer", "wrong-pain-level", ...COMMON_AGENT_TAGS],
+  MarketAnalysis: ["wrong-market", "implausible-figure", ...COMMON_AGENT_TAGS],
+  Competition: ["wrong-competitor", "missing-competitor", "wrong-gap", ...COMMON_AGENT_TAGS],
+  Relevance: ["wrong-industry", "wrong-feasibility", ...COMMON_AGENT_TAGS],
+  StartupGenerator: ["does-not-fit-problem", "unrealistic-plan", ...COMMON_AGENT_TAGS],
+} as const satisfies Record<AgentName, readonly string[]>;
+export type AgentTag = (typeof AGENT_TAGS)[AgentName][number];
 export type TriageTag = (typeof TRIAGE_TAGS)[number];
 export type CandidateTag = (typeof CANDIDATE_TAGS)[number];
-export type ReviewTag = TriageTag | CandidateTag;
+export type ReviewTag = TriageTag | CandidateTag | AgentTag;
 
-/** The error tags of one verdict, as a request sends them and `output_review.tags_json` keeps them. */
-export const ReviewTagsSchema = z.array(z.enum([...TRIAGE_TAGS, ...CANDIDATE_TAGS]));
+const ALL_AGENT_TAGS: readonly AgentTag[] = Object.values(AGENT_TAGS).flat();
 
-/** A corrected candidate (REQ-REV-008): only the fields the reviewer changed. */
+/** The error tags of one verdict, as a request sends them and `tags_json` keeps them. */
+export const ReviewTagsSchema = z.array(
+  z.enum([...TRIAGE_TAGS, ...CANDIDATE_TAGS, ...ALL_AGENT_TAGS]),
+);
+
+/**
+ * A corrected candidate (REQ-REV-008): only the fields the reviewer changed. Null removes a why-now
+ * or an alternative that the text does not state.
+ */
 export const CandidateCorrectionSchema = z
   .object({
     Finding: z.string().min(1).max(280).optional(),
     Customer: z.string().min(1).max(120).optional(),
     EvidenceQuote: z.string().min(1).max(500).optional(),
     CustomerQuote: z.string().min(1).max(500).optional(),
+    WhyNow: z.string().min(1).max(200).nullable().optional(),
+    WhyNowQuote: z.string().min(1).max(500).nullable().optional(),
+    CurrentAlternative: z.string().min(1).max(200).nullable().optional(),
+    AlternativeQuote: z.string().min(1).max(500).nullable().optional(),
   })
   .strict()
   .refine((value) => Object.keys(value).length > 0, "a correction changes at least one field");
@@ -91,7 +115,12 @@ export const RecordVerdictRequestSchema = z
   })
   .strict()
   .superRefine((body, ctx) => {
-    const allowed: readonly string[] = body.TargetKind === "triage" ? TRIAGE_TAGS : CANDIDATE_TAGS;
+    // The agent of an agent output is known once it is read; the store then checks its own tags.
+    const allowed: readonly string[] = {
+      triage: TRIAGE_TAGS,
+      candidate: CANDIDATE_TAGS,
+      "agent-output": ALL_AGENT_TAGS,
+    }[body.TargetKind];
     if (body.Tags.some((tag) => !allowed.includes(tag))) {
       ctx.addIssue({
         code: "custom",
@@ -106,14 +135,14 @@ export const RecordVerdictRequestSchema = z
         message: "a correct verdict has no error tags",
       });
     }
-    if (body.TargetKind === "triage" && body.CorrectedCandidate !== null) {
+    if (body.TargetKind !== "candidate" && body.CorrectedCandidate !== null) {
       ctx.addIssue({
         code: "custom",
         path: ["CorrectedCandidate"],
         message: "only a candidate has a candidate correction",
       });
     }
-    if (body.TargetKind === "candidate" && body.CorrectedSignals !== null) {
+    if (body.TargetKind !== "triage" && body.CorrectedSignals !== null) {
       ctx.addIssue({
         code: "custom",
         path: ["CorrectedSignals"],
@@ -181,6 +210,8 @@ export const ReviewListQuerySchema = z
     Reason: z.string().min(1).max(40).optional(),
     Reviewed: YesNo.optional(),
     PromptVersion: z.string().min(1).max(100).optional(),
+    /** Publications with agent output: any, or `open` for output without a verdict (REQ-REV-012). */
+    AgentOutput: z.enum(["any", "open"]).optional(),
     Day: z
       .string()
       .regex(/^\d{4}-\d{2}-\d{2}$/u)
@@ -269,6 +300,21 @@ export type ReviewCandidate = {
   Current: CurrentVerdict | null;
 };
 
+/** The newest output of one agent for a candidate, with its evidence (REQ-REV-012). */
+export type ReviewAgentOutput = {
+  Id: string;
+  CandidateId: string;
+  Step: AgentStepName;
+  Agent: AgentName;
+  Model: string;
+  PromptVersion: string;
+  /** The stored output, unknown fields included; the page renders it as plain text. */
+  Output: Record<string, unknown>;
+  Evidence: Evidence[];
+  CreatedAt: string;
+  Current: CurrentVerdict | null;
+};
+
 /** A span of the abstract that a candidate quotes (REQ-REV-002 AC4). Offsets are UTF-16. */
 export type AbstractHighlight = {
   Start: number;
@@ -289,6 +335,8 @@ export type ReviewDetailResponse = {
   Triage: ReviewTriage;
   Extraction: ReviewExtraction | null;
   Candidates: ReviewCandidate[];
+  /** In candidate order, then pipeline order. */
+  AgentOutputs: ReviewAgentOutput[];
   Highlights: AbstractHighlight[];
   /** Neighbours in the default list order, for keyboard navigation (REQ-REV-003 AC4). */
   PreviousId: string | null;
@@ -297,6 +345,8 @@ export type ReviewDetailResponse = {
 
 export type ReviewStatsRow = {
   TargetKind: ReviewTargetKind;
+  /** Set for agent output only, as in every row below. */
+  Agent: AgentName | null;
   PromptVersion: string | null;
   Correct: number;
   Incorrect: number;
@@ -312,6 +362,7 @@ export type ReviewInsightAgreementRow = {
   /** The Monday of the week the verdict was given, YYYY-MM-DD. */
   Week: string;
   TargetKind: ReviewTargetKind;
+  Agent: AgentName | null;
   PromptVersion: string | null;
   /** The publication's latest stratum in the daily sample, or null when it was never sampled. */
   Stratum: ReviewStratum | null;
@@ -324,6 +375,7 @@ export type ReviewInsightAgreementRow = {
 /** One error tag of current verdicts per step and prompt version (REQ-REV-010 AC2). */
 export type ReviewInsightTagRow = {
   TargetKind: ReviewTargetKind;
+  Agent: AgentName | null;
   PromptVersion: string | null;
   Tag: ReviewTag;
   Count: number;
@@ -342,6 +394,7 @@ export type ReviewExportLine = {
   Id: string;
   TargetKind: ReviewTargetKind;
   TargetId: string;
+  Agent: AgentName | null;
   PublicationId: string;
   Verdict: ReviewVerdict;
   Note: string | null;

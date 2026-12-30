@@ -55,6 +55,7 @@ export type ListFilters = {
   reason?: string;
   reviewed?: string;
   promptVersion?: string;
+  agentOutput?: string;
   day?: string;
 };
 

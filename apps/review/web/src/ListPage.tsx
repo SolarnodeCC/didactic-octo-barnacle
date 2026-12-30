@@ -14,6 +14,7 @@ function filtersFrom(search: URLSearchParams): ListFilters {
     reason: read("reason"),
     reviewed: read("reviewed"),
     promptVersion: read("promptVersion"),
+    agentOutput: read("agentOutput"),
     day: read("day"),
   };
 }
@@ -107,6 +108,18 @@ export function ListPage({ search }: { search: URLSearchParams }) {
             <option value="">All</option>
             <option value="no">Not fully reviewed</option>
             <option value="yes">Reviewed</option>
+          </select>
+        </label>
+        <label className="flex flex-col gap-1 text-xs text-slate-500">
+          Agent output
+          <select
+            className={select}
+            value={filters.agentOutput}
+            onChange={(e) => update("agentOutput", e.target.value)}
+          >
+            <option value="">All</option>
+            <option value="open">Without a verdict</option>
+            <option value="any">Any</option>
           </select>
         </label>
         <label className="flex flex-col gap-1 text-xs text-slate-500">

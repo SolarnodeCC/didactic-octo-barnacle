@@ -2,8 +2,8 @@
 title: Phase 3 schema
 owner: "@SolarnodeCC"
 status: approved
-last_reviewed: 2026-12-14
-related: [REQ-AGENT-007, REQ-AGENT-012, REQ-AGENT-016, REQ-REV-009, REQ-REV-010, REQ-REV-011]
+last_reviewed: 2026-12-30
+related: [REQ-AGENT-007, REQ-AGENT-012, REQ-AGENT-016, REQ-REV-009, REQ-REV-010, REQ-REV-011, REQ-REV-012]
 ---
 
 # Phase 3 schema
@@ -20,17 +20,19 @@ What phase 3 stores, and which migrations it needs. The migrations are in `infra
 | `redrive` | 0011 | Re-drive rows with `item_kind` `candidate` (ADR 0136) |
 | `model_call` | 0009, 0010, 0018 | A row per model call and per search call (`call_kind` `search`), with `wait_ms` and `concurrency` from the model-call limit (ADR 0135) |
 | `output_review` | 0014, 0016 | Owner review of triage and extraction output (ADR 0116, ADR 0124) |
+| `agent_output_review` | 0041 | Owner review of agent output (ADR 0208) |
 
 ## Migrations phase 3 added
 
 - **0018: model-call wait and concurrency** (ADR 0135; REQ-AGENT-012 AC4). Added during phase 2; described in the [phase 2 schema](../phase-2/schema.md#migration-0018-model-call-wait-and-concurrency).
+- **0041: review of agent output** (ADR 0208; REQ-REV-012). `agent_output_review` (`id`, `agent_output_id`, `publication_id`, `agent`, `verdict`, `corrected`, `note`, `tags_json`, `reviewer_opaque`, `model`, `prompt_version`, `created_at`, `withdrawn_at`), with the limits and the rule for the current verdict of `output_review`. Indexes on (`agent_output_id`, `created_at`) and (`publication_id`, `created_at`). The pipeline never reads it.
 
 The candidate re-drive (ADR 0136) and the real agent steps (ADR 0134) needed no migration: they use the tables above.
 
 ## Still needed
 
-- **WP8, review of agent output** (REQ-REV-009 to REQ-REV-011): `output_review` reviews triage decisions and extraction candidates only. Reviewing the output of the six agents, and drafting golden-set entries from it, needs a review target for `agent_output`. The migration is designed with WP8.
+- **WP8:** golden-set entries from verdicts on agent output have no design yet (ADR 0208).
 - **WP2 rollout:** a daily limit of candidate runs is a configuration key, not a column; it needs no migration.
 - **WP9:** the opportunity ID in log lines (REQ-NFR-008 AC1) needs no migration.
 
-The next free migration number is 0024 (0021 and 0022 are review-tool indexes, ADR 0144 and ADR 0145; 0023 holds the run report indexes, ADR 0146). Organization-scoped tables arrive with phase 4 (ADR 0019).
+Migrations 0024 to 0040 were added by later work, most of it in the [phase 4 schema](../phase-4/schema.md). Organization-scoped tables arrive with phase 4 (ADR 0019).

@@ -69,6 +69,7 @@ function listQuery(url: URL): Record<string, string> {
     reason: "Reason",
     reviewed: "Reviewed",
     promptVersion: "PromptVersion",
+    agentOutput: "AgentOutput",
     day: "Day",
     cursor: "Cursor",
     limit: "Limit",

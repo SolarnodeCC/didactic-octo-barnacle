@@ -204,3 +204,53 @@ export function insertExtraction(
     return id;
   });
 }
+
+/** An agent output of a candidate, with its pipeline run; `n` keeps IDs and times apart. */
+export function insertAgentOutput(
+  raw: Database.Database,
+  candidateId: string,
+  agent: string,
+  options: { N?: number; Output?: Record<string, unknown>; PromptVersion?: string } = {},
+): string {
+  const n = options.N ?? 1;
+  const id = `ao-${candidateId}-${agent}-${n}`;
+  const runId = `prun-${candidateId}-${n}`;
+  const createdAt = `2026-11-23T08:00:0${n}.000Z`;
+  raw
+    .prepare(
+      `INSERT OR IGNORE INTO pipeline_run (id, candidate_id, status, started_at)
+       VALUES (?, ?, 'complete', ?)`,
+    )
+    .run(runId, candidateId, createdAt);
+  const envelope = {
+    Model: "model-c",
+    PromptVersion: options.PromptVersion ?? `${agent}@1`,
+    Output: options.Output ?? { Confidence: 0.6 },
+    Evidence: [
+      {
+        Field: "Confidence",
+        Kind: "none-found",
+        Quote: null,
+        PublicationId: null,
+        Url: null,
+        Note: "No source.",
+        RetrievedAt: null,
+      },
+    ],
+  };
+  raw
+    .prepare(
+      `INSERT INTO agent_output (id, pipeline_run_id, candidate_id, agent, envelope_json,
+        output_json, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)`,
+    )
+    .run(
+      id,
+      runId,
+      candidateId,
+      agent,
+      JSON.stringify(envelope),
+      JSON.stringify(envelope.Output),
+      createdAt,
+    );
+  return id;
+}

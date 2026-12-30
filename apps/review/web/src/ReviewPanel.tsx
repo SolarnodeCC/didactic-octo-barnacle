@@ -10,58 +10,52 @@ import type {
 } from "@roi/models";
 import { Fragment, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 
+import { AgentOutputCard } from "./AgentOutputCard.js";
 import { getPublication, recordVerdict, undoVerdict } from "./api.js";
 import { GoldenDraftPanel } from "./GoldenDraftPanel.js";
 import { navigate } from "./router.js";
 import { reviewKeyAction } from "./review-keys.js";
-import { SIGNAL_LABELS, TAG_OPTIONS, triageOutcome } from "./review-rules.js";
+import {
+  SIGNAL_LABELS,
+  TAG_OPTIONS,
+  candidateCorrection,
+  candidateFields,
+  editField,
+  incompletePair,
+  triageOutcome,
+  type CandidateFieldName,
+  type CandidateFields,
+  type TagGroup,
+} from "./review-rules.js";
 import { arxivUrl, doiUrl, percent, segmentAbstract } from "./text.js";
 import { ErrorNotice, ExternalLink, Field } from "./ui.js";
 import { VerdictBar, type Picker } from "./VerdictControl.js";
 
 /**
  * One publication with its triage decision and candidates, and the verdict flow of REQ-REV-003,
- * REQ-REV-007, and REQ-REV-008. All drafts live here, so the keyboard and the buttons do the same.
+ * REQ-REV-007, and REQ-REV-008. The output of the agents follows each candidate (REQ-REV-012); a
+ * verdict on it is optional, so it never holds back a publication. All drafts live here, so the keyboard and the buttons do the same.
  */
 
-type Target = { Kind: ReviewTargetKind; Id: string; Current: CurrentVerdict | null };
-type CandidateFields = {
-  Finding: string;
-  Customer: string;
-  EvidenceQuote: string;
-  CustomerQuote: string;
+type Target = {
+  Kind: ReviewTargetKind;
+  Id: string;
+  Tags: TagGroup;
+  Current: CurrentVerdict | null;
 };
-type Draft = { Note: string; Signals: TriageSignals | null; Fields: CandidateFields | null };
+type Draft = {
+  Note: string;
+  /** Agent output only: what it should have been. */
+  Corrected: string;
+  Signals: TriageSignals | null;
+  Fields: CandidateFields | null;
+};
 
 const COLORS = [
   "bg-yellow-200 dark:bg-yellow-800",
   "bg-sky-200 dark:bg-sky-800",
   "bg-pink-200 dark:bg-pink-800",
 ];
-
-const FIELD_NAMES = ["Finding", "Customer", "EvidenceQuote", "CustomerQuote"] as const;
-
-function fieldsOf(candidate: ReviewCandidate): CandidateFields {
-  return {
-    Finding: candidate.Finding,
-    Customer: candidate.Customer,
-    EvidenceQuote: candidate.EvidenceQuote,
-    CustomerQuote: candidate.CustomerQuote,
-  };
-}
-
-/** The candidate's fields with a saved correction applied over them. */
-function withCorrection(
-  fields: CandidateFields,
-  correction: CandidateCorrection | null,
-): CandidateFields {
-  const result = { ...fields };
-  for (const name of FIELD_NAMES) {
-    const value = correction?.[name];
-    if (value !== undefined) result[name] = value;
-  }
-  return result;
-}
 
 function typing(event: KeyboardEvent): boolean {
   const element = event.target as HTMLElement | null;
@@ -119,6 +113,7 @@ export function ReviewPanel({
         const initial: Record<string, Draft> = {
           [body.Triage.Id]: {
             Note: body.Triage.Current?.Note ?? "",
+            Corrected: "",
             Signals: body.Triage.Current?.CorrectedSignals ?? body.Triage.Signals,
             Fields: null,
           },
@@ -126,15 +121,21 @@ export function ReviewPanel({
         for (const candidate of body.Candidates) {
           initial[candidate.Id] = {
             Note: candidate.Current?.Note ?? "",
+            Corrected: "",
             Signals: null,
-            Fields: withCorrection(
-              fieldsOf(candidate),
-              candidate.Current?.CorrectedCandidate ?? null,
-            ),
+            Fields: candidateFields(candidate, candidate.Current?.CorrectedCandidate),
+          };
+        }
+        for (const output of body.AgentOutputs) {
+          initial[output.Id] = {
+            Note: output.Current?.Note ?? "",
+            Corrected: output.Current?.Corrected ?? "",
+            Signals: null,
+            Fields: null,
           };
         }
         setDrafts(initial);
-        const targets = [body.Triage, ...body.Candidates];
+        const targets = [body.Triage, ...body.Candidates, ...body.AgentOutputs];
         const firstOpen = targets.findIndex((t) => t.Current === null);
         setSelected(firstOpen === -1 ? 0 : firstOpen);
       })
@@ -146,14 +147,22 @@ export function ReviewPanel({
 
   const targets: Target[] = detail
     ? [
-        { Kind: "triage", Id: detail.Triage.Id, Current: detail.Triage.Current },
+        { Kind: "triage", Id: detail.Triage.Id, Tags: "triage", Current: detail.Triage.Current },
         ...detail.Candidates.map((c) => ({
           Kind: "candidate" as const,
           Id: c.Id,
+          Tags: "candidate" as const,
           Current: c.Current,
+        })),
+        ...detail.AgentOutputs.map((output) => ({
+          Kind: "agent-output" as const,
+          Id: output.Id,
+          Tags: output.Agent,
+          Current: output.Current,
         })),
       ]
     : [];
+  const required = targets.filter((target) => target.Kind !== "agent-output");
 
   const applyCurrent = useCallback((targetId: string, verdict: CurrentVerdict | null) => {
     setDetail((current) => {
@@ -165,6 +174,9 @@ export function ReviewPanel({
         ...current,
         Candidates: current.Candidates.map((c) =>
           c.Id === targetId ? { ...c, Current: verdict } : c,
+        ),
+        AgentOutputs: current.AgentOutputs.map((output) =>
+          output.Id === targetId ? { ...output, Current: verdict } : output,
         ),
       };
     });
@@ -184,14 +196,7 @@ export function ReviewPanel({
       }
       if (target.Kind === "candidate" && draft?.Fields) {
         const original = detail.Candidates.find((c) => c.Id === target.Id);
-        const changed = FIELD_NAMES.filter(
-          (name) => original && draft.Fields && draft.Fields[name].trim() !== original[name],
-        );
-        if (changed.length) {
-          correctedCandidate = Object.fromEntries(
-            changed.map((name) => [name, (draft.Fields as CandidateFields)[name].trim()]),
-          ) as CandidateCorrection;
-        }
+        correctedCandidate = original ? candidateCorrection(original, draft.Fields) : null;
       }
       setSaving(true);
       setError(null);
@@ -201,6 +206,7 @@ export function ReviewPanel({
           TargetId: target.Id,
           Verdict: verdict,
           Note: draft?.Note ?? "",
+          Corrected: draft?.Corrected.trim() ?? "",
           Tags: verdict === "correct" ? [] : tags,
           CorrectedSignals: correctedSignals,
           CorrectedCandidate: correctedCandidate,
@@ -211,10 +217,15 @@ export function ReviewPanel({
         onProgress?.();
         if (advance) {
           const after = targets.map((t, i) => (i === index ? { ...t, Current: stored } : t));
+          const open = (kinds: Target[]) => kinds.findIndex((t) => t.Current === null);
           const next = after.findIndex((t, i) => i > index && t.Current === null);
-          const anyOpen = after.findIndex((t) => t.Current === null);
-          if (anyOpen === -1) onComplete?.();
-          else setSelected(next === -1 ? anyOpen : next);
+          // The triage decision and the candidates come first in `targets`.
+          const anyRequired = open(after.slice(0, required.length));
+          if (target.Kind === "agent-output") {
+            if (next !== -1) setSelected(next);
+            else if (open(after) === -1) onComplete?.();
+          } else if (anyRequired === -1) onComplete?.();
+          else setSelected(next === -1 || next >= required.length ? anyRequired : next);
         }
       } catch (e) {
         setError(String((e as Error).message));
@@ -239,7 +250,7 @@ export function ReviewPanel({
   }, [detail, applyCurrent, onProgress]);
 
   const allCorrect = useCallback(async () => {
-    for (const [index, target] of targets.entries()) {
+    for (const [index, target] of required.entries()) {
       if (target.Current === null) await save(index, "correct", [], false);
     }
     onComplete?.();
@@ -250,8 +261,8 @@ export function ReviewPanel({
       if (typing(event) || event.metaKey || event.ctrlKey || event.altKey || !detail || saving)
         return;
       if (picker) {
-        const kind = targets[picker.Index]?.Kind ?? "triage";
-        const option = TAG_OPTIONS[kind].find((o) => o.Key === event.key);
+        const group = targets[picker.Index]?.Tags ?? "triage";
+        const option = TAG_OPTIONS[group].find((o) => o.Key === event.key);
         if (option) {
           setPicker({
             ...picker,
@@ -307,14 +318,17 @@ export function ReviewPanel({
     setDrafts((all) => ({ ...all, [targetId]: { ...(all[targetId] as Draft), ...change } }));
   /** Keeps a saved verdict in step with an edited note or correction (autosave). */
   const resave = (index: number) => {
-    const current = targets[index]?.Current;
-    if (current) void save(index, current.Verdict, current.Tags, false);
+    const target = targets[index];
+    const current = target?.Current;
+    const fields = drafts[target?.Id ?? ""]?.Fields;
+    if (current && !(fields && incompletePair(fields)))
+      void save(index, current.Verdict, current.Tags, false);
   };
   const bar = (index: number) => {
     const target = targets[index] as Target;
     return (
       <VerdictBar
-        kind={target.Kind}
+        group={target.Tags}
         current={target.Current}
         selected={selected === index}
         saving={saving}
@@ -498,26 +512,50 @@ export function ReviewPanel({
         </section>
 
         {Candidates.map((candidate, index) => (
-          <CandidateCard
-            key={candidate.Id}
-            candidate={candidate}
-            number={index + 1}
-            color={colorOf.get(candidate.Id) ?? ""}
-            card={card}
-            fields={drafts[candidate.Id]?.Fields ?? fieldsOf(candidate)}
-            onSelect={() => setSelected(index + 1)}
-            onField={(name, value) =>
-              setDraft(candidate.Id, {
-                Fields: { ...(drafts[candidate.Id]?.Fields ?? fieldsOf(candidate)), [name]: value },
-              })
-            }
-            onFieldBlur={() => resave(index + 1)}
-          >
-            {bar(index + 1)}
-          </CandidateCard>
+          <Fragment key={candidate.Id}>
+            <CandidateCard
+              candidate={candidate}
+              number={index + 1}
+              color={colorOf.get(candidate.Id) ?? ""}
+              card={card}
+              fields={drafts[candidate.Id]?.Fields ?? candidateFields(candidate)}
+              onSelect={() => setSelected(index + 1)}
+              onField={(name, value) =>
+                setDraft(candidate.Id, {
+                  Fields: editField(
+                    drafts[candidate.Id]?.Fields ?? candidateFields(candidate),
+                    name,
+                    value,
+                  ),
+                })
+              }
+              onFieldBlur={() => resave(index + 1)}
+            >
+              {bar(index + 1)}
+            </CandidateCard>
+            {detail.AgentOutputs.filter((output) => output.CandidateId === candidate.Id).map(
+              (output) => {
+                const target = targets.findIndex((t) => t.Id === output.Id);
+                return (
+                  <AgentOutputCard
+                    key={output.Id}
+                    output={output}
+                    candidateNumber={index + 1}
+                    card={card}
+                    corrected={drafts[output.Id]?.Corrected ?? ""}
+                    onSelect={() => setSelected(target)}
+                    onCorrected={(value) => setDraft(output.Id, { Corrected: value })}
+                    onCorrectedBlur={() => resave(target)}
+                  >
+                    {bar(target)}
+                  </AgentOutputCard>
+                );
+              },
+            )}
+          </Fragment>
         ))}
 
-        {targets.every((target) => target.Current !== null) && (
+        {required.every((target) => target.Current !== null) && (
           <GoldenDraftPanel publicationId={detail.Publication.Id} card={card} />
         )}
       </div>
@@ -544,15 +582,15 @@ function CandidateCard({
   card: string;
   fields: CandidateFields;
   onSelect: () => void;
-  onField: (name: keyof CandidateFields, value: string) => void;
+  onField: (name: CandidateFieldName, value: string) => void;
   onFieldBlur: () => void;
   children: ReactNode;
 }) {
   const [editing, setEditing] = useState(false);
   const input =
     "mt-0.5 w-full rounded border border-slate-300 bg-white px-2 py-1 text-sm dark:border-slate-700 dark:bg-slate-950";
-  const edited = (name: keyof CandidateFields) => fields[name].trim() !== candidate[name];
-  const editable = (name: keyof CandidateFields, label: string, quoted = false) =>
+  const edited = (name: CandidateFieldName) => fields[name].trim() !== (candidate[name] ?? "");
+  const editable = (name: CandidateFieldName, label: string, quoted = false) =>
     editing ? (
       <label className="block text-xs uppercase tracking-wide text-slate-500">
         {label}
@@ -567,7 +605,7 @@ function CandidateCard({
       </label>
     ) : (
       <Field label={edited(name) ? `${label} (corrected)` : label}>
-        {quoted ? `“${fields[name]}”` : fields[name]}
+        {fields[name] === "" ? "none" : quoted ? `“${fields[name]}”` : fields[name]}
       </Field>
     );
 
@@ -592,15 +630,22 @@ function CandidateCard({
         {editable("EvidenceQuote", "Evidence quote", true)}
         {editable("Customer", "Customer")}
         {editable("CustomerQuote", "Customer quote", true)}
-        {candidate.WhyNow && (
-          <Field label="Why now">
-            {candidate.WhyNow} — “{candidate.WhyNowQuote}”
-          </Field>
+        {(editing || candidate.WhyNow !== null || edited("WhyNow")) && (
+          <>
+            {editable("WhyNow", "Why now")}
+            {editable("WhyNowQuote", "Why-now quote", true)}
+          </>
         )}
-        {candidate.CurrentAlternative && (
-          <Field label="Current alternative">
-            {candidate.CurrentAlternative} — “{candidate.AlternativeQuote}”
-          </Field>
+        {(editing || candidate.CurrentAlternative !== null || edited("CurrentAlternative")) && (
+          <>
+            {editable("CurrentAlternative", "Current alternative")}
+            {editable("AlternativeQuote", "Alternative quote", true)}
+          </>
+        )}
+        {editing && (
+          <p className="text-xs text-slate-500">
+            Clear a why-now or an alternative that the text does not state.
+          </p>
         )}
       </div>
       {children}
@@ -609,10 +654,10 @@ function CandidateCard({
 }
 
 const SHORTCUTS: [string, string][] = [
-  ["j / k", "Select the next or previous item (triage, then each candidate)"],
+  ["j / k", "Select the next or previous item (triage, candidates, then agent output)"],
   ["1", "Correct — saves and moves on"],
   ["2 / 3", "Incorrect / Unsure — opens the reasons; toggle with their letter, Enter saves"],
-  ["a", "Mark every item without a verdict correct"],
+  ["a", "Mark triage and candidates without a verdict correct; never agent output"],
   ["u", "Undo your last verdict"],
   ["n / p", "Next or previous publication"],
   ["Esc", "Close the reasons or this sheet"],
