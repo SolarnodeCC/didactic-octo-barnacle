@@ -7,7 +7,7 @@ last_reviewed: 2026-12-30
 
 # Architecture decision records
 
-One numbered file per decision: `NNNN-short-title.md`. A decision is never edited after it is accepted; a new ADR supersedes it. Accepted ADRs are exempt from the 90-day warning of `scripts/check-kt.py`.
+One numbered file per decision: `NNNN-short-title.md`. A decision is never edited after it is accepted; a new ADR supersedes it.
 
 | ADR | Title | Status |
 |---|---|---|
@@ -220,7 +220,8 @@ One numbered file per decision: `NNNN-short-title.md`. A decision is never edite
 | [0209](0209-live-judge-and-daily-cases.md) | A live judge orders five review cases a day | Proposed |
 | [0210](0210-error-pattern-opens-one-issue.md) | A repeated error opens one issue | Proposed |
 | [0211](0211-confirmed-cases-become-a-golden-set-pull-request.md) | Confirmed cases become a golden-set pull request | Proposed |
+| [0212](0212-market-analysis-reasons-again.md) | Market Analysis reasons again | Accepted |
 
 ## Writing an ADR
 
-[Writing an ADR](writing-adrs.md) says when one is needed and how its status changes. Start from the [template](template.md).
+[Writing an ADR](writing-adrs.md) has the rules; start from the [template](template.md).

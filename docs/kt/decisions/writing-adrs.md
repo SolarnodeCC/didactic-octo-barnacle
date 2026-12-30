@@ -2,7 +2,7 @@
 title: Writing an ADR
 owner: "@SolarnodeCC"
 status: approved
-last_reviewed: 2026-12-29
+last_reviewed: 2026-12-30
 ---
 
 # Writing an ADR
@@ -23,6 +23,8 @@ A choice in one package that is easy to change later needs no ADR.
 1. **Proposed**: the ADR is merged with frontmatter `status: draft`. Documents may cite it only as a proposal.
 2. **Accepted**: a code owner of `docs/kt` accepts it in a pull request that sets `Decision status: Accepted` and `status: approved` and updates the affected documents.
 3. **Superseded**: a new ADR replaces it. The old ADR only gets the status `Superseded by NNNN`.
+
+Accepted ADRs are exempt from the 90-day warning of `scripts/check-kt.py`.
 
 ## Template
 

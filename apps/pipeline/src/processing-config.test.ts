@@ -138,7 +138,6 @@ describe("REQ-NFR-005: processing configuration", () => {
           Model: "@cf/deepseek-ai/deepseek-v4.1-flash-1214",
           PromptVersion: "market-analysis@2",
           OutputMode: "json-schema",
-          Reasoning: { Thinking: false },
         },
         competition: {
           Model: "@cf/google/gemma-4-26b-a4b-it",
