@@ -46,3 +46,7 @@ Relevance had no refused answers either, and its cost fell from EUR 0.041 to EUR
 - About EUR 2 a month of the saving of ADR 0205 is gone.
 - The market figures of the 20 candidates of 2026-12-30 are unreliable. They are not run again by this change.
 - Do not lower the reasoning of this step again on the golden-set score alone: first add a check that the figures follow from the stated source and shares.
+
+## Later changes
+
+- 2026-12-30: [ADR 0213](0213-market-evals-check-the-arithmetic.md) adds the check to the eval.

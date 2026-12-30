@@ -187,6 +187,8 @@ expected:
   geographies: [EU, EU27, European Union, Europe]   # compared without case
 ```
 
+The TAM has no label: `market-analysis.threshold.json` limits, per run, how many answers may contradict their own assumptions (`tamArithmetic`, [ADR 0213](../decisions/0213-market-evals-check-the-arithmetic.md)).
+
 ```yaml
 id: gs-competition-001
 # the same five references, with searches: [rec-0013, rec-0014]

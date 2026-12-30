@@ -91,6 +91,7 @@ const RunSummarySchema = z.object({
   CriteriaPassed: count.exactOptional(),
   CriteriaJudged: count.exactOptional(),
   FailureCounts: z.record(z.string(), count).exactOptional(),
+  TamArithmetic: z.object({ Consistent: count, TooHigh: count, Unreadable: count }).exactOptional(),
 });
 
 const JudgeCallRecordSchema: z.ZodType<JudgeCallRecord> = z.object({

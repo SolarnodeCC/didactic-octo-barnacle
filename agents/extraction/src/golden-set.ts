@@ -67,7 +67,15 @@ const Share = z.number().min(0).max(1);
  * agreement of every signal to reach `signalFloor`.
  */
 export const ThresholdSchema = z.discriminatedUnion("metric", [
-  z.object({ metric: z.literal("entry-pass-rate"), minimum: Share, tolerance: Share }).strict(),
+  z
+    .object({
+      metric: z.literal("entry-pass-rate"),
+      minimum: Share,
+      tolerance: Share,
+      /** Market Analysis: limits on `checkTamArithmetic` over a whole run (ADR 0213). */
+      tamArithmetic: z.object({ maxTooHigh: Share, minReadable: Share }).strict().exactOptional(),
+    })
+    .strict(),
   z
     .object({
       metric: z.literal("decision-pass-rate"),

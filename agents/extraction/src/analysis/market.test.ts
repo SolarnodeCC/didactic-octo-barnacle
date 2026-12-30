@@ -231,7 +231,10 @@ describe("REQ-TEST-005: the Market Analysis and Competition golden sets", () => 
         }
       }
     }
-    expect(loadMarketThreshold("market-analysis")).toEqual(threshold);
+    expect(loadMarketThreshold("market-analysis")).toEqual({
+      ...threshold,
+      tamArithmetic: { maxTooHigh: 0.15, minReadable: 0.6 },
+    });
     expect(loadMarketThreshold("competition")).toEqual(threshold);
   });
 });
@@ -280,6 +283,17 @@ describe("REQ-TEST-005: the labels of the market sets and their checks agree (AD
       threshold,
     );
     expect(report.Entries.filter((entry) => !entry.Passed)).toEqual([]);
+    expect(report.TamArithmetic).toEqual({ Consistent: 31, TooHigh: 0, Unreadable: 0 });
+  });
+
+  it("REQ-TEST-004: AC2 a run whose TAM figures are too high fails while its entries pass", async () => {
+    const limits = { ...threshold, tamArithmetic: { maxTooHigh: 0.15, minReadable: 0.6 } };
+    const report = await runMarketAnalysisEval(
+      [marketEntry],
+      async () => ({ ...market, Assumptions: ["Global market of USD 1bn, EU share 25%."] }),
+      limits,
+    );
+    expect(report).toMatchObject({ PassRate: 1, Passed: false, TamArithmetic: { TooHigh: 1 } });
   });
 
   it("REQ-AGENT-004: AC3 an output built from each Competition entry's labels passes its checks", async () => {
