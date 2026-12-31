@@ -1,8 +1,8 @@
 import {
+  acceptedArxivId,
+  acceptedDoi,
   missingPublicationFields,
-  normalizeDoi,
   parseArxivVersion,
-  stripArxivVersion,
   type Author,
   type Authorship,
   type Publication,
@@ -36,10 +36,12 @@ function arxivFromWork(work: OpenAlexWork): string | null {
 export function mapOpenAlexWork(work: OpenAlexWork, fetchedAt: string): MappedOpenAlexWork {
   const title = (work.title ?? work.display_name ?? "").trim();
   const abstract = reconstructAbstract(work.abstract_inverted_index ?? null);
-  const doi = work.doi ? normalizeDoi(work.doi) : work.ids?.doi ? normalizeDoi(work.ids.doi) : null;
+  const doiRaw = work.doi ?? work.ids?.doi ?? null;
+  const doi = acceptedDoi(doiRaw);
   const arxivIdRaw = arxivFromWork(work);
-  const arxivId = arxivIdRaw ? stripArxivVersion(arxivIdRaw) : null;
-  const arxivVersion = arxivIdRaw ? parseArxivVersion(arxivIdRaw) : null;
+  const arxivId = acceptedArxivId(arxivIdRaw);
+  const arxivVersion =
+    arxivId === null || arxivIdRaw === null ? null : parseArxivVersion(arxivIdRaw);
   const sourceId = openAlexShortId(work.id);
   const missing = missingPublicationFields({
     Title: title,
@@ -48,6 +50,8 @@ export function mapOpenAlexWork(work: OpenAlexWork, fetchedAt: string): MappedOp
     Source: "openalex",
     SourceIdentifier: sourceId,
   });
+  if (doiRaw && doi === null) missing.push("Doi");
+  if (arxivIdRaw && arxivId === null) missing.push("ArxivId");
 
   const topics = (work.topics ?? [])
     .flatMap((topic) => [

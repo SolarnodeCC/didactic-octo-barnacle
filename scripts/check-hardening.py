@@ -47,6 +47,13 @@ here, in CI, on every pull request. Rules (see docs/kt/decisions/0033-repository
     Wrangler configuration is in PLATFORM_BINDINGS and every outside service the runtime calls
     is in RUNTIME_HOSTS, each with its ADR; no file configures another hosting service; and only
     DEPLOY_FILES run `wrangler deploy`.
+20. On staging the API Worker verifies the Access JWT on every request except the provider
+    webhook (`apps/api/src/worker.ts` calls `refuseWithoutAccess` / `verifyAccessToken`).
+    A session cookie alone is not enough (REQ-NFR-007).
+21. Dashboard, API, and review redact query strings in staging (and production, when that
+    environment exists) traces (REQ-NFR-021 AC13, ADR 0121).
+22. Every Wrangler configuration enables `fetch_redirect_error`, or uses a compatibility date
+    of 2026-12-22 or later, so outbound `fetch` does not follow redirects by default.
 """
 
 from __future__ import annotations
@@ -88,8 +95,9 @@ AUTHENTICATED_ROUTES = {
     "apps/review/wrangler.toml": "ADR 0116",
     # The dashboard is the staging site. Cloudflare Access allows only the owner, the Worker
     # verifies the Access token on every request, and `/api/` and `/auth/` are forwarded to the
-    # API Worker, which verifies it again to start a session and refuses a request without one
-    # (REQ-NFR-007, ADR 0182, ADR 0193, ADR 0194). The API Worker itself has no public route.
+    # API Worker. The API verifies the Access JWT on every request except the provider webhook,
+    # then still needs a session for data and admin routes (REQ-NFR-007, ADR 0182, ADR 0193,
+    # ADR 0194). The API Worker itself has no public route.
     "apps/dashboard/wrangler.toml": "ADR 0194",
     "apps/api/wrangler.toml": "ADR 0182",
 }
@@ -284,6 +292,54 @@ def check_wrangler() -> None:
                 fail(f"{name}: set `{key} = false` at the top level")
             if re.search(rf"^\s*{key}\s*=\s*true", text, re.M):
                 fail(f"{name}: `{key} = true` is not allowed")
+        date = re.search(r'^compatibility_date\s*=\s*"(\d{4}-\d{2}-\d{2})"', text, re.M)
+        flags = re.search(r"^compatibility_flags\s*=\s*\[(.*?)\]", text, re.M | re.S)
+        flag_text = flags.group(1) if flags else ""
+        date_ok = date is not None and date.group(1) >= "2026-12-22"
+        if not date_ok and "fetch_redirect_error" not in flag_text:
+            fail(
+                f"{name}: set `fetch_redirect_error` or compatibility_date 2026-12-22 so "
+                "outbound fetch does not follow redirects by default"
+            )
+
+
+def check_api_access() -> None:
+    """Rule 20: the staging API Worker verifies the Access JWT except on the provider webhook."""
+    path = ROOT / "apps" / "api" / "src" / "worker.ts"
+    if not path.is_file():
+        fail("apps/api/src/worker.ts: missing")
+        return
+    text = path.read_text()
+    if "refuseWithoutAccess" not in text or "await refuseWithoutAccess" not in text:
+        fail(
+            "apps/api/src/worker.ts: staging must verify the Access JWT on every request "
+            "except the provider webhook (REQ-NFR-007)"
+        )
+    if "/auth/webhooks/resend" not in text:
+        fail("apps/api/src/worker.ts: name the provider webhook path that skips the Access gate")
+
+
+def check_query_redaction() -> None:
+    """Rule 21: dashboard, API, and review redact query strings wherever observability is on."""
+    for relative in (
+        "apps/dashboard/wrangler.toml",
+        "apps/api/wrangler.toml",
+        "apps/review/wrangler.toml",
+    ):
+        path = ROOT / relative
+        if not path.is_file():
+            fail(f"{relative}: missing")
+            continue
+        text = path.read_text()
+        if "[env.staging.observability]" not in text:
+            fail(f"{relative}: staging needs an observability table")
+            continue
+        if "redact_query_string = true" not in text:
+            fail(f"{relative}: set `redact_query_string = true` on staging observability")
+        if re.search(r"^redact_query_string\s*=\s*false", text, re.M):
+            fail(f"{relative}: `redact_query_string = false` is not allowed")
+        if "[env.production.observability]" in text and text.count("redact_query_string = true") < 2:
+            fail(f"{relative}: production observability must also redact query strings")
 
 
 def check_routes() -> None:
@@ -416,6 +472,8 @@ def main() -> None:
     check_codeowners()
     check_wrangler()
     check_routes()
+    check_api_access()
+    check_query_redaction()
     check_audit()
     check_staging_gate()
     check_release_age()
@@ -426,7 +484,7 @@ def main() -> None:
         sys.exit(1)
     print(
         f"hardening ok: {len(WORKFLOWS)} workflows, dependabot, CODEOWNERS, wrangler, routes, "
-        "audit, staging gate, release age, platform"
+        "API Access, query redaction, audit, staging gate, release age, platform"
     )
 
 

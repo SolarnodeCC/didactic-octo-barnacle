@@ -75,6 +75,7 @@ export function resendMailer(options: {
           text: mail.Text,
           html: mail.Html,
         }),
+        redirect: "error",
         signal: AbortSignal.timeout(MAIL_TIMEOUT_MS),
       });
       if (!response.ok) {

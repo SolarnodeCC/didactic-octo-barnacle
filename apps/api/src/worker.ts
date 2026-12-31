@@ -1,4 +1,4 @@
-import { accessRequired, type AccessEnv, verifyAccessToken } from "@roi/access";
+import { ACCESS_HEADER, accessRequired, type AccessEnv, verifyAccessToken } from "@roi/access";
 import { type CallModelDeps } from "@roi/models";
 import { type VectorIndex } from "@roi/vector-store";
 
@@ -141,18 +141,41 @@ export function dataDeps(env: Env, ctx: ExecutionContextLike, request: Request):
   };
 }
 
+/** The provider webhook is signed by Resend, which cannot complete an Access login. */
+const WEBHOOK_PATH = "/auth/webhooks/resend";
+
+/**
+ * On staging every API request needs a valid Access JWT, except the provider webhook
+ * (REQ-NFR-007 AC5). Unconfigured Access refuses every other request. Local, preview, and e2e
+ * keep invitation sign-in and skip this gate.
+ */
+export async function refuseWithoutAccess(
+  request: Request,
+  env: AccessEnv,
+): Promise<Response | null> {
+  if (!accessRequired(env)) return null;
+  const path = new URL(request.url).pathname.replace(/\/+$/u, "") || "/";
+  if (path === WEBHOOK_PATH && request.method === "POST") return null;
+  const identity = await verifyAccessToken(env, request.headers.get(ACCESS_HEADER));
+  return identity === null ? new Response("Access denied", { status: 403 }) : null;
+}
+
 /**
  * The data API Worker: the auth and admin routes (ADR 0018, ADR 0153) and the data API for signed-in
  * users (ADR 0155). Staging has no public route; the dashboard forwards to this Worker (ADR 0182).
+ * Staging still verifies the Access JWT on every request except the provider webhook, so a session
+ * cookie alone is not enough if the Worker later gets a route or a second binding.
  */
 export default {
-  fetch(request: Request, env: Env, ctx: ExecutionContextLike): Promise<Response> {
+  async fetch(request: Request, env: Env, ctx: ExecutionContextLike): Promise<Response> {
+    const refused = await refuseWithoutAccess(request, env);
+    if (refused !== null) return refused;
     if (isAuthPath(new URL(request.url).pathname)) {
       return handleAuth(request, authDeps(env, ctx, request));
     }
     if (isDataPath(new URL(request.url).pathname)) {
       return handleDataRequest(request, dataDeps(env, ctx, request));
     }
-    return Promise.resolve(new Response(null, { status: 404 }));
+    return new Response(null, { status: 404 });
   },
 };

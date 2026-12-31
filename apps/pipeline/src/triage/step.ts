@@ -1,5 +1,6 @@
 import {
   callModel,
+  plantedInstructionChecks,
   type CallModelDeps,
   type CallModelResult,
   type ModelConfig,
@@ -53,5 +54,8 @@ export async function runTriageStep(
     Config: config,
     Prompt: built.Prompt,
     Contract: TRIAGE_CONTRACT,
+    // Delimiter checks only: Notes names the deciding signals, including contract field names
+    // (ADR 0150). A copied publication or search-results tag is retried (REQ-NFR-006 AC4).
+    ItemChecks: (output) => plantedInstructionChecks(output),
   });
 }

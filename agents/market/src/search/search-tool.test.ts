@@ -105,6 +105,7 @@ describe("REQ-AGENT-013: the Tavily search call", () => {
     expect(calls[0]?.url).toBe(TAVILY_SEARCH_URL);
     expect(calls[0]?.init.method).toBe("POST");
     expect((calls[0]?.init.headers as Record<string, string>).Authorization).toBe(`Bearer ${KEY}`);
+    expect(calls[0]?.init.redirect).toBe("error");
     const body = JSON.parse(String(calls[0]?.init.body)) as Record<string, unknown>;
     expect(body).toEqual({
       query: "meeting tools",

@@ -1,15 +1,19 @@
+import { acceptedArxivId, acceptedDoi } from "@roi/models";
+
 /** The public page of a publication: the DOI when it has one, otherwise arXiv (REQ-DASH-001 AC1). */
 export function publicationSource(publication: {
   Doi: string | null;
   ArxivId: string | null;
 }): { Url: string; Label: string } | null {
-  if (publication.Doi !== null && publication.Doi !== "") {
-    return { Url: `https://doi.org/${publication.Doi}`, Label: `DOI ${publication.Doi}` };
+  const doi = acceptedDoi(publication.Doi);
+  if (doi !== null) {
+    return { Url: `https://doi.org/${doi}`, Label: `DOI ${doi}` };
   }
-  if (publication.ArxivId !== null && publication.ArxivId !== "") {
+  const arxivId = acceptedArxivId(publication.ArxivId);
+  if (arxivId !== null) {
     return {
-      Url: `https://arxiv.org/abs/${publication.ArxivId}`,
-      Label: `arXiv ${publication.ArxivId}`,
+      Url: `https://arxiv.org/abs/${arxivId}`,
+      Label: `arXiv ${arxivId}`,
     };
   }
   return null;

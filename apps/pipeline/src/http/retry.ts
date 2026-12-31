@@ -81,7 +81,11 @@ export async function fetchWithBackoff(
     try {
       const timeout = AbortSignal.timeout(timeoutMs);
       const signal = init?.signal ? AbortSignal.any([init.signal, timeout]) : timeout;
-      const response = await fetchFn(url, { ...init, signal });
+      const response = await fetchFn(url, {
+        ...init,
+        signal,
+        redirect: init?.redirect ?? "error",
+      });
       if (response.ok) {
         return response;
       }

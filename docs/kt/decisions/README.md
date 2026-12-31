@@ -2,7 +2,7 @@
 title: Decisions index
 owner: "@SolarnodeCC"
 status: approved
-last_reviewed: 2026-12-30
+last_reviewed: 2026-12-31
 ---
 
 # Architecture decision records
@@ -222,6 +222,7 @@ One numbered file per decision: `NNNN-short-title.md`. A decision is never edite
 | [0211](0211-confirmed-cases-become-a-golden-set-pull-request.md) | Confirmed cases become a golden-set pull request | Proposed |
 | [0212](0212-market-analysis-reasons-again.md) | Market Analysis reasons again | |
 | [0213](0213-market-evals-check-the-arithmetic.md) | The Market Analysis eval checks the arithmetic of the TAM | |
+| [0214](0214-medium-findings-of-the-2026-12-31-security-review.md) | Medium findings of the 2026-12-31 security review | |
 
 ## Writing an ADR
 

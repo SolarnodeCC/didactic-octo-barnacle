@@ -2,7 +2,7 @@
 title: Security and data protection
 owner: "@SolarnodeCC"
 status: approved
-last_reviewed: 2026-12-14
+last_reviewed: 2026-12-31
 related: [REQ-ACC-001, REQ-ACC-004, REQ-NFR-001, REQ-NFR-006, REQ-NFR-007, REQ-NFR-009, REQ-NFR-011, REQ-NFR-012, REQ-NFR-013, REQ-NFR-014, REQ-NFR-015, REQ-NFR-016, REQ-NFR-021, REQ-DATA-010, REQ-AGENT-013, REQ-REV-005]
 ---
 
@@ -12,21 +12,23 @@ related: [REQ-ACC-001, REQ-ACC-004, REQ-NFR-001, REQ-NFR-006, REQ-NFR-007, REQ-N
 
 | Threat | Control | Requirement |
 |---|---|---|
-| Instructions hidden in a paper or search result steer an agent (prompt injection) | Paper text and search results are delimited data; agents have no write tools; the search tool is bounded and read-only; output is validated against the contract; quotes must be verbatim, and code drops a candidate that quotes a planted instruction; an agent output with a data delimiter is retried; every prompt is tested with the injection corpus, and every agent has an adversarial set (ADR 0122, ADR 0150) | REQ-NFR-006, REQ-AGENT-013 |
+| Instructions hidden in a paper or search result steer an agent (prompt injection) | Paper text and search results are delimited data; agents have no write tools; the search tool is bounded and read-only; output is validated against the contract; quotes must be verbatim, and code drops a candidate that quotes a planted instruction; an agent or triage output with a data delimiter is retried; every prompt is tested with the injection corpus, and every agent has an adversarial set (ADR 0122, ADR 0150, ADR 0214) | REQ-NFR-006, REQ-AGENT-013 |
 | Model output runs script or links to a hostile site in the dashboard | Plain-text rendering, https-only links, strict CSP (ADR 0016) | REQ-NFR-013 |
 | A cross-site page triggers a state-changing request | CSRF token, `Origin` check, one site for dashboard and API, no CORS (ADR 0016) | REQ-NFR-014 |
 | Fetching a PDF or page reaches an internal address or a hostile file | The one PDF fetcher (ADR 0029): `https` and public host names only, each redirect checked, size and time limits, content-type and magic-byte check; in staging and production only allowlisted hosts, failing closed (ADR 0119) | REQ-DATA-010, REQ-AGENT-013 |
 | A forged bounce or complaint event from the email provider | Webhook signature verification and replay window | REQ-ACC-007 |
 | A leaked API key or Cloudflare token | Secrets only in Cursor environment secrets or GitHub Actions secrets; secret scanning with push protection; least-privilege tokens per environment; only the deploy workflows read `ERASURE_HASH_KEY` (rule 14, ADR 0123) | REQ-NFR-001, REQ-NFR-016 |
 | Model spending runs away | Daily budget and per-run cost reporting through AI Gateway; Authenticated Gateway on every gateway, checked by the bootstrap drift check before each staging deploy (ADR 0120) | REQ-NFR-005, REQ-NFR-003 |
-| Unauthorized access to opportunities | Invitation-only accounts and authentication in front of the dashboard and the API; until that exists, no route outside local and preview for a Worker without authentication (`check-hardening` rule 15, ADR 0123). Staging signs in with Cloudflare Access, which allows only the owner; the dashboard Worker verifies the Access token on every request, and the API verifies it again before it starts a session (ADR 0193, ADR 0194) | REQ-NFR-007, REQ-ACC-001 |
+| Unauthorized access to opportunities | Invitation-only accounts and authentication in front of the dashboard and the API; until that exists, no route outside local and preview for a Worker without authentication (`check-hardening` rule 15, ADR 0123). Staging signs in with Cloudflare Access, which allows only the owner; the dashboard Worker verifies the Access token on every request, and the API verifies it on every request except the provider webhook (ADR 0193, ADR 0194, ADR 0214) | REQ-NFR-007, REQ-ACC-001 |
 | Unauthorized access to the owner review tool | Cloudflare Access allows only the owner on `review.wispel.cc`, and the Worker verifies the Access token (signature, audience, issuer, expiry) on every API request; it refuses all requests while unconfigured (ADR 0116) | REQ-REV-005 |
 | Mass signup or token guessing | No public registration; rate limits; 128-bit tokens stored as hashes | REQ-ACC-002, REQ-ACC-005 |
 | Secrets exposed to untrusted code in CI | Pull request jobs run without secrets; live evals only for branches in this repository, in a protected `evals` environment that requires reviewer approval (ADR 0006) | REQ-TEST-003, REQ-TEST-004 |
 | Redistribution of copyrighted papers | License recorded per document; PDFs stored and served only when the license allows it | REQ-DATA-010 |
 | Vulnerable dependencies | Dependabot for npm, pip, and GitHub Actions; pinned versions; `pnpm audit:ci` in CI (ADR 0033) | REQ-NFR-021, see [CI gates](../test/ci-gates.md) |
 | A CI or deploy change weakens the pipeline's own security | `scripts/check-hardening.py` fails the pull request: SHA-pinned actions, no stored checkout token, least-privilege `permissions`, no `pull_request_target`, no script injection, default code owner, environment jobs only on `main` (the guarded eval job of ADR 0143 excepted) with secrets scoped to steps; staging deploys only after green checks (ADR 0074) | REQ-NFR-021 |
-| A signed download token in a PDF URL is kept in traces | Staging and production redact query strings in Workers Observability; log lines name the host only (ADR 0121) | REQ-NFR-008, REQ-NFR-021 |
+| A signed download token in a PDF URL is kept in traces | Staging and production redact query strings in Workers Observability on the pipeline, dashboard, API, and review Workers; log lines name the host only (ADR 0121, ADR 0214) | REQ-NFR-008, REQ-NFR-021 |
+| An outbound call follows a redirect to another host | Fixed API hosts use `redirect: "error"`; every Wrangler configuration sets `fetch_redirect_error`; the PDF fetcher still rechecks each hop (ADR 0214) | REQ-NFR-021 |
+| A hostile DOI or arXiv id becomes a source link | Ingest stores only identifiers of the strict shape; dashboard, brief, and review link only those values; the brief HTML-escapes the `href` (ADR 0214) | REQ-DATA-007, REQ-DASH-001, REQ-DASH-009, REQ-NFR-013 |
 | A hung or hostile upstream stalls the Worker, or a retry duplicates an alert | Timeout per request, capped `Retry-After`, capped response size, no XML document type declarations, no retry of a non-idempotent request after an unclear outcome, Resend idempotency key (ADR 0074) | REQ-NFR-021 |
 | A malformed or hostile answer from an outside service is read as trusted data | Every outside answer is parsed with a schema before use; a bad OpenAlex work fails alone, a bad envelope fails the call, and errors name fields, never values | REQ-NFR-021 |
 | A hijacked release of a dependency or of pnpm reaches CI or the Worker | Dependabot cooldown of seven days, pnpm `minimumReleaseAge` of three days, `packageManager` pinned with its hash, lockfile installs only (ADR 0074) | REQ-NFR-021 |
@@ -39,7 +41,7 @@ In staging and production the fetcher also needs the host to be on an allowlist 
 
 ## Authentication
 
-Accounts exist by invitation only (ADR 0011). An administrator invites an email address; the invited person opens the emailed link, creates an account, and later signs in with one-time links sent through Resend. No passwords and no third-party identity providers are used. Staging replaces that flow with Cloudflare Access, and the API exchanges the verified Access token for a product session (ADR 0194).
+Accounts exist by invitation only (ADR 0011). An administrator invites an email address; the invited person opens the emailed link, creates an account, and later signs in with one-time links sent through Resend. No passwords and no third-party identity providers are used. Staging replaces that flow with Cloudflare Access, and the API exchanges the verified Access token for a product session (ADR 0194). On staging the API also verifies that token on every later request except the provider webhook (ADR 0214).
 
 Threat notes for the custom magic-link path (no auth library): token guessing is mitigated by 128-bit entropy and hashing; mail-scanner prefetch is mitigated by Continue (REQ-ACC-004); session fixation is mitigated by rotating the session on Continue; CSRF uses double-submit cookie plus Origin (REQ-NFR-014, [api routes](api-routes.md)). MFA and SSO are out of MVP scope and need a new ADR if required.
 

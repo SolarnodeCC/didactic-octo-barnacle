@@ -2,7 +2,7 @@
 title: Dashboard requirements
 owner: "@SolarnodeCC"
 status: approved
-last_reviewed: 2026-10-29
+last_reviewed: 2026-12-31
 ---
 
 # Dashboard requirements
@@ -17,7 +17,7 @@ A web dashboard shows the scored opportunities.
 - Source: README roadmap phase 4 and Technology Stack (Next.js on Workers, ADR 0012)
 - Depends on: REQ-API-001, REQ-API-002
 - Acceptance criteria:
-  1. Each opportunity shows its score, band, startup concept, next steps, and source publication with a link to the source.
+  1. Each opportunity shows its score, band, startup concept, next steps, and source publication with a link to the source. The link is built only from a DOI or arXiv ID of the stored shape (REQ-DATA-007 AC5, ADR 0214).
   2. Each opportunity shows its five category values with their explanation and evidence (REQ-SCORE-004).
   3. An opportunity links to the agent outputs it was built from.
   4. Competitors that were not verified, and market figures that are estimates, are labeled as such. A score marked `estimate-based` (REQ-SCORE-004) shows that label next to the score, and the input mode (abstract or full text) is shown.
@@ -144,6 +144,7 @@ A user can open a one-page, print-ready brief of an opportunity and save it as a
   4. The brief contains no stored PDF or full text beyond evidence quotes of at most 500 characters (REQ-DATA-010).
   5. An incomplete opportunity cannot be exported.
   6. The export is available to every role.
+  7. The source link uses the same identifier allowlist as ingest, and the `href` is HTML-escaped (ADR 0214).
 - Verification: unit tests of the brief content and end-to-end test
 
 ### REQ-DASH-010: Priority matrix

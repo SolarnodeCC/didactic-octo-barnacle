@@ -20,6 +20,7 @@ class HardeningTest(ScriptTestCase):
         "infrastructure/cloudflare/wrangler.toml",
         "apps/review/wrangler.toml",
         "apps/api/wrangler.toml",
+        "apps/api/src/worker.ts",
         "apps/dashboard/wrangler.toml",
         "package.json",
         "pnpm-workspace.yaml",
@@ -217,7 +218,8 @@ class HardeningTest(ScriptTestCase):
     def test_req_nfr_007_fails_on_a_route_of_an_unlisted_app_worker(self) -> None:
         self.write(
             "apps/pipeline/wrangler.toml",
-            'name = "pipeline"\nworkers_dev = false\npreview_urls = false\n\n[env.production]\nroutes = [{ pattern = "pipeline.example.org", custom_domain = true }]\n',
+            'name = "pipeline"\nmain = "src/worker.ts"\ncompatibility_flags = ["fetch_redirect_error"]\n'
+            'workers_dev = false\npreview_urls = false\n\n[env.production]\nroutes = [{ pattern = "pipeline.example.org", custom_domain = true }]\n',
         )
         self.assert_fails_with(
             "apps/pipeline/wrangler.toml: `routes` in env.production exposes a Worker"
@@ -226,7 +228,10 @@ class HardeningTest(ScriptTestCase):
     def test_req_nfr_007_allows_the_route_of_a_worker_listed_as_authenticated(self) -> None:
         self.write(
             "apps/review/wrangler.toml",
-            'name = "review"\nmain = "src/worker.ts"\nworkers_dev = false\npreview_urls = false\n\n[env.staging]\nroutes = [{ pattern = "review.example.org", custom_domain = true }]\n',
+            'name = "review"\nmain = "src/worker.ts"\ncompatibility_date = "2026-10-01"\n'
+            'compatibility_flags = ["fetch_redirect_error"]\nworkers_dev = false\npreview_urls = false\n\n'
+            "[env.staging]\nroutes = [{ pattern = \"review.example.org\", custom_domain = true }]\n\n"
+            "[env.staging.observability]\nenabled = true\nhead_sampling_rate = 1\nredact_query_string = true\n",
         )
         self.assert_passes()
 
@@ -237,6 +242,18 @@ class HardeningTest(ScriptTestCase):
             '[env.preview]\nroute = "preview.example.org/*"\n',
         )
         self.assert_passes()
+
+    def test_req_nfr_007_fails_when_the_api_worker_drops_the_access_gate(self) -> None:
+        self.replace("apps/api/src/worker.ts", "await refuseWithoutAccess", "await skipAccessGate")
+        self.assert_fails_with("staging must verify the Access JWT")
+
+    def test_req_nfr_021_fails_when_dashboard_traces_keep_query_strings(self) -> None:
+        self.replace("apps/dashboard/wrangler.toml", "redact_query_string = true\n", "")
+        self.assert_fails_with("set `redact_query_string = true`")
+
+    def test_req_nfr_021_fails_when_fetch_follows_redirects_by_default(self) -> None:
+        self.replace("apps/api/wrangler.toml", 'compatibility_flags = ["fetch_redirect_error"]\n', "")
+        self.assert_fails_with("fetch_redirect_error")
 
 
 if __name__ == "__main__":

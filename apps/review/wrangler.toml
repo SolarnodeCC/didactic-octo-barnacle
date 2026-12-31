@@ -4,6 +4,7 @@
 name = "roi-review"
 main = "src/worker.ts"
 compatibility_date = "2026-10-01"
+compatibility_flags = ["fetch_redirect_error"]
 
 # No workers.dev address and no preview URLs; environments inherit both settings
 # (REQ-NFR-021). Only staging has a route.
@@ -45,6 +46,7 @@ vars = { ENVIRONMENT = "staging", ACCESS_TEAM_DOMAIN = "", ACCESS_AUD = "", ACCE
 [env.staging.observability]
 enabled = true
 head_sampling_rate = 1
+redact_query_string = true
 
 # The staging database the pipeline writes. Migrations are applied by `Staging deploy`.
 [[env.staging.d1_databases]]

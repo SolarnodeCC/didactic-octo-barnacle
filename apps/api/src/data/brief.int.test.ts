@@ -102,6 +102,22 @@ describe("REQ-DASH-009: opportunity brief", () => {
     expect(refused.Text).not.toContain("bbb");
   });
 
+  it("REQ-DASH-009, REQ-NFR-013: links only a shaped DOI or arXiv id and HTML-escapes the href", async () => {
+    const { b, viewer } = await setup();
+    b.raw
+      .prepare("UPDATE publication SET doi = ?, arxiv_id = ? WHERE id = 'pub_o_a'")
+      .run("10.1000/example", null);
+    const linked = (await viewer.send("GET", "/api/v1/opportunities/o_a/brief")).Text;
+    expect(linked).toContain('href="https://doi.org/10.1000/example"');
+    b.raw
+      .prepare("UPDATE publication SET doi = ? WHERE id = 'pub_o_a'")
+      .run('10.1000/x"><meta http-equiv="refresh">');
+    const refused = (await viewer.send("GET", "/api/v1/opportunities/o_a/brief")).Text;
+    expect(refused).not.toContain("doi.org");
+    expect(refused).not.toContain('http-equiv="refresh"');
+    expect(refused).not.toContain("10.1000/x");
+  });
+
   it("REQ-DASH-009: escapes stored text and loads no script or outside resource", async () => {
     const { b, viewer } = await setup();
     b.raw

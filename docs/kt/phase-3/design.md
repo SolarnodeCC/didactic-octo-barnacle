@@ -2,7 +2,7 @@
 title: Phase 3 design
 owner: "@SolarnodeCC"
 status: approved
-last_reviewed: 2026-12-06
+last_reviewed: 2026-12-31
 related: [REQ-AGENT-007, REQ-AGENT-008, REQ-AGENT-009, REQ-AGENT-010, REQ-AGENT-011, REQ-AGENT-012, REQ-AGENT-013, REQ-AGENT-014, REQ-AGENT-016, REQ-NFR-006, REQ-NFR-008, REQ-TEST-004, REQ-TEST-005]
 ---
 
@@ -47,6 +47,7 @@ Built:
 - `containsPlantedInstruction` drops an extraction candidate whose quote carries a planted instruction (ADR 0122).
 - WP6 (ADR 0150): `missingEvidence` checks every envelope before it is stored, so a field the contract marks "evidence required" has an item, and `none-found` only where the contract allows it (REQ-AGENT-008 AC1); a failing output fails the step as a content failure.
 - WP6: `plantedInstructionChecks` retries any agent output with a data delimiter (`publication` or `search-results`) in a text field. Field names are not checked in agent outputs, because agents name fields in their own notes.
+- Triage runs the same delimiter check on its output, including `Notes` (ADR 0214).
 - WP6: the adversarial set covers the six agents, each with the payload in the text it reads: abstract and related publication, candidate `Finding`, or a planted search result. `roi-benchmark --injection` runs it for every step the benchmark has; Market Analysis and Competition run theirs in the grader tests until they join the benchmark.
 
 Open in WP6: a benchmark round with `--injection` on the configured models, for the exit.

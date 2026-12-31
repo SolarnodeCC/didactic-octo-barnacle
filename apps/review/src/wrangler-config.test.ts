@@ -10,6 +10,14 @@ describe("REQ-REV-005: review Worker exposure", () => {
     expect(wrangler.search(/^workers_dev\s*=/m)).toBeLessThan(firstTable);
     expect(wrangler.search(/^preview_urls\s*=\s*false$/m)).toBeLessThan(firstTable);
     expect(wrangler).not.toMatch(/^\s*(workers_dev|preview_urls)\s*=\s*true/m);
+    expect(wrangler).toMatch(/fetch_redirect_error/);
+  });
+
+  it("REQ-NFR-021: staging traces redact query strings (ADR 0121)", () => {
+    expect(wrangler).toContain(
+      "[env.staging.observability]\nenabled = true\nhead_sampling_rate = 1\nredact_query_string = true\n",
+    );
+    expect(wrangler).not.toMatch(/^redact_query_string\s*=\s*false/m);
   });
 
   it("REQ-REV-005: routes only staging, to review.wispel.cc as a custom domain", () => {

@@ -162,6 +162,7 @@ export async function tavilySearchRaw(
         include_raw_content: false,
         include_images: false,
       }),
+      redirect: "error",
       signal: AbortSignal.timeout(request.TimeoutMs),
     });
   } catch (error) {
