@@ -2,7 +2,7 @@
 title: Operations
 owner: "@SolarnodeCC"
 status: approved
-last_reviewed: 2026-12-30
+last_reviewed: 2026-12-31
 related: [REQ-NFR-001, REQ-NFR-005, REQ-NFR-008, REQ-NFR-015, REQ-NFR-017, REQ-ADM-001, REQ-ADM-002, REQ-REV-005, REQ-TEST-009]
 ---
 
@@ -149,7 +149,7 @@ Severity: **SEV1** production down or data loss risk; **SEV2** ingestion or pipe
 | A deploy stops on an AI Gateway with authentication off | SEV2 | Turn on Authenticated Gateway for the named gateway in the Cloudflare dashboard (AI, AI Gateway, the gateway, Settings) and rerun `Staging deploy`. The Worker's binding keeps working; HTTP clients need a gateway token (ADR 0120). |
 | A message is dead-lettered | SEV3 | An alert names the message and its run. Inspect `payload_json` and `last_error` in `queue_message_log`, fix the cause, and replay it with `replayDeadLetter` (REQ-DATA-011; the route `POST /admin/queue/replay` comes with the admin API in phase 4). |
 | An author asks for erasure | SEV3 | Follow the erasure process in [privacy](architecture/privacy.md) (REQ-NFR-016): find the author records, erase each with `eraseAuthor`, and answer within one month. The route `POST /admin/authors/:id/erase` comes with the admin API in phase 4. |
-| Availability below 99.5% (REQ-NFR-017) | SEV1 | Check Workers/D1 status, last deploy, and error rate; roll back Worker if the last deploy correlates; open a SEV1 issue. |
+| Availability below 99.5% (REQ-NFR-017) | SEV1 | First split D1 into recent probes versus the month figure; a month below the target because of old Access 302s is not a rollback. Check Workers/D1 status, last deploy, and error rate; roll back Worker if the last deploy correlates; open a SEV1 issue. |
 | Need to restore D1 | SEV1 | Time Travel to the restore point; apply erasure list since that point; rebuild vectors from publications; verify with a smoke list/detail request. |
 
 ## Backup and recovery
