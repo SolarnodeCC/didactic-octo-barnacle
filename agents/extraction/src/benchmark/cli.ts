@@ -864,7 +864,7 @@ export function gateFailures(
       for (const run of summary.Runs) {
         if (!run.ThresholdPassed) {
           failures.push(
-            `${step} on ${summary.Model}: run ${run.Run} passed ${(run.PassRate * 100).toFixed(1)} %, below its threshold`,
+            `${step} on ${summary.Model}: run ${run.Run} passed ${(run.PassRate * 100).toFixed(1)} %${run.TamArithmetic ? ` with a TAM too high in ${run.TamArithmetic.TooHigh} and unreadable in ${run.TamArithmetic.Unreadable} answers` : ""}, below its threshold`,
           );
         }
       }

@@ -12,6 +12,7 @@ import { report, type EntryResult, type EvalReport } from "../eval.js";
 import { type Threshold } from "../golden-set.js";
 
 import { type EntryModelFn } from "./eval.js";
+import { checkTamArithmetic, type TamArithmetic } from "./market-arithmetic.js";
 import {
   type CompetitionEntry,
   type MarketAnalysisEntry,
@@ -91,25 +92,56 @@ function cited(results: readonly SearchResult[], source: number | null | undefin
   return typeof source === "number" ? (results[source - 1] ?? null) : undefined;
 }
 
+/** How many answers of a run have a TAM that follows from their assumptions (ADR 0213). */
+export type TamArithmeticCounts = {
+  Consistent: number;
+  TooHigh: number;
+  /** No figure or share to recompute from, or an output outside the contract. */
+  Unreadable: number;
+};
+
+export type MarketAnalysisEvalReport = EvalReport & { TamArithmetic: TamArithmeticCounts };
+
+const COUNTED: Readonly<Record<TamArithmetic, keyof TamArithmeticCounts>> = {
+  consistent: "Consistent",
+  "too-high": "TooHigh",
+  unreadable: "Unreadable",
+};
+
+/** Whether the counts of a run are within the limits of the threshold; true without limits. */
+export function tamArithmeticHolds(counts: TamArithmeticCounts, threshold: Threshold): boolean {
+  const limits = threshold.metric === "entry-pass-rate" ? threshold.tamArithmetic : undefined;
+  const total = counts.Consistent + counts.TooHigh + counts.Unreadable;
+  return (
+    limits === undefined ||
+    (counts.TooHigh <= limits.maxTooHigh * total &&
+      counts.Consistent + counts.TooHigh >= limits.minReadable * total)
+  );
+}
+
 /**
  * Market Analysis: the SAM midpoint in EUR within the labelled range (one order of magnitude
  * either way), the CAGR in range, an expected SAM geography, and every cited source one of the
- * results given.
+ * results given. The run as a whole also needs a TAM that follows from the assumptions in enough
+ * answers; that check fails no single entry (ADR 0213).
  */
 export async function runMarketAnalysisEval(
   entries: readonly MarketAnalysisEntry[],
   model: EntryModelFn<MarketAnalysisEntry>,
   threshold: Threshold,
-): Promise<EvalReport> {
+): Promise<MarketAnalysisEvalReport> {
   const results: EntryResult[] = [];
+  const tam: TamArithmeticCounts = { Consistent: 0, TooHigh: 0, Unreadable: 0 };
   for (const entry of entries) {
     const failures: string[] = [];
     const repaired = repairModelOutput(await model(entry), MarketAnalysisOutputSchema);
     const parsed = repaired.Ok ? MarketAnalysisOutputSchema.safeParse(repaired.Value) : null;
     if (!parsed?.success) {
       failures.push("schema");
+      tam.Unreadable += 1;
     } else {
       const out = parsed.data;
+      tam[COUNTED[checkTamArithmetic(out)]] += 1;
       if (out.SAM.Low.Currency !== "EUR") {
         failures.push("sam-currency");
       } else if (
@@ -136,7 +168,12 @@ export async function runMarketAnalysisEval(
       Repairs: repaired.Repairs,
     });
   }
-  return report(results, threshold);
+  const base = report(results, threshold);
+  return {
+    ...base,
+    Passed: base.Passed && tamArithmeticHolds(tam, threshold),
+    TamArithmetic: tam,
+  };
 }
 
 /**
@@ -217,7 +254,8 @@ export function labelledMarketAnalysisOutput(
       Source: null,
     },
     Method: "top-down",
-    Assumptions: ["As labelled."],
+    // A figure the arithmetic check can read: the TAM in USD at the rate of the prompt.
+    Assumptions: [`TAM as labelled: USD ${((sam * 10 * 1.1) / 1e6).toFixed(2)}m.`],
     Confidence: 0.5,
     Notes: null,
   };

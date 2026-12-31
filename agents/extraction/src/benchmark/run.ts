@@ -40,6 +40,7 @@ import { type JudgeBudget, type JudgeCallRecord } from "../analysis/judge.js";
 import {
   runCompetitionEval as gradeCompetition,
   runMarketAnalysisEval as gradeMarketAnalysis,
+  type TamArithmeticCounts,
 } from "../analysis/market.js";
 import { type CompetitionEntry, type MarketAnalysisEntry } from "../analysis/market-set.js";
 import {
@@ -207,6 +208,8 @@ export type RunSummary = {
    * model falls short (ADR 0179).
    */
   FailureCounts?: Record<string, number>;
+  /** Market Analysis: whether each TAM follows from its assumptions (ADR 0213). */
+  TamArithmetic?: TamArithmeticCounts;
 };
 
 /** How one item of a run ended in `callModel`, without its output. */
@@ -620,13 +623,16 @@ export async function runBenchmark(
             JudgeErrors: sg.JudgeErrors,
           };
         } else if (step === "market-analysis" || step === "competition") {
+          let tam: TamArithmeticCounts | undefined;
           if (step === "market-analysis") {
             const set = need(inputs.MarketAnalysis, step);
-            report = await gradeMarketAnalysis(
+            const market = await gradeMarketAnalysis(
               set.Entries,
               marketAnalysisModelFn(options),
               set.Threshold,
             );
+            tam = market.TamArithmetic;
+            report = market;
           } else {
             const set = need(inputs.Competition, step);
             report = await gradeCompetition(
@@ -640,6 +646,7 @@ export async function runBenchmark(
             PassRate: report.PassRate,
             ThresholdPassed: report.Passed,
             FailureCounts: failureCounts(report),
+            ...(tam ? { TamArithmetic: tam } : {}),
           };
         } else {
           let extraction: RunSummary["Extraction"];
@@ -854,11 +861,13 @@ export function formatBenchmarkMarkdown(result: BenchmarkResult, plan: Benchmark
       "",
       "Entries that failed each code check, per run, on the recorded search results (ADR 0129, ADR 0179). The query step is not graded.",
       "",
-      "| Step | Model | Failed checks per run |",
-      "|---|---|---|",
+      "TAM too high or unreadable: answers whose TAM is far above the figure and share they state, or that state none (ADR 0213). A run with too many of either does not meet its threshold.",
+      "",
+      "| Step | Model | Failed checks per run | TAM too high / unreadable per run |",
+      "|---|---|---|---|",
       ...market.map(
         (s) =>
-          `| ${s.Step} | \`${s.Model}\` | ${s.Runs.map((r) => formatFailureCounts(r.FailureCounts)).join("; ")} |`,
+          `| ${s.Step} | \`${s.Model}\` | ${s.Runs.map((r) => formatFailureCounts(r.FailureCounts)).join("; ")} | ${s.Runs.map((r) => (r.TamArithmetic ? `${r.TamArithmetic.TooHigh} / ${r.TamArithmetic.Unreadable}` : "-")).join("; ")} |`,
       ),
     );
   }
