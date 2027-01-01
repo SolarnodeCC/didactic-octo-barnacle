@@ -44,4 +44,15 @@ describe("REQ-DATA-001: OpenAlex work mapping", () => {
     expect(mapped.Publication.MissingFields).toContain("Abstract");
     expect(mapped.Publication.HasStorablePdf).toBe(false);
   });
+
+  it("REQ-DATA-007: stores a DOI or arXiv id that is not an identifier as null and names the missing field", () => {
+    const work = loadWork("work-complete.json");
+    const mapped = mapOpenAlexWork(
+      { ...work, doi: '10.1000/x"><script>', ids: { ...work.ids, arxiv: "not-an-arxiv-id" } },
+      "2026-10-29T12:00:00Z",
+    );
+    expect(mapped.Publication.Doi).toBeNull();
+    expect(mapped.Publication.ArxivId).toBeNull();
+    expect(mapped.Publication.MissingFields).toEqual(expect.arrayContaining(["Doi", "ArxivId"]));
+  });
 });

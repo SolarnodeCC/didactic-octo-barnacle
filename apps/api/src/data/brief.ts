@@ -1,4 +1,6 @@
 import {
+  acceptedArxivId,
+  acceptedDoi,
   CompetitionOutputSchema,
   MarketAnalysisOutputSchema,
   StartupGeneratorOutputSchema,
@@ -132,11 +134,13 @@ export function renderBrief(view: OpportunityDetailView, generatedAt: string): s
   }
 
   const publication = view.Publication;
+  const doi = acceptedDoi(publication.Doi);
+  const arxivId = acceptedArxivId(publication.ArxivId);
   const source =
-    publication.Doi !== null
-      ? ` · <a href="https://doi.org/${encodeURI(publication.Doi)}">doi:${e(publication.Doi)}</a>`
-      : publication.ArxivId !== null
-        ? ` · <a href="https://arxiv.org/abs/${encodeURI(publication.ArxivId)}">arXiv:${e(publication.ArxivId)}</a>`
+    doi !== null
+      ? ` · <a href="${e(`https://doi.org/${encodeURI(doi)}`)}">doi:${e(doi)}</a>`
+      : arxivId !== null
+        ? ` · <a href="${e(`https://arxiv.org/abs/${encodeURI(arxivId)}`)}">arXiv:${e(arxivId)}</a>`
         : "";
   parts.push(
     `<h2>Source publication</h2><p>${e(publication.Title)}<span class="meta"> · ${e(publication.PublishedAt ?? "no date")} · ${publication.InputMode === "abstract" ? "read from the abstract only" : "read from the full text"}${source}</span></p>`,

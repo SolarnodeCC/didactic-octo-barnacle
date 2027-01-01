@@ -54,7 +54,7 @@ const validClaims = {
 async function setup() {
   const pair = await keyPair();
   const jwk = await crypto.subtle.exportKey("jwk", pair.publicKey);
-  const fetchKeys = vi.fn((_input: string | URL | Request) =>
+  const fetchKeys = vi.fn((_input: string | URL | Request, _init?: RequestInit) =>
     Promise.resolve(Response.json({ keys: [{ ...jwk, kid: "k1" }] })),
   );
   const verifier = new AccessVerifier({
@@ -75,6 +75,7 @@ describe("REQ-NFR-007: Access token verification on staging", () => {
       Email: "owner@example.org",
     });
     expect(String(fetchKeys.mock.calls[0]?.[0])).toBe(`https://${TEAM}/cdn-cgi/access/certs`);
+    expect(fetchKeys.mock.calls[0]?.[1]).toMatchObject({ redirect: "error" });
     await verifier.verify(token);
     expect(fetchKeys).toHaveBeenCalledTimes(1);
   });

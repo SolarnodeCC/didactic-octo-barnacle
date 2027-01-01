@@ -145,7 +145,7 @@ export class AccessVerifier {
   private async fetchKeys(): Promise<KeyCache | null> {
     const response = await this.config.Fetch(
       `https://${this.config.TeamDomain}/cdn-cgi/access/certs`,
-      { signal: AbortSignal.timeout(5000) },
+      { redirect: "error", signal: AbortSignal.timeout(5000) },
     );
     if (!response.ok) {
       return null;

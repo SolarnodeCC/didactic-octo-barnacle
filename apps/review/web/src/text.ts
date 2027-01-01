@@ -75,12 +75,30 @@ export function httpsOnly(value: string | null | undefined): string | null {
   }
 }
 
+/** Same shapes as `acceptedDoi` / `acceptedArxivId` in `@roi/models`; the browser bundle cannot import values. */
+const DOI_PATTERN = /^10\.\d{4,9}\/[-._;()/:A-Za-z0-9]+$/;
+const ARXIV_ID_PATTERN = /^\d{4}\.\d{4,5}$/;
+
 export function doiUrl(doi: string | null): string | null {
-  return doi ? httpsOnly(`https://doi.org/${encodeURI(doi)}`) : null;
+  if (doi === null) return null;
+  const normalized = doi
+    .trim()
+    .toLowerCase()
+    .replace(/^https?:\/\/doi\.org\//, "");
+  return DOI_PATTERN.test(normalized)
+    ? httpsOnly(`https://doi.org/${encodeURI(normalized)}`)
+    : null;
 }
 
 export function arxivUrl(arxivId: string | null): string | null {
-  return arxivId ? httpsOnly(`https://arxiv.org/abs/${encodeURIComponent(arxivId)}`) : null;
+  if (arxivId === null) return null;
+  const stripped = arxivId
+    .trim()
+    .replace(/^https?:\/\/arxiv\.org\/(?:abs|pdf)\//i, "")
+    .replace(/v\d+$/i, "");
+  return ARXIV_ID_PATTERN.test(stripped)
+    ? httpsOnly(`https://arxiv.org/abs/${encodeURIComponent(stripped)}`)
+    : null;
 }
 
 export function percent(value: number | null): string {

@@ -13,4 +13,9 @@ describe("REQ-DASH-001: source link", () => {
     });
     expect(publicationSource({ Doi: null, ArxivId: null })).toBeNull();
   });
+
+  it("REQ-DASH-001: does not link a DOI or arXiv id that is not an identifier", () => {
+    expect(publicationSource({ Doi: '10.1000/x"><script>', ArxivId: null })).toBeNull();
+    expect(publicationSource({ Doi: null, ArxivId: "not-an-id" })).toBeNull();
+  });
 });

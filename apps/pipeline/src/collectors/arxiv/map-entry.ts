@@ -1,8 +1,8 @@
 import {
+  acceptedArxivId,
+  acceptedDoi,
   missingPublicationFields,
-  normalizeDoi,
   parseArxivVersion,
-  stripArxivVersion,
   type Author,
   type Authorship,
   type Publication,
@@ -30,22 +30,24 @@ function toIsoDate(value: string): string | null {
 
 export function mapArxivEntry(entry: ArxivEntry, fetchedAt: string): MappedArxivEntry {
   const arxivIdRaw = parseArxivId(entry.id);
-  const arxivId = stripArxivVersion(arxivIdRaw);
-  const arxivVersion = parseArxivVersion(arxivIdRaw);
+  const arxivId = acceptedArxivId(arxivIdRaw);
+  const arxivVersion = arxivId === null ? null : parseArxivVersion(arxivIdRaw);
   const abstract = entry.summary.trim() || null;
   const title = entry.title.replace(/\s+/g, " ").trim();
-  const doi = entry.doi ? normalizeDoi(entry.doi) : null;
+  const doi = acceptedDoi(entry.doi);
   const missing = missingPublicationFields({
     Title: title,
     Abstract: abstract,
     PublicationDate: toIsoDate(entry.published),
     Source: "arxiv",
-    SourceIdentifier: arxivIdRaw,
+    SourceIdentifier: arxivId ?? arxivIdRaw,
   });
+  if (entry.doi && doi === null) missing.push("Doi");
+  if (arxivId === null) missing.push("ArxivId");
   const pdfLicense = normalizePdfLicense(entry.license ?? null);
 
   const authors = entry.authors.map((author, index) => ({
-    SourceAuthorId: `arxiv-author:${arxivId}:${index}`,
+    SourceAuthorId: `arxiv-author:${arxivId ?? arxivIdRaw}:${index}`,
     DisplayName: author.name.trim(),
     Orcid: null as string | null,
     Position: index,
@@ -75,8 +77,8 @@ export function mapArxivEntry(entry: ArxivEntry, fetchedAt: string): MappedArxiv
       SourceId: arxivIdRaw,
       FetchedAt: fetchedAt,
       MetadataLicense: "cc0",
-      OpenAccessUrl: `https://arxiv.org/abs/${arxivIdRaw}`,
-      PdfUrl: entry.pdfUrl ?? `https://arxiv.org/pdf/${arxivId}`,
+      OpenAccessUrl: arxivId === null ? null : `https://arxiv.org/abs/${arxivIdRaw}`,
+      PdfUrl: entry.pdfUrl ?? (arxivId === null ? null : `https://arxiv.org/pdf/${arxivId}`),
       PdfLicense: pdfLicense,
     },
     Authors: authors.map(({ SourceAuthorId, DisplayName, Orcid }) => ({

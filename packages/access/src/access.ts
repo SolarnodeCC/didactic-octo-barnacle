@@ -2,7 +2,8 @@
  * Verification of the Cloudflare Access token on staging (REQ-NFR-007, ADR 0193, ADR 0194).
  * Access already blocks other users at the edge; this check keeps the site closed when the
  * Access application is missing or misconfigured. The dashboard runs it on every request, and
- * the API runs it again before it starts a session.
+ * the API runs it on every staging request except the provider webhook, including before it
+ * starts a session.
  */
 
 import { z } from "zod";
@@ -171,7 +172,7 @@ export class AccessVerifier {
   private async fetchKeys(): Promise<KeyCache | null> {
     const response = await this.config.Fetch(
       `https://${this.config.TeamDomain}/cdn-cgi/access/certs`,
-      { signal: AbortSignal.timeout(5000) },
+      { redirect: "error", signal: AbortSignal.timeout(5000) },
     );
     if (!response.ok) {
       return null;

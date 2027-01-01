@@ -35,6 +35,13 @@ describe("REQ-DATA-001: retry with exponential backoff", () => {
     expect(result.status).toBe(200);
     expect(fetchFn).toHaveBeenCalledTimes(3);
     expect(sleeps).toEqual([100, 200]);
+    expect(fetchFn.mock.calls[0]?.[1]).toMatchObject({ redirect: "error" });
+  });
+
+  it("REQ-NFR-021: does not follow a redirect of a fixed API host", async () => {
+    const { fetchFn, options } = setup(response(200));
+    await fetchWithBackoff(fetchFn, "https://api.openalex.org/works", undefined, options);
+    expect(fetchFn.mock.calls[0]?.[1]).toMatchObject({ redirect: "error" });
   });
 
   it("REQ-DATA-001: honors Retry-After over the computed delay", async () => {

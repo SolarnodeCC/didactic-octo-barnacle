@@ -8,6 +8,14 @@ describe("REQ-NFR-022: dashboard Worker configuration (ADR 0012, ADR 0159)", () 
     expect(wrangler).toMatch(/^main = "worker\.ts"$/m);
     expect(wrangler).toMatch(/^\[assets\]\ndirectory = "\.open-next\/assets"$/m);
     expect(wrangler).toMatch(/^compatibility_flags = \[.*"nodejs_compat".*\]$/m);
+    expect(wrangler).toMatch(/fetch_redirect_error/);
+  });
+
+  it("REQ-NFR-021: staging traces redact query strings (ADR 0121)", () => {
+    expect(wrangler).toContain(
+      "[env.staging.observability]\nenabled = true\nhead_sampling_rate = 1\nredact_query_string = true\n",
+    );
+    expect(wrangler).not.toMatch(/^redact_query_string\s*=\s*false/m);
   });
 
   it("REQ-NFR-021: turns off workers.dev and preview URLs, and has no production environment", () => {

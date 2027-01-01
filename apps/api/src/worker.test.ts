@@ -1,10 +1,19 @@
-import { describe, expect, it } from "vitest";
+import type * as Access from "@roi/access";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createTestDatabase } from "./test/sqlite-d1.js";
 import { FakeWorkersAi } from "@roi/models";
 import { FakeVectorize } from "@roi/vector-store";
 
-import { authDeps, dataDeps, type Env } from "./worker.js";
+import worker, { authDeps, dataDeps, refuseWithoutAccess, type Env } from "./worker.js";
+
+const verify = vi.hoisted(() =>
+  vi.fn<(env: unknown, token: string | null) => Promise<Access.AccessIdentity | null>>(),
+);
+vi.mock("@roi/access", async (original) => ({
+  ...(await original<typeof Access>()),
+  verifyAccessToken: verify,
+}));
 
 const db = createTestDatabase().Db;
 
@@ -124,6 +133,73 @@ describe("REQ-NFR-007 AC5: Access wiring of the Worker (ADR 0194)", () => {
     }
     const staging = authDeps({ ...env, ENVIRONMENT: "staging" }, ctx, request).Access;
     expect(staging).toBeTypeOf("function");
+    verify.mockResolvedValue(null);
     await expect(staging?.("any.token.value")).resolves.toBeNull();
+  });
+});
+
+describe("REQ-NFR-007 AC5: Access JWT on every staging API request", () => {
+  const ctx = { waitUntil: () => undefined };
+  const limiter = {
+    getByName: () => ({
+      hit: () => Promise.resolve(true),
+      over: () => Promise.resolve(false),
+    }),
+  };
+
+  function stagingEnv(): Env {
+    return { DB: db, ENVIRONMENT: "staging", AUTH_LIMITER: limiter };
+  }
+
+  beforeEach(() => {
+    verify.mockResolvedValue({ Subject: "sub-1", Email: "owner@example.com" });
+  });
+  afterEach(() => {
+    verify.mockReset();
+  });
+
+  it("REQ-NFR-007: refuses data, admin, and sign-in requests without a valid Access JWT", async () => {
+    verify.mockResolvedValue(null);
+    for (const [path, method] of [
+      ["/api/v1/opportunities", "GET"],
+      ["/admin/users", "GET"],
+      ["/auth/access", "GET"],
+      ["/auth/csrf", "GET"],
+    ] as const) {
+      const response = await worker.fetch(
+        new Request(`https://api.internal${path}`, { method }),
+        stagingEnv(),
+        ctx,
+      );
+      expect(response.status, path).toBe(403);
+    }
+  });
+
+  it("REQ-NFR-007: lets a request with a valid Access JWT through to the session check", async () => {
+    const response = await worker.fetch(
+      new Request("https://api.internal/api/v1/opportunities", {
+        headers: { "Cf-Access-Jwt-Assertion": "valid.token.value" },
+      }),
+      stagingEnv(),
+      ctx,
+    );
+    expect(verify).toHaveBeenCalled();
+    expect(response.status).toBe(401);
+  });
+
+  it("REQ-NFR-007: skips the Access gate for the provider webhook and outside staging", async () => {
+    verify.mockResolvedValue(null);
+    await expect(
+      refuseWithoutAccess(
+        new Request("https://api.internal/auth/webhooks/resend", { method: "POST" }),
+        { ENVIRONMENT: "staging" },
+      ),
+    ).resolves.toBeNull();
+    await expect(
+      refuseWithoutAccess(new Request("https://api.internal/api/v1/opportunities"), {
+        ENVIRONMENT: "local",
+      }),
+    ).resolves.toBeNull();
+    expect(verify).not.toHaveBeenCalled();
   });
 });

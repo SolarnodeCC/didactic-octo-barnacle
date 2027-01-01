@@ -2,7 +2,7 @@
 title: Data requirements
 owner: "@SolarnodeCC"
 status: approved
-last_reviewed: 2026-12-27
+last_reviewed: 2026-12-31
 ---
 
 # Data requirements
@@ -68,6 +68,7 @@ A publication found in more than one source has one publication record.
   2. Each source record is kept and linked to the publication record, so its origin stays traceable.
   3. Records that match only on normalized title and first author are flagged for review, not merged.
   4. A DOI or arXiv ID stays with the publication that already holds it. A record that brings the ID to another publication is stored without it, and the pair is flagged for review (ADR 0197).
+  5. A DOI or arXiv ID is stored only when it matches the strict shape of that identifier. Any other value is stored as null, named in the missing fields, and not used as a link source (ADR 0215).
 - Verification: unit tests on matching rules and integration test with overlapping fixtures
 
 ### REQ-DATA-009: Scheduled incremental ingestion

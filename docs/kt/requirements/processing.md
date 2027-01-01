@@ -2,7 +2,7 @@
 title: Processing requirements
 owner: "@SolarnodeCC"
 status: approved
-last_reviewed: 2026-12-22
+last_reviewed: 2026-12-31
 ---
 
 # Processing requirements
@@ -122,7 +122,7 @@ The triage model reports five yes/no signals read from the title and abstract, a
 - Source: ADR 0036
 - Depends on: REQ-PROC-005, REQ-PROC-006
 - Acceptance criteria:
-  1. The model returns `Signals` with `NamedParty`, `StatedHarm`, `Trigger`, `ExistingAlternative`, and `Adoptable` as booleans, and `Notes`. It does not return `TriageScore` or `Accepted`.
+  1. The model returns `Signals` with `NamedParty`, `StatedHarm`, `Trigger`, `ExistingAlternative`, and `Adoptable` as booleans, and `Notes`. It does not return `TriageScore` or `Accepted`. `Notes` that copy a data delimiter fail the attempt (REQ-NFR-006 AC4, ADR 0215).
   2. Plain code sets `TriageScore` to the number of true signals divided by five. It sets `Accepted` to true only when `NamedParty` and `StatedHarm` are both true, `TriageScore` is at or above `triage.accept_score_cut`, and the daily limit is not reached.
   3. A publication that fails the signal rule gets `Reason: low-score`. The other reasons keep their meaning from REQ-PROC-006.
   4. Publications above the daily limit are ranked by `TriageScore`, ties break by publication date (newest first) and then by publication ID, and a run with the same input gives the same order.

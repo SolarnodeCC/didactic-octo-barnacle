@@ -35,4 +35,16 @@ describe("REQ-DATA-002: arXiv entry mapping", () => {
     const entry = loadEntry("entry-out-of-scope.json");
     expect(isArxivCategoryInScope([entry.primaryCategory, ...entry.categories])).toBe(false);
   });
+
+  it("REQ-DATA-007: stores a DOI or arXiv id that is not an identifier as null and names the missing field", () => {
+    const entry = loadEntry("entry-cs-ai.json");
+    const mapped = mapArxivEntry(
+      { ...entry, id: "http://arxiv.org/abs/not-an-id", doi: '10.1000/x"><script>' },
+      "2026-10-29T12:00:00Z",
+    );
+    expect(mapped.Publication.ArxivId).toBeNull();
+    expect(mapped.Publication.Doi).toBeNull();
+    expect(mapped.Publication.MissingFields).toEqual(expect.arrayContaining(["Doi", "ArxivId"]));
+    expect(mapped.SourceRecord.OpenAccessUrl).toBeNull();
+  });
 });

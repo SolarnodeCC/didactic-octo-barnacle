@@ -53,6 +53,8 @@ describe("REQ-NFR-013: links in the review tool", () => {
     expect(doiUrl("10.1000/paper.1")).toBe("https://doi.org/10.1000/paper.1");
     expect(arxivUrl("2611.00001")).toBe("https://arxiv.org/abs/2611.00001");
     expect(doiUrl(null)).toBeNull();
+    expect(doiUrl('10.1000/x"><script>')).toBeNull();
+    expect(arxivUrl("not-an-id")).toBeNull();
   });
 });
 
