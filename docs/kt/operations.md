@@ -2,7 +2,7 @@
 title: Operations
 owner: "@SolarnodeCC"
 status: approved
-last_reviewed: 2026-12-31
+last_reviewed: 2027-01-01
 related: [REQ-NFR-001, REQ-NFR-005, REQ-NFR-008, REQ-NFR-015, REQ-NFR-017, REQ-ADM-001, REQ-ADM-002, REQ-REV-005, REQ-TEST-009]
 ---
 
@@ -130,7 +130,7 @@ Cron expressions (UTC) are in [defaults](architecture/defaults.md).
 
 - Every ingestion and pipeline run writes a run report with counts and failures (REQ-NFR-008).
 - A failed scheduled run, a run that exceeds its time window, a budget stop, a dead-lettered message, or a breach of the availability target (REQ-NFR-017) raises an alert (REQ-NFR-019). An alert sends an email to the ops address and opens a GitHub issue labeled `alert`; repeats within 24 hours comment on the open issue.
-- The staging and production Workers keep every log line and trace in Workers Observability, with issue detection on (REQ-NFR-008, ADR 0077).
+- The staging and production Workers keep every log line and trace in Workers Observability, with issue detection on (REQ-NFR-008, ADR 0077). Cloudflare Observability is the primary debugger; OpenTelemetry export and Analytics Engine stay optional under the low-cost posture ([ADR 0214](decisions/0214-low-cost-observability-posture.md)). From 1 December 2026, Workers Paid shares a 50 GB ingestion and 10 GB-month storage allowance per billing cycle for logs, traces, Issues, and related products—revisit sampling before production volume or that date (ADR 0077, ADR 0214).
 - AI Gateway shows tokens, cost, and latency per agent (REQ-NFR-003). The Worker calls it through its Workers AI binding, which needs no gateway token; every gateway has Authenticated Gateway on (ADR 0120).
 - Query strings are redacted in staging and production traces (ADR 0121); the pipeline's log lines name hosts, not URLs.
 
