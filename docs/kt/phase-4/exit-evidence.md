@@ -2,7 +2,7 @@
 title: Phase 4 exit evidence
 owner: "@SolarnodeCC"
 status: draft
-last_reviewed: 2026-12-28
+last_reviewed: 2026-12-31
 related: [REQ-SCORE-001, REQ-SCORE-006, REQ-API-001, REQ-API-005, REQ-DASH-001, REQ-DASH-002, REQ-ACC-001, REQ-ACC-011, REQ-ADM-001, REQ-ADM-002, REQ-NFR-007, REQ-NFR-012, REQ-NFR-014, REQ-NFR-015, REQ-NFR-017, REQ-NFR-018]
 ---
 
@@ -56,6 +56,16 @@ Read from staging D1 at 11:30 UTC.
 | Availability alert | Open since 2026-12-23. The probes from then to 2026-12-27 reached the Cloudflare Access login and not the site, so the figure of December is not an outage ([ADR 0199](../decisions/0199-checks-that-tell-unknown-from-down.md)) |
 
 An account and scored opportunities exist, so the signed-in checks of WP4, WP6, and WP7 can be done now. They stay open: these rows do not show that the user ranked, filtered, or opened an opportunity.
+
+## Staging checks on 2026-12-31
+
+Read from staging D1 at 17:30 Amsterdam.
+
+| Item | Result |
+|---|---|
+| Staging | Reachable. This is not an outage |
+| Availability probe | Every probe since the fix of 2026-12-27 at 17:30 UTC succeeded: 382 of 382. The last failure was on 2026-12-27 at 18:00 Amsterdam |
+| Availability month | December is 56.36% (496 of 880) because of old Access 302s stored before [ADR 0199](../decisions/0199-checks-that-tell-unknown-from-down.md). Those rows stay, and the month starts clean on 1 January |
 
 ## Launch checklist
 

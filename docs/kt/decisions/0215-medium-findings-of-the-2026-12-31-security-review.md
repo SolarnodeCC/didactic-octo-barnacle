@@ -1,12 +1,12 @@
 ---
-title: "0214: Medium findings of the 2026-12-31 security review"
+title: "0215: Medium findings of the 2026-12-31 security review"
 owner: "@SolarnodeCC"
 status: approved
 last_reviewed: 2026-12-31
 related: [REQ-NFR-006, REQ-NFR-007, REQ-NFR-013, REQ-NFR-021, REQ-DATA-007, REQ-DASH-001, REQ-DASH-009, REQ-PROC-008]
 ---
 
-# 0214: Medium findings of the 2026-12-31 security review
+# 0215: Medium findings of the 2026-12-31 security review
 
 - Decision status: Accepted
 - Date: 2026-12-31

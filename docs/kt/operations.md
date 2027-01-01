@@ -2,7 +2,7 @@
 title: Operations
 owner: "@SolarnodeCC"
 status: approved
-last_reviewed: 2026-12-30
+last_reviewed: 2027-01-01
 related: [REQ-NFR-001, REQ-NFR-005, REQ-NFR-008, REQ-NFR-015, REQ-NFR-017, REQ-ADM-001, REQ-ADM-002, REQ-REV-005, REQ-TEST-009]
 ---
 
@@ -130,7 +130,7 @@ Cron expressions (UTC) are in [defaults](architecture/defaults.md).
 
 - Every ingestion and pipeline run writes a run report with counts and failures (REQ-NFR-008).
 - A failed scheduled run, a run that exceeds its time window, a budget stop, a dead-lettered message, or a breach of the availability target (REQ-NFR-017) raises an alert (REQ-NFR-019). An alert sends an email to the ops address and opens a GitHub issue labeled `alert`; repeats within 24 hours comment on the open issue.
-- The staging and production Workers keep every log line and trace in Workers Observability, with issue detection on (REQ-NFR-008, ADR 0077).
+- The staging and production Workers keep every log line and trace in Workers Observability, with issue detection on (REQ-NFR-008, ADR 0077). Cloudflare Observability is the primary debugger; OpenTelemetry export and Analytics Engine stay optional under the low-cost posture ([ADR 0214](decisions/0214-low-cost-observability-posture.md)). From 1 December 2026, Workers Paid shares a 50 GB ingestion and 10 GB-month storage allowance per billing cycle for logs, traces, Issues, and related products—revisit sampling before production volume or that date (ADR 0077, ADR 0214).
 - AI Gateway shows tokens, cost, and latency per agent (REQ-NFR-003). The Worker calls it through its Workers AI binding, which needs no gateway token; every gateway has Authenticated Gateway on (ADR 0120).
 - Query strings are redacted in staging and production traces (ADR 0121); the pipeline's log lines name hosts, not URLs.
 
@@ -149,7 +149,7 @@ Severity: **SEV1** production down or data loss risk; **SEV2** ingestion or pipe
 | A deploy stops on an AI Gateway with authentication off | SEV2 | Turn on Authenticated Gateway for the named gateway in the Cloudflare dashboard (AI, AI Gateway, the gateway, Settings) and rerun `Staging deploy`. The Worker's binding keeps working; HTTP clients need a gateway token (ADR 0120). |
 | A message is dead-lettered | SEV3 | An alert names the message and its run. Inspect `payload_json` and `last_error` in `queue_message_log`, fix the cause, and replay it with `replayDeadLetter` (REQ-DATA-011; the route `POST /admin/queue/replay` comes with the admin API in phase 4). |
 | An author asks for erasure | SEV3 | Follow the erasure process in [privacy](architecture/privacy.md) (REQ-NFR-016): find the author records, erase each with `eraseAuthor`, and answer within one month. The route `POST /admin/authors/:id/erase` comes with the admin API in phase 4. |
-| Availability below 99.5% (REQ-NFR-017) | SEV1 | Check Workers/D1 status, last deploy, and error rate; roll back Worker if the last deploy correlates; open a SEV1 issue. |
+| Availability below 99.5% (REQ-NFR-017) | SEV1 | First split D1 into recent probes versus the month figure; a month below the target because of old Access 302s is not a rollback. Check Workers/D1 status, last deploy, and error rate; roll back Worker if the last deploy correlates; open a SEV1 issue. |
 | Need to restore D1 | SEV1 | Time Travel to the restore point; apply erasure list since that point; rebuild vectors from publications; verify with a smoke list/detail request. |
 
 ## Backup and recovery
